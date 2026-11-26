@@ -1,0 +1,235 @@
+@use '../variables.scss' as *;
+
+// panely administrace (stejně jako zbytek administrace mají světlý vzhled)
+.admin-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  border-bottom: 1px solid rgba($color-dark-primary, 0.1);
+
+  button {
+    padding: 12px 18px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: #7f8c8d;
+    font-family: $font-family-primary;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover { color: $color-dark-primary; }
+
+    &.active {
+      color: $color-dark-primary;
+      border-bottom-color: $color-accent-strong;
+    }
+  }
+}
+
+.admin-panel {
+  background: $color-white;
+  border-radius: 16px;
+  padding: 24px 28px;
+  box-shadow: $box-shadow;
+  border: 1px solid rgba($color-dark-primary, 0.05);
+  color: $color-dark-primary;
+  font-family: $font-family-primary;
+  text-align: left;
+
+  h3 {
+    margin: 0 0 16px;
+    font-family: $font-family-header;
+    font-size: 1.2rem;
+  }
+}
+
+.admin-panel-empty {
+  margin: 0;
+  color: #7f8c8d;
+  font-style: italic;
+}
+
+.admin-panel-hint {
+  margin: 0 0 16px;
+  color: #7f8c8d;
+  font-family: $font-family-primary;
+  text-align: left;
+}
+
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: $border-radius;
+  border: 1px solid rgba($color-dark-primary, 0.2);
+  background: $color-white;
+  color: $color-dark-primary;
+  font-family: $font-family-primary;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.danger { background: $color-error; border-color: $color-error; color: $color-white; }
+  &.danger-outline { color: $color-error; border-color: rgba(206, 3, 6, 0.4); }
+  &.load-more { margin-top: 16px; }
+}
+
+.admin-confirm {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: 8px;
+}
+
+// nejnavštěvovanější státy
+.admin-top-countries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    img { width: 32px; height: auto; border-radius: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+  }
+
+  .top-country-body { flex: 1; min-width: 0; }
+
+  .top-country-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.9rem;
+
+    span { color: #7f8c8d; font-size: 0.8rem; white-space: nowrap; }
+  }
+
+  .top-country-bar {
+    height: 6px;
+    margin-top: 5px;
+    border-radius: 3px;
+    background: rgba($color-dark-primary, 0.08);
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: 3px;
+      background: $color-accent-strong;
+    }
+  }
+}
+
+// moderace
+.admin-moderation {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.moderation-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.moderation-photo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid rgba($color-dark-primary, 0.08);
+  border-radius: $border-radius;
+
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+  }
+
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.85rem;
+
+    span { color: #7f8c8d; font-size: 0.75rem; }
+    em { color: $color-dark-primary; }
+  }
+}
+
+.moderation-actions {
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.moderation-notes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  li {
+    padding: 12px 14px;
+    border: 1px solid rgba($color-dark-primary, 0.08);
+    border-radius: $border-radius;
+
+    p { margin: 6px 0 10px; white-space: pre-wrap; }
+  }
+
+  .moderation-note-meta { font-size: 0.8rem; color: #7f8c8d; }
+}
+
+// záznam akcí
+.admin-table-wrapper { overflow-x: auto; }
+
+.admin-activity-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba($color-dark-primary, 0.08);
+    white-space: nowrap;
+  }
+
+  th { color: #7f8c8d; font-weight: 600; }
+
+  .action-badge {
+    padding: 3px 8px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.75rem;
+    background: rgba($color-dark-primary, 0.08);
+
+    &.delete_user, &.delete_photo { background: rgba(206, 3, 6, 0.1); color: $color-error; }
+    &.change_role { background: rgba(43, 195, 255, 0.15); color: #0a7fb0; }
+  }
+}
+
+.admin-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media screen and (max-width: 1024px) {
+  .admin-overview-grid { grid-template-columns: 1fr; }
+}

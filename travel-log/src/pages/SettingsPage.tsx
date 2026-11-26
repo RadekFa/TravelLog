@@ -6,6 +6,7 @@ import BottomMenu from "../components/BottomMenu";
 import TravelGoalSetting from "../components/TravelGoalSetting";
 import Preferences from "../components/Preferences";
 import About from "../components/About";
+import AccountSettings from "../components/AccountSettings";
 
 import "../styles/pagesStyles/SettingsPage.scss";
 
@@ -15,8 +16,8 @@ const SettingsPage = () => {
   const { t } = useLanguage();
 
   const handleSignOut = () => {
-    logout();       
-    navigate("/");  
+    logout();
+    navigate("/");
   };
 
   return (
@@ -26,6 +27,7 @@ const SettingsPage = () => {
       <main>
         <TravelGoalSetting />
         <Preferences />
+        <AccountSettings />
         <About />
 
         <div className="sign-out-button" onClick={handleSignOut}>

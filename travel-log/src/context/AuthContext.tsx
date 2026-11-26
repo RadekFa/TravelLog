@@ -18,6 +18,8 @@ interface AuthContextType {
   user: UserData | null;
   token: string | null;
   login: (userData: UserData) => void;
+  // aktualizuje uložené údaje uživatele (např. po úpravě profilu), token zůstává
+  updateUser: (changes: Partial<UserData>) => void;
   logout: () => void;
 }
 
@@ -78,6 +80,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const updateUser = (changes: Partial<UserData>) => {
+    setUser((current) => {
+      if (!current) return current;
+      const updated = { ...current, ...changes };
+      localStorage.setItem("user", JSON.stringify(updated));
+      return updated;
+    });
+  };
+
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -86,7 +97,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, user, token, login, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, user, token, login, updateUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

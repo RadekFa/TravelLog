@@ -181,6 +181,8 @@ const AuthForm: React.FC<AuthFormProps> = ({ isLogin, toggleAuth }) => {
         if (data && typeof data === 'object') {
             if (data.message && data.message.toLowerCase().includes("email")) {
                 showAlert(t('auth.err_email_taken'), 'error');
+            } else if (data.message && data.message.toLowerCase().includes("username")) {
+                showAlert(t('auth.err_username_taken'), 'error');
             } else if (data.email) {
                 showAlert(data.email, 'error');
             } else {
