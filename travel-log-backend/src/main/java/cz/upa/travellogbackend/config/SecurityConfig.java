@@ -13,6 +13,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -39,6 +41,8 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // chybějící, neplatný nebo prošlý token = 401, aby frontend poznal, že má uživatele odhlásit
+                .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
                         // OPRAVA 1: Propuštění průzkumných požadavků od prohlížeče (pre-flight OPTIONS)
                         .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
@@ -48,6 +52,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/users/login", "/api/users/register", "/error").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/actuator/**").permitAll()
+                        // soubory chrání podpis v odkazu (FileUrlSigner), ne JWT – obrázek token poslat neumí
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/files/**").permitAll()
 
                         // Povolit přihlášeným uživatelům přístup k jejich vlastním nastavením / profilu,
                         // pokud takové endpointy existují pod /api/users/me nebo /api/users/profile

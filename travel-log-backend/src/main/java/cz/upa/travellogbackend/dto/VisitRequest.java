@@ -3,6 +3,7 @@ package cz.upa.travellogbackend.dto;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
@@ -20,6 +21,9 @@ public class VisitRequest {
     @NotNull
     private LocalDate departureDate;
 
+    @Size(max = 5000, message = "Note must be at most 5000 characters")
+    private String note;
+
     // odjezd nesmí předcházet příjezdu (stejné pravidlo hlídá i CHECK constraint v DB)
     @AssertTrue(message = "Departure date must not be before arrival date")
     public boolean isDateRangeValid() {
@@ -33,4 +37,6 @@ public class VisitRequest {
     public void setArrivalDate(LocalDate arrivalDate) { this.arrivalDate = arrivalDate; }
     public LocalDate getDepartureDate() { return departureDate; }
     public void setDepartureDate(LocalDate departureDate) { this.departureDate = departureDate; }
+    public String getNote() { return note; }
+    public void setNote(String note) { this.note = note; }
 }

@@ -1,0 +1,135 @@
+package cz.upa.travellogbackend.storage;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Comparator;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Stream;
+
+/*
+služba pro ukládání nahraných souborů na disk
+soubory leží pod kořenovým adresářem app.storage.root, v DB se ukládá jen relativní cesta
+název souboru generuje server (UUID), takže nezáleží na tom, jak soubor pojmenoval uživatel
+mazání souborů se odkládá až na úspěšné potvrzení transakce, aby DB a disk zůstaly v souladu
+*/
+@Service
+public class FileStorageService {
+
+    private static final Logger logger = LoggerFactory.getLogger(FileStorageService.class);
+    private final Path root;
+
+    public FileStorageService(@Value("${app.storage.root}") String root) throws IOException {
+        this.root = Paths.get(root).toAbsolutePath().normalize();
+        Files.createDirectories(this.root);
+        logger.info("File storage root: {}", this.root);
+    }
+
+    // ověří, že soubor je podporovaný obrázek, a uloží ho do zadaného adresáře; vrací relativní cestu
+    public StoredFile storeImage(MultipartFile file, String directory) {
+        ImageType type = detectImageType(file)
+                .orElseThrow(() -> new IllegalArgumentException("Unsupported image format"));
+
+        String relativePath = directory + "/" + UUID.randomUUID() + "." + type.getExtension();
+        Path target = resolve(relativePath);
+        try (InputStream in = file.getInputStream()) {
+            Files.createDirectories(target.getParent());
+            Files.copy(in, target);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not store file", e);
+        }
+        // pokud se transakce s DB záznamem nepovede, soubor po sobě uklidíme
+        runAfterRollback(() -> deleteQuietly(relativePath));
+        return new StoredFile(relativePath, type, file.getSize());
+    }
+
+    public Resource load(String relativePath) {
+        Path path = resolve(relativePath);
+        if (!Files.isRegularFile(path)) {
+            return null;
+        }
+        return new FileSystemResource(path);
+    }
+
+    // smaže soubor nebo celý adresář až po potvrzení transakce (bez transakce hned)
+    public void deleteAfterCommit(String relativePath) {
+        TransactionSynchronization sync = new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                deleteQuietly(relativePath);
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(sync);
+        } else {
+            deleteQuietly(relativePath);
+        }
+    }
+
+    private void runAfterRollback(Runnable action) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status == STATUS_ROLLED_BACK) {
+                    action.run();
+                }
+            }
+        });
+    }
+
+    private void deleteQuietly(String relativePath) {
+        Path path = resolve(relativePath);
+        if (!Files.exists(path)) {
+            return;
+        }
+        try (Stream<Path> walk = Files.walk(path)) {
+            // nejdřív soubory, potom adresáře
+            walk.sorted(Comparator.reverseOrder()).forEach(p -> {
+                try {
+                    Files.deleteIfExists(p);
+                } catch (IOException e) {
+                    logger.warn("Could not delete {}: {}", p, e.getMessage());
+                }
+            });
+        } catch (IOException e) {
+            logger.warn("Could not delete {}: {}", path, e.getMessage());
+        }
+    }
+
+    private Optional<ImageType> detectImageType(MultipartFile file) {
+        try (InputStream in = file.getInputStream()) {
+            return ImageType.detect(in.readNBytes(12));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read uploaded file", e);
+        }
+    }
+
+    // převede relativní cestu na absolutní a zabrání úniku mimo kořen úložiště (např. "../")
+    private Path resolve(String relativePath) {
+        Path path = root.resolve(relativePath).normalize();
+        if (!path.startsWith(root) || path.equals(root)) {
+            throw new IllegalArgumentException("Invalid storage path");
+        }
+        return path;
+    }
+
+    // výsledek uložení: cesta pro DB, rozpoznaný formát a velikost
+    public record StoredFile(String path, ImageType type, long size) {}
+}

@@ -32,6 +32,9 @@ build/
 ### VS Code ###
 .vscode/
 
+# Nahrané soubory (fotky cest, profilové fotky)
+uploads/
+
 # Lokální zálohy databáze
 db-backup/
 

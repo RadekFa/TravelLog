@@ -35,6 +35,13 @@ Nastavení je v `src/main/resources/application.properties`. Citlivé hodnoty se
 | `DB_PASSWORD` | heslo databáze | `travellog-2026` |
 | `JWT_SECRET` | klíč pro podpis JWT tokenů (min. 32 znaků) | vývojový klíč |
 | `CORS_ALLOWED_ORIGINS` | adresy frontendu oddělené čárkou | `http://localhost:5173,http://localhost:4173` |
+| `STORAGE_ROOT` | adresář pro nahrané soubory (fotky cest) | `uploads` (ve složce backendu) |
+| `STORAGE_URL_SECRET` | klíč pro podpis odkazů na soubory | stejný jako `JWT_SECRET` |
+
+### Nahrané soubory
+Fotky se ukládají do `STORAGE_ROOT/users/{id uživatele}/trips/{id cesty}/` pod názvem vygenerovaným serverem; v DB je jen relativní cesta. Formát se ověřuje podle obsahu souboru (JPEG, PNG, WebP), limit je 10 MB na fotku a 30 fotek na cestu.
+
+Soubory se stahují přes `GET /api/files/...` s **podepsaným odkazem** (HMAC, platnost 1–2 hodiny), který API vrací jen uživateli s přístupem ke cestě. Obrázek v prohlížeči totiž nemůže poslat JWT token. Smazáním cesty nebo uživatele se smažou i jejich soubory, až po úspěšném potvrzení transakce.
 
 Pro nasazení slouží profil `prod` (`--spring.profiles.active=prod`). Nemá žádné výchozí hodnoty – bez nastavených proměnných aplikace nenaběhne – nespouští demo data a vypíná Swagger.
 

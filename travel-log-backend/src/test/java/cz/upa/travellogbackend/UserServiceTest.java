@@ -4,6 +4,7 @@ import cz.upa.travellogbackend.dto.UserRegistrationDto;
 import cz.upa.travellogbackend.model.User;
 import cz.upa.travellogbackend.repository.UserRepository;
 import cz.upa.travellogbackend.service.UserService;
+import cz.upa.travellogbackend.storage.FileStorageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -24,6 +25,9 @@ class UserServiceTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private FileStorageService storage;
 
     @InjectMocks
     private UserService userService;

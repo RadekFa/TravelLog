@@ -36,29 +36,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = null;
         String email = null;
 
+        // token se nejdřív ověří; čtení e-mailu z neplatného nebo prošlého tokenu by vyhodilo výjimku (HTTP 500)
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             token = authHeader.substring(7);
-            email = jwtUtils.getEmailFromToken(token);
+            if (jwtUtils.validateToken(token)) {
+                email = jwtUtils.getEmailFromToken(token);
+            }
         }
 
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            // ZÍSKÁNÍ ROLE Z TOKENU
+            String role = jwtUtils.getRoleFromToken(token);
 
-            if (jwtUtils.validateToken(token)) {
-                // ZÍSKÁNÍ ROLE Z TOKENU
-                String role = jwtUtils.getRoleFromToken(token);
+            // PŘEVOD ROLE NA AUTORITU (Spring vyžaduje SimpleGrantedAuthority)
+            List<SimpleGrantedAuthority> authorities = Collections.singletonList(new SimpleGrantedAuthority(role));
 
-                // PŘEVOD ROLE NA AUTORITU (Spring vyžaduje SimpleGrantedAuthority)
-                List<SimpleGrantedAuthority> authorities = Collections.singletonList(new SimpleGrantedAuthority(role));
+            UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                    email,
+                    null,
+                    authorities
+            );
 
-                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                        email,
-                        null,
-                        authorities
-                );
-
-                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authToken);
-            }
+            authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+            SecurityContextHolder.getContext().setAuthentication(authToken);
         }
 
         filterChain.doFilter(request, response);

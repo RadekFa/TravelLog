@@ -4,6 +4,7 @@ import cz.upa.travellogbackend.dto.UserRegistrationDto; // Import DTO
 import cz.upa.travellogbackend.model.User; // Import modelu
 import cz.upa.travellogbackend.model.UserSetting; // Import nastavení
 import cz.upa.travellogbackend.repository.UserRepository; // Import repozitáře
+import cz.upa.travellogbackend.storage.FileStorageService; // Úložiště nahraných souborů
 import org.springframework.data.domain.Page; // Stránkovací objekt
 import org.springframework.data.domain.Pageable; // Parametry stránkování
 import org.springframework.security.crypto.password.PasswordEncoder; // Rozhraní pro hashování hesel
@@ -18,11 +19,13 @@ public class UserService {
 
     private final UserRepository userRepository; // Odkaz na repozitář pro ukládání do DB
     private final PasswordEncoder passwordEncoder; // Nástroj pro zašifrování hesla
+    private final FileStorageService storage; // Úložiště fotek a profilových obrázků
 
     // Konstruktor pro injektování závislostí (Dependency Injection)
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, FileStorageService storage) {
         this.userRepository = userRepository; // Inicializace repozitáře
         this.passwordEncoder = passwordEncoder; // Inicializace šifrátoru
+        this.storage = storage; // Inicializace úložiště
     }
 
     /**
@@ -84,6 +87,7 @@ public class UserService {
 
     @Transactional // Transakční provedení smazání
     public void deleteUser(Long id) {
-        userRepository.deleteById(id); // Fyzické smazání záznamu z DB podle ID
+        userRepository.deleteById(id); // Fyzické smazání záznamu z DB podle ID (cesty a fotky kaskádově)
+        storage.deleteAfterCommit("users/" + id); // Soubory uživatele se smažou až po potvrzení transakce
     }
 }

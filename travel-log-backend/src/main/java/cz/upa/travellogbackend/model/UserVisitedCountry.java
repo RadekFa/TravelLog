@@ -2,13 +2,15 @@ package cz.upa.travellogbackend.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /*
-entita představující konkrétní záznam o navštívené zemi uživatelem
+entita představující konkrétní záznam o navštívené zemi uživatelem (cestu)
 propojuje uživatelský účet s konkrétním státem z číselníku zemí
-uchovává časové rozmezí cesty pomocí data příjezdu a odjezdu
-obsahuje ignorování uživatele pro správnou transformaci do formátu json
+uchovává časové rozmezí cesty, textovou poznámku a připojené fotografie
 slouží jako podklad pro výpočet cestovatelských statistik a úspěchů
 */
 @Entity
@@ -34,6 +36,16 @@ public class UserVisitedCountry {
     @Column(nullable = false)
     private LocalDate departureDate;
 
+    @Column(columnDefinition = "text")
+    private String note;
+
+    // fotky v pořadí nahrání; smazání cesty smaže i jejich záznamy
+    @OneToMany(mappedBy = "visit", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdAt ASC, id ASC")
+    @BatchSize(size = 50) // fotky více cest se načtou jedním dotazem místo dotazu pro každou cestu
+    @JsonIgnore
+    private List<TripPhoto> photos = new ArrayList<>();
+
     public UserVisitedCountry() {}
 
     public Long getId() { return id; }
@@ -46,4 +58,12 @@ public class UserVisitedCountry {
     public void setArrivalDate(LocalDate arrivalDate) { this.arrivalDate = arrivalDate; }
     public LocalDate getDepartureDate() { return departureDate; }
     public void setDepartureDate(LocalDate departureDate) { this.departureDate = departureDate; }
+    public String getNote() { return note; }
+    public void setNote(String note) { this.note = note; }
+    public List<TripPhoto> getPhotos() { return photos; }
+
+    public void addPhoto(TripPhoto photo) {
+        photo.setVisit(this);
+        photos.add(photo);
+    }
 }
