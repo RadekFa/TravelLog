@@ -197,3 +197,21 @@ WHERE a.requirement_value <= CASE a.type
          JOIN countries c ON c.iso_code = v.country_code
          WHERE v.user_id = u.id)
 END;
+
+-- Plánované trasy účtu test_test (vysoká id, aby se nestřetla s trasami vytvořenými v aplikaci).
+-- Skandinávie už proběhla a lze ji dokončit (převést na cesty); Balkán je v budoucnu; Japonsko a Korea nemá data.
+INSERT IGNORE INTO planned_routes (id, user_id, name, planned_start, planned_end, note, created_at) VALUES
+  (9001, 31, 'Balkán 2027', '2027-07-01', '2027-07-20', 'Pobřeží Jadranu a hory Černé Hory.', '2026-11-01 18:00:00'),
+  (9002, 31, 'Japonsko a Korea', NULL, NULL, NULL, '2026-11-10 20:30:00'),
+  (9003, 31, 'Skandinávie 2026', '2026-08-01', '2026-08-12', NULL, '2026-06-15 09:00:00');
+
+INSERT IGNORE INTO route_stops (id, route_id, position, country_code, arrival_date, departure_date) VALUES
+  (9001, 9001, 0, 'hr', '2027-07-01', '2027-07-06'),
+  (9002, 9001, 1, 'ba', '2027-07-06', '2027-07-09'),
+  (9003, 9001, 2, 'me', '2027-07-09', '2027-07-14'),
+  (9004, 9001, 3, 'al', '2027-07-14', '2027-07-20'),
+  (9005, 9002, 0, 'jp', NULL, NULL),
+  (9006, 9002, 1, 'kr', NULL, NULL),
+  (9007, 9003, 0, 'no', '2026-08-01', '2026-08-05'),
+  (9008, 9003, 1, 'se', '2026-08-05', '2026-08-09'),
+  (9009, 9003, 2, 'fi', '2026-08-09', '2026-08-12');
