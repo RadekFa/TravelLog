@@ -78,7 +78,8 @@ header {
     }
 }
 
-main {
+// omezeno na profil, jinak by po jeho načtení měnilo <main> všech stránek
+.profile-page main {
     display: flex;
     flex-direction: column;
     gap: 30px; 

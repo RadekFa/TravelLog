@@ -19,7 +19,8 @@
   }
 }
 
-main {
+// omezeno na stránku nastavení, jinak by po jejím načtení měnilo <main> všech stránek
+.settings-page main {
   // 👑 KLÍČOVÁ OPRAVA: Vytvoříme flex sloupec a definujeme pevný rozestup mezi sekcemi
   display: flex;
   flex-direction: column;

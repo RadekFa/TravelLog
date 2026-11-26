@@ -64,7 +64,8 @@
 
 
 
-main{
+// omezeno na seznam zemí, jinak by po jeho načtení měnilo <main> všech stránek
+.country-list-page main {
     margin-top: 0px;
     padding-bottom: 120px;
     text-shadow: $box-shadow;

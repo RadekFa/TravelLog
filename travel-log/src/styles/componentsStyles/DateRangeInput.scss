@@ -106,7 +106,7 @@
     flex-shrink: 0;
 
     &:hover {
-      background: color.scale($color-accent-strong, $lightness: 92%);
+      background: color-mix(in srgb, $color-accent-strong 15%, transparent);
       transform: scale(1.1);
     }
 
@@ -172,12 +172,12 @@
   color: $color-text-dark;
 
   &:hover:not(.empty) {
-    background: #f0f0f0;
+    background: color-mix(in srgb, $color-text-dark 8%, transparent);
     color: $color-accent-strong;
   }
 
   &.selected {
-    background: color.scale($color-accent-strong, $lightness: 90%);
+    background: color-mix(in srgb, $color-accent-strong 18%, transparent);
     color: $color-accent-strong;
     border-radius: 0; 
   }

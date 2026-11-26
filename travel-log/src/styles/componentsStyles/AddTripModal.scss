@@ -167,7 +167,7 @@
       box-shadow: $box-shadow;
       flex-shrink: 0;
     }
-    &:hover { background: #f3f3f3; }
+    &:hover { background: color-mix(in srgb, $color-accent-strong 12%, transparent); }
   }
 }
 
@@ -197,7 +197,7 @@
   .cancel-button {
     background: $cancel-button;
     color: $color-text-dark;
-    &:hover { background: #d4d4d4; }
+    &:hover { background: color-mix(in srgb, $cancel-button 85%, $color-text-dark); } // ztmavne / zesvětlí podle režimu
   }
 
   .add-button {

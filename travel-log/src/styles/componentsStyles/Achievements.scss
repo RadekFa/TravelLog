@@ -127,7 +127,7 @@
 
         .progress-bar {
           height: 6px; // Trochu tlustší hravější progress bar
-          background: #eeebef; 
+          background: color-mix(in srgb, $color-text-dark 12%, transparent); // dráha viditelná ve světlém i tmavém režimu
           border-radius: 10px; 
           margin-bottom: 4px;
           overflow: hidden;
