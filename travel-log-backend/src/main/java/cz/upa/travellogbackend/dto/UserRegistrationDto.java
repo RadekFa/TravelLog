@@ -3,6 +3,7 @@ package cz.upa.travellogbackend.dto;
 import cz.upa.travellogbackend.validation.StrongPassword; // Vlastní anotace pro validaci hesla
 import jakarta.validation.constraints.Email; // Kontrola e-mailového formátu
 import jakarta.validation.constraints.NotBlank; // Kontrola, že text není prázdný nebo plný mezer
+import jakarta.validation.constraints.Pattern; // Kontrola hodnoty regulárním výrazem
 import jakarta.validation.constraints.Size; // Kontrola délky řetězce
 import java.time.LocalDate; // Datový typ pro datum
 
@@ -30,6 +31,9 @@ public class UserRegistrationDto {
 
     private LocalDate birthDate; // Volitelné datum narození (nemá validační anotaci)
 
+    @Pattern(regexp = "cs|en|es|de", message = "Unsupported language") // Jazyk, který si návštěvník zvolil před registrací
+    private String language; // Volitelné; bez hodnoty se použije angličtina
+
     // Bezargumentový konstruktor pro Jackson (knihovna, která převádí JSON na objekty)
     public UserRegistrationDto() {}
 
@@ -48,4 +52,7 @@ public class UserRegistrationDto {
 
     public LocalDate getBirthDate() { return birthDate; }
     public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
+
+    public String getLanguage() { return language; }
+    public void setLanguage(String language) { this.language = language; }
 }

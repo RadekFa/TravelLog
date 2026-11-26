@@ -4,6 +4,7 @@ import { API_URL } from '../config/api';
 // 1. IMPORT NOVÉHO KONTEXTU
 import { useAlertToast } from '../context/AlertToastContext';
 import type { UserData } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import '../styles/componentsStyles/AdminUserManagement.scss';
 
 // uživatel, jak ho vrací administrátorský endpoint /api/users
@@ -30,6 +31,8 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
 
     // 2. VYTÁHNUTÍ FUNKCE PRO ZOBRAZENÍ ALERTU
     const { showAlert } = useAlertToast();
+    const { t } = useLanguage();
+    const roleName = (role: string) => role === 'ROLE_ADMIN' ? t('admin.role_admin') : t('admin.role_user');
 
     useEffect(() => {
         if (!token) return;
@@ -63,12 +66,12 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
                 setDeleteConfirmId(null);
                 reloadUsers();
                 // 3. ÚSPĚŠNÝ ALERT PO SMAZÁNÍ
-                showAlert('User has been successfully deleted.', 'success');
+                showAlert(t('admin.alert_deleted'), 'success');
             } else {
-                showAlert('Failed to delete user.', 'error');
+                showAlert(t('admin.alert_delete_failed'), 'error');
             }
         } catch {
-            showAlert('Could not connect to the server.', 'error');
+            showAlert(t('admin.alert_server'), 'error');
         }
     };
 
@@ -87,12 +90,12 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
             if (response.ok) {
                 reloadUsers();
                 // 4. ÚSPĚŠNÝ ALERT PO ZMĚNĚ ROLE
-                showAlert(`User role has been updated to ${newRole === 'ROLE_ADMIN' ? 'Admin' : 'User'}.`, 'success');
+                showAlert(t('admin.alert_role_updated', { role: roleName(newRole) }), 'success');
             } else {
-                showAlert('Failed to update user role.', 'error');
+                showAlert(t('admin.alert_role_failed'), 'error');
             }
         } catch {
-            showAlert('Could not connect to the server.', 'error');
+            showAlert(t('admin.alert_server'), 'error');
         }
     };
 
@@ -102,7 +105,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
     };
 
     if (!token || !currentUser) {
-        return <div style={{ padding: '40px', textAlign: 'center', color: '#888' }}>Loading administration...</div>;
+        return <div style={{ padding: '40px', textAlign: 'center', color: '#888' }}>{t('admin.loading')}</div>;
     }
 
     return (
@@ -110,14 +113,14 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
             <div className="management-card">
                 <div className="card-header">
                     <div className="header-info">
-                        <h2>All Users</h2>
-                        <p>Showing {users.length} registered members</p>
+                        <h2>{t('admin.all_users')}</h2>
+                        <p>{t('admin.showing_count', { count: users.length })}</p>
                     </div>
                     <div className="search-box">
                         <Search className="search-icon" size={18} />
                         <input
                             type="text"
-                            placeholder="Search users..."
+                            placeholder={t('admin.search_placeholder')}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                         />
@@ -128,11 +131,11 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
                     <table className="users-table">
                         <thead>
                             <tr>
-                                <th>User</th>
-                                <th className="centerTh">Joined</th>
-                                <th className="centerTh">Countries</th>
-                                <th className="centerTh">Role</th>
-                                <th className="centerTh">Actions</th>
+                                <th>{t('admin.col_user')}</th>
+                                <th className="centerTh">{t('admin.col_joined')}</th>
+                                <th className="centerTh">{t('admin.col_countries')}</th>
+                                <th className="centerTh">{t('admin.col_role')}</th>
+                                <th className="centerTh">{t('admin.col_actions')}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -164,7 +167,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
                                             </td>
                                             <td className="centerTh">
                                                 <span className={`role-badge ${u.role === 'ROLE_ADMIN' ? 'admin' : 'user'}`}>
-                                                    {u.role === 'ROLE_ADMIN' ? 'Admin' : 'User'}
+                                                    {roleName(u.role)}
                                                 </span>
                                             </td>
                                             <td>
@@ -173,10 +176,10 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
                                                         className="btn-promote"
                                                         onClick={() => toggleRole(u.id, u.role)}
                                                         disabled={isMe}
-                                                        title={isMe ? "You cannot change your own role" : ""}
+                                                        title={isMe ? t('admin.cannot_change_own_role') : ""}
                                                     >
                                                         {u.role === 'ROLE_ADMIN' ? <UserMinus size={16} /> : <UserPlus size={16} />}
-                                                        <span>{u.role === 'ROLE_ADMIN' ? 'Demote' : 'Promote'}</span>
+                                                        <span>{u.role === 'ROLE_ADMIN' ? t('admin.demote') : t('admin.promote')}</span>
                                                     </button>
 
                                                     <div className="delete-popover-container">
@@ -186,15 +189,15 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
                                                             disabled={isMe}
                                                         >
                                                             <Trash2 size={16} />
-                                                            <span>Delete</span>
+                                                            <span>{t('admin.delete')}</span>
                                                         </button>
 
                                                         {deleteConfirmId === u.id && (
                                                             <div className="inline-delete-popover">
-                                                                <p>Delete user?</p>
+                                                                <p>{t('admin.delete_confirm')}</p>
                                                                 <div className="popover-btns">
-                                                                    <button className="btn-yes" onClick={() => handleDeleteConfirm(u.id)}>Yes</button>
-                                                                    <button className="btn-no" onClick={() => setDeleteConfirmId(null)}>No</button>
+                                                                    <button className="btn-yes" onClick={() => handleDeleteConfirm(u.id)}>{t('admin.yes')}</button>
+                                                                    <button className="btn-no" onClick={() => setDeleteConfirmId(null)}>{t('admin.no')}</button>
                                                                 </div>
                                                                 <div className="popover-arrow"></div>
                                                             </div>
@@ -208,7 +211,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
                             ) : (
                                 <tr>
                                     <td colSpan={5} style={{ textAlign: 'center', padding: '40px', color: '#888' }}>
-                                        No matching users found.
+                                        {t('admin.no_users')}
                                     </td>
                                 </tr>
                             )}

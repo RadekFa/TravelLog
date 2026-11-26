@@ -115,13 +115,13 @@ const CountryDetail = () => {
             <h1>{t(`countries.${country.isoCode}`)}</h1>
             <p className="nav-subtitle">{t(`continents.${country.continent}`)}</p>
           </div>
-          <img className="nav-flag" src={countryFlag(country.isoCode)} alt="flag" />
+          <img className="nav-flag" src={countryFlag(country.isoCode)} alt={t('detail_page.flag')} />
         </div>
 
         <button
           className="back-button"
           onClick={() => navigate('/countries')}
-          aria-label="Back to country list"
+          aria-label={t('detail_page.back_to_list')}
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M6.99486 7.00636C6.60433 7.39689 6.60433 8.03005 6.99486 8.42058L10.58 12.0057L6.99486 15.5909C6.60433 15.9814 6.60433 16.6146 6.99486 17.0051C7.38538 17.3956 8.01855 17.3956 8.40907 17.0051L11.9942 13.4199L15.5794 17.0051C15.9699 17.3956 16.6031 17.3956 16.9936 17.0051C17.3841 16.6146 17.3841 15.9814 16.9936 15.5909L13.4084 12.0057L16.9936 8.42059C17.3841 8.03007 17.3841 7.3969 16.9936 7.00638C16.603 6.61585 15.9699 6.61585 15.5794 7.00638L11.9942 10.5915L8.40907 7.00636C8.01855 6.61584 7.38538 6.61584 6.99486 7.00636Z" />
@@ -200,7 +200,7 @@ const CountryDetail = () => {
         <div className="detail-bottom-map-wrapper">
           <iframe
             className="detail-map-full"
-            title="Map"
+            title={t('detail_page.map_title')}
             src={`https://maps.google.com/maps?q=${encodeURIComponent(t(`countries.${country.isoCode}`))}&t=&z=5&ie=UTF8&iwloc=&output=embed`}
           />
         </div>
@@ -208,7 +208,7 @@ const CountryDetail = () => {
         {/* RESPONSIVNÍ JEDNOŘÁDKOVÝ STRIP ZEMÍ BEZ OŘEZÁNÍ KARET */}
         {suggestCountries.length > 0 && (
           <section className="more-countries-responsive-section">
-            <h2>{t('explore_page.title') || "Let's explore..."}</h2>
+            <h2>{t('explore_page.title')}</h2>
             <div className="countries-flex-layout">
               {suggestCountries.map((c) => (
                 <div key={c.isoCode} className="flex-card-item" onClick={() => navigate(`/country/${c.isoCode}`)}>

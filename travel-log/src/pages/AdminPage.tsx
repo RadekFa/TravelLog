@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
 
 import AdminUserManagement from '../components/AdminUserManagement';
@@ -13,6 +14,7 @@ const AdminPage = () => {
     const [stats, setStats] = useState({ totalUsers: 0, totalVisits: 0 });
     const [chartData, setChartData] = useState<YearStats[]>([]);
     const { token, logout, user: currentUser } = useAuth();
+    const { t } = useLanguage();
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -42,8 +44,8 @@ const AdminPage = () => {
         <div className="admin-page">
             <header className="admin-page-header">
                 <div className="header-left">
-                    <h1>Administration</h1>
-                    <p>System management and user overview</p>
+                    <h1>{t('admin.title')}</h1>
+                    <p>{t('admin.subtitle')}</p>
                 </div>
                 <div className="header-right">
                     <button className="admin-logout-btn" onClick={handleSignOut}>
@@ -52,7 +54,7 @@ const AdminPage = () => {
                             <polyline points="16 17 21 12 16 7"></polyline>
                             <line x1="21" y1="12" x2="9" y2="12"></line>
                         </svg>
-                        <span>Logout</span>
+                        <span>{t('admin.logout')}</span>
                     </button>
                 </div>
             </header>

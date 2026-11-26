@@ -36,7 +36,8 @@ npm run lint
 * `src/pages` – stránky aplikace (mapa, seznam a detail zemí, profil, nastavení, administrace)
 * `src/components` – znovupoužitelné komponenty
 * `src/context` – sdílený stav (přihlášení, nastavení, cesty, jazyk, notifikace)
-* `src/data/locales` – překlady (`en`, `es`, `de`). Referenční data z backendu se překládají podle kódů: ISO kód státu (`cz`), kód kontinentu (`EU`), kód měny (`CZK`) a kód achievementu (`first_step`).
+* `src/data/locales` – překlady (`cs`, `en`, `es`, `de`). Všechny texty rozhraní jsou v nich, žádný text se nepíše přímo do komponent. Referenční data z backendu se překládají podle kódů: ISO kód státu (`cz`), kód kontinentu (`EU`), kód měny (`CZK`) a kód achievementu (`first_step`). Test `locales.test.ts` hlídá, že všechny jazyky mají stejné klíče.
+* `src/utils/language.ts` – podporované jazyky a výchozí jazyk nepřihlášeného návštěvníka (dřívější volba, jinak jazyk prohlížeče)
 * `src/data/achievementIcons.ts` – SVG ikony achievementů podle jejich kódu
 * `src/config/api.ts` – adresa backendu
 * `src/utils/countryAssets.ts` – cesty k obrázkům a vlajkám odvozené z ISO kódu (soubory v `public/countries` a `public/flags`)

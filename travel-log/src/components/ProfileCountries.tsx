@@ -63,7 +63,7 @@ const ProfileCountries = () => {
   return (
     <div className="profile-countries-section">
       <div className="section-header">
-        <h2>{t('profile.visited_countries') || "Visited Countries"}</h2>
+        <h2>{t('profile.visited_countries')}</h2>
       </div>
 
       <div className={`countries-grid ${isExpanded || !shouldShowButton ? "expanded" : "collapsed"}`}>
@@ -71,7 +71,7 @@ const ProfileCountries = () => {
           <div key={trip.id} className="country-card">
 
             <div className="card-main-info">
-              <img src={countryFlag(trip.country.isoCode)} alt="flag" className="country-flag" />
+              <img src={countryFlag(trip.country.isoCode)} alt={t('detail_page.flag')} className="country-flag" />
               <div className="text-details">
                 <h3>{t(`countries.${trip.country.isoCode}`)}</h3>
                 <span className="continent-badge">
@@ -97,7 +97,7 @@ const ProfileCountries = () => {
               </div>
 
               <div className="card-actions-block">
-                <button className="action-btn edit" title="Edit" onClick={() => handleEditClick(trip.id)}>
+                <button className="action-btn edit" title={t('profile.edit')} onClick={() => handleEditClick(trip.id)}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 113 3L12 15l-4 1 1-4 9.5-9.5z" />
                   </svg>
@@ -106,7 +106,7 @@ const ProfileCountries = () => {
                 <div className="delete-popover-container">
                   <button
                     className={`action-btn delete ${deleteConfirmId === trip.id ? "active" : ""}`}
-                    title="Delete"
+                    title={t('profile.delete')}
                     onClick={() => setDeleteConfirmId(deleteConfirmId === trip.id ? null : trip.id)}
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -117,13 +117,13 @@ const ProfileCountries = () => {
 
                   {deleteConfirmId === trip.id && (
                     <div className="inline-delete-popover">
-                      <p>{t('profile.delete_confirm') || "Delete?"}</p>
+                      <p>{t('profile.delete_confirm')}</p>
                       <div className="popover-btns">
                         <button className="btn-yes" onClick={() => handleDeleteConfirm(trip.id)}>
-                          {t('profile.yes') || "Yes"}
+                          {t('profile.yes')}
                         </button>
                         <button className="btn-no" onClick={() => setDeleteConfirmId(null)}>
-                          {t('profile.no') || "No"}
+                          {t('profile.no')}
                         </button>
                       </div>
                       <div className="popover-arrow"></div>
@@ -141,8 +141,8 @@ const ProfileCountries = () => {
         <div className="footer-action">
           <button className="view-more-btn" onClick={() => setIsExpanded(!isExpanded)}>
             {isExpanded
-              ? (t('profile.show_less') || "Show less")
-              : (t('profile.view_all') || "View all trips")
+              ? t('profile.show_less')
+              : t('profile.view_all')
             }
           </button>
         </div>

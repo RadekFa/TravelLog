@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import '../styles/componentsStyles/AdminStats.scss';
 
 interface AdminStatsProps {
@@ -6,16 +7,17 @@ interface AdminStatsProps {
 }
 
 const AdminStats: React.FC<AdminStatsProps> = ({ stats }) => {
-  const avgCountries = stats.totalUsers > 0 ? Math.round(stats.totalVisits / stats.totalUsers) : 0;
+  const { t } = useLanguage();
+  const avgTrips = stats.totalUsers > 0 ? Math.round(stats.totalVisits / stats.totalUsers) : 0;
 
   return (
     <div className="admin-stats-row">
       {/* Total Users Card */}
       <div className="stat-card">
         <div className="stat-info">
-          <p className="stat-label">Total users</p>
+          <p className="stat-label">{t('admin.stat_users')}</p>
           <p className="stat-value">{stats.totalUsers.toLocaleString()}</p>
-          <p className="stat-subtext">Registered on the platform</p>
+          <p className="stat-subtext">{t('admin.stat_users_sub')}</p>
         </div>
         <div className="stat-icon-wrapper">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2bc3ff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -27,12 +29,12 @@ const AdminStats: React.FC<AdminStatsProps> = ({ stats }) => {
         </div>
       </div>
 
-      {/* Total Countries Visited */}
+      {/* Total Trips */}
       <div className="stat-card">
         <div className="stat-info">
-          <p className="stat-label">Total countries visited</p>
+          <p className="stat-label">{t('admin.stat_trips')}</p>
           <p className="stat-value">{stats.totalVisits.toLocaleString()}</p>
-          <p className="stat-subtext">Across all users</p>
+          <p className="stat-subtext">{t('admin.stat_trips_sub')}</p>
         </div>
         <div className="stat-icon-wrapper">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2bc3ff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -43,13 +45,13 @@ const AdminStats: React.FC<AdminStatsProps> = ({ stats }) => {
         </div>
       </div>
 
-      {/* Avg Countries / User */}
+      {/* Avg Trips / User */}
       <div className="stat-card">
         <div className="stat-info">
-          <p className="stat-label">Avg. countries/user</p>
-          <p className="stat-value">{avgCountries}</p>
-          <p className="stat-subtext">Across all users</p>
-          
+          <p className="stat-label">{t('admin.stat_avg')}</p>
+          <p className="stat-value">{avgTrips}</p>
+          <p className="stat-subtext">{t('admin.stat_avg_sub')}</p>
+
         </div>
         <div className="stat-icon-wrapper">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2bc3ff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

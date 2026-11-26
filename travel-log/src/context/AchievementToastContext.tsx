@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useRef, type ReactNode } from 'react';
+import { useLanguage } from './LanguageContext';
 import '../styles/componentsStyles/AchievementToast.scss';
 
 interface Achievement {
@@ -64,11 +65,12 @@ export const useAchievementToast = () => {
 };
 
 const AchievementToast: React.FC<{ achievement: Achievement, onClose: () => void }> = ({ achievement, onClose }) => {
+  const { t } = useLanguage();
   return (
     <div className="achievement-toast" onClick={onClose}>
       <div className="toast-icon" dangerouslySetInnerHTML={{ __html: achievement.svgIcon }} />
       <div className="toast-content">
-        <span className="toast-label">Achievement Unlocked!</span>
+        <span className="toast-label">{t('achievement_toast.unlocked')}</span>
         <h4 className="toast-title">{achievement.title}</h4>
       </div>
     </div>

@@ -2,6 +2,7 @@ import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis,
   CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
+import { useLanguage } from '../context/LanguageContext';
 import '../styles/componentsStyles/AdminChart.scss';
 
 // jeden bod grafu: počet nových uživatelů a cest v daném roce
@@ -16,13 +17,14 @@ interface AdminChartProps {
 }
 
 const AdminChart: React.FC<AdminChartProps> = ({ data }) => {
+  const { t } = useLanguage();
   return (
     <div className="admin-charts-container">
       {/* První graf: Růst uživatelů */}
       <div className="chart-card">
         <div className="chart-header">
-          <h3>User growth over years</h3>
-          <p>New registrations per year</p>
+          <h3>{t('admin.chart_users_title')}</h3>
+          <p>{t('admin.chart_users_sub')}</p>
         </div>
         <div className="chart-body">
           <ResponsiveContainer width="100%" height={300}>
@@ -43,11 +45,11 @@ const AdminChart: React.FC<AdminChartProps> = ({ data }) => {
         </div>
       </div>
 
-      {/* Druhý graf: Součet návštěv (opraveno na 'visits') */}
+      {/* Druhý graf: počet cest podle roku příjezdu */}
       <div className="chart-card">
         <div className="chart-header">
-          <h3>Total countries visited</h3>
-          <p>Cumulative sum of visits by all users</p>
+          <h3>{t('admin.chart_trips_title')}</h3>
+          <p>{t('admin.chart_trips_sub')}</p>
         </div>
         <div className="chart-body">
           <ResponsiveContainer width="100%" height={300}>

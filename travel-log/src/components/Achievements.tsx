@@ -56,7 +56,7 @@ const Achievements = () => {
   return (
     <div className="achievements-section">
       <div className="section-header">
-        <h2>{t('profile.achievements') || "Achievements"}</h2>
+        <h2>{t('profile.achievements')}</h2>
       </div>
 
       <div className={`achievements-grid ${isExpanded ? "expanded" : "collapsed"}`}>
@@ -102,8 +102,8 @@ const Achievements = () => {
           <button className="view-more-btn" onClick={() => setIsExpanded(!isExpanded)}>
             {/* OPRAVA: Specifické klíče pro texty tlačítek u achievementů */}
             {isExpanded
-              ? (t('profile.show_less_achievements') || "Show Less Achievements")
-              : (t('profile.view_all_achievements') || "View All Achievements")
+              ? t('profile.show_less_achievements')
+              : t('profile.view_all_achievements')
             }
           </button>
         )}

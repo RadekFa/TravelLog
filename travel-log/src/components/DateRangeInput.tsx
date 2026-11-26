@@ -12,9 +12,9 @@ const DateRangeInput: React.FC<Props> = ({ value, onChange }) => {
   // Stav pro posun měsíců (0 = aktuální měsíc založený na dnešku)
   const [currentOffset, setCurrentOffset] = useState(0);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  
+
   // OPRAVA CHYBY: Vytáhneme 'lang' z kontextu a přejmenujeme na 'language'
-  const { t, lang: language } = useLanguage(); 
+  const { t, lang: language } = useLanguage();
 
   // Formátování data podle vybraného jazyka s dynamickou lokalizací
   const format = (date: Date | null) => {
@@ -29,7 +29,7 @@ const DateRangeInput: React.FC<Props> = ({ value, onChange }) => {
   // Generování lokalizovaných zkratek dnů v týdnu (Po-Ne / Mo-Su) na základě jazyka
   const getWeekdayNames = () => {
     // Použijeme pevné referenční dny (od pondělí 1. 1. 2024), abychom dostali správné zkratky
-    const baseDate = new Date(2024, 0, 1); 
+    const baseDate = new Date(2024, 0, 1);
     const names = [];
     for (let i = 0; i < 7; i++) {
       names.push(
@@ -70,7 +70,7 @@ const DateRangeInput: React.FC<Props> = ({ value, onChange }) => {
     const today = new Date();
     // Výpočet cílového měsíce na základě aktuálního posunu (offsetu)
     const targetMonth = today.getMonth() + currentOffset + monthOffset;
-    
+
     const first = new Date(today.getFullYear(), targetMonth, 1);
     const last = new Date(today.getFullYear(), targetMonth + 1, 0);
 
@@ -91,8 +91,8 @@ const DateRangeInput: React.FC<Props> = ({ value, onChange }) => {
     return (
       <div className="calendar-month">
         <div className="calendar-header">
-          <button 
-            className="nav-button prev" 
+          <button
+            className="nav-button prev"
             onClick={(e) => { e.stopPropagation(); setCurrentOffset(prev => prev - 1); }}
             type="button"
           >
@@ -104,8 +104,8 @@ const DateRangeInput: React.FC<Props> = ({ value, onChange }) => {
             {first.toLocaleString(language, { month: "long" })} {first.getFullYear()}
           </h4>
 
-          <button 
-            className="nav-button next" 
+          <button
+            className="nav-button next"
             onClick={(e) => { e.stopPropagation(); setCurrentOffset(prev => prev + 1); }}
             type="button"
           >
@@ -132,9 +132,9 @@ const DateRangeInput: React.FC<Props> = ({ value, onChange }) => {
             return (
               <div
                 key={day.toISOString()}
-                className={`calendar-day 
-                  ${isSelected ? "selected" : ""} 
-                  ${isStart ? "start" : ""} 
+                className={`calendar-day
+                  ${isSelected ? "selected" : ""}
+                  ${isStart ? "start" : ""}
                   ${isEnd ? "end" : ""}`}
                 onClick={() => handleDayClick(day)}
               >
@@ -164,12 +164,12 @@ const DateRangeInput: React.FC<Props> = ({ value, onChange }) => {
         className="date-range-input"
         readOnly
         value={
-          value.start && value.end 
-            ? `${format(value.start)} – ${format(value.end)}` 
+          value.start && value.end
+            ? `${format(value.start)} – ${format(value.end)}`
             : ""
         }
         // Přesměrováno na správný překladový klíč hlavní stránky
-        placeholder={t('main_page.select_range') || "Select trip range..."}
+        placeholder={t('main_page.select_range')}
         onClick={() => setOpen((prev) => !prev)}
       />
 

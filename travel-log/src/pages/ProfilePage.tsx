@@ -9,27 +9,27 @@ import ProfileCountries from '../components/ProfileCountries';
 import "../styles/pagesStyles/ProfilePage.scss";
 
 const ProfilePage = () => {
-  const { user } = useAuth(); 
-  const { settings, updateSettings } = useSettings(); 
+  const { user } = useAuth();
+  const { settings, updateSettings } = useSettings();
   const { t } = useLanguage(); // Využití lokalizačního překladu
-  
+
   // Stavy pro ovládání modálních oken a souborů
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCropOpen, setIsCropOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  
+
   // Stavy pro transformaci (Zoom a Pan)
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  if (!user) return null; 
+  if (!user) return null;
 
   // Fix pro "UN" -> pokud chybí celé jméno, použije se username, případně fallback "User"
-  const safeNameForAvatar = user.fullName || user.username || "User";
+  const safeNameForAvatar = user.fullName || user.username || t('profile.user_fallback');
   const avatarUrl = settings?.profilePicture || `https://ui-avatars.com/api/?name=${encodeURIComponent(safeNameForAvatar)}&background=random&size=150`;
 
   const handleAvatarClick = () => {
@@ -49,7 +49,7 @@ const ProfilePage = () => {
       const reader = new FileReader();
       reader.onloadend = () => {
         setSelectedImage(reader.result as string);
-        setZoom(1); 
+        setZoom(1);
         setOffset({ x: 0, y: 0 }); // Reset pozice pro nový obrázek
         setIsCropOpen(true);
       };
@@ -91,7 +91,7 @@ const ProfilePage = () => {
     img.onload = () => {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      
+
       // Cílová velikost čtvercového ořezu (ideální kompromis mezi kvalitou a velikostí v DB)
       const targetSize = 200;
       canvas.width = targetSize;
@@ -99,10 +99,10 @@ const ProfilePage = () => {
 
       if (ctx) {
         ctx.clearRect(0, 0, targetSize, targetSize);
-        
+
         // Přesuneme počátek do středu plátna pro korektní rotace/škálování z bodu nula
         ctx.translate(targetSize / 2, targetSize / 2);
-        
+
         // Přepočet měřítka z rozměru masky (220px) na finální plátno (200px)
         const maskToTargetRatio = targetSize / 220;
         ctx.scale(zoom * maskToTargetRatio, zoom * maskToTargetRatio);
@@ -123,7 +123,7 @@ const ProfilePage = () => {
 
         // Export do komprimovaného formátu JPEG (úspora místa)
         const croppedBase64 = canvas.toDataURL("image/jpeg", 0.85);
-        
+
         updateSettings({ profilePicture: croppedBase64 });
         setIsCropOpen(false);
         setSelectedImage(null);
@@ -135,7 +135,7 @@ const ProfilePage = () => {
     <div className="profile-page">
       <header>
         <div className="avatar-wrapper" onClick={handleAvatarClick}>
-          <img src={avatarUrl} alt="Avatar" className="avatar" />
+          <img src={avatarUrl} alt={t('profile.avatar_alt')} className="avatar" />
           <div className="avatar-overlay">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
@@ -144,24 +144,24 @@ const ProfilePage = () => {
           </div>
         </div>
 
-        <input 
-          type="file" 
-          accept="image/png, image/jpeg, image/webp" 
-          ref={fileInputRef} 
-          style={{ display: 'none' }} 
-          onChange={handleFileChange} 
+        <input
+          type="file"
+          accept="image/png, image/jpeg, image/webp"
+          ref={fileInputRef}
+          style={{ display: 'none' }}
+          onChange={handleFileChange}
         />
 
         <h2>{user.fullName || user.username}</h2>
         <p className="email">@{user.username}</p>
       </header>
-      
+
       <main>
         <UserStats />
         <Achievements />
         <ProfileCountries />
       </main>
-      
+
       <BottomMenu />
 
       {/* MODÁLNÍ MENU: Volby obrázku */}
@@ -172,11 +172,11 @@ const ProfilePage = () => {
               <h3>{t('profile.change_title')}</h3>
             </div>
             <button className="menu-action blue" onClick={triggerFileInput}>{t('profile.upload_new')}</button>
-            
+
             {settings?.profilePicture && (
               <button className="menu-action red" onClick={handleRemovePhoto}>{t('profile.remove_current')}</button>
             )}
-            
+
             <button className="menu-action cancel" onClick={() => setIsMenuOpen(false)}>{t('profile.cancel')}</button>
           </div>
         </div>
@@ -187,9 +187,9 @@ const ProfilePage = () => {
         <div className="instagram-modal-overlay">
           <div className="instagram-crop-content">
             <h3>{t('profile.edit_title')}</h3>
-            
+
             {/* Interaktivní zóna pro posouvání obrázku */}
-            <div 
+            <div
               className="crop-preview-container"
               onMouseDown={(e) => handleStartDrag(e.clientX, e.clientY)}
               onMouseMove={(e) => handleMoveDrag(e.clientX, e.clientY)}
@@ -201,13 +201,13 @@ const ProfilePage = () => {
             >
               <div className="circular-mask">
                 {selectedImage && (
-                  <img 
-                    src={selectedImage} 
-                    alt="Editor" 
-                    style={{ 
+                  <img
+                    src={selectedImage}
+                    alt={t('profile.editor_alt')}
+                    style={{
                       transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
                       cursor: isDragging ? 'grabbing' : 'grab'
-                    }} 
+                    }}
                     className="image-to-crop"
                     draggable={false} // Vypnutí nativního HTML5 drag-and-dropu obrázků
                   />
@@ -218,18 +218,18 @@ const ProfilePage = () => {
             {/* Slider pro změnu přiblížení */}
             <div className="zoom-slider-wrapper">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <input 
-                type="range" 
-                min="1" 
-                max="3" 
-                step="0.01" 
-                value={zoom} 
+              <input
+                type="range"
+                min="1"
+                max="3"
+                step="0.01"
+                value={zoom}
                 onChange={(e) => setZoom(parseFloat(e.target.value))}
                 className="zoom-slider"
               />
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
             </div>
-            
+
             <div className="modal-actions">
               <button className="btn-secondary" onClick={() => { setIsCropOpen(false); setSelectedImage(null); }}>{t('profile.back')}</button>
               <button className="btn-primary" onClick={handleSaveCroppedPhoto}>{t('profile.save')}</button>

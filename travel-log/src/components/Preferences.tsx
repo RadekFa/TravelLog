@@ -1,5 +1,6 @@
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext";
+import LanguageSelect from "./LanguageSelect";
 import "../styles/componentsStyles/Preferences.scss";
 
 const BellIcon = () => (
@@ -42,7 +43,7 @@ const Preferences = () => {
             type="checkbox"
             checked={settings.notificationsEnabled}
             onChange={() => updateSettings({ notificationsEnabled: !settings.notificationsEnabled })}
-            aria-label={t('settings.notifications_toggle') || "Toggle Notifications"}
+            aria-label={t('settings.notifications_toggle')}
           />
           <span className="slider" />
         </label>
@@ -60,7 +61,7 @@ const Preferences = () => {
             type="checkbox"
             checked={settings.darkModeEnabled}
             onChange={() => updateSettings({ darkModeEnabled: !settings.darkModeEnabled })}
-            aria-label={t('settings.dark_mode_toggle') || "Toggle Dark Mode"}
+            aria-label={t('settings.dark_mode_toggle')}
           />
           <span className="slider" />
         </label>
@@ -73,16 +74,7 @@ const Preferences = () => {
           <GlobeIcon />
           <span id="language-label">{t('settings.language')}</span>
         </div>
-        <select
-          value={settings.language}
-          onChange={(e) => updateSettings({ language: e.target.value })}
-          aria-labelledby="language-label"
-        >
-          <option value="cs">Čeština</option>
-          <option value="en">English</option>
-          <option value="de">Deutsch</option>
-          <option value="es">Español</option>
-        </select>
+        <LanguageSelect aria-labelledby="language-label" />
       </div>
     </div>
   );

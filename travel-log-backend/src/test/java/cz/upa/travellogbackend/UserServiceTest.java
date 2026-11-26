@@ -55,6 +55,37 @@ class UserServiceTest {
     }
 
     @Test
+    void registerUser_ShouldUseLanguageChosenBeforeRegistration() {
+        UserRegistrationDto dto = new UserRegistrationDto();
+        dto.setEmail("jana@example.com");
+        dto.setPassword("Secret123");
+        dto.setLanguage("cs");
+
+        when(userRepository.findByEmail(anyString())).thenReturn(Optional.empty());
+        when(passwordEncoder.encode(anyString())).thenReturn("encoded_password");
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User result = userService.registerUser(dto);
+
+        assertEquals("cs", result.getSettings().getLanguage());
+    }
+
+    @Test
+    void registerUser_ShouldDefaultToEnglish_WhenNoLanguageGiven() {
+        UserRegistrationDto dto = new UserRegistrationDto();
+        dto.setEmail("john@example.com");
+        dto.setPassword("Secret123");
+
+        when(userRepository.findByEmail(anyString())).thenReturn(Optional.empty());
+        when(passwordEncoder.encode(anyString())).thenReturn("encoded_password");
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User result = userService.registerUser(dto);
+
+        assertEquals("en", result.getSettings().getLanguage());
+    }
+
+    @Test
     void registerUser_ShouldThrowException_WhenEmailExists() {
         // Arrange
         UserRegistrationDto dto = new UserRegistrationDto();

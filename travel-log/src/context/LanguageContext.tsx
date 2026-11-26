@@ -1,13 +1,17 @@
-import React, { createContext, useContext, type ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { useSettings } from './SettingsContext';
 // IMPORT DAT ZE SLOŽKY DATA
 import { translationsData } from '../data/translations';
+import { isSupportedLanguage, type LanguageCode } from '../utils/language';
 
-export type LanguageCode = 'cs' | 'en' | 'es' | 'de';
+export type { LanguageCode };
+
+// hodnoty dosazované do textu místo zástupných symbolů, např. {role}
+type TranslationParams = Record<string, string | number>;
 
 interface LanguageContextType {
   lang: LanguageCode;
-  t: (key: string) => string;
+  t: (key: string, params?: TranslationParams) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -16,9 +20,15 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   const { settings } = useSettings();
 
   // Zdroj pravdy pro aktuální jazyk
-  const currentLang = (settings.language as LanguageCode) || 'en';
+  const currentLang: LanguageCode = isSupportedLanguage(settings.language) ? settings.language : 'en';
 
-  const t = (key: string): string => {
+  // jazyk stránky pro čtečky obrazovky a dělení slov v prohlížeči
+  useEffect(() => {
+    document.documentElement.lang = currentLang;
+  }, [currentLang]);
+
+  // funkce se mění jen se změnou jazyka, aby nespouštěla efekty komponent zbytečně znovu
+  const t = useCallback((key: string, params?: TranslationParams): string => {
     const keys = key.split('.');
     let result: unknown = translationsData[currentLang];
 
@@ -30,11 +40,17 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
         return keys[keys.length - 1];
       }
     }
-    return typeof result === 'string' ? result : keys[keys.length - 1];
-  };
+    if (typeof result !== 'string') return keys[keys.length - 1];
+
+    return params
+      ? result.replace(/\{(\w+)\}/g, (match, name) => (name in params ? String(params[name]) : match))
+      : result;
+  }, [currentLang]);
+
+  const value = useMemo(() => ({ lang: currentLang, t }), [currentLang, t]);
 
   return (
-    <LanguageContext.Provider value={{ lang: currentLang, t }}>
+    <LanguageContext.Provider value={value}>
       {children}
     </LanguageContext.Provider>
   );

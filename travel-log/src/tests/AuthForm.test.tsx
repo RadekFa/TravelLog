@@ -1,22 +1,35 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import AuthForm from "../components/AuthForm";
-import { describe, test, expect, vi } from "vitest";
+import { describe, test, expect, vi, beforeEach } from "vitest";
 import { AlertToastProvider } from "../context/AlertToastContext";
+import { LanguageProvider } from "../context/LanguageContext";
+
+// jazyk nastavení, který čte skutečný LanguageProvider (testy ho mohou přepnout)
+const settingsMock = vi.hoisted(() => ({ language: 'en' }));
 
 // Mockování kontextu a routeru
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ login: vi.fn() })
 }));
+vi.mock('../context/SettingsContext', () => ({
+  useSettings: () => ({ settings: settingsMock })
+}));
 vi.mock('react-router-dom', () => ({
   useNavigate: () => vi.fn()
 }));
 
-// Wrapper, který obalí komponentu do provideru potřebného pro hooky
+beforeEach(() => {
+  settingsMock.language = 'en';
+});
+
+// Wrapper, který obalí komponentu do providerů potřebných pro hooky
 const AllTheProviders = ({ children }: { children: React.ReactNode }) => {
   return (
-    <AlertToastProvider>
-      {children}
-    </AlertToastProvider>
+    <LanguageProvider>
+      <AlertToastProvider>
+        {children}
+      </AlertToastProvider>
+    </LanguageProvider>
   );
 };
 
@@ -73,6 +86,26 @@ describe("AuthForm (režim registrace)", () => {
 
     await waitFor(() => {
       expect(screen.getByText(/passwords must match/i)).toBeInTheDocument();
+    });
+  });
+});
+
+// BLOK 3: LOKALIZACE (2 testy)
+describe("AuthForm (lokalizace)", () => {
+  test("v češtině vykreslí české popisky", () => {
+    settingsMock.language = 'cs';
+    customRender(<AuthForm isLogin={true} toggleAuth={vi.fn()} />);
+    expect(screen.getByText(/E-mailová adresa/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Heslo$/i)).toBeInTheDocument();
+  });
+
+  test("v češtině zobrazí české validační hlášky", async () => {
+    settingsMock.language = 'cs';
+    const { container } = customRender(<AuthForm isLogin={true} toggleAuth={vi.fn()} />);
+    fireEvent.click(container.querySelector('.submit-btn') as HTMLElement);
+
+    await waitFor(() => {
+      expect(screen.getAllByText(/Povinné pole\./i).length).toBeGreaterThan(0);
     });
   });
 });

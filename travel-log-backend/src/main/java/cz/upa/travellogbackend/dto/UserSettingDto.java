@@ -3,6 +3,7 @@ package cz.upa.travellogbackend.dto;
 import cz.upa.travellogbackend.validation.ValidTravelGoal;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 public class UserSettingDto {
 
@@ -16,6 +17,7 @@ public class UserSettingDto {
     private boolean darkModeEnabled;
 
     @NotBlank
+    @Pattern(regexp = "cs|en|es|de", message = "Unsupported language")
     private String language;
 
     private String profilePicture;

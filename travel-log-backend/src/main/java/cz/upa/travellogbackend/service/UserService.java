@@ -52,7 +52,7 @@ public class UserService {
 
         // OPRAVA: Přidány výchozí hodnoty pro nového uživatele, aby prošel validací
         UserSetting settings = new UserSetting(); // Vytvoření nového prázdného nastavení
-        settings.setLanguage("en"); // Výchozí jazyk je angličtina
+        settings.setLanguage(regDto.getLanguage() != null ? regDto.getLanguage() : "en"); // Jazyk zvolený před registrací, jinak angličtina
         settings.setTravelGoal(20); // Výchozí cestovatelský cíl je 20 zemí
         settings.setNotificationsEnabled(true); // Zapnutí notifikací
         settings.setUser(user); // Propojení nastavení s uživatelem (relace 1:1)

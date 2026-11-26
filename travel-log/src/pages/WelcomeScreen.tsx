@@ -1,9 +1,11 @@
 import React, { useState, useEffect, Suspense } from 'react'; // PŘIDÁN Suspense
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext'; 
-// ODSTRANĚN KLASICKÝ IMPORT: import AuthForm from '../components/AuthForm'; 
-import { motion } from 'framer-motion'; 
-import '../styles/pagesStyles/WelcomeScreen.scss'; 
+import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
+import LanguageSelect from '../components/LanguageSelect';
+// ODSTRANĚN KLASICKÝ IMPORT: import AuthForm from '../components/AuthForm';
+import { motion } from 'framer-motion';
+import '../styles/pagesStyles/WelcomeScreen.scss';
 import { Map, BarChart3, BookOpen, MapPin, Mail, Phone, Star, StarHalf } from 'lucide-react';
 import { FaFacebook, FaInstagram, FaYoutube, FaXTwitter } from 'react-icons/fa6';
 
@@ -12,7 +14,8 @@ const AuthForm = React.lazy(() => import('../components/AuthForm'));
 
 const WelcomeScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth(); 
+  const { isAuthenticated } = useAuth();
+  const { t } = useLanguage();
   const [isLogin, setIsLogin] = useState(true);
 
   useEffect(() => {
@@ -27,56 +30,57 @@ const WelcomeScreen: React.FC = () => {
 
   return (
     <div className="welcome-page-container">
-      
+
       {/* --- NAVBAR --- */}
       <nav className="welcome-navbar">
         <div className="nav-left" onClick={scrollToTop}>
           <img src="/logo.png" alt="TravelLog" className="nav-logo-img" />
           <h1 className="nav-title">Travel Log</h1>
         </div>
-        
+
         <div className="nav-right">
-          <button 
-            className="get-started-btn" 
+          <LanguageSelect className="nav-language-select" aria-label={t('welcome.language_label')} />
+          <button
+            className="get-started-btn"
             onClick={() => {
               setIsLogin(false);
               document.getElementById('auth-section')?.scrollIntoView({ behavior: 'smooth' });
             }}
           >
-            Get Started
+            {t('welcome.get_started')}
           </button>
         </div>
       </nav>
 
       {/* --- HERO SECTION S VIDEEM --- */}
       <header className="hero-section">
-        <video 
-          autoPlay 
-          muted 
-          loop 
-          playsInline 
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
           poster="/video-placeholder.webp"
           className="background-video"
-          
+
         >
           <source src="/WelcomeVideo.webm" type="video/webm" />
-          Your browser does not support the video tag.
+          {t('welcome.video_unsupported')}
         </video>
 
         <div className="hero-content">
-          <motion.h2 
+          <motion.h2
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            Mark every step of your journey
+            {t('welcome.hero_title')}
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            Track visited countries, discover new destinations, and keep your travel memories in one place.
+            {t('welcome.hero_subtitle')}
           </motion.p>
         </div>
       </header>
@@ -85,25 +89,25 @@ const WelcomeScreen: React.FC = () => {
         {/* --- HOW IT WORKS --- */}
         <section className="how-it-works-section-white">
           <div className="inner-container">
-            <motion.div 
+            <motion.div
               className="section-header-dark"
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.6 }}
             >
-              <h2 className="section-title">How it Works</h2>
-              <p className="section-subtitle-dark">Three simple steps to transform your travel memories into a stunning digital legacy.</p>
+              <h2 className="section-title">{t('welcome.how_title')}</h2>
+              <p className="section-subtitle-dark">{t('welcome.how_subtitle')}</p>
             </motion.div>
 
             <div className="how-content-wrapper">
               <div className="steps-list">
                 {[
-                  { title: "Join the Club", desc: "Create your personal explorer profile in seconds and start your journey." },
-                  { title: "Mark Your Spots", desc: "Use our interactive map to pin every country you've visited across the globe." },
-                  { title: "Watch it Grow", desc: "Track your global coverage and unlock new travel milestones as you go." }
+                  { title: t('welcome.step1_title'), desc: t('welcome.step1_desc') },
+                  { title: t('welcome.step2_title'), desc: t('welcome.step2_desc') },
+                  { title: t('welcome.step3_title'), desc: t('welcome.step3_desc') }
                 ].map((step, index) => (
-                  <motion.div 
+                  <motion.div
                     key={index}
                     className="feature-step-card"
                     initial={{ opacity: 0, x: -40 }}
@@ -120,14 +124,14 @@ const WelcomeScreen: React.FC = () => {
                 ))}
               </div>
 
-              <motion.div 
+              <motion.div
                 className="mac-preview"
                 initial={{ opacity: 0, x: 40 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.7, delay: 0.2 }}
               >
-                <img src="/mac2.webp" alt="TravelLog App Preview" />
+                <img src="/mac2.webp" alt={t('welcome.preview_alt')} />
               </motion.div>
             </div>
           </div>
@@ -136,24 +140,24 @@ const WelcomeScreen: React.FC = () => {
         {/* --- FEATURES SEKCE --- */}
         <section className="features-section">
           <div className="features-container">
-            <motion.div 
+            <motion.div
               className="section-header"
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.6 }}
             >
-              <h2 className="section-title">The world is your canvas</h2>
-              <p className="section-subtitle">Powerful tools designed to help you track, visualize, and celebrate your global footprints.</p>
+              <h2 className="section-title">{t('welcome.features_title')}</h2>
+              <p className="section-subtitle">{t('welcome.features_subtitle')}</p>
             </motion.div>
 
             <div className="features-grid">
               {[
-                { icon: <Map size={32} />, title: "Interactive Map", desc: "Visualize your travels on a beautiful, high-contrast map. Color in the world as you explore new horizons." },
-                { icon: <BarChart3 size={32} />, title: "Detailed Stats", desc: "Get instant insights into your travel habits. See what percentage of each continent you've conquered." },
-                { icon: <BookOpen size={32} />, title: "Travel Log", desc: "Keep a list of all visited countries with dates and notes. Your personal atlas of memories." }
+                { icon: <Map size={32} />, title: t('welcome.feature1_title'), desc: t('welcome.feature1_desc') },
+                { icon: <BarChart3 size={32} />, title: t('welcome.feature2_title'), desc: t('welcome.feature2_desc') },
+                { icon: <BookOpen size={32} />, title: t('welcome.feature3_title'), desc: t('welcome.feature3_desc') }
               ].map((feature, index) => (
-                <motion.div 
+                <motion.div
                   key={index}
                   className="feature-card"
                   initial={{ opacity: 0, y: 40 }}
@@ -173,8 +177,8 @@ const WelcomeScreen: React.FC = () => {
         </section>
 
         {/* --- AUTH SEKCE --- */}
-        <motion.div 
-          className="auth-section" 
+        <motion.div
+          className="auth-section"
           id="auth-section"
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -183,10 +187,10 @@ const WelcomeScreen: React.FC = () => {
         >
           <div className="auth-wrapper">
             {/* PŘIDÁNO: Suspense obaluje líně načítaný formulář */}
-            <Suspense fallback={<div style={{ height: '400px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Loading form...</div>}>
-              <AuthForm 
-                isLogin={isLogin} 
-                toggleAuth={() => setIsLogin(!isLogin)} 
+            <Suspense fallback={<div style={{ height: '400px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{t('welcome.loading_form')}</div>}>
+              <AuthForm
+                isLogin={isLogin}
+                toggleAuth={() => setIsLogin(!isLogin)}
               />
             </Suspense>
           </div>
@@ -195,28 +199,28 @@ const WelcomeScreen: React.FC = () => {
         {/* Reviews */}
         <section className="reviews-stats-section-clean">
           <div className="inner-container split-layout">
-            
+
             <div className="left-content">
-              <motion.div 
+              <motion.div
                 className="section-header-accent"
                 initial={{ opacity: 0, x: -30 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.6 }}
               >
-                <h2 className="section-title-accent">Every Map <br />Tells a Story</h2>
+                <h2 className="section-title-accent">{t('welcome.stories_title_line1')} <br />{t('welcome.stories_title_line2')}</h2>
                 <p className="section-subtitle-accent">
-                  Join thousands of travelers who are already mapping their world with TravelLog.
+                  {t('welcome.stories_subtitle')}
                 </p>
               </motion.div>
 
               <div className="stats-cards-vertical">
                 {[
-                  { val: "12k", desc: "Happy & Satisfied Travelers" },
-                  { val: "10yrs", desc: "Travel Industry Experience" },
-                  { val: "190+", desc: "Destinations Covered" }
+                  { val: "12k", desc: t('welcome.stat1_desc') },
+                  { val: t('welcome.stat2_value'), desc: t('welcome.stat2_desc') },
+                  { val: "190+", desc: t('welcome.stat3_desc') }
                 ].map((stat, index) => (
-                  <motion.div 
+                  <motion.div
                     key={index}
                     className="stat-card"
                     initial={{ opacity: 0, x: -30 }}
@@ -237,11 +241,11 @@ const WelcomeScreen: React.FC = () => {
             <div className="right-content">
               <div className="reviews-stack">
                 {[
-                  { name: "Alex Miller", role: "Digital Nomad", img: "/profPicMan2.webp", stars: 5, text: "The best way to track my world travels. The interface is so clean and intuitive!" },
-                  { name: "Sarah Jenkins", role: "Adventurer", img: "/profPicWom.webp", stars: 4.5, text: "Finally an app that makes my travel stats look professional and beautiful." },
-                  { name: "James Wilson", role: "Backpacker", img: "/profPicMan.webp", stars: 5, text: "I love how easy it is to share my milestones with friends. Best travel companion!" }
+                  { name: "Alex Miller", role: t('welcome.review1_role'), img: "/profPicMan2.webp", stars: 5, text: t('welcome.review1_text') },
+                  { name: "Sarah Jenkins", role: t('welcome.review2_role'), img: "/profPicWom.webp", stars: 4.5, text: t('welcome.review2_text') },
+                  { name: "James Wilson", role: t('welcome.review3_role'), img: "/profPicMan.webp", stars: 5, text: t('welcome.review3_text') }
                 ].map((rev, index) => (
-                  <motion.div 
+                  <motion.div
                     key={index}
                     className="review-card"
                     initial={{ opacity: 0, x: 30 }}
@@ -276,23 +280,23 @@ const WelcomeScreen: React.FC = () => {
 
       <footer className="welcome-footer">
         <div className="footer-container">
-          
+
           <div className="footer-column brand-info">
             <div className="footer-logo">
               <img src="/logo.png" alt="TravelLog" />
               <h3>TRAVEL LOG</h3>
             </div>
-            <p>Your ultimate companion for mapping the world and keeping travel memories alive.</p>
+            <p>{t('welcome.footer_tagline')}</p>
             <div className="social-icons">
-              <a href="#" aria-label="Visit our Facebook page"><FaFacebook size={20} /></a>
-              <a href="#" aria-label="Visit our Instagram page"><FaInstagram size={20} /></a>
-              <a href="#" aria-label="Visit our X (Twitter) page"><FaXTwitter size={20} /></a>
-              <a href="#" aria-label="Visit our YouTube channel"><FaYoutube size={20} /></a>
+              <a href="#" aria-label={t('welcome.social_facebook')}><FaFacebook size={20} /></a>
+              <a href="#" aria-label={t('welcome.social_instagram')}><FaInstagram size={20} /></a>
+              <a href="#" aria-label={t('welcome.social_x')}><FaXTwitter size={20} /></a>
+              <a href="#" aria-label={t('welcome.social_youtube')}><FaYoutube size={20} /></a>
             </div>
           </div>
 
           <div className="footer-column">
-            <h4>Office Location</h4>
+            <h4>{t('welcome.office_title')}</h4>
             <ul className="contact-list">
               <li><MapPin size={18} /> 123 Explorer Blvd, Prague, Czechia</li>
               <li><Mail size={18} /> hello@travellog.com</li>
@@ -301,19 +305,19 @@ const WelcomeScreen: React.FC = () => {
           </div>
 
           <div className="footer-column">
-            <h4>Legal & Support</h4>
+            <h4>{t('welcome.legal_title')}</h4>
             <ul className="footer-links">
-              <li><a href="#">Terms & Conditions</a></li>
-              <li><a href="#">Privacy Policy</a></li>
-              <li><a href="#">Cookie Settings</a></li>
-              <li><a href="#">Support Center</a></li>
+              <li><a href="#">{t('welcome.link_terms')}</a></li>
+              <li><a href="#">{t('welcome.link_privacy')}</a></li>
+              <li><a href="#">{t('welcome.link_cookies')}</a></li>
+              <li><a href="#">{t('welcome.link_support')}</a></li>
             </ul>
           </div>
 
         </div>
 
         <div className="footer-bottom">
-          <p>© 2026 TravelLog. All rights reserved. Created with Hearth by Explorers.</p>
+          <p>{t('welcome.copyright')}</p>
         </div>
       </footer>
     </div>
