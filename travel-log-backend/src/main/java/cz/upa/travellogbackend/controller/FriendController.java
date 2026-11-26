@@ -1,0 +1,74 @@
+package cz.upa.travellogbackend.controller;
+
+import cz.upa.travellogbackend.dto.FeedItemDto;
+import cz.upa.travellogbackend.dto.FriendRequestCreate;
+import cz.upa.travellogbackend.dto.FriendRequestsDto;
+import cz.upa.travellogbackend.dto.PersonDto;
+import cz.upa.travellogbackend.service.FriendshipService;
+import cz.upa.travellogbackend.service.ProfileService;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+// controller pro přátelství mezi cestovateli: žádosti, seznam přátel a přehled jejich aktivity
+@RestController
+@RequestMapping("/api/friends")
+public class FriendController {
+
+    private final FriendshipService friendshipService;
+    private final ProfileService profileService;
+
+    public FriendController(FriendshipService friendshipService, ProfileService profileService) {
+        this.friendshipService = friendshipService;
+        this.profileService = profileService;
+    }
+
+    @GetMapping
+    public List<PersonDto> getFriends(Authentication auth) {
+        return friendshipService.getFriends(auth.getName());
+    }
+
+    // nové cesty a úspěchy přátel
+    @GetMapping("/feed")
+    public List<FeedItemDto> getFeed(Authentication auth) {
+        return profileService.getFeed(auth.getName());
+    }
+
+    @GetMapping("/requests")
+    public FriendRequestsDto getRequests(Authentication auth) {
+        return friendshipService.getRequests(auth.getName());
+    }
+
+    // počet žádostí čekajících na odpověď (odznak upozornění v menu)
+    @GetMapping("/requests/count")
+    public Map<String, Long> countRequests(Authentication auth) {
+        return Map.of("incoming", friendshipService.countIncomingRequests(auth.getName()));
+    }
+
+    @PostMapping("/requests")
+    public PersonDto sendRequest(@Valid @RequestBody FriendRequestCreate request, Authentication auth) {
+        return friendshipService.sendRequest(auth.getName(), request.userId());
+    }
+
+    @PostMapping("/requests/{id}/accept")
+    public PersonDto acceptRequest(@PathVariable Long id, Authentication auth) {
+        return friendshipService.acceptRequest(auth.getName(), id);
+    }
+
+    // odmítnutí přijaté nebo zrušení odeslané žádosti
+    @DeleteMapping("/requests/{id}")
+    public ResponseEntity<Void> deleteRequest(@PathVariable Long id, Authentication auth) {
+        friendshipService.deleteRequest(auth.getName(), id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<Void> removeFriend(@PathVariable Long userId, Authentication auth) {
+        friendshipService.removeFriend(auth.getName(), userId);
+        return ResponseEntity.noContent().build();
+    }
+}

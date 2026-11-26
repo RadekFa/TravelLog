@@ -50,6 +50,9 @@ public class UserSettingService {
         settings.setNotificationsEnabled(dto.isNotificationsEnabled());
         settings.setDarkModeEnabled(dto.isDarkModeEnabled());
         settings.setLanguage(dto.getLanguage());
+        if (dto.getProfileVisibility() != null) {
+            settings.setProfileVisibility(dto.getProfileVisibility());
+        }
         return toResponse(settings);
     }
 
@@ -98,6 +101,6 @@ public class UserSettingService {
     private SettingsResponse toResponse(UserSetting settings) {
         String pictureUrl = settings.getProfilePhotoPath() == null ? null : signer.signedUrl(settings.getProfilePhotoPath());
         return new SettingsResponse(settings.getTravelGoal(), settings.isNotificationsEnabled(),
-                settings.isDarkModeEnabled(), settings.getLanguage(), pictureUrl);
+                settings.isDarkModeEnabled(), settings.getLanguage(), settings.getProfileVisibility(), pictureUrl);
     }
 }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.hibernate.annotations.BatchSize;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,6 +40,10 @@ public class UserVisitedCountry {
     @Column(columnDefinition = "text")
     private String note;
 
+    // čas zaznamenání cesty (pro přehled aktivity přátel)
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
+
     // fotky v pořadí nahrání; smazání cesty smaže i jejich záznamy
     @OneToMany(mappedBy = "visit", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("createdAt ASC, id ASC")
@@ -60,6 +65,7 @@ public class UserVisitedCountry {
     public void setDepartureDate(LocalDate departureDate) { this.departureDate = departureDate; }
     public String getNote() { return note; }
     public void setNote(String note) { this.note = note; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
     public List<TripPhoto> getPhotos() { return photos; }
 
     public void addPhoto(TripPhoto photo) {

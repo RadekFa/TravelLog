@@ -13,7 +13,6 @@ import cz.upa.travellogbackend.repository.CountryRepository;
 import cz.upa.travellogbackend.repository.UserRepository;
 import cz.upa.travellogbackend.repository.UserVisitedCountryRepository;
 import cz.upa.travellogbackend.storage.FileStorageService;
-import cz.upa.travellogbackend.storage.FileUrlSigner;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +34,7 @@ public class VisitService {
     private final CountryRepository countryRepository;
     private final AchievementService achievementService;
     private final FileStorageService storage;
-    private final FileUrlSigner signer;
+    private final VisitMapper mapper;
     private final int maxPhotosPerTrip;
 
     public VisitService(UserVisitedCountryRepository visitRepository,
@@ -43,14 +42,14 @@ public class VisitService {
                         CountryRepository countryRepository,
                         AchievementService achievementService,
                         FileStorageService storage,
-                        FileUrlSigner signer,
+                        VisitMapper mapper,
                         @Value("${app.storage.max-photos-per-trip}") int maxPhotosPerTrip) {
         this.visitRepository = visitRepository;
         this.userRepository = userRepository;
         this.countryRepository = countryRepository;
         this.achievementService = achievementService;
         this.storage = storage;
-        this.signer = signer;
+        this.mapper = mapper;
         this.maxPhotosPerTrip = maxPhotosPerTrip;
     }
 
@@ -134,11 +133,7 @@ public class VisitService {
     }
 
     private VisitDto toDto(UserVisitedCountry visit) {
-        List<VisitDto.Photo> photos = visit.getPhotos().stream()
-                .map(p -> new VisitDto.Photo(p.getId(), signer.signedUrl(p.getFilePath()), p.getCaption(), p.getCreatedAt()))
-                .toList();
-        return new VisitDto(visit.getId(), visit.getCountry(), visit.getArrivalDate(), visit.getDepartureDate(),
-                visit.getNote(), photos);
+        return mapper.toDto(visit);
     }
 
     private String visitDirectory(UserVisitedCountry visit) {

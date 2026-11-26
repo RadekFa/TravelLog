@@ -21,6 +21,11 @@ public class UserSetting {
     private int travelGoal;
     private String language;
 
+    // kdo kromě vlastníka vidí profil a cesty
+    @Enumerated(EnumType.STRING)
+    @Column(name = "profile_visibility", nullable = false)
+    private ProfileVisibility profileVisibility = ProfileVisibility.FRIENDS;
+
     // cesta k profilové fotce v úložišti souborů (null = bez fotky, zobrazí se iniciály)
     @Column(name = "profile_photo_path")
     private String profilePhotoPath;
@@ -37,6 +42,8 @@ public class UserSetting {
     public void setLanguage(String language) { this.language = language; }
     public boolean isDarkModeEnabled() { return darkModeEnabled; }
     public void setDarkModeEnabled(boolean darkModeEnabled) { this.darkModeEnabled = darkModeEnabled; }
+    public ProfileVisibility getProfileVisibility() { return profileVisibility; }
+    public void setProfileVisibility(ProfileVisibility profileVisibility) { this.profileVisibility = profileVisibility; }
     public String getProfilePhotoPath() { return profilePhotoPath; }
     public void setProfilePhotoPath(String profilePhotoPath) { this.profilePhotoPath = profilePhotoPath; }
 }
