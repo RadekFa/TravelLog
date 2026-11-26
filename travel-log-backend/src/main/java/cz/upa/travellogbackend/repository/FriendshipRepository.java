@@ -32,4 +32,6 @@ public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
     List<Friendship> findByRequesterIdAndStatusOrderByCreatedAtDesc(Long requesterId, FriendshipStatus status);
 
     long countByAddresseeIdAndStatus(Long addresseeId, FriendshipStatus status);
+
+    long countByStatus(FriendshipStatus status);
 }

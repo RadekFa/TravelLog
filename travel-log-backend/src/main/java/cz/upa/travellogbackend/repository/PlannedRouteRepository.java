@@ -10,4 +10,6 @@ repozitář plánovaných tras; uživatel vidí jen své vlastní trasy
 */
 public interface PlannedRouteRepository extends JpaRepository<PlannedRoute, Long> {
     List<PlannedRoute> findByUserIdOrderByCreatedAtDesc(Long userId);
+
+    long countByCompletedAtIsNotNull();
 }

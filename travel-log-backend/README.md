@@ -12,6 +12,7 @@ Před spuštěním je nutné mít běžící MySQL server. Databázi, tabulky i 
 * `migration/V5__ProfilePhotoFiles.java` – migrace v Javě: přesun profilových fotek z DB (base64) do úložiště souborů
 * `db/migration/V6__friendships_and_privacy.sql` – přátelství, nastavení soukromí profilu, čas záznamu cesty
 * `db/migration/V7__planned_routes.sql` – plánované trasy a jejich zastávky
+* `db/migration/V8__admin_actions.sql` – záznam akcí administrátorů (audit log)
 * `db/demo/R__demo_data.sql` – demo uživatelé a cesty pro vývoj (v produkci se nespouští)
 
 Změny schématu se dělají vždy **novou migrací** (`V4__popis.sql`, …), už aplikované migrace se neupravují. Hibernate schéma jen kontroluje proti entitám (`ddl-auto=validate`).
@@ -67,6 +68,8 @@ Aplikace je navržena v souladu s principy **vícevrstvé architektury**:
 * **Repository vrstva (DAO):** Spring Data JPA nad MySQL – CRUD operace, stránkování (`Pageable`) a JPQL dotazy pro administrátorské statistiky.
 * **Entity:** Třídy mapované na tabulky (`User`, `UserSetting`, `Country`, `UserVisitedCountry`, `Achievement`, `UserAchievement`).
 * **Validace:** Standardní Spring validace doplněné o vlastní anotace (síla hesla, cestovatelský cíl).
+* **Administrace:** `/api/admin` poskytuje přehled provozu napříč moduly, moderaci fotek a poznámek a záznam akcí administrátorů. Každý zásah (smazání uživatele, změna role, smazání fotky, vymazání poznámky) se zapisuje do `admin_actions`; administrátor nemůže smazat ani degradovat sám sebe.
+* **Správa účtu:** `/api/account` umožňuje upravit jméno, uživatelské jméno a datum narození, změnit heslo a zrušit účet (obojí s ověřením současným heslem). E-mail se nemění, protože slouží k přihlášení.
 * **Plánování tras:** Trasy (`/api/routes`) vidí jen jejich autor. Dokončení trasy (`POST /api/routes/{id}/complete`) převede zastávky na skutečné cesty; vyžaduje data u všech zastávek a nepřipustí zastávky v budoucnu.
 * **Sociální modul a soukromí:** Přátelství (`/api/friends`) a profily ostatních cestovatelů (`/api/profiles`). Nastavení soukromí profilu (`PUBLIC`, `FRIENDS`, `PRIVATE`) se vyhodnocuje na jediném místě (`ProfileVisibility.allows`, používá ho `PeopleMapper`); obsah profilu včetně podepsaných odkazů na fotky se vydá jen oprávněnému uživateli. E-mail se ostatním uživatelům nikdy nezobrazuje ani neprohledává.
 

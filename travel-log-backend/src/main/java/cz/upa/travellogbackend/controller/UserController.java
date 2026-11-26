@@ -1,6 +1,8 @@
 package cz.upa.travellogbackend.controller;
 
+import cz.upa.travellogbackend.dto.AdminDtos; // DTO administrace
 import cz.upa.travellogbackend.dto.UserRegistrationDto; // Import DTO
+import cz.upa.travellogbackend.service.AdminService; // Správa uživatelů se záznamem akcí
 import cz.upa.travellogbackend.model.User; // Import entity
 import cz.upa.travellogbackend.security.JwtUtils; // Třída pro generování tokenů
 import cz.upa.travellogbackend.repository.UserRepository; // Import repozitáře
@@ -16,6 +18,7 @@ import org.springframework.security.access.prepost.PreAuthorize; // Anotace pro 
 import org.springframework.security.crypto.password.PasswordEncoder; // Nástroj na hesla
 import org.springframework.web.bind.annotation.*; // Veškeré webové/REST anotace
 
+import java.security.Principal; // Přihlášený administrátor
 import java.util.HashMap; // Implementace mapy (slovníku)
 import java.util.List; // Rozhraní seznamu
 import java.util.Map; // Rozhraní mapy
@@ -36,16 +39,18 @@ public class UserController {
     private final UserRepository userRepository; // Přímý přístup do databáze (zde např. pro jednodušší dotazy v admin statistikách)
     private final PasswordEncoder passwordEncoder; // Odkaz na kryptování
     private final JwtUtils jwtUtils; // Odkaz na generátor tokenů
+    private final AdminService adminService; // Zásahy administrátora do uživatelských účtů
 
     /**
      * Konstruktor pro Dependency Injection bez využití Lomboku.
      */
     public UserController(UserService userService, UserRepository userRepository,
-                          PasswordEncoder passwordEncoder, JwtUtils jwtUtils) {
+                          PasswordEncoder passwordEncoder, JwtUtils jwtUtils, AdminService adminService) {
         this.userService = userService; // Nastavení služby
         this.userRepository = userRepository; // Nastavení repozitáře
         this.passwordEncoder = passwordEncoder; // Nastavení encoderu
         this.jwtUtils = jwtUtils; // Nastavení utility pro JWT
+        this.adminService = adminService; // Nastavení služby administrace
     }
 
     @PostMapping("/login") // Očekává HTTP POST požadavek na /api/users/login
@@ -173,32 +178,17 @@ public class UserController {
 
     @DeleteMapping("/{id}") // DELETE požadavek s ID v adrese (např. /api/users/5)
     @PreAuthorize("hasRole('ADMIN')") // Funkce smazání vyhrazena pro administrátora
-    public ResponseEntity<?> deleteUser(@PathVariable Long id) { // @PathVariable získá ID z adresy URL
-        logger.info("ADMIN: Request to delete user ID: {}", id); // Zaloguje pokus o smazání
-        return userRepository.findById(id).map(user -> { // Pokud najde uživatele podle ID (zabrání vyhození výjimky u neexistujícího)
-            userService.deleteUser(id); // Zavolá službu pro samotné smazání
-            logger.info("ADMIN: User ID {} deleted successfully", id); // Zaloguje úspěch
-            return ResponseEntity.ok(Map.of("message", "User deleted")); // Vrátí zprávu s kódem 200
-        }).orElseGet(() -> { // Pokud uživatel nebyl nalezen
-            logger.warn("ADMIN: Delete failed, user ID {} not found", id); // Zaloguje problém
-            return ResponseEntity.notFound().build(); // Vrací HTTP 404 (nenalezeno)
-        });
+    public ResponseEntity<?> deleteUser(@PathVariable Long id, Principal principal) { // @PathVariable získá ID z adresy URL
+        // AdminService ověří, že admin nemaže sám sebe, a zapíše akci do záznamu akcí administrátorů
+        adminService.deleteUser(principal.getName(), id);
+        return ResponseEntity.ok(Map.of("message", "User deleted")); // Vrátí zprávu s kódem 200
     }
 
     @PutMapping("/{id}/role") // PUT požadavek (update) zaměřený na změnu role
     @PreAuthorize("hasRole('ADMIN')") // Pouze admin může povýšit jiného uživatele
-    public ResponseEntity<?> updateUserRole(@PathVariable Long id, @RequestBody Map<String, String> payload) { // ID z URL, data role z těla požadavku
-        String newRole = payload.get("role"); // Vytáhne konkrétní text role z poslaného JSONu
-        logger.info("ADMIN: Changing role for ID {} to {}", id, newRole); // Log akce
-
-        return userRepository.findById(id).map(user -> { // Vyhledá daného uživatele v DB
-            user.setRole(newRole); // Přenastaví roli v objektu
-            userRepository.save(user); // Provede uložení změněné entity (update v DB)
-            logger.info("ADMIN: Role updated for user ID {}", id); // Úspěšně zalogováno
-            return ResponseEntity.ok(Map.of("message", "Role updated")); // Vrátí HTTP 200
-        }).orElseGet(() -> { // Pokud nenalezeno
-            logger.error("ADMIN: Role update failed, user ID {} not found", id); // Log jako chyba
-            return ResponseEntity.notFound().build(); // Vrátí HTTP 404
-        });
+    public ResponseEntity<?> updateUserRole(@PathVariable Long id, @RequestBody AdminDtos.RoleChange payload, Principal principal) {
+        // povolené jsou jen role ROLE_USER a ROLE_ADMIN; změna se zapíše do záznamu akcí
+        adminService.changeRole(principal.getName(), id, payload.role());
+        return ResponseEntity.ok(Map.of("message", "Role updated")); // Vrátí HTTP 200
     }
 }

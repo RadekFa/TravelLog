@@ -61,6 +61,7 @@ public class SecurityConfig {
 
                         // 2. Správa OSTATNÍCH uživatelů (např. výpis všech, mazání) vyžaduje ADMINA
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                         // 3. Ostatní API vyžadují pouze to, aby byl uživatel přihlášen (USER i ADMIN)
                         .requestMatchers("/api/achievements/**", "/api/countries/**", "/api/visits/**", "/api/settings/**").authenticated()

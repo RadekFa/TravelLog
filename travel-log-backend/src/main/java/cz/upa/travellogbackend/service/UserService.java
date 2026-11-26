@@ -43,6 +43,10 @@ public class UserService {
         if (userRepository.findByEmail(regDto.getEmail()).isPresent()) {
             throw new RuntimeException("Email is already taken!"); // Vyhození výjimky, pokud email existuje
         }
+        // Uživatelské jméno je v DB unikátní; bez kontroly by registrace skončila chybou 500
+        if (userRepository.existsByUsernameIgnoreCase(regDto.getUsername())) {
+            throw new IllegalArgumentException("Username is already taken!");
+        }
 
         User user = new User(); // Vytvoření nové prázdné entity uživatele
         user.setEmail(regDto.getEmail()); // Nastavení emailu z DTO
