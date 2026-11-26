@@ -1,39 +1,35 @@
 package cz.upa.travellogbackend.dto;
 
+import java.time.LocalDateTime;
+
 /**
  objekt pro přenos dat o cestovatelských úspěších
-  nese informace o názvu, popisu a ikoně odměny
- obsahuje stav splnění a progres uživatele k danému cíli
+ nese kód úspěchu, podle kterého frontend dohledá přeložený název, popis a ikonu
+ obsahuje stav splnění, progres uživatele k danému cíli a okamžik získání
  */
 public class AchievementDto {
-    private Long id;
-    private String title;
-    private String description;
-    private String svgIcon;
+    private String code;
+    private String type;
     private boolean unlocked;
     private int requirementValue;
     private int currentValue;
-    private String type;
+    private LocalDateTime earnedAt;
 
-    public AchievementDto(Long id, String title, String description, String svgIcon,
-                          boolean unlocked, int requirementValue, int currentValue, String type) {
-        this.id = id;
-        this.title = title;
-        this.description = description;
-        this.svgIcon = svgIcon;
+    public AchievementDto(String code, String type, boolean unlocked,
+                          int requirementValue, int currentValue, LocalDateTime earnedAt) {
+        this.code = code;
+        this.type = type;
         this.unlocked = unlocked;
         this.requirementValue = requirementValue;
         this.currentValue = currentValue;
-        this.type = type;
+        this.earnedAt = earnedAt;
     }
 
     // gettery pro serializaci objektu do formátu json
-    public Long getId() { return id; }
-    public String getTitle() { return title; }
-    public String getDescription() { return description; }
-    public String getSvgIcon() { return svgIcon; }
+    public String getCode() { return code; }
+    public String getType() { return type; }
     public boolean isUnlocked() { return unlocked; }
     public int getRequirementValue() { return requirementValue; }
     public int getCurrentValue() { return currentValue; }
-    public String getType() { return type; }
+    public LocalDateTime getEarnedAt() { return earnedAt; }
 }

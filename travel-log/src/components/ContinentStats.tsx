@@ -3,7 +3,7 @@ import '../styles/componentsStyles/ContinentsStats.scss';
 import { useLanguage } from '../context/LanguageContext';
 
 interface Country {
-  name: string;
+  isoCode: string;
   continent: string;
 }
 
@@ -20,9 +20,9 @@ const ContinentStats: React.FC<ContinentStatsProps> = ({ visitedCountries, allCo
     return acc;
   }, {} as Record<string, number>);
 
-  const uniqueVisitedNames = new Set(visitedCountries.map(c => c.name));
+  const uniqueVisitedCodes = new Set(visitedCountries.map(c => c.isoCode));
   const visitedByContinent = allCountries.reduce((acc, c) => {
-    if (uniqueVisitedNames.has(c.name)) {
+    if (uniqueVisitedCodes.has(c.isoCode)) {
       acc[c.continent] = (acc[c.continent] || 0) + 1;
     }
     return acc;

@@ -1,19 +1,34 @@
 package cz.upa.travellogbackend.dto;
 
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 import java.time.LocalDate;
 
 /**
  dto reprezentující požadavek na evidenci návštěvy země
- obsahuje identifikátor země a časové ohraničení návštěvy
+ obsahuje iso kód země a časové ohraničení návštěvy
  */
 public class VisitRequest {
-    private Long countryId;
+    @NotBlank
+    private String countryCode;
+
+    @NotNull
     private LocalDate arrivalDate;
+
+    @NotNull
     private LocalDate departureDate;
 
+    // odjezd nesmí předcházet příjezdu (stejné pravidlo hlídá i CHECK constraint v DB)
+    @AssertTrue(message = "Departure date must not be before arrival date")
+    public boolean isDateRangeValid() {
+        return arrivalDate == null || departureDate == null || !departureDate.isBefore(arrivalDate);
+    }
+
     // gettery a settery pro zpracování dat o návštěvě
-    public Long getCountryId() { return countryId; }
-    public void setCountryId(Long countryId) { this.countryId = countryId; }
+    public String getCountryCode() { return countryCode; }
+    public void setCountryCode(String countryCode) { this.countryCode = countryCode; }
     public LocalDate getArrivalDate() { return arrivalDate; }
     public void setArrivalDate(LocalDate arrivalDate) { this.arrivalDate = arrivalDate; }
     public LocalDate getDepartureDate() { return departureDate; }

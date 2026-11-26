@@ -54,21 +54,21 @@ const AppContent: React.FC = () => {
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
-        <Route 
-            path="/" 
+        <Route
+            path="/"
             element={
-                isAuthenticated 
-                ? (user?.role === 'ROLE_ADMIN' ? <Navigate to="/admin" /> : <Navigate to="/map" />) 
+                isAuthenticated
+                ? (user?.role === 'ROLE_ADMIN' ? <Navigate to="/admin" /> : <Navigate to="/map" />)
                 : <WelcomeScreen />
-            } 
+            }
         />
-        
+
         <Route path="/map" element={<ProtectedRoute><ThemeWrapper><MainPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/countries" element={<ProtectedRoute><ThemeWrapper><CountryList /></ThemeWrapper></ProtectedRoute>} />
-        <Route path="/country/:name" element={<ProtectedRoute><ThemeWrapper><CountryDetail /></ThemeWrapper></ProtectedRoute>} />
+        <Route path="/country/:code" element={<ProtectedRoute><ThemeWrapper><CountryDetail /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><ThemeWrapper><SettingsPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ThemeWrapper><ProfilePage /></ThemeWrapper></ProtectedRoute>} />
-        
+
         <Route
           path="/admin"
           element={
@@ -84,19 +84,6 @@ const AppContent: React.FC = () => {
 };
 
 const App: React.FC = () => {
-  React.useEffect(() => {
-    const runTest = async () => {
-      try {
-        const response = await fetch('http://localhost:8080/api/test');
-        const text = await response.text();
-        console.log("Odpověď z backendu:", text);
-      } catch (err) {
-        console.error("Backend není dostupný:", err);
-      }
-    };
-    runTest();
-  }, []);
-
   return (
     <BrowserRouter>
       <ScrollToTop />

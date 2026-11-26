@@ -13,7 +13,6 @@ import java.util.List;
 // komunikuje se servisní vrstvou pro získání dat z databáze
 @RestController
 @RequestMapping("/api/countries")
-@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:4173"})
 public class CountryController {
 
     private static final Logger logger = LoggerFactory.getLogger(CountryController.class);
@@ -33,17 +32,17 @@ public class CountryController {
         return countryService.getAllCountries();
     }
 
-    // endpoint pro vyhledání konkrétní země podle názvu
-    // přijímá název země jako parametr v url cestě
+    // endpoint pro vyhledání konkrétní země podle iso kódu
+    // přijímá iso kód země (např. "cz") jako parametr v url cestě
     // vrací detail země nebo status 404 při neúspěchu
-    @GetMapping("/{name}")
-    public ResponseEntity<Country> getByName(@PathVariable String name) {
-        logger.info("Searching for country details: {}", name);
-        Country country = countryService.getCountryByName(name);
-        if (country != null) {
-            return ResponseEntity.ok(country);
-        }
-        logger.warn("Country named '{}' was not found in the database.", name);
-        return ResponseEntity.notFound().build();
+    @GetMapping("/{isoCode}")
+    public ResponseEntity<Country> getByCode(@PathVariable String isoCode) {
+        logger.info("Searching for country details: {}", isoCode);
+        return countryService.getCountryByCode(isoCode)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> {
+                    logger.warn("Country with code '{}' was not found in the database.", isoCode);
+                    return ResponseEntity.notFound().build();
+                });
     }
 }

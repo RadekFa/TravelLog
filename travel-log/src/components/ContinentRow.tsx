@@ -4,13 +4,8 @@ import "../styles/componentsStyles/ContinentRow.scss";
 import { useLanguage } from "../context/LanguageContext"; // PŘIDÁNO
 
 interface Country {
-  id: number;
-  name: string;
+  isoCode: string;
   continent: string;
-  flag: string;
-  imageAvif?: string;
-  imageWebp?: string;
-  imageJpg?: string;
 }
 
 interface ContinentRowProps {
@@ -96,14 +91,7 @@ const ContinentRow: React.FC<ContinentRowProps> = ({ continent, countries, isLas
 
         <div ref={rowRef} className="country-row">
           {countries.map((country) => (
-            <CountryCard
-              key={country.id || country.name}
-              name={country.name}
-              imageAvif={country.imageAvif}
-              imageWebp={country.imageWebp}
-              imageJpg={country.imageJpg}
-              flag={country.flag}
-            />
+            <CountryCard key={country.isoCode} isoCode={country.isoCode} />
           ))}
         </div>
 

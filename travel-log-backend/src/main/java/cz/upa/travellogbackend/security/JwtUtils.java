@@ -4,18 +4,26 @@ import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 @Component
 public class JwtUtils {
 
     private static final Logger logger = LoggerFactory.getLogger(JwtUtils.class);
-    private static final String SECRET_STRING = "moje_velmi_tajne_heslo_pro_semestralni_praci_123456";
-    private static final SecretKey KEY = Keys.hmacShaKeyFor(SECRET_STRING.getBytes());
-    private static final long EXPIRATION_TIME = 86400000;
+    private final SecretKey key;
+    private final long expirationTime;
+
+    // tajný klíč a platnost tokenu se načítají z konfigurace (proměnná prostředí JWT_SECRET)
+    public JwtUtils(@Value("${app.jwt.secret}") String secret,
+                    @Value("${app.jwt.expiration-ms}") long expirationMs) {
+        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.expirationTime = expirationMs;
+    }
 
     // generování tokenu s rolí uživatele
     public String generateToken(String email, String role) {
@@ -24,15 +32,15 @@ public class JwtUtils {
                 .setSubject(email)
                 .claim("role", role)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
-                .signWith(KEY)
+                .setExpiration(new Date(System.currentTimeMillis() + expirationTime))
+                .signWith(key)
                 .compact();
     }
 
     // získání emailu (subject) z tokenu
     public String getEmailFromToken(String token) {
         return Jwts.parserBuilder()
-                .setSigningKey(KEY)
+                .setSigningKey(key)
                 .build()
                 .parseClaimsJws(token)
                 .getBody()
@@ -42,7 +50,7 @@ public class JwtUtils {
     // získání role z claims v tokenu
     public String getRoleFromToken(String token) {
         return Jwts.parserBuilder()
-                .setSigningKey(KEY)
+                .setSigningKey(key)
                 .build()
                 .parseClaimsJws(token)
                 .getBody()
@@ -52,7 +60,7 @@ public class JwtUtils {
     // validace integrity a platnosti tokenu
     public boolean validateToken(String token) {
         try {
-            Jwts.parserBuilder().setSigningKey(KEY).build().parseClaimsJws(token);
+            Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token);
             return true;
         } catch (ExpiredJwtException e) {
             logger.warn("JWT token has expired");

@@ -18,7 +18,6 @@ import java.util.Map;
 // řeší přizpůsobení aplikace jako je jazyk nebo cestovatelské cíle
 @RestController
 @RequestMapping("/api/settings")
-@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:4173"})
 public class UserSettingController {
 
     private static final Logger logger = LoggerFactory.getLogger(UserSettingController.class);

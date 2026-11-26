@@ -10,7 +10,6 @@ import org.springframework.security.crypto.password.PasswordEncoder; // Rozhran�
 import org.springframework.stereotype.Service; // Značí komponentu obsahující business logiku
 import org.springframework.transaction.annotation.Transactional; // Zajišťuje atomicitu databázových operací
 
-import java.time.Year; // Třída pro práci s aktuálním rokem
 import java.util.List; // Rozhraní seznamu
 import java.util.Optional; // Kontejner na možnou null hodnotu
 
@@ -49,7 +48,6 @@ public class UserService {
         user.setUsername(regDto.getUsername()); // Překopírování jména
         user.setFullName(regDto.getFullName()); // Překopírování celého jména
         user.setBirthDate(regDto.getBirthDate()); // Překopírování data narození
-        user.setRegistrationYear(Year.now().getValue()); // Dynamické zjištění aktuálního roku
         user.setRole("ROLE_USER"); // Natvrdo nastavená výchozí role
 
         // OPRAVA: Přidány výchozí hodnoty pro nového uživatele, aby prošel validací

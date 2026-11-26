@@ -2,52 +2,54 @@ package cz.upa.travellogbackend.model;
 
 import jakarta.persistence.*;
 
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 /*
-entita definující parametry cestovatelského úspěchu
-obsahuje název a motivační popis pro uživatele
-ukládá grafickou podobu odměny ve formátu svg kódu
+entita definující podmínku cestovatelského úspěchu
+identifikuje se textovým kódem, podle kterého frontend dohledá název, popis a ikonu
 definuje logiku splnění pomocí typu úspěchu a požadované hodnoty
-umožňuje cílit na konkrétní regiony nebo kontinenty
+u typu CONTINENT_COUNTRIES omezuje počítané země na vybrané kontinenty
 */
 @Entity
 @Table(name = "achievements")
 public class Achievement {
+
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    private String title;
-    private String description;
-
-    @Column(columnDefinition = "TEXT")
-    private String svgIcon;
+    private String code;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private AchievementType type;
 
+    @Column(name = "requirement_value", nullable = false)
     private int requirementValue;
-    private String targetRegion;
+
+    // kódy kontinentů oddělené čárkou, např. "NA,SA"
+    @Column(name = "target_continents")
+    private String targetContinents;
 
     public Achievement() {}
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    // převede textový seznam kontinentů na množinu pro snadné porovnání
+    public Set<Continent> getTargetContinentSet() {
+        if (targetContinents == null || targetContinents.isBlank()) {
+            return EnumSet.noneOf(Continent.class);
+        }
+        return Arrays.stream(targetContinents.split(","))
+                .map(String::trim)
+                .map(Continent::valueOf)
+                .collect(Collectors.toCollection(() -> EnumSet.noneOf(Continent.class)));
+    }
 
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
-
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-
-    public String getSvgIcon() { return svgIcon; }
-    public void setSvgIcon(String svgIcon) { this.svgIcon = svgIcon; }
-
+    public String getCode() { return code; }
+    public void setCode(String code) { this.code = code; }
     public AchievementType getType() { return type; }
     public void setType(AchievementType type) { this.type = type; }
-
     public int getRequirementValue() { return requirementValue; }
     public void setRequirementValue(int requirementValue) { this.requirementValue = requirementValue; }
-
-    public String getTargetRegion() { return targetRegion; }
-    public void setTargetRegion(String targetRegion) { this.targetRegion = targetRegion; }
+    public String getTargetContinents() { return targetContinents; }
+    public void setTargetContinents(String targetContinents) { this.targetContinents = targetContinents; }
 }

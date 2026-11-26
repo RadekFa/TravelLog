@@ -1,13 +1,13 @@
 package cz.upa.travellogbackend.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 /*
 spojovací entita realizující vazbu mezi uživatelem a úspěchem
 zaznamenává přesný okamžik získání konkrétní trofeje
-umožňuje přiřazení více různých úspěchů jednomu uživateli
-funguje jako historie splněných milníků v profilu cestovatele
+záznam vzniká při splnění podmínky a zaniká, pokud ji uživatel přestane splňovat
 */
 @Entity
 @Table(name = "user_achievements")
@@ -17,17 +17,24 @@ public class UserAchievement {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     @JoinColumn(name = "user_id")
+    @JsonIgnore
     private User user;
 
-    @ManyToOne
-    @JoinColumn(name = "achievement_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "achievement_code")
     private Achievement achievement;
 
+    @Column(name = "earned_at", nullable = false)
     private LocalDateTime earnedAt = LocalDateTime.now();
 
     public UserAchievement() {}
+
+    public UserAchievement(User user, Achievement achievement) {
+        this.user = user;
+        this.achievement = achievement;
+    }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

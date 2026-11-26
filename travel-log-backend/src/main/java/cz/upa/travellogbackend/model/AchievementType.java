@@ -1,15 +1,13 @@
 package cz.upa.travellogbackend.model;
 
 /*
-výčtový typ definující různé kategorie úspěchů
-celkový počet zemí jako globální milník
-počet zemí navštívených v rámci konkrétního kontinentu
-úspěchy spojené se speciálními geografickými regiony
-měření času stráveného aktivním cestováním
+výčtový typ definující způsob vyhodnocení achievementu
+celkový počet navštívených zemí jako globální milník
+počet zemí navštívených na zadaných kontinentech (achievement.targetContinents)
+počet různých navštívených kontinentů
 */
 public enum AchievementType {
     TOTAL_COUNTRIES,
-    CONTINENT_VISITED,
-    SPECIFIC_REGION,
-    TIME_TRAVELER
+    CONTINENT_COUNTRIES,
+    CONTINENTS_VISITED
 }

@@ -1,22 +1,15 @@
 import React, { useState, useEffect } from "react";
 import BottomMenu from "../components/BottomMenu";
 import ContinentRow from "../components/ContinentRow";
-import { useAuth } from "../context/AuthContext"; 
+import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 
 import "../styles/pagesStyles/CountryList.scss";
+import { API_URL } from '../config/api';
 
 interface Country {
-  id: number;
-  name: string;
-  population: number;
-  area: number;
-  capitalCity: string;
+  isoCode: string;
   continent: string;
-  imageAvif: string;
-  imageJpg: string;
-  imageWebp: string;
-  flag: string;
 }
 
 const CountryList: React.FC = () => {
@@ -29,7 +22,7 @@ const CountryList: React.FC = () => {
   useEffect(() => {
     const fetchCountries = async () => {
       try {
-        const response = await fetch("http://localhost:8080/api/countries", {
+        const response = await fetch(`${API_URL}/api/countries`, {
           method: "GET",
           headers: {
             "Authorization": `Bearer ${token}`,
@@ -62,7 +55,7 @@ const CountryList: React.FC = () => {
   const visibleContinentsData = rawContinents
     .map(continent => {
       const countriesInContinent = countries.filter(c => {
-        const translatedName = t(`countries.${c.name}`).toLowerCase();
+        const translatedName = t(`countries.${c.isoCode}`).toLowerCase();
         const matchesSearch = translatedName.includes(searchTerm.toLowerCase());
         return c.continent === continent && matchesSearch;
       });
@@ -76,7 +69,7 @@ const CountryList: React.FC = () => {
     <div className="country-list-page">
       <header className="header-explore">
         <h1>{t('explore_page.title')}</h1>
-        <input 
+        <input
           type="text"
           placeholder={t('explore_page.search_placeholder')}
           value={searchTerm}
@@ -95,7 +88,7 @@ const CountryList: React.FC = () => {
               key={item.continent}
               continent={item.continent}
               countries={item.countries}
-              isLast={isLast} 
+              isLast={isLast}
             />
           );
         })}

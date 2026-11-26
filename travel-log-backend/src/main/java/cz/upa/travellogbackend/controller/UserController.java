@@ -27,7 +27,6 @@ import java.util.TreeMap; // Implementace mapy, která udržuje klíče seřazen
  */
 @RestController // Značí, že jde o Controller a automaticky mapuje návratové hodnoty do JSON (ResponseBody)
 @RequestMapping("/api/users") // Všechny endpointy v této třídě začínají na této URL
-@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:4173"})
 public class UserController {
 
     // Vytvoření loggeru pro zaznamenávání událostí (vypisují se do konzole/souboru)
@@ -62,17 +61,20 @@ public class UserController {
                         // OPRAVA: Přidán registrationYear do přihlašovacího balíčku pro React
                         return ResponseEntity.ok(Map.of( // Vrací HTTP 200 OK a v těle (body) odesílá mapu
                                 "token", token, // Předání tokenu pro budoucí požadavky
+                                "id", user.getId(), // ID pro rozpoznání vlastního účtu ve frontendu
+                                "email", user.getEmail(),
                                 "role", user.getRole(), // Zjištění práv ve frontendu
                                 "username", user.getUsername(), // Jméno pro zobrazení v UI
                                 "registrationYear", user.getRegistrationYear() // Rok registrace (přidáno dodatečně)
                         ));
                     }
                     logger.warn("Invalid password attempt for user: {}", loginData.getEmail()); // Zaloguje špatné heslo jako varování
-                    return ResponseEntity.status(401).body("Invalid password!"); // Vrací chybu 401 Unauthorized
+                    return ResponseEntity.status(401).body("Invalid email or password."); // Vrací chybu 401 Unauthorized
                 })
                 .orElseGet(() -> { // Pokud uživatele nenajde (Optional je prázdný)
                     logger.warn("User not found: {}", loginData.getEmail()); // Zaloguje varování
-                    return ResponseEntity.status(404).body("User not found."); // Vrací chybu 404 Not Found
+                    // Stejná odpověď jako u špatného hesla, aby nešlo zjistit, které e-maily jsou registrované
+                    return ResponseEntity.status(401).body("Invalid email or password.");
                 });
     }
 
@@ -89,6 +91,8 @@ public class UserController {
         // Vrací HTTP 200 a úspěšná data (uživatel je po registraci rovnou přihlášen)
         return ResponseEntity.ok(Map.of(
                 "token", token,
+                "id", savedUser.getId(),
+                "email", savedUser.getEmail(),
                 "role", savedUser.getRole(),
                 "username", savedUser.getUsername(),
                 "registrationYear", savedUser.getRegistrationYear()

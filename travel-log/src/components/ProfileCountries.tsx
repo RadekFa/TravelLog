@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { useTrips } from "../context/TripContext";
-import { useLanguage } from "../context/LanguageContext"; 
+import { useLanguage } from "../context/LanguageContext";
 import "../styles/componentsStyles/ProfileCountries.scss";
 import AddTripModal from "./AddTripModal";
+import { countryFlag } from "../utils/countryAssets";
 
 const ProfileCountries = () => {
   const { trips, deleteTrip } = useTrips();
-  const { t, lang } = useLanguage(); 
+  const { t, lang } = useLanguage();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTripId, setEditingTripId] = useState<number | null>(null);
@@ -28,9 +29,9 @@ const ProfileCountries = () => {
   const formatDate = (dateString: string) => {
     if (!dateString) return "";
     const date = new Date(dateString);
-    return date.toLocaleDateString(lang, { 
-      month: "short", 
-      day: "numeric", 
+    return date.toLocaleDateString(lang, {
+      month: "short",
+      day: "numeric",
       year: "numeric",
     });
   };
@@ -42,7 +43,7 @@ const ProfileCountries = () => {
   // Aby fungoval plynulý přechod, v collapsed stavu vyrenderujeme vždy 2 celé řady
   const visibleLimit = gridColumns * 2;
   const shouldShowButton = sortedTrips.length > gridColumns; // Tlačítko se ukáže, jakmile přeteče 1. řádek
-  
+
   const displayedTrips = isExpanded ? sortedTrips : sortedTrips.slice(0, visibleLimit);
 
   const handleEditClick = (id: number) => {
@@ -68,13 +69,13 @@ const ProfileCountries = () => {
       <div className={`countries-grid ${isExpanded || !shouldShowButton ? "expanded" : "collapsed"}`}>
         {displayedTrips.map((trip) => (
           <div key={trip.id} className="country-card">
-            
+
             <div className="card-main-info">
-              <img src={trip.country.flag} alt="flag" className="country-flag" />
+              <img src={countryFlag(trip.country.isoCode)} alt="flag" className="country-flag" />
               <div className="text-details">
-                <h3>{t(`countries.${trip.country.name}`) || trip.country.name}</h3>
+                <h3>{t(`countries.${trip.country.isoCode}`)}</h3>
                 <span className="continent-badge">
-                  {t(`continents.${trip.country.continent}`) || trip.country.continent}
+                  {t(`continents.${trip.country.continent}`)}
                 </span>
               </div>
             </div>
@@ -103,8 +104,8 @@ const ProfileCountries = () => {
                 </button>
 
                 <div className="delete-popover-container">
-                  <button 
-                    className={`action-btn delete ${deleteConfirmId === trip.id ? "active" : ""}`} 
+                  <button
+                    className={`action-btn delete ${deleteConfirmId === trip.id ? "active" : ""}`}
                     title="Delete"
                     onClick={() => setDeleteConfirmId(deleteConfirmId === trip.id ? null : trip.id)}
                   >
@@ -139,22 +140,25 @@ const ProfileCountries = () => {
       {shouldShowButton && (
         <div className="footer-action">
           <button className="view-more-btn" onClick={() => setIsExpanded(!isExpanded)}>
-            {isExpanded 
-              ? (t('profile.show_less') || "Show less") 
+            {isExpanded
+              ? (t('profile.show_less') || "Show less")
               : (t('profile.view_all') || "View all trips")
             }
           </button>
         </div>
       )}
 
-      <AddTripModal 
-        isOpen={isModalOpen} 
-        onClose={() => {
-          setIsModalOpen(false);
-          setEditingTripId(null);
-        }}
-        editTripId={editingTripId}
-      />
+      {isModalOpen && (
+        <AddTripModal
+          key={editingTripId ?? "new"}
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setEditingTripId(null);
+          }}
+          editTripId={editingTripId}
+        />
+      )}
     </div>
   );
 };

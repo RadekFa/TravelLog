@@ -1,18 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Formik, Field, Form, ErrorMessage } from 'formik';
-import type { FieldProps, FormikHelpers } from 'formik'; 
+import type { FieldProps, FormikHelpers } from 'formik';
 import * as Yup from 'yup';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext'; 
+import { useAuth } from '../context/AuthContext';
+import { API_URL } from '../config/api';
 // IMPORT NOVÉHO KONTEXTU
-import { useAlertToast } from '../context/AlertToastContext'; 
+import { useAlertToast } from '../context/AlertToastContext';
 import '../styles/componentsStyles/AuthForm.scss';
 
 interface AuthValues {
   email: string;
   password: string;
-  confirmPassword: string; 
+  confirmPassword: string;
   name: string;
   username: string;
   birthDate: Date | null;
@@ -47,7 +48,7 @@ const BirthdaySelects = ({ form, field }: FieldProps) => {
     if (newPartial.d && newPartial.m && newPartial.y) {
       const monthIndex = months.indexOf(newPartial.m);
       const newDate = new Date(parseInt(newPartial.y), monthIndex, parseInt(newPartial.d), 12, 0, 0);
-      
+
       if (newDate.getMonth() === monthIndex) {
         form.setFieldValue(field.name, newDate);
         return;
@@ -62,12 +63,12 @@ const BirthdaySelects = ({ form, field }: FieldProps) => {
         <option value="" disabled>Day</option>
         {days.map(d => <option key={d} value={d.toString()}>{d}</option>)}
       </select>
-      
+
       <select value={partialDate.m} className="auth-select" onChange={(e) => handleSelectChange('m', e.target.value)}>
         <option value="" disabled>Month</option>
         {months.map(m => <option key={m} value={m}>{m}</option>)}
       </select>
-      
+
       <select value={partialDate.y} className="auth-select" onChange={(e) => handleSelectChange('y', e.target.value)}>
         <option value="" disabled>Year</option>
         {years.map(y => <option key={y} value={y.toString()}>{y}</option>)}
@@ -97,14 +98,17 @@ const LoginSchema = Yup.object().shape({
 });
 
 const AuthForm: React.FC<AuthFormProps> = ({ isLogin, toggleAuth }) => {
-  const navigate = useNavigate(); 
-  const { login } = useAuth(); 
+  const navigate = useNavigate();
+  const { login } = useAuth();
   const { showAlert } = useAlertToast(); // Použití nového kontextu
   const [step, setStep] = useState(1);
+  const [prevIsLogin, setPrevIsLogin] = useState(isLogin);
 
-  useEffect(() => {
+  // při přepnutí mezi přihlášením a registrací začne formulář od prvního kroku
+  if (isLogin !== prevIsLogin) {
+    setPrevIsLogin(isLogin);
     setStep(1);
-  }, [isLogin]);
+  }
 
   const handleSubmit = async (values: AuthValues, helpers: FormikHelpers<AuthValues>) => {
     try {
@@ -112,12 +116,12 @@ const AuthForm: React.FC<AuthFormProps> = ({ isLogin, toggleAuth }) => {
         email: values.email,
         password: values.password,
         username: values.username,
-        fullName: values.name, 
+        fullName: values.name,
         birthDate: values.birthDate ? values.birthDate.toISOString().split('T')[0] : null
       };
 
       const endpoint = isLogin ? '/api/users/login' : '/api/users/register';
-      const response = await fetch(`http://localhost:8080${endpoint}`, {
+      const response = await fetch(`${API_URL}${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload),
@@ -131,13 +135,13 @@ const AuthForm: React.FC<AuthFormProps> = ({ isLogin, toggleAuth }) => {
         if (responseText) {
             data = JSON.parse(responseText);
         }
-      } catch (e) {
+      } catch {
         // Ignorujeme, prostě to nebyl JSON
       }
 
       if (response.ok) {
         helpers.setSubmitting(false);
-        
+
         await login({
           token: data.token,
           username: data.username,
@@ -147,21 +151,16 @@ const AuthForm: React.FC<AuthFormProps> = ({ isLogin, toggleAuth }) => {
           id: data.id || 0,
           email: data.email || values.email
         });
-        
+
         if (data.role === 'ROLE_ADMIN') {
           navigate('/admin');
         } else {
-          navigate('/map'); 
+          navigate('/map');
         }
       } else {
         helpers.setSubmitting(false);
 
         // 2. Obsluha HTTP chyb podle statusu
-        if (response.status === 404 && isLogin) {
-            showAlert('This email does not exist.', 'error');
-            return;
-        }
-
         if (response.status === 401 || response.status === 403) {
             showAlert('Invalid email or password.', 'error');
             return;
@@ -200,7 +199,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ isLogin, toggleAuth }) => {
           <button type="button" className={isLogin ? 'active' : ''} onClick={() => !isLogin && toggleAuth()}>Log In</button>
           <button type="button" className={!isLogin ? 'active' : ''} onClick={() => isLogin && toggleAuth()}>Sign Up</button>
         </div>
-        
+
         <Formik<AuthValues>
           initialValues={{ email: '', password: '', confirmPassword: '', name: '', username: '', birthDate: null }}
           validationSchema={isLogin ? LoginSchema : SignupSchema}
@@ -242,7 +241,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ isLogin, toggleAuth }) => {
                     )}
                   </motion.div>
                 )}
-                
+
                 {!isLogin && step === 2 && (
                   <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }} className="form-body">
                     <div className="input-group">
@@ -269,7 +268,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ isLogin, toggleAuth }) => {
                   </motion.div>
                 )}
               </AnimatePresence>
-              
+
               <div className="footer-text">
                 {isLogin ? (
                   <p>Don't have an account? <button type="button" onClick={toggleAuth}>Sign Up</button></p>

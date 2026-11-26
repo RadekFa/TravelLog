@@ -1,42 +1,52 @@
 import React, { useEffect, useState } from 'react';
 import { Mail, Calendar, Globe, Trash2, Search, UserMinus, UserPlus } from 'lucide-react';
+import { API_URL } from '../config/api';
 // 1. IMPORT NOVÉHO KONTEXTU
-import { useAlertToast } from '../context/AlertToastContext'; 
+import { useAlertToast } from '../context/AlertToastContext';
+import type { UserData } from '../context/AuthContext';
 import '../styles/componentsStyles/AdminUserManagement.scss';
+
+// uživatel, jak ho vrací administrátorský endpoint /api/users
+interface AdminUser {
+    id: number;
+    email: string;
+    fullName: string;
+    username: string;
+    role: string;
+    registrationYear: number;
+    visitedCountriesCount: number;
+}
 
 interface AdminUserManagementProps {
     token: string | null;
-    currentUser: any;
+    currentUser: UserData | null;
 }
 
 const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, currentUser }) => {
-    const [users, setUsers] = useState<any[]>([]);
+    const [users, setUsers] = useState<AdminUser[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
-    
+    const [reloadKey, setReloadKey] = useState(0); // zvýšení vynutí nové načtení seznamu
+
     // 2. VYTÁHNUTÍ FUNKCE PRO ZOBRAZENÍ ALERTU
     const { showAlert } = useAlertToast();
 
-    const fetchUsers = async () => {
-        const url = `http://localhost:8080/api/users${searchQuery ? `?search=${searchQuery}` : ''}`;
-        try {
-            const response = await fetch(url, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-            if (response.ok) {
-                const data = await response.json();
-                setUsers(data);
-            }
-        } catch (error) {
-            console.error("Failed to fetch users:", error);
-        }
-    };
-
     useEffect(() => {
-        if (token) {
-            fetchUsers();
-        }
-    }, [token, searchQuery, currentUser]);
+        if (!token) return;
+        let ignore = false; // odpověď na starší hledání nepřepíše novější výsledek
+
+        const url = `${API_URL}/api/users${searchQuery ? `?search=${encodeURIComponent(searchQuery)}` : ''}`;
+        fetch(url, { headers: { 'Authorization': `Bearer ${token}` } })
+            .then(res => res.ok ? res.json() : null)
+            .then((data: AdminUser[] | null) => {
+                if (!ignore && data) setUsers(data);
+            })
+            .catch(error => console.error("Failed to fetch users:", error));
+
+        return () => { ignore = true; };
+    }, [token, searchQuery, reloadKey]);
+
+    const reloadUsers = () => setReloadKey(key => key + 1);
 
     const getInitials = (name: string) => {
         if (!name) return "?";
@@ -45,19 +55,19 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
 
     const handleDeleteConfirm = async (id: number) => {
         try {
-            const response = await fetch(`http://localhost:8080/api/users/${id}`, {
+            const response = await fetch(`${API_URL}/api/users/${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (response.ok) {
                 setDeleteConfirmId(null);
-                fetchUsers();
+                reloadUsers();
                 // 3. ÚSPĚŠNÝ ALERT PO SMAZÁNÍ
                 showAlert('User has been successfully deleted.', 'success');
             } else {
                 showAlert('Failed to delete user.', 'error');
             }
-        } catch (error) {
+        } catch {
             showAlert('Could not connect to the server.', 'error');
         }
     };
@@ -65,38 +75,30 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
     const toggleRole = async (id: number, currentRole: string) => {
         try {
             const newRole = currentRole === 'ROLE_ADMIN' ? 'ROLE_USER' : 'ROLE_ADMIN';
-            const response = await fetch(`http://localhost:8080/api/users/${id}/role`, {
+            const response = await fetch(`${API_URL}/api/users/${id}/role`, {
                 method: 'PUT',
-                headers: { 
+                headers: {
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({ role: newRole })
             });
-            
+
             if (response.ok) {
-                fetchUsers();
+                reloadUsers();
                 // 4. ÚSPĚŠNÝ ALERT PO ZMĚNĚ ROLE
                 showAlert(`User role has been updated to ${newRole === 'ROLE_ADMIN' ? 'Admin' : 'User'}.`, 'success');
             } else {
                 showAlert('Failed to update user role.', 'error');
             }
-        } catch (error) {
+        } catch {
             showAlert('Could not connect to the server.', 'error');
         }
     };
 
-    const renderCountriesCount = (u: any) => {
-        const val = u.visitedCountriesCount ?? u.visitedCountries;
-        if (Array.isArray(val)) return val.length;
-        if (typeof val === 'number') return val;
-        return 0;
-    };
-
     const isCurrentUser = (userId: number) => {
         if (!currentUser) return false;
-        const currentId = currentUser.id ?? currentUser.userId;
-        return String(userId) === String(currentId);
+        return userId === currentUser.id;
     };
 
     if (!token || !currentUser) {
@@ -113,15 +115,15 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
                     </div>
                     <div className="search-box">
                         <Search className="search-icon" size={18} />
-                        <input 
-                            type="text" 
-                            placeholder="Search users..." 
+                        <input
+                            type="text"
+                            placeholder="Search users..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                         />
                     </div>
                 </div>
-                
+
                 <div className="table-wrapper">
                     <table className="users-table">
                         <thead>
@@ -151,13 +153,13 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
                                             <td className="centerTh">
                                                 <div className="icon-text" style={{ justifyContent: 'center' }}>
                                                     <Calendar size={14} />
-                                                    <span>{u.registrationYear || 2024}</span>
+                                                    <span>{u.registrationYear}</span>
                                                 </div>
                                             </td>
                                             <td className="centerTh">
                                                 <div className="icon-text" style={{ justifyContent: 'center' }}>
                                                     <Globe size={14} className="icon-blue" />
-                                                    <span className="count">{renderCountriesCount(u)}</span>
+                                                    <span className="count">{u.visitedCountriesCount}</span>
                                                 </div>
                                             </td>
                                             <td className="centerTh">
@@ -167,7 +169,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
                                             </td>
                                             <td>
                                                 <div className="action-buttons">
-                                                    <button 
+                                                    <button
                                                         className="btn-promote"
                                                         onClick={() => toggleRole(u.id, u.role)}
                                                         disabled={isMe}
@@ -176,9 +178,9 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({ token, curren
                                                         {u.role === 'ROLE_ADMIN' ? <UserMinus size={16} /> : <UserPlus size={16} />}
                                                         <span>{u.role === 'ROLE_ADMIN' ? 'Demote' : 'Promote'}</span>
                                                     </button>
-                                                    
+
                                                     <div className="delete-popover-container">
-                                                        <button 
+                                                        <button
                                                             className={`btn-delete ${deleteConfirmId === u.id ? "active" : ""}`}
                                                             onClick={() => setDeleteConfirmId(deleteConfirmId === u.id ? null : u.id)}
                                                             disabled={isMe}

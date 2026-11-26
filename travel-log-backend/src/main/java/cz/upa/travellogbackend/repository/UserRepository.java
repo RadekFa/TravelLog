@@ -25,7 +25,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     long countTotalVisits(); // Metoda vrátí celkový počet
 
     // Agregační JPQL dotaz: Seskupí uživatele podle roku registrace a spočítá, kolik jich v daném roce přibylo
-    @Query("SELECT u.registrationYear, COUNT(u) FROM User u GROUP BY u.registrationYear ORDER BY u.registrationYear ASC")
+    @Query("SELECT YEAR(u.createdAt), COUNT(u) FROM User u GROUP BY YEAR(u.createdAt) ORDER BY YEAR(u.createdAt) ASC")
     List<Object[]> countUsersByYear(); // Vrací list polí objektů (první prvek pole je rok, druhý prvek je počet)
 
     // Agregační JPQL dotaz: Vyextrahuje rok z data příjezdu a spočítá návštěvy zemí po letech, seřazeno vzestupně

@@ -1,38 +1,31 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext"; // IMPORT
+import { countryFlag, countryImage } from "../utils/countryAssets";
 import '../styles/componentsStyles/CountryCard.scss';
 
 interface CountryCardProps {
-  name: string;
-  imageAvif?: string;
-  imageWebp?: string;
-  imageJpg?: string;
-  flag?: string; 
+  isoCode: string;
 }
 
-const CountryCard: React.FC<CountryCardProps> = ({ name, imageAvif, imageWebp, imageJpg, flag }) => {
+const CountryCard: React.FC<CountryCardProps> = ({ isoCode }) => {
   const navigate = useNavigate();
   const { t } = useLanguage(); // HOOK PRO PŘEKLAD
+  const name = t(`countries.${isoCode}`);
 
   return (
-    <div className="country-card" onClick={() => navigate(`/country/${name}`)}>
+    <div className="country-card" onClick={() => navigate(`/country/${isoCode}`)}>
       <picture className="country-image-container">
-        {imageAvif && <source srcSet={imageAvif} type="image/avif" />}
-        {imageWebp && <source srcSet={imageWebp} type="image/webp" />}
+        <source srcSet={countryImage(isoCode, 'avif')} type="image/avif" />
+        <source srcSet={countryImage(isoCode, 'webp')} type="image/webp" />
         {/* Přeložený alt text pro přístupnost */}
-        <img src={imageJpg} alt={t(`countries.${name}`)} className="country-image" loading="lazy" />
+        <img src={countryImage(isoCode, 'jpg')} alt={name} className="country-image" loading="lazy" />
       </picture>
 
-      {/* Vlajka z DB */}
-      <img 
-        src={flag || "/flags/default.svg"} 
-        alt={`${t(`countries.${name}`)} flag`} 
-        className="flag-icon" 
-      />
+      <img src={countryFlag(isoCode)} alt={`${name} flag`} className="flag-icon" />
 
       {/* PŘELOŽENÝ NÁZEV ZEMĚ */}
-      <span className="country-name">{t(`countries.${name}`)}</span>
+      <span className="country-name">{name}</span>
     </div>
   );
 };

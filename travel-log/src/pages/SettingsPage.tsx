@@ -4,8 +4,8 @@ import { useLanguage } from "../context/LanguageContext";
 
 import BottomMenu from "../components/BottomMenu";
 import TravelGoalSetting from "../components/TravelGoalSetting";
-import Preferences from "../components/preferences";
-import About from "../components/about";
+import Preferences from "../components/Preferences";
+import About from "../components/About";
 
 import "../styles/pagesStyles/SettingsPage.scss";
 

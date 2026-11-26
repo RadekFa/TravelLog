@@ -2,7 +2,7 @@ import React, { createContext, useState, useContext } from "react";
 import type { ReactNode } from "react";
 
 // 1. Definice typu pro data uživatele - PŘIDÁNO pole role
-interface UserData {
+export interface UserData {
   id: number;
   email: string;
   username: string;
@@ -10,7 +10,7 @@ interface UserData {
   registrationYear: number;
   role: string; // ROLE_USER nebo ROLE_ADMIN
   avatar?: string;
-  token?: string; 
+  token?: string;
 }
 
 interface AuthContextType {
@@ -36,11 +36,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (userData.token) {
       localStorage.setItem("token", userData.token);
       localStorage.setItem("user", JSON.stringify(userData));
-      
+
       setToken(userData.token);
       setUser(userData);
-      
-      console.log("Uživatel autentizován s rolí:", userData.role);
     }
   };
 

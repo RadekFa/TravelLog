@@ -2,6 +2,7 @@ package cz.upa.travellogbackend.config;
 
 import cz.upa.travellogbackend.security.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -28,6 +29,10 @@ public class SecurityConfig {
     @Autowired
     private JwtAuthenticationFilter jwtAuthFilter;
 
+    // adresy frontendu, ze kterých smí prohlížeč volat API (app.cors.allowed-origins)
+    @Value("${app.cors.allowed-origins}")
+    private List<String> allowedOrigins;
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -40,7 +45,7 @@ public class SecurityConfig {
 
                         // OPRAVA 2: Přidáno "/error" pro odmaskování chyb
                         // 1. Veřejné endpointy + Actuator Monitoring
-                        .requestMatchers("/api/users/login", "/api/users/register", "/api/test", "/error").permitAll()
+                        .requestMatchers("/api/users/login", "/api/users/register", "/error").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/actuator/**").permitAll()
 
@@ -69,7 +74,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173", "http://localhost:4173"));
+        configuration.setAllowedOrigins(allowedOrigins);
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 
         // Přidány hlavičky s velkými písmeny, aby neodmítal standardní browser requests

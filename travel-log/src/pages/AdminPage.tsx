@@ -4,33 +4,33 @@ import { useNavigate } from 'react-router-dom';
 
 import AdminUserManagement from '../components/AdminUserManagement';
 import AdminStats from '../components/AdminStats';
-import AdminChart from '../components/AdminChart';
+import AdminChart, { type YearStats } from '../components/AdminChart';
 
 import '../styles/pagesStyles/AdminPage.scss';
+import { API_URL } from '../config/api';
 
 const AdminPage = () => {
     const [stats, setStats] = useState({ totalUsers: 0, totalVisits: 0 });
-    const [chartData, setChartData] = useState([]);
+    const [chartData, setChartData] = useState<YearStats[]>([]);
     const { token, logout, user: currentUser } = useAuth();
     const navigate = useNavigate();
 
-    const fetchStats = async () => {
-        try {
-            const statsRes = await fetch('http://localhost:8080/api/users/stats/summary', {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-            if (statsRes.ok) {
-                const resData = await statsRes.json();
+    useEffect(() => {
+        if (!token) return;
+        let ignore = false; // výsledek starého požadavku se zahodí, pokud se mezitím změní token
+
+        fetch(`${API_URL}/api/users/stats/summary`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        })
+            .then(res => res.ok ? res.json() : null)
+            .then(resData => {
+                if (ignore || !resData) return;
                 setStats({ totalUsers: resData.totalUsers, totalVisits: resData.totalVisits });
                 setChartData(resData.history);
-            }
-        } catch (error) {
-            console.error("Error fetching admin stats:", error);
-        }
-    };
+            })
+            .catch(error => console.error("Error fetching admin stats:", error));
 
-    useEffect(() => {
-        if (token) fetchStats();
+        return () => { ignore = true; };
     }, [token]);
 
     const handleSignOut = () => {
@@ -71,9 +71,9 @@ const AdminPage = () => {
 
                     {/* Dolní sekce: Správa uživatelů (Full width) */}
                     <section className="management-section">
-                        <AdminUserManagement 
-                            token={token} 
-                            currentUser={currentUser} 
+                        <AdminUserManagement
+                            token={token}
+                            currentUser={currentUser}
                         />
                     </section>
                 </div>

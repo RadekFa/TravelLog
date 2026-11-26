@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, useEffect, type ReactNode } from 'react';
 import { useAuth } from './AuthContext';
+import { API_URL } from '../config/api';
 
 interface Settings {
   travelGoal: number;
@@ -39,7 +40,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
 
   useEffect(() => {
     if (!token) return;
-    fetch("http://localhost:8080/api/settings", {
+    fetch(`${API_URL}/api/settings`, {
       headers: { "Authorization": `Bearer ${token}` }
     })
     .then(res => res.json())
@@ -61,7 +62,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     setSettings(updated);
 
     try {
-      await fetch("http://localhost:8080/api/settings/update", {
+      await fetch(`${API_URL}/api/settings/update`, {
         method: "PUT",
         headers: { 
           "Authorization": `Bearer ${token}`,

@@ -4,13 +4,13 @@ import cz.upa.travellogbackend.model.Country;
 import cz.upa.travellogbackend.repository.CountryRepository;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.util.Optional;
 
 /*
 servisní komponenta pro obsluhu dat o zemích světa
 zprostředkovává komunikaci mezi repozitářem a kontrolery aplikace
 poskytuje funkčnost pro načtení kompletního číselníku všech států
-obsahuje metodu pro vyhledání detailních informací o zemi podle jména
-zajišťuje vyhození výjimky v případě pokusu o přístup k neexistující zemi
+obsahuje metodu pro vyhledání detailních informací o zemi podle iso kódu
 */
 @Service
 public class CountryService {
@@ -25,8 +25,7 @@ public class CountryService {
         return countryRepository.findAll();
     }
 
-    public Country getCountryByName(String name) {
-        return countryRepository.findByName(name)
-                .orElseThrow(() -> new RuntimeException("Země s názvem " + name + " nebyla nalezena."));
+    public Optional<Country> getCountryByCode(String isoCode) {
+        return countryRepository.findById(isoCode.toLowerCase());
     }
 }

@@ -13,7 +13,7 @@ const UserStats = () => {
   // --- VÝPOČTY REÁLNÝCH DAT ---
   
   // Počet unikátních zemí
-  const visitedCount = new Set(trips.map(t => t.country.id)).size;
+  const visitedCount = new Set(trips.map(t => t.country.isoCode)).size;
   
   // Počet unikátních kontinentů
   const continentCount = new Set(trips.map(t => t.country.continent)).size;

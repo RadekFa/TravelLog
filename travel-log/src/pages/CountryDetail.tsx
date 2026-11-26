@@ -4,25 +4,20 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import BottomMenu from "../components/BottomMenu";
 import CountryCard from "../components/CountryCard";
+import { countryFlag, countryImage } from "../utils/countryAssets";
 import "../styles/pagesStyles/CountryDetail.scss";
+import { API_URL } from '../config/api';
 
 interface Country {
-  id: number;
-  name: string;
-  population: number;
-  area: number;
-  capitalCity: string;
+  isoCode: string;
   continent: string;
-  imageAvif: string;
-  imageWebp: string;
-  imageJpg: string;
-  flag: string;
-  language: string; 
-  currency: string; 
+  population: number;
+  areaKm2: number;
+  currencyCode: string;
 }
 
 const CountryDetail = () => {
-  const { name } = useParams();
+  const { code } = useParams();
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { token } = useAuth();
@@ -41,11 +36,11 @@ const CountryDetail = () => {
       }
 
       try {
-        const detailRes = await fetch(`http://localhost:8080/api/countries/${name}`, {
+        const detailRes = await fetch(`${API_URL}/api/countries/${code}`, {
           headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" }
         });
 
-        const allRes = await fetch("http://localhost:8080/api/countries", {
+        const allRes = await fetch(`${API_URL}/api/countries`, {
           headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" }
         });
 
@@ -66,14 +61,14 @@ const CountryDetail = () => {
     };
 
     fetchData();
-  }, [name, token, t]);
+  }, [code, token, t]);
 
   // LOGIKA: Náhodný mix s rovnoměrným střídáním kontinentů
   const suggestCountries = useMemo(() => {
     if (allCountries.length === 0 || !country) return [];
 
     // Vyloučíme zemi, na které právě jsme
-    const filteredCountries = allCountries.filter((c) => c.name !== country.name);
+    const filteredCountries = allCountries.filter((c) => c.isoCode !== country.isoCode);
 
     // Rozřadíme země do skupin podle kontinentů
     const continentsMap: { [key: string]: Country[] } = {};
@@ -91,7 +86,7 @@ const CountryDetail = () => {
 
     const orderedResult: Country[] = [];
     const continentNames = Object.keys(continentsMap);
-    
+
     // Maximální počet smyček určíme podle největšího počtu zemí v jednom kontinentu
     const maxLength = Math.max(...continentNames.map(name => continentsMap[name].length));
 
@@ -117,15 +112,15 @@ const CountryDetail = () => {
       <header className="header-country-detail">
         <div className="header-left">
           <div className="header-title-container">
-            <h1>{t(`countries.${country.name}`)}</h1>
+            <h1>{t(`countries.${country.isoCode}`)}</h1>
             <p className="nav-subtitle">{t(`continents.${country.continent}`)}</p>
           </div>
-          <img className="nav-flag" src={country.flag} alt="flag" />
+          <img className="nav-flag" src={countryFlag(country.isoCode)} alt="flag" />
         </div>
-        
-        <button 
-          className="back-button" 
-          onClick={() => navigate('/countries')} 
+
+        <button
+          className="back-button"
+          onClick={() => navigate('/countries')}
           aria-label="Back to country list"
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -152,7 +147,7 @@ const CountryDetail = () => {
                 <path d="M22 8C21.4477 8 21 7.55228 21 7V4.41421L14.7071 10.7071C14.3166 11.0976 13.6834 11.0976 13.2929 10.7071C12.9024 10.3166 12.9024 9.68342 13.2929 9.29289L19.5858 3H17C16.4477 3 16 2.55228 16 2C16 1.44772 16.4477 1 17 1H21C22.1046 1 23 1.89543 23 3V7C23 7.55228 22.5523 8 22 8Z M2 16C2.55228 16 3 16.4477 3 17V19.5858L9.29289 13.2929C9.68342 12.9024 10.3166 12.9024 10.7071 13.2929C11.0976 13.6834 11.0976 14.3166 10.7071 14.7071L4.41421 21H7C7.55228 21 8 21.4477 8 22C8 22.5523 7.55228 23 7 23H3C1.89543 23 1 22.1046 1 21V17C1 16.4477 1.44772 16 2 16Z" />
               </svg>
               <p className="bold-info">{t('detail_page.area')}</p>
-              <p className="regular-info">{country.area.toLocaleString()} km²</p>
+              <p className="regular-info">{country.areaKm2.toLocaleString()} km²</p>
             </div>
 
             <div className="detail-text capital">
@@ -160,7 +155,7 @@ const CountryDetail = () => {
                 <path d="M12.0036 14.0035C14.4889 14.0035 16.5036 11.9887 16.5036 9.50347C16.5036 7.01819 14.4889 5.00347 12.0036 5.00347C9.51831 5.00347 7.50359 7.01819 7.50359 9.50347C7.50359 11.9887 9.51831 14.0035 12.0036 14.0035ZM12.0036 12.0071C10.6209 12.0071 9.5 10.8862 9.5 9.50347C9.5 8.12077 10.6209 6.99988 12.0036 6.99988C13.3863 6.99988 14.5072 8.12077 14.5072 9.50347C14.5072 10.8862 13.3863 12.0071 12.0036 12.0071Z M21.272 11.5818C22.5649 5.78816 18.0052 0.00354004 12 0.00354004C5.99649 0.00354004 1.43639 5.7961 2.72816 11.5825C3.72523 16.2821 7.7572 20.8465 10.1636 23.2269C11.1942 24.2463 12.8058 24.2463 13.8364 23.2269C16.2429 20.8464 20.2752 16.2816 21.272 11.5818ZM12 2.00354C16.7124 2.00354 20.3368 6.58981 19.32 11.1462C18.8316 13.3355 17.7359 15.3015 16.4501 17.119C15.1064 19.0184 13.5829 20.6644 12.4299 21.805C12.1786 22.0536 11.8214 22.0536 11.5701 21.805C10.4171 20.6645 8.89379 19.0186 7.55009 17.1193C6.26419 15.3017 5.16886 13.3361 4.68011 11.1467C3.66438 6.59682 7.29012 2.00354 12 2.00354Z" />
               </svg>
               <p className="bold-info">{t('detail_page.capital')}</p>
-              <p className="regular-info">{t(`capitals.${country.capitalCity}`)}</p>
+              <p className="regular-info">{t(`capitals.${country.isoCode}`)}</p>
             </div>
 
             <div className="detail-text continent">
@@ -176,9 +171,8 @@ const CountryDetail = () => {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
               </svg>
-              <p className="bold-info">{t('detail_page.language') || "Language"}</p>
-              {/* OPRAVENO: Syrová hodnota z DB se prohání přes překlady languages */}
-              <p className="regular-info">{t(`languages.${country.language}`) || country.language}</p>
+              <p className="bold-info">{t('detail_page.language')}</p>
+              <p className="regular-info">{t(`languages.${country.isoCode}`)}</p>
             </div>
 
             {/* Měna */}
@@ -187,28 +181,27 @@ const CountryDetail = () => {
                 <line x1="12" y1="1" x2="12" y2="23"></line>
                 <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
               </svg>
-              <p className="bold-info">{t('detail_page.currency') || "Currency"}</p>
-              {/* OPRAVENO: Syrová hodnota z DB se prohání přes překlady currencies */}
-              <p className="regular-info">{t(`currencies.${country.currency}`) || country.currency}</p>
+              <p className="bold-info">{t('detail_page.currency')}</p>
+              <p className="regular-info">{t(`currencies.${country.currencyCode}`)}</p>
             </div>
           </div>
 
           {/* PRAVÁ PŮLKA: Obrázek */}
           <div className="detail-visual-image-wrapper">
             <picture className="visual-image-frame">
-              <source srcSet={country.imageAvif} type="image/avif" />
-              <source srcSet={country.imageWebp} type="image/webp" />
-              <img className="country-main-img" src={country.imageJpg} alt={country.name} />
+              <source srcSet={countryImage(country.isoCode, 'avif')} type="image/avif" />
+              <source srcSet={countryImage(country.isoCode, 'webp')} type="image/webp" />
+              <img className="country-main-img" src={countryImage(country.isoCode, 'jpg')} alt={t(`countries.${country.isoCode}`)} />
             </picture>
           </div>
         </div>
 
         {/* MAPA PŘES CELOU ŠÍŘKU */}
         <div className="detail-bottom-map-wrapper">
-          <iframe 
-            className="detail-map-full" 
-            title="Map" 
-            src={`https://maps.google.com/maps?q=${encodeURIComponent(country.name)}&t=&z=5&ie=UTF8&iwloc=&output=embed`} 
+          <iframe
+            className="detail-map-full"
+            title="Map"
+            src={`https://maps.google.com/maps?q=${encodeURIComponent(t(`countries.${country.isoCode}`))}&t=&z=5&ie=UTF8&iwloc=&output=embed`}
           />
         </div>
 
@@ -218,14 +211,8 @@ const CountryDetail = () => {
             <h2>{t('explore_page.title') || "Let's explore..."}</h2>
             <div className="countries-flex-layout">
               {suggestCountries.map((c) => (
-                <div key={c.id} className="flex-card-item" onClick={() => navigate(`/country/${c.name}`)}>
-                  <CountryCard
-                    name={c.name}
-                    imageAvif={c.imageAvif}
-                    imageWebp={c.imageWebp}
-                    imageJpg={c.imageJpg}
-                    flag={c.flag}
-                  />
+                <div key={c.isoCode} className="flex-card-item" onClick={() => navigate(`/country/${c.isoCode}`)}>
+                  <CountryCard isoCode={c.isoCode} />
                 </div>
               ))}
             </div>

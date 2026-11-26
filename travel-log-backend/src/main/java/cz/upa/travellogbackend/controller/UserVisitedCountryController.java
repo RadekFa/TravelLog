@@ -21,11 +21,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/visits")
-@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:4173"})
 public class UserVisitedCountryController {
 
     private static final Logger logger = LoggerFactory.getLogger(UserVisitedCountryController.class);
@@ -40,7 +38,7 @@ public class UserVisitedCountryController {
     private CountryRepository countryRepository;
 
     @Autowired
-    private AchievementService achievementService; // PŘIDÁNO PRO VÝPOČET ACHIEVEMENTŮ
+    private AchievementService achievementService;
 
     @GetMapping("/my-visits")
     public List<UserVisitedCountry> getMyVisits(Authentication authentication) {
@@ -52,20 +50,12 @@ public class UserVisitedCountryController {
 
     @PostMapping("/add")
     public ResponseEntity<?> addVisit(@Valid @RequestBody VisitRequest request, Authentication authentication) {
-        logger.info("User {} is adding a new visit for country ID: {}", authentication.getName(), request.getCountryId());
+        logger.info("User {} is adding a new visit for country: {}", authentication.getName(), request.getCountryCode());
 
         User user = userRepository.findByEmail(authentication.getName())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        Country country = countryRepository.findById(request.getCountryId())
-                .orElseThrow(() -> new RuntimeException("Country not found"));
-
-        // 1. Zjistíme odemčené achievementy PŘED uložením nové cesty
-        List<Long> unlockedBefore = achievementService.getAchievementsForUser(user.getId())
-                .stream()
-                .filter(AchievementDto::isUnlocked)
-                .map(AchievementDto::getId)
-                .collect(Collectors.toList());
+        Country country = findCountry(request.getCountryCode());
 
         UserVisitedCountry visit = new UserVisitedCountry();
         visit.setUser(user);
@@ -74,22 +64,10 @@ public class UserVisitedCountryController {
         visit.setDepartureDate(request.getDepartureDate());
 
         UserVisitedCountry saved = visitedCountryRepository.save(visit);
-
-        // 2. Zjistíme odemčené achievementy PO uložení a odfiltrujeme ty, které už měl
-        List<AchievementDto> newlyUnlocked = achievementService.getAchievementsForUser(user.getId())
-                .stream()
-                .filter(AchievementDto::isUnlocked)
-                .filter(a -> !unlockedBefore.contains(a.getId()))
-                .collect(Collectors.toList());
+        List<AchievementDto> newlyUnlocked = achievementService.syncAchievements(user);
 
         logger.info("Visit record ID {} successfully saved. Newly unlocked achievements: {}", saved.getId(), newlyUnlocked.size());
-
-        // 3. Vrátíme zabalenou odpověď
-        Map<String, Object> response = new HashMap<>();
-        response.put("visit", saved);
-        response.put("newlyUnlocked", newlyUnlocked);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(visitResponse(saved, newlyUnlocked));
     }
 
     @DeleteMapping("/{id}")
@@ -103,7 +81,9 @@ public class UserVisitedCountryController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can only delete your own visits.");
         }
 
+        User user = visit.getUser();
         visitedCountryRepository.delete(visit);
+        achievementService.syncAchievements(user);
         logger.info("User {} deleted visit record ID {}.", userEmail, id);
         return ResponseEntity.ok().build();
     }
@@ -113,9 +93,6 @@ public class UserVisitedCountryController {
         String userEmail = authentication.getName();
         logger.info("User {} is updating visit record ID {}.", userEmail, id);
 
-        User user = userRepository.findByEmail(authentication.getName())
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
         UserVisitedCountry visit = visitedCountryRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Visit not found"));
 
@@ -124,33 +101,26 @@ public class UserVisitedCountryController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can only edit your own visits.");
         }
 
-        Country country = countryRepository.findById(request.getCountryId())
-                .orElseThrow(() -> new RuntimeException("Country not found"));
-
-        // 1. Zjistíme odemčené achievementy PŘED editací
-        List<Long> unlockedBefore = achievementService.getAchievementsForUser(user.getId())
-                .stream()
-                .filter(AchievementDto::isUnlocked)
-                .map(AchievementDto::getId)
-                .collect(Collectors.toList());
-
-        visit.setCountry(country);
+        visit.setCountry(findCountry(request.getCountryCode()));
         visit.setArrivalDate(request.getArrivalDate());
         visit.setDepartureDate(request.getDepartureDate());
 
         UserVisitedCountry updated = visitedCountryRepository.save(visit);
+        List<AchievementDto> newlyUnlocked = achievementService.syncAchievements(visit.getUser());
 
-        // 2. Zjistíme odemčené achievementy PO editaci
-        List<AchievementDto> newlyUnlocked = achievementService.getAchievementsForUser(user.getId())
-                .stream()
-                .filter(AchievementDto::isUnlocked)
-                .filter(a -> !unlockedBefore.contains(a.getId()))
-                .collect(Collectors.toList());
+        return ResponseEntity.ok(visitResponse(updated, newlyUnlocked));
+    }
 
+    private Country findCountry(String countryCode) {
+        return countryRepository.findById(countryCode.toLowerCase())
+                .orElseThrow(() -> new RuntimeException("Country not found"));
+    }
+
+    // odpověď obsahuje uloženou cestu a úspěchy, které uživatel touto změnou získal
+    private Map<String, Object> visitResponse(UserVisitedCountry visit, List<AchievementDto> newlyUnlocked) {
         Map<String, Object> response = new HashMap<>();
-        response.put("visit", updated);
+        response.put("visit", visit);
         response.put("newlyUnlocked", newlyUnlocked);
-
-        return ResponseEntity.ok(response);
+        return response;
     }
 }

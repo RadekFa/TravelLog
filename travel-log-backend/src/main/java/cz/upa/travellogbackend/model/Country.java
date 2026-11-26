@@ -1,69 +1,57 @@
 package cz.upa.travellogbackend.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore; // Import pro vyřešení zacyklení JSONu
 import jakarta.persistence.*;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Objects;
 
 /*
-entita reprezentující stát v databázi
-uchovává základní geografické údaje jako rozlohu a hlavní město
-obsahuje odkazy na obrazové materiály a vlajky v různých formátech
-udržuje seznam návštěvníků skrze vazbu na navštívené země
+entita reprezentující stát v číselníku zemí
+primárním klíčem je kód ISO 3166-1 alpha-2 (malými písmeny, např. "cz")
+uchovává pouze jazykově nezávislá data (kontinent, populace, rozloha, měna)
+názvy, hlavní města a jazyky překládá frontend podle iso kódu
+obrázky a vlajky se odvozují z iso kódu, proto se jejich cesty neukládají
 */
 @Entity
 @Table(name = "countries")
 public class Country {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name = "iso_code", columnDefinition = "char(2)")
+    private String isoCode;
 
-    @Column(unique = true, nullable = false)
-    private String name;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "char(2)")
+    private Continent continent;
 
+    @Column(nullable = false)
     private Long population;
-    private Double area;
-    private String capitalCity;
-    private String continent;
-    private String imageAvif;
-    private String imageJpg;
-    private String imageWebp;
-    private String flag;
-    private String language;
-    private String currency;
 
+    @Column(name = "area_km2", nullable = false)
+    private Double areaKm2;
 
-    @OneToMany(mappedBy = "country")
-    @JsonIgnore // Zabrání nekonečné smyčce (vazba Country -> UserVisitedCountry -> Country)
-    private List<UserVisitedCountry> visitors = new ArrayList<>();
+    @Column(name = "currency_code", nullable = false, columnDefinition = "char(3)")
+    private String currencyCode;
 
     public Country() {}
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    // dvě instance představují stejný stát, pokud mají stejný iso kód
+    @Override
+    public boolean equals(Object o) {
+        return this == o || (o instanceof Country other && isoCode != null && isoCode.equals(other.isoCode));
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(isoCode);
+    }
+
+    public String getIsoCode() { return isoCode; }
+    public void setIsoCode(String isoCode) { this.isoCode = isoCode; }
+    public Continent getContinent() { return continent; }
+    public void setContinent(Continent continent) { this.continent = continent; }
     public Long getPopulation() { return population; }
     public void setPopulation(Long population) { this.population = population; }
-    public Double getArea() { return area; }
-    public void setArea(Double area) { this.area = area; }
-    public String getCapitalCity() { return capitalCity; }
-    public void setCapitalCity(String capitalCity) { this.capitalCity = capitalCity; }
-    public String getContinent() { return continent; }
-    public void setContinent(String continent) { this.continent = continent; }
-    public String getImageAvif() { return imageAvif; }
-    public void setImageAvif(String imageAvif) { this.imageAvif = imageAvif; }
-    public String getImageJpg() { return imageJpg; }
-    public void setImageJpg(String imageJpg) { this.imageJpg = imageJpg; }
-    public String getImageWebp() { return imageWebp; }
-    public void setImageWebp(String imageWebp) { this.imageWebp = imageWebp; }
-    public String getFlag() { return flag; }
-    public void setFlag(String flag) { this.flag = flag; }
-    public String getLanguage() { return language; }
-    public void setLanguage(String language) { this.language = language; }
-    public String getCurrency() { return currency; }
-    public void setCurrency(String currency) { this.currency = currency; }
-    public List<UserVisitedCountry> getVisitors() { return visitors; }
-    public void setVisitors(List<UserVisitedCountry> visitors) { this.visitors = visitors; }
+    public Double getAreaKm2() { return areaKm2; }
+    public void setAreaKm2(Double areaKm2) { this.areaKm2 = areaKm2; }
+    public String getCurrencyCode() { return currencyCode; }
+    public void setCurrencyCode(String currencyCode) { this.currencyCode = currencyCode; }
 }

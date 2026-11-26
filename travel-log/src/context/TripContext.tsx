@@ -1,24 +1,32 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
-import type { ReactNode } from 'react'; 
+import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
+import type { ReactNode } from 'react';
 import { useAuth } from './AuthContext';
+import { API_URL } from '../config/api';
 
 interface Trip {
   id: number;
   country: {
-    id: number;
-    name: string;
-    flag: string;
+    isoCode: string;
     continent: string;
   };
   arrivalDate: string;
   departureDate: string;
 }
 
+// achievement, který uživatel získal uložením cesty (texty a ikonu dohledá frontend podle kódu)
+export interface UnlockedAchievement {
+  code: string;
+  type: string;
+  requirementValue: number;
+  currentValue: number;
+  earnedAt: string;
+}
+
 interface TripContextType {
   trips: Trip[];
-  // PRÁVĚ UPRAVENO: Typy se změnily na Promise<any>, aby mohly vracet pole achievementů
-  addTrip: (countryId: number, start: string, end: string) => Promise<any>;
-  updateTrip: (tripId: number, countryId: number, start: string, end: string) => Promise<any>;
+  // vrací achievementy nově odemčené touto změnou
+  addTrip: (countryCode: string, start: string, end: string) => Promise<UnlockedAchievement[]>;
+  updateTrip: (tripId: number, countryCode: string, start: string, end: string) => Promise<UnlockedAchievement[]>;
   deleteTrip: (tripId: number) => Promise<void>;
   loading: boolean;
 }
@@ -30,10 +38,10 @@ export const TripProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [loading, setLoading] = useState(true);
   const { token } = useAuth();
 
-  const fetchVisits = async () => {
+  const fetchVisits = useCallback(async () => {
     if (!token) return;
     try {
-      const res = await fetch('http://localhost:8080/api/visits/my-visits', {
+      const res = await fetch(`${API_URL}/api/visits/my-visits`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -45,22 +53,22 @@ export const TripProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     fetchVisits();
-  }, [token]);
+  }, [fetchVisits]);
 
-  const addTrip = async (countryId: number, start: string, end: string) => {
+  const addTrip = async (countryCode: string, start: string, end: string) => {
     try {
-      const response = await fetch("http://localhost:8080/api/visits/add", {
+      const response = await fetch(`${API_URL}/api/visits/add`, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          countryId: countryId,
+          countryCode: countryCode,
           arrivalDate: start,
           departureDate: end
         })
@@ -68,7 +76,7 @@ export const TripProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (response.ok) {
         // Zpracujeme JSON s objektem visit a polem newlyUnlocked
-        const data = await response.json(); 
+        const data = await response.json();
         await fetchVisits();
         return data.newlyUnlocked || []; // Vrátíme achievementy do modalu
       }
@@ -78,16 +86,16 @@ export const TripProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return [];
   };
 
-  const updateTrip = async (tripId: number, countryId: number, start: string, end: string) => {
+  const updateTrip = async (tripId: number, countryCode: string, start: string, end: string) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/visits/${tripId}`, {
+      const response = await fetch(`${API_URL}/api/visits/${tripId}`, {
         method: "PUT",
         headers: {
           "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          countryId: countryId,
+          countryCode: countryCode,
           arrivalDate: start,
           departureDate: end
         })
@@ -95,7 +103,7 @@ export const TripProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       if (response.ok) {
         const data = await response.json();
-        await fetchVisits(); 
+        await fetchVisits();
         return data.newlyUnlocked || []; // Vrátíme achievementy do modalu
       } else {
         console.error("Failed to update trip on server");
@@ -108,7 +116,7 @@ export const TripProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const deleteTrip = async (tripId: number) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/visits/${tripId}`, {
+      const response = await fetch(`${API_URL}/api/visits/${tripId}`, {
         method: "DELETE",
         headers: {
           "Authorization": `Bearer ${token}`

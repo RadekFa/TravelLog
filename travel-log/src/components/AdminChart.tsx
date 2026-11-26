@@ -4,8 +4,15 @@ import {
 } from 'recharts';
 import '../styles/componentsStyles/AdminChart.scss';
 
+// jeden bod grafu: počet nových uživatelů a cest v daném roce
+export interface YearStats {
+  year: string;
+  users: number;
+  visits: number;
+}
+
 interface AdminChartProps {
-  data: any[];
+  data: YearStats[];
 }
 
 const AdminChart: React.FC<AdminChartProps> = ({ data }) => {
@@ -48,15 +55,15 @@ const AdminChart: React.FC<AdminChartProps> = ({ data }) => {
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
               <XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 12 }} dy={10} />
               <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 12 }} />
-              <Tooltip 
-                cursor={{ fill: '#f8fafc' }} 
-                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} 
+              <Tooltip
+                cursor={{ fill: '#f8fafc' }}
+                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
               />
-              <Bar 
+              <Bar
                 dataKey="visits" // Změněno z 'users' na 'visits'
-                fill="#2bc3ff" 
-                radius={[6, 6, 0, 0]} 
-                barSize={40} 
+                fill="#2bc3ff"
+                radius={[6, 6, 0, 0]}
+                barSize={40}
               />
             </BarChart>
           </ResponsiveContainer>

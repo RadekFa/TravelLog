@@ -4,7 +4,7 @@ import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext"; // Import lokalizace
 import BottomMenu from '../components/BottomMenu';
 import UserStats from '../components/UserStats';
-import Achievements from '../components/Achivements';
+import Achievements from '../components/Achievements';
 import ProfileCountries from '../components/ProfileCountries';
 import "../styles/pagesStyles/ProfilePage.scss";
 

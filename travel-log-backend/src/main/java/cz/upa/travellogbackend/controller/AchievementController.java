@@ -17,7 +17,6 @@ import java.util.List;
 // propojuje servisní vrstvu s databází uživatelů
 @RestController
 @RequestMapping("/api/achievements")
-@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:4173"})
 public class AchievementController {
 
     private static final Logger logger = LoggerFactory.getLogger(AchievementController.class);

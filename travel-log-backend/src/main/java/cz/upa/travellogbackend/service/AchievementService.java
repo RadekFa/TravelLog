@@ -4,79 +4,97 @@ import cz.upa.travellogbackend.dto.AchievementDto;
 import cz.upa.travellogbackend.model.*;
 import cz.upa.travellogbackend.repository.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /*
 servisní vrstva pro výpočet a správu cestovatelských úspěchů
-logika vyhodnocuje nárok na odměnu na základě historie návštěv uživatele
-metoda získává seznam všech dostupných výzev a aktuální data o cestách
-převod na dto objekty zahrnuje výpočet aktuálního progresu pro každý milník
-podporuje různé typy úkolů jako celkový počet zemí nebo návštěvu kontinentů
-zajišťuje filtraci unikátních záznamů pro přesné stanovení dosažených výsledků
+pokrok k jednotlivým úspěchům se počítá z aktuální historie návštěv uživatele
+tabulka user_achievements uchovává okamžik získání a synchronizuje se po každé změně cest
+podporuje celkový počet zemí, počet zemí na vybraných kontinentech a počet navštívených kontinentů
 */
 @Service
 public class AchievementService {
 
     private final AchievementRepository achievementRepository;
     private final UserVisitedCountryRepository visitedCountryRepository;
+    private final UserAchievementRepository userAchievementRepository;
 
     public AchievementService(AchievementRepository achievementRepository,
-                              UserVisitedCountryRepository visitedCountryRepository) {
+                              UserVisitedCountryRepository visitedCountryRepository,
+                              UserAchievementRepository userAchievementRepository) {
         this.achievementRepository = achievementRepository;
         this.visitedCountryRepository = visitedCountryRepository;
+        this.userAchievementRepository = userAchievementRepository;
     }
 
+    // vrací všechny úspěchy s aktuálním pokrokem a datem získání
     public List<AchievementDto> getAchievementsForUser(Long userId) {
-        List<Achievement> allAchievements = achievementRepository.findAll();
-        List<UserVisitedCountry> userVisits = visitedCountryRepository.findByUserId(userId);
+        Set<Country> visited = getVisitedCountries(userId);
+        Map<String, LocalDateTime> earned = userAchievementRepository.findByUserId(userId).stream()
+                .collect(Collectors.toMap(ua -> ua.getAchievement().getCode(), UserAchievement::getEarnedAt));
 
-        return allAchievements.stream()
-                .map(acc -> mapToDto(acc, userVisits))
+        return achievementRepository.findAll().stream()
+                .map(a -> toDto(a, calculateProgress(a, visited), earned.get(a.getCode())))
                 .collect(Collectors.toList());
     }
 
-    private AchievementDto mapToDto(Achievement acc, List<UserVisitedCountry> visits) {
-        int current = 0;
+    // srovná uložené úspěchy se stavem cest a vrátí ty, které uživatel právě získal
+    @Transactional
+    public List<AchievementDto> syncAchievements(User user) {
+        Set<Country> visited = getVisitedCountries(user.getId());
+        Map<String, UserAchievement> stored = userAchievementRepository.findByUserId(user.getId()).stream()
+                .collect(Collectors.toMap(ua -> ua.getAchievement().getCode(), Function.identity()));
 
-        Set<Long> visitedCountryIds = visits.stream()
-                .map(v -> v.getCountry().getId())
-                .collect(Collectors.toSet());
+        List<AchievementDto> newlyUnlocked = new ArrayList<>();
+        for (Achievement achievement : achievementRepository.findAll()) {
+            int progress = calculateProgress(achievement, visited);
+            boolean fulfilled = progress >= achievement.getRequirementValue();
+            UserAchievement existing = stored.get(achievement.getCode());
 
-        switch (acc.getType()) {
-            case TOTAL_COUNTRIES:
-                current = visitedCountryIds.size();
-                break;
-
-            case CONTINENT_VISITED:
-                current = (int) visits.stream()
-                        .map(UserVisitedCountry::getCountry)
-                        .filter(c -> c.getContinent().equalsIgnoreCase(acc.getTargetRegion()))
-                        .map(Country::getId)
-                        .distinct()
-                        .count();
-                break;
-
-            case SPECIFIC_REGION:
-                if ("EU".equals(acc.getTargetRegion())) {
-                    current = 0;
-                }
-                break;
+            if (fulfilled && existing == null) {
+                UserAchievement saved = userAchievementRepository.save(new UserAchievement(user, achievement));
+                newlyUnlocked.add(toDto(achievement, progress, saved.getEarnedAt()));
+            } else if (!fulfilled && existing != null) {
+                // uživatel podmínku přestal splňovat (smazal nebo upravil cestu)
+                userAchievementRepository.delete(existing);
+            }
         }
+        return newlyUnlocked;
+    }
 
-        boolean isUnlocked = current >= acc.getRequirementValue();
+    private Set<Country> getVisitedCountries(Long userId) {
+        return visitedCountryRepository.findByUserId(userId).stream()
+                .map(UserVisitedCountry::getCountry)
+                .collect(Collectors.toSet());
+    }
 
+    private int calculateProgress(Achievement achievement, Set<Country> visited) {
+        return switch (achievement.getType()) {
+            case TOTAL_COUNTRIES -> visited.size();
+            case CONTINENT_COUNTRIES -> {
+                Set<Continent> targets = achievement.getTargetContinentSet();
+                yield (int) visited.stream().filter(c -> targets.contains(c.getContinent())).count();
+            }
+            case CONTINENTS_VISITED -> (int) visited.stream().map(Country::getContinent).distinct().count();
+        };
+    }
+
+    private AchievementDto toDto(Achievement achievement, int progress, LocalDateTime earnedAt) {
         return new AchievementDto(
-                acc.getId(),
-                acc.getTitle(),
-                acc.getDescription(),
-                acc.getSvgIcon(),
-                isUnlocked,
-                acc.getRequirementValue(),
-                current,
-                acc.getType().name()
+                achievement.getCode(),
+                achievement.getType().name(),
+                progress >= achievement.getRequirementValue(),
+                achievement.getRequirementValue(),
+                progress,
+                earnedAt
         );
     }
 }

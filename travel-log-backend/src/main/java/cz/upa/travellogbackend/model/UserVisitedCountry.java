@@ -24,11 +24,14 @@ public class UserVisitedCountry {
     @JsonIgnore
     private User user;
 
-    @ManyToOne
-    @JoinColumn(name = "country_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "country_code", columnDefinition = "char(2)")
     private Country country;
 
+    @Column(nullable = false)
     private LocalDate arrivalDate;
+
+    @Column(nullable = false)
     private LocalDate departureDate;
 
     public UserVisitedCountry() {}
