@@ -38,7 +38,7 @@
         }
     }
 
-    h1 {
+    .main-title {
         font-size: $base-font-size * $golden-ratio * $golden-ratio;
         color: $color-text-light;
         font-family: $font-family-header;
@@ -56,7 +56,7 @@
         font-family: $font-family-primary;
         margin: 0;
         position: absolute;
-        top: 70px;
+        top: 80px;
         left: 2.5vw;
     }
 }

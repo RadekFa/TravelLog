@@ -37,7 +37,7 @@ const MainPage: React.FC = () => {
         <div className="main-page-layout">
             <header className="MainPage-header">
                 {/* PŘELOŽENO */}
-                <h1>{t('main_page.title')}</h1>
+                <h1 className="main-title">{t('main_page.title')}</h1>
                 <p className='subtitle-mainPage'>{t('main_page.subtitle')}</p>
                 
                 <svg className="plus-icon" viewBox="0 0 24 24" stroke="currentColor" onClick={() => setModalOpen(true)}>
