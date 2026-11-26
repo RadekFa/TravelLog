@@ -1,78 +1,49 @@
 package cz.upa.travellogbackend.controller;
 
+import cz.upa.travellogbackend.dto.SettingsResponse;
 import cz.upa.travellogbackend.dto.UserSettingDto;
-import cz.upa.travellogbackend.model.User;
-import cz.upa.travellogbackend.model.UserSetting;
-import cz.upa.travellogbackend.repository.UserRepository;
-import cz.upa.travellogbackend.repository.UserSettingRepository;
+import cz.upa.travellogbackend.service.UserSettingService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import java.util.Map;
+import org.springframework.web.multipart.MultipartFile;
 
 // controller pro správu uživatelských nastavení
-// řeší přizpůsobení aplikace jako je jazyk nebo cestovatelské cíle
+// řeší přizpůsobení aplikace jako je jazyk nebo cestovatelské cíle a profilovou fotku
 @RestController
 @RequestMapping("/api/settings")
 public class UserSettingController {
 
     private static final Logger logger = LoggerFactory.getLogger(UserSettingController.class);
+    private final UserSettingService settingService;
 
-    @Autowired
-    private UserSettingRepository settingRepository;
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @GetMapping
-    public ResponseEntity<UserSetting> getSettings(Authentication auth) {
-        logger.info("Retrieving settings for user: {}", auth.getName());
-        User user = userRepository.findByEmail(auth.getName())
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        UserSetting settings = settingRepository.findByUserId(user.getId())
-                .orElseGet(() -> {
-                    logger.info("Settings not found, creating defaults for user ID: {}", user.getId());
-                    UserSetting defaultSettings = new UserSetting();
-                    defaultSettings.setUser(user);
-                    defaultSettings.setTravelGoal(20);
-                    defaultSettings.setLanguage("en");
-                    defaultSettings.setNotificationsEnabled(true);
-                    defaultSettings.setProfilePicture(null);
-                    return settingRepository.save(defaultSettings);
-                });
-
-        return ResponseEntity.ok(settings);
+    public UserSettingController(UserSettingService settingService) {
+        this.settingService = settingService;
     }
 
+    @GetMapping
+    public SettingsResponse getSettings(Authentication auth) {
+        logger.info("Retrieving settings for user: {}", auth.getName());
+        return settingService.getSettings(auth.getName());
+    }
 
     @PutMapping("/update")
-    public ResponseEntity<?> updateSettings(@Valid @RequestBody UserSettingDto dto, Authentication auth) {
+    public SettingsResponse updateSettings(@Valid @RequestBody UserSettingDto dto, Authentication auth) {
         logger.info("Updating settings for user: {}", auth.getName());
-        User user = userRepository.findByEmail(auth.getName())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        return settingService.updateSettings(auth.getName(), dto);
+    }
 
+    // nahrání (oříznuté) profilové fotky, multipart pole "file"
+    @PostMapping(value = "/profile-picture", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public SettingsResponse uploadProfilePicture(@RequestParam("file") MultipartFile file, Authentication auth) {
+        return settingService.setProfilePicture(auth.getName(), file);
+    }
 
-        UserSetting existing = settingRepository.findByUserId(user.getId())
-                .orElseGet(() -> {
-                    UserSetting newSettings = new UserSetting();
-                    newSettings.setUser(user);
-                    return newSettings;
-                });
-
-
-        existing.setTravelGoal(dto.getTravelGoal() > 0 ? dto.getTravelGoal() : 20);
-        existing.setNotificationsEnabled(dto.isNotificationsEnabled());
-        existing.setDarkModeEnabled(dto.isDarkModeEnabled());
-        existing.setLanguage(dto.getLanguage() != null ? dto.getLanguage() : "en");
-        existing.setProfilePicture(dto.getProfilePicture());
-
-        settingRepository.save(existing);
-        logger.info("Settings for user {} successfully updated.", auth.getName());
-        return ResponseEntity.ok(Map.of("message", "Settings updated successfully"));
+    @DeleteMapping("/profile-picture")
+    public SettingsResponse removeProfilePicture(Authentication auth) {
+        return settingService.removeProfilePicture(auth.getName());
     }
 }

@@ -8,6 +8,8 @@ Před spuštěním je nutné mít běžící MySQL server. Databázi, tabulky i 
 * `db/migration/V1__schema.sql` – schéma databáze
 * `db/migration/V2__seed_countries.sql` – číselník států (ISO 3166-1 alpha-2)
 * `db/migration/V3__seed_achievements.sql` – definice achievementů
+* `db/migration/V4__trip_notes_and_photos.sql` – poznámky a fotky u cest
+* `migration/V5__ProfilePhotoFiles.java` – migrace v Javě: přesun profilových fotek z DB (base64) do úložiště souborů
 * `db/demo/R__demo_data.sql` – demo uživatelé a cesty pro vývoj (v produkci se nespouští)
 
 Změny schématu se dělají vždy **novou migrací** (`V4__popis.sql`, …), už aplikované migrace se neupravují. Hibernate schéma jen kontroluje proti entitám (`ddl-auto=validate`).
@@ -39,7 +41,7 @@ Nastavení je v `src/main/resources/application.properties`. Citlivé hodnoty se
 | `STORAGE_URL_SECRET` | klíč pro podpis odkazů na soubory | stejný jako `JWT_SECRET` |
 
 ### Nahrané soubory
-Fotky se ukládají do `STORAGE_ROOT/users/{id uživatele}/trips/{id cesty}/` pod názvem vygenerovaným serverem; v DB je jen relativní cesta. Formát se ověřuje podle obsahu souboru (JPEG, PNG, WebP), limit je 10 MB na fotku a 30 fotek na cestu.
+Fotky cest se ukládají do `STORAGE_ROOT/users/{id uživatele}/trips/{id cesty}/`, profilová fotka do `STORAGE_ROOT/users/{id uživatele}/avatar/`, vždy pod názvem vygenerovaným serverem; v DB je jen relativní cesta. Formát se ověřuje podle obsahu souboru (JPEG, PNG, WebP), limit je 10 MB na fotku a 30 fotek na cestu.
 
 Soubory se stahují přes `GET /api/files/...` s **podepsaným odkazem** (HMAC, platnost 1–2 hodiny), který API vrací jen uživateli s přístupem ke cestě. Obrázek v prohlížeči totiž nemůže poslat JWT token. Smazáním cesty nebo uživatele se smažou i jejich soubory, až po úspěšném potvrzení transakce.
 

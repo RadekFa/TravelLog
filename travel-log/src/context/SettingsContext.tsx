@@ -8,12 +8,18 @@ interface Settings {
   notificationsEnabled: boolean;
   darkModeEnabled: boolean;
   language: string;
-  profilePicture: string | null;
+  // podepsaný odkaz na profilovou fotku (relativní k API_URL), null = bez fotky
+  profilePictureUrl: string | null;
 }
+
+// nastavení, která uživatel mění formulářem (profilová fotka má vlastní endpointy)
+type EditableSettings = Omit<Settings, 'profilePictureUrl'>;
 
 interface SettingsContextType {
   settings: Settings;
-  updateSettings: (newSettings: Partial<Settings>) => Promise<void>;
+  updateSettings: (newSettings: Partial<EditableSettings>) => Promise<void>;
+  uploadProfilePicture: (image: Blob) => Promise<void>;
+  removeProfilePicture: () => Promise<void>;
   loading: boolean;
 }
 
@@ -26,7 +32,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     darkModeEnabled: false,
     // nepřihlášený návštěvník dostane jazyk z dřívější volby nebo z prohlížeče
     language: detectInitialLanguage(),
-    profilePicture: null
+    profilePictureUrl: null
   });
 
   const [loading, setLoading] = useState(true);
@@ -52,14 +58,14 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
         notificationsEnabled: data.notificationsEnabled,
         darkModeEnabled: data.darkModeEnabled,
         language: data.language || prev.language,
-        profilePicture: data.profilePicture || null
+        profilePictureUrl: data.profilePictureUrl ?? null
       }));
       setLoading(false);
     })
     .catch(err => console.error("Chyba při načítání nastavení:", err));
   }, [token]);
 
-  const updateSettings = async (newSettings: Partial<Settings>) => {
+  const updateSettings = async (newSettings: Partial<EditableSettings>) => {
     const updated = { ...settings, ...newSettings };
     setSettings(updated);
 
@@ -68,6 +74,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     // bez přihlášení se nastavení na server neukládá
     if (!token) return;
 
+    const { travelGoal, notificationsEnabled, darkModeEnabled, language } = updated;
     try {
       await fetch(`${API_URL}/api/settings/update`, {
         method: "PUT",
@@ -75,15 +82,36 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
           "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify(updated)
+        body: JSON.stringify({ travelGoal, notificationsEnabled, darkModeEnabled, language })
       });
     } catch (error) {
       console.error("Chyba při ukládání nastavení:", error);
     }
   };
 
+  // server vrací nastavení s novým odkazem na fotku
+  const pictureRequest = async (init: RequestInit) => {
+    const response = await fetch(`${API_URL}/api/settings/profile-picture`, {
+      ...init,
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const data = await response.json();
+    setSettings(prev => ({ ...prev, profilePictureUrl: data.profilePictureUrl ?? null }));
+  };
+
+  const uploadProfilePicture = (image: Blob) => {
+    const form = new FormData();
+    form.append("file", image, "avatar.jpg");
+    return pictureRequest({ method: "POST", body: form });
+  };
+
+  const removeProfilePicture = () => pictureRequest({ method: "DELETE" });
+
   return (
-    <SettingsContext.Provider value={{ settings, updateSettings, loading }}>
+    <SettingsContext.Provider value={{ settings, updateSettings, uploadProfilePicture, removeProfilePicture, loading }}>
       {children}
     </SettingsContext.Provider>
   );

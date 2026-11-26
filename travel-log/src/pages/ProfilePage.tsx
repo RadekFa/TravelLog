@@ -6,11 +6,13 @@ import BottomMenu from '../components/BottomMenu';
 import UserStats from '../components/UserStats';
 import Achievements from '../components/Achievements';
 import ProfileCountries from '../components/ProfileCountries';
+import { API_URL } from "../config/api";
+import { initialsAvatar } from "../utils/avatar";
 import "../styles/pagesStyles/ProfilePage.scss";
 
 const ProfilePage = () => {
   const { user } = useAuth();
-  const { settings, updateSettings } = useSettings();
+  const { settings, uploadProfilePicture, removeProfilePicture } = useSettings();
   const { t } = useLanguage(); // Využití lokalizačního překladu
 
   // Stavy pro ovládání modálních oken a souborů
@@ -30,7 +32,8 @@ const ProfilePage = () => {
 
   // Fix pro "UN" -> pokud chybí celé jméno, použije se username, případně fallback "User"
   const safeNameForAvatar = user.fullName || user.username || t('profile.user_fallback');
-  const avatarUrl = settings?.profilePicture || `https://ui-avatars.com/api/?name=${encodeURIComponent(safeNameForAvatar)}&background=random&size=150`;
+  // bez vlastní fotky se zobrazí iniciály vykreslené v prohlížeči (jméno se neposílá žádné cizí službě)
+  const avatarUrl = settings.profilePictureUrl ? `${API_URL}${settings.profilePictureUrl}` : initialsAvatar(safeNameForAvatar);
 
   const handleAvatarClick = () => {
     setIsMenuOpen(true);
@@ -61,7 +64,11 @@ const ProfilePage = () => {
   // Odstranění fotky (Návrat k výchozímu stavu generovanému z iniciálů)
   const handleRemovePhoto = async () => {
     setIsMenuOpen(false);
-    await updateSettings({ profilePicture: null });
+    try {
+      await removeProfilePicture();
+    } catch (error) {
+      console.error("Failed to remove profile picture:", error);
+    }
   };
 
   // LOGIKA POSUNU (DRAG & PAN)
@@ -82,7 +89,7 @@ const ProfilePage = () => {
     setIsDragging(false);
   };
 
-  // DYNAMICKÝ OŘEZ POMOCÍ HTML5 CANVAS (Bake transformací do čistého Base64 stringu)
+  // DYNAMICKÝ OŘEZ POMOCÍ HTML5 CANVAS (výsledek se nahraje jako soubor JPEG)
   const handleSaveCroppedPhoto = () => {
     if (!selectedImage) return;
 
@@ -92,8 +99,8 @@ const ProfilePage = () => {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
 
-      // Cílová velikost čtvercového ořezu (ideální kompromis mezi kvalitou a velikostí v DB)
-      const targetSize = 200;
+      // Cílová velikost čtvercového ořezu (dvojnásobek zobrazené velikosti kvůli displejům s vysokým rozlišením)
+      const targetSize = 400;
       canvas.width = targetSize;
       canvas.height = targetSize;
 
@@ -121,10 +128,12 @@ const ProfilePage = () => {
 
         ctx.drawImage(img, -dWidth / 2, -dHeight / 2, dWidth, dHeight);
 
-        // Export do komprimovaného formátu JPEG (úspora místa)
-        const croppedBase64 = canvas.toDataURL("image/jpeg", 0.85);
+        // Export do komprimovaného formátu JPEG a nahrání na server
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          uploadProfilePicture(blob).catch((error) => console.error("Failed to upload profile picture:", error));
+        }, "image/jpeg", 0.85);
 
-        updateSettings({ profilePicture: croppedBase64 });
         setIsCropOpen(false);
         setSelectedImage(null);
       }
@@ -173,7 +182,7 @@ const ProfilePage = () => {
             </div>
             <button className="menu-action blue" onClick={triggerFileInput}>{t('profile.upload_new')}</button>
 
-            {settings?.profilePicture && (
+            {settings.profilePictureUrl && (
               <button className="menu-action red" onClick={handleRemovePhoto}>{t('profile.remove_current')}</button>
             )}
 

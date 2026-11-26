@@ -21,9 +21,9 @@ public class UserSetting {
     private int travelGoal;
     private String language;
 
-    @Lob
-    @Column(name = "profile_picture", columnDefinition = "LONGTEXT")
-    private String profilePicture;
+    // cesta k profilové fotce v úložišti souborů (null = bez fotky, zobrazí se iniciály)
+    @Column(name = "profile_photo_path")
+    private String profilePhotoPath;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -37,6 +37,6 @@ public class UserSetting {
     public void setLanguage(String language) { this.language = language; }
     public boolean isDarkModeEnabled() { return darkModeEnabled; }
     public void setDarkModeEnabled(boolean darkModeEnabled) { this.darkModeEnabled = darkModeEnabled; }
-    public String getProfilePicture() { return profilePicture; }
-    public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
+    public String getProfilePhotoPath() { return profilePhotoPath; }
+    public void setProfilePhotoPath(String profilePhotoPath) { this.profilePhotoPath = profilePhotoPath; }
 }

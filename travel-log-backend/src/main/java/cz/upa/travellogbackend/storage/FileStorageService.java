@@ -10,12 +10,14 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
@@ -43,18 +45,32 @@ public class FileStorageService {
     public StoredFile storeImage(MultipartFile file, String directory) {
         ImageType type = detectImageType(file)
                 .orElseThrow(() -> new IllegalArgumentException("Unsupported image format"));
-
-        String relativePath = directory + "/" + UUID.randomUUID() + "." + type.getExtension();
-        Path target = resolve(relativePath);
         try (InputStream in = file.getInputStream()) {
-            Files.createDirectories(target.getParent());
-            Files.copy(in, target);
+            return store(in, type, file.getSize(), directory);
         } catch (IOException e) {
             throw new UncheckedIOException("Could not store file", e);
         }
+    }
+
+    // varianta pro obrázek, který už je v paměti (např. převod dat z databáze)
+    public StoredFile storeImage(byte[] content, String directory) {
+        ImageType type = ImageType.detect(Arrays.copyOf(content, Math.min(content.length, 12)))
+                .orElseThrow(() -> new IllegalArgumentException("Unsupported image format"));
+        try (InputStream in = new ByteArrayInputStream(content)) {
+            return store(in, type, content.length, directory);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not store file", e);
+        }
+    }
+
+    private StoredFile store(InputStream in, ImageType type, long size, String directory) throws IOException {
+        String relativePath = directory + "/" + UUID.randomUUID() + "." + type.getExtension();
+        Path target = resolve(relativePath);
+        Files.createDirectories(target.getParent());
+        Files.copy(in, target);
         // pokud se transakce s DB záznamem nepovede, soubor po sobě uklidíme
         runAfterRollback(() -> deleteQuietly(relativePath));
-        return new StoredFile(relativePath, type, file.getSize());
+        return new StoredFile(relativePath, type, size);
     }
 
     public Resource load(String relativePath) {

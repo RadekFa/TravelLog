@@ -20,8 +20,6 @@ public class UserSettingDto {
     @Pattern(regexp = "cs|en|es|de", message = "Unsupported language")
     private String language;
 
-    private String profilePicture;
-
     public int getTravelGoal() { return travelGoal; }
     public void setTravelGoal(int travelGoal) { this.travelGoal = travelGoal; }
     public boolean isNotificationsEnabled() { return notificationsEnabled; }
@@ -30,6 +28,4 @@ public class UserSettingDto {
     public void setDarkModeEnabled(boolean darkModeEnabled) { this.darkModeEnabled = darkModeEnabled; }
     public String getLanguage() { return language; }
     public void setLanguage(String language) { this.language = language; }
-    public String getProfilePicture() { return profilePicture; }
-    public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
 }
