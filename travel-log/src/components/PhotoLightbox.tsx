@@ -10,8 +10,9 @@ interface Props {
   index: number;
   onIndexChange: (index: number) => void;
   onClose: () => void;
-  onSaveCaption: (photoId: number, caption: string) => Promise<void>;
-  onDelete: (photoId: number) => Promise<void>;
+  // bez těchto akcí se fotky jen prohlížejí (cesty jiných cestovatelů)
+  onSaveCaption?: (photoId: number, caption: string) => Promise<void>;
+  onDelete?: (photoId: number) => Promise<void>;
 }
 
 // zvětšené zobrazení fotky s popiskem, přepínáním mezi fotkami a smazáním
@@ -49,6 +50,7 @@ const PhotoLightbox: React.FC<Props> = ({ photos, index, onIndexChange, onClose,
 
   const saveCaption = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!onSaveCaption) return;
     setBusy(true);
     setError("");
     try {
@@ -61,6 +63,7 @@ const PhotoLightbox: React.FC<Props> = ({ photos, index, onIndexChange, onClose,
   };
 
   const deletePhoto = async () => {
+    if (!onDelete) return;
     setBusy(true);
     setError("");
     try {
@@ -97,7 +100,9 @@ const PhotoLightbox: React.FC<Props> = ({ photos, index, onIndexChange, onClose,
             {t('trip_detail.photo_position', { current: index + 1, total: photos.length })}
           </span>
 
-          <form className="lightbox-caption-form" onSubmit={saveCaption}>
+          {!onSaveCaption && photo.caption && <p className="lightbox-caption-text">{photo.caption}</p>}
+
+          {onSaveCaption && <form className="lightbox-caption-form" onSubmit={saveCaption}>
             <input
               type="text"
               value={caption}
@@ -109,9 +114,9 @@ const PhotoLightbox: React.FC<Props> = ({ photos, index, onIndexChange, onClose,
             <button type="submit" disabled={busy || caption === (photo.caption ?? "")}>
               {t('trip_detail.save_caption')}
             </button>
-          </form>
+          </form>}
 
-          {confirmDelete ? (
+          {onDelete && (confirmDelete ? (
             <div className="lightbox-delete-confirm">
               <span>{t('trip_detail.delete_photo_confirm')}</span>
               <button className="btn-yes" onClick={deletePhoto} disabled={busy}>{t('trip_detail.yes')}</button>
@@ -121,7 +126,7 @@ const PhotoLightbox: React.FC<Props> = ({ photos, index, onIndexChange, onClose,
             <button className="lightbox-delete" onClick={() => setConfirmDelete(true)} aria-label={t('trip_detail.delete_photo')} title={t('trip_detail.delete_photo')}>
               <Trash2 size={18} />
             </button>
-          )}
+          ))}
         </div>
 
         {error && <p className="lightbox-error">{error}</p>}

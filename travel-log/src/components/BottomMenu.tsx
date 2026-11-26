@@ -2,9 +2,11 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import '../styles/componentsStyles/BottomMenu.scss';
 import { useLanguage } from '../context/LanguageContext';
+import { useFriends } from '../context/FriendsContext';
 
 const BottomMenu: React.FC = () => {
   const { t } = useLanguage();
+  const { incomingRequests } = useFriends();
 
   return (
     <div className="bottom-menu">
@@ -28,6 +30,24 @@ const BottomMenu: React.FC = () => {
             <path d="M 16.982 8.99791 C 17.5399 7.7427 16.2573 6.46011 15.0021 7.01799 L 10.0018 9.24033 C 9.66249 9.39115 9.39115 9.66249 9.24033 10.0018 L 7.01798 15.0021 C 6.46011 16.2573 7.74269 17.5399 8.99791 16.982 L 13.9982 14.7597 C 14.3375 14.6089 14.6089 14.3375 14.7597 13.9982 L 16.982 8.99791 Z M 10.9898 10.9898 L 14.6264 9.37359 L 13.0102 13.0102 L 9.37359 14.6264 L 10.9898 10.9898 Z M 12 23 C 18.0751 23 23 18.0751 23 12 C 23 5.92487 18.0751 1 12 1 C 5.92487 1 1 5.92487 1 12 C 1 18.0751 5.92487 23 12 23 Z M 12 20.9869 C 7.03665 20.9869 3.01306 16.9633 3.01306 12 C 3.01306 7.03665 7.03665 3.01306 12 3.01306 C 16.9633 3.01306 20.9869 7.03665 20.9869 12 C 20.9869 16.9633 16.9633 20.9869 12 20.9869 Z" fill="currentColor" />
           </svg>
           <p>{t('bottom_menu.explore')}</p>
+        </NavLink>
+
+        <NavLink
+          to="/friends"
+          className={({ isActive }) => isActive ? "LinkFriends active" : "LinkFriends"}
+        >
+          <span className="menu-icon-wrapper">
+            <svg className="Friends-icon menu-icon" viewBox="0 0 24 24">
+              <path d="M4.5 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM14.25 8.625a3.375 3.375 0 1 1 6.75 0 3.375 3.375 0 0 1-6.75 0ZM1.5 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM17.25 19.128l-.001.144a2.25 2.25 0 0 1-.233.96 10.088 10.088 0 0 0 5.06-1.01.75.75 0 0 0 .42-.643 4.875 4.875 0 0 0-6.957-4.611 8.586 8.586 0 0 1 1.71 5.157v.003Z" fill="currentColor" />
+            </svg>
+            {/* odznak s počtem nových žádostí o přátelství (jen se zapnutými oznámeními) */}
+            {incomingRequests > 0 && (
+              <span className="menu-badge" aria-label={t('bottom_menu.friends_badge', { count: incomingRequests })}>
+                {incomingRequests > 9 ? '9+' : incomingRequests}
+              </span>
+            )}
+          </span>
+          <p>{t('bottom_menu.friends')}</p>
         </NavLink>
 
         <NavLink

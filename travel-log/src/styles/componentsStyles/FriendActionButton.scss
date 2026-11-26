@@ -1,0 +1,56 @@
+@use '../variables.scss' as *;
+
+.friend-action-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.friend-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: $border-radius;
+  border: 1px solid $color-border;
+  background: transparent;
+  color: $color-text-dark;
+  font-family: $font-family-primary;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) { border-color: $color-accent-strong; }
+  &:disabled { opacity: 0.6; cursor: progress; }
+
+  &.primary {
+    background: $color-accent-strong;
+    border-color: $color-accent-strong;
+    color: #ffffff;
+
+    &:hover:not(:disabled) { filter: brightness(0.92); }
+  }
+
+  &.danger {
+    background: $color-error;
+    border-color: $color-error;
+    color: #ffffff;
+  }
+}
+
+.friend-action-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: $font-family-primary;
+  font-size: 0.85rem;
+  color: $color-text-dark-muted;
+
+  &.friend {
+    color: $color-accent-strong;
+    font-weight: 600;
+  }
+}

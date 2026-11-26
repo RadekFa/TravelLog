@@ -1,0 +1,82 @@
+// Volání API sociálního modulu (přátelé, žádosti, profily, aktivita).
+// Chyby vyhazuje se zprávou ze serveru, aby je stránka mohla zobrazit.
+import { API_URL } from '../config/api';
+import type { Trip } from '../context/TripContext';
+
+export type Relation = 'NONE' | 'FRIEND' | 'REQUEST_SENT' | 'REQUEST_RECEIVED';
+export type ProfileVisibility = 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
+
+// jiný cestovatel z pohledu přihlášeného uživatele (bez e-mailu)
+export interface Person {
+  id: number;
+  username: string;
+  fullName: string | null;
+  avatarUrl: string | null;
+  relation: Relation;
+  requestId: number | null;
+}
+
+export interface FriendRequest {
+  id: number;
+  user: Person;
+  createdAt: string;
+}
+
+export interface FriendRequests {
+  incoming: FriendRequest[];
+  outgoing: FriendRequest[];
+}
+
+// profil cestovatele; při visible = false obsahuje jen základní údaje
+export interface Profile {
+  user: Person;
+  visible: boolean;
+  registrationYear: number | null;
+  trips: Trip[] | null;
+  achievements: { code: string; earnedAt: string }[] | null;
+}
+
+export interface FeedItem {
+  type: 'TRIP' | 'ACHIEVEMENT';
+  user: Person;
+  date: string;
+  tripId: number | null;
+  countryCode: string | null;
+  achievementCode: string | null;
+}
+
+const request = async <T>(token: string | null, path: string, init: RequestInit = {}): Promise<T> => {
+  const response = await fetch(`${API_URL}/api/${path}`, {
+    ...init,
+    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json', ...init.headers }
+  });
+  if (!response.ok) {
+    let message = `HTTP ${response.status}`;
+    try {
+      const body = await response.json();
+      if (typeof body.message === 'string') message = body.message;
+    } catch {
+      // odpověď bez těla
+    }
+    throw new Error(message);
+  }
+  return response.status === 204 ? (undefined as T) : response.json();
+};
+
+export const socialApi = {
+  friends: (token: string | null) => request<Person[]>(token, 'friends'),
+  feed: (token: string | null) => request<FeedItem[]>(token, 'friends/feed'),
+  requests: (token: string | null) => request<FriendRequests>(token, 'friends/requests'),
+  incomingCount: (token: string | null) => request<{ incoming: number }>(token, 'friends/requests/count'),
+  sendRequest: (token: string | null, userId: number) =>
+    request<Person>(token, 'friends/requests', { method: 'POST', body: JSON.stringify({ userId }) }),
+  acceptRequest: (token: string | null, requestId: number) =>
+    request<Person>(token, `friends/requests/${requestId}/accept`, { method: 'POST' }),
+  deleteRequest: (token: string | null, requestId: number) =>
+    request<void>(token, `friends/requests/${requestId}`, { method: 'DELETE' }),
+  removeFriend: (token: string | null, userId: number) =>
+    request<void>(token, `friends/${userId}`, { method: 'DELETE' }),
+  search: (token: string | null, query: string) =>
+    request<Person[]>(token, `profiles/search?q=${encodeURIComponent(query)}`),
+  profile: (token: string | null, userId: number) => request<Profile>(token, `profiles/${userId}`),
+};

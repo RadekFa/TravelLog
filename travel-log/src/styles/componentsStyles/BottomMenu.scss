@@ -16,6 +16,7 @@
   .LinkSettings,
   .LinkCountries,
   .LinkHome,
+  .LinkFriends,
   .LinkProfile {
     text-decoration: none;
     color: $color-text-dark;
@@ -60,6 +61,32 @@
     cursor: pointer;
     padding: 10px 0 0 0;
 }
+
+  // ikona přátel s odznakem nových žádostí
+  .menu-icon-wrapper {
+    position: relative;
+    display: flex;
+  }
+
+  .Friends-icon { box-sizing: border-box; padding: 12px 2px 2px; }
+
+  .menu-badge {
+    position: absolute;
+    top: 6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    border-radius: 9px;
+    background: $color-error;
+    color: #ffffff;
+    font-family: $font-family-primary;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+  }
 }
 
 
@@ -69,6 +96,7 @@
   .LinkSettings,
   .LinkCountries,
   .LinkHome,
+  .LinkFriends,
   .LinkProfile {
     p {
       display: none;

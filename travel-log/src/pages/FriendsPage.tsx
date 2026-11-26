@@ -1,0 +1,233 @@
+import React, { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Search } from "lucide-react";
+import BottomMenu from "../components/BottomMenu";
+import PersonAvatar from "../components/PersonAvatar";
+import FriendActionButton from "../components/FriendActionButton";
+import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
+import { useFriends } from "../context/FriendsContext";
+import { socialApi, type FeedItem, type FriendRequests, type Person } from "../services/socialApi";
+import { countryFlag } from "../utils/countryAssets";
+import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
+import "../styles/pagesStyles/FriendsPage.scss";
+
+const TABS = ["activity", "friends", "requests", "find"] as const;
+type Tab = typeof TABS[number];
+
+// stav načítání dat jedné záložky
+type Load<T> = { status: "loading" } | { status: "error" } | { status: "ready"; data: T };
+
+// načte data záložky a zahodí odpověď, pokud se mezitím změnila závislost (např. hledaný text)
+const useLoad = <T,>(loader: () => Promise<T>, deps: unknown[]): [Load<T>, React.Dispatch<React.SetStateAction<Load<T>>>] => {
+  const [state, setState] = useState<Load<T>>({ status: "loading" });
+  useEffect(() => {
+    let ignore = false;
+    loader()
+      .then((data) => { if (!ignore) setState({ status: "ready", data }); })
+      .catch(() => { if (!ignore) setState({ status: "error" }); });
+    return () => { ignore = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+  return [state, setState];
+};
+
+// řádek s cestovatelem: avatar, jméno a akce podle vztahu
+const PersonRow: React.FC<{ person: Person; onChange: (p: Person) => void; allowRemove?: boolean }> = ({ person, onChange, allowRemove }) => (
+  <li className="person-row">
+    <Link to={`/users/${person.id}`} className="person-link">
+      <PersonAvatar person={person} size={48} />
+      <span className="person-names">
+        <strong>{person.username}</strong>
+        {person.fullName && <span>{person.fullName}</span>}
+      </span>
+    </Link>
+    <FriendActionButton person={person} onChange={onChange} allowRemove={allowRemove} />
+  </li>
+);
+
+const StatusMessage: React.FC<{ state: Load<unknown> }> = ({ state }) => {
+  const { t } = useLanguage();
+  if (state.status === "loading") return <p className="friends-empty">{t('social.loading')}</p>;
+  if (state.status === "error") return <p className="friends-empty error">{t('social.load_failed')}</p>;
+  return null;
+};
+
+const ActivityTab: React.FC = () => {
+  const { token } = useAuth();
+  const { t, lang } = useLanguage();
+  const [feed] = useLoad<FeedItem[]>(() => socialApi.feed(token), [token]);
+
+  if (feed.status !== "ready") return <StatusMessage state={feed} />;
+  if (feed.data.length === 0) return <p className="friends-empty">{t('social.no_activity')}</p>;
+
+  return (
+    <ul className="feed-list">
+      {feed.data.map((item) => (
+        <li key={`${item.type}-${item.tripId ?? item.achievementCode}-${item.user.id}-${item.date}`} className="feed-item">
+          <Link to={`/users/${item.user.id}`}><PersonAvatar person={item.user} size={44} /></Link>
+          <div className="feed-text">
+            <p>
+              <Link to={`/users/${item.user.id}`} className="feed-user">{item.user.username}</Link>{" "}
+              {item.type === "TRIP"
+                ? t('social.feed_trip', { country: t(`countries.${item.countryCode}`) })
+                : t('social.feed_achievement', { achievement: t(`achievements.${item.achievementCode}.title`) })}
+            </p>
+            <span className="feed-date">
+              {new Date(item.date).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" })}
+            </span>
+          </div>
+          {item.type === "TRIP" ? (
+            <img className="feed-flag" src={countryFlag(item.countryCode!)} alt="" />
+          ) : (
+            <span
+              className="feed-achievement-icon"
+              dangerouslySetInnerHTML={{ __html: achievementIcons[item.achievementCode!] ?? fallbackAchievementIcon }}
+            />
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+const FriendsTab: React.FC = () => {
+  const { token } = useAuth();
+  const { t } = useLanguage();
+  const [friends, setFriends] = useLoad<Person[]>(() => socialApi.friends(token), [token]);
+
+  if (friends.status !== "ready") return <StatusMessage state={friends} />;
+  if (friends.data.length === 0) return <p className="friends-empty">{t('social.no_friends')}</p>;
+
+  // odebraný přítel ze seznamu zmizí
+  const update = (changed: Person) =>
+    setFriends({ status: "ready", data: friends.data.filter((p) => p.id !== changed.id || changed.relation === "FRIEND") });
+
+  return (
+    <ul className="person-list">
+      {friends.data.map((person) => <PersonRow key={person.id} person={person} onChange={update} allowRemove />)}
+    </ul>
+  );
+};
+
+const RequestsTab: React.FC = () => {
+  const { token } = useAuth();
+  const { t } = useLanguage();
+  const [requests, setRequests] = useLoad<FriendRequests>(() => socialApi.requests(token), [token]);
+
+  if (requests.status !== "ready") return <StatusMessage state={requests} />;
+
+  // vyřízená žádost ze seznamu zmizí
+  const update = (changed: Person) => setRequests({
+    status: "ready",
+    data: {
+      incoming: requests.data.incoming.filter((r) => r.user.id !== changed.id),
+      outgoing: requests.data.outgoing.filter((r) => r.user.id !== changed.id),
+    },
+  });
+
+  return (
+    <>
+      <h2 className="friends-section-title">{t('social.incoming_title')}</h2>
+      {requests.data.incoming.length === 0
+        ? <p className="friends-empty">{t('social.no_incoming')}</p>
+        : <ul className="person-list">{requests.data.incoming.map((r) => <PersonRow key={r.id} person={r.user} onChange={update} />)}</ul>}
+
+      <h2 className="friends-section-title">{t('social.outgoing_title')}</h2>
+      {requests.data.outgoing.length === 0
+        ? <p className="friends-empty">{t('social.no_outgoing')}</p>
+        : <ul className="person-list">{requests.data.outgoing.map((r) => <PersonRow key={r.id} person={r.user} onChange={update} />)}</ul>}
+    </>
+  );
+};
+
+const FindTab: React.FC = () => {
+  const { token } = useAuth();
+  const { t } = useLanguage();
+  const [query, setQuery] = useState("");
+  const [debounced, setDebounced] = useState("");
+
+  // hledá se až chvíli po dopsání, ne při každém stisku klávesy
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(query.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const [results, setResults] = useLoad<Person[]>(
+    () => (debounced.length < 2 ? Promise.resolve([]) : socialApi.search(token, debounced)),
+    [token, debounced]
+  );
+
+  const update = (changed: Person) =>
+    results.status === "ready" && setResults({ status: "ready", data: results.data.map((p) => (p.id === changed.id ? changed : p)) });
+
+  return (
+    <>
+      <label className="friends-search">
+        <Search size={18} />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('social.search_placeholder')}
+          aria-label={t('social.search_label')}
+          autoFocus
+        />
+      </label>
+      {debounced.length < 2 ? (
+        <p className="friends-empty">{t('social.search_hint')}</p>
+      ) : results.status !== "ready" ? (
+        <StatusMessage state={results} />
+      ) : results.data.length === 0 ? (
+        <p className="friends-empty">{t('social.no_results')}</p>
+      ) : (
+        <ul className="person-list">{results.data.map((p) => <PersonRow key={p.id} person={p} onChange={update} />)}</ul>
+      )}
+    </>
+  );
+};
+
+const FriendsPage: React.FC = () => {
+  const { t } = useLanguage();
+  const { incomingRequests } = useFriends();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requested = searchParams.get("tab");
+  const tab: Tab = TABS.includes(requested as Tab) ? (requested as Tab) : "activity";
+
+  return (
+    <div className="friends-page">
+      <header className="friends-header">
+        <h1>{t('social.title')}</h1>
+        <p>{t('social.subtitle')}</p>
+      </header>
+
+      <main className="friends-content">
+        <nav className="friends-tabs" role="tablist">
+          {TABS.map((name) => (
+            <button
+              key={name}
+              role="tab"
+              aria-selected={tab === name}
+              className={tab === name ? "active" : ""}
+              onClick={() => setSearchParams({ tab: name })}
+            >
+              {t(`social.tab_${name}`)}
+              {name === "requests" && incomingRequests > 0 && <span className="tab-badge">{incomingRequests}</span>}
+            </button>
+          ))}
+        </nav>
+
+        <section className="friends-panel" role="tabpanel">
+          {tab === "activity" && <ActivityTab />}
+          {tab === "friends" && <FriendsTab />}
+          {tab === "requests" && <RequestsTab />}
+          {tab === "find" && <FindTab />}
+        </section>
+      </main>
+
+      <BottomMenu />
+    </div>
+  );
+};
+
+export default FriendsPage;

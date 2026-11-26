@@ -2,12 +2,14 @@ import React, { createContext, useState, useContext, useEffect, type ReactNode }
 import { useAuth } from './AuthContext';
 import { API_URL } from '../config/api';
 import { detectInitialLanguage, storeLanguage } from '../utils/language';
+import type { ProfileVisibility } from '../services/socialApi';
 
 interface Settings {
   travelGoal: number;
   notificationsEnabled: boolean;
   darkModeEnabled: boolean;
   language: string;
+  profileVisibility: ProfileVisibility;
   // podepsaný odkaz na profilovou fotku (relativní k API_URL), null = bez fotky
   profilePictureUrl: string | null;
 }
@@ -32,6 +34,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     darkModeEnabled: false,
     // nepřihlášený návštěvník dostane jazyk z dřívější volby nebo z prohlížeče
     language: detectInitialLanguage(),
+    profileVisibility: 'FRIENDS',
     profilePictureUrl: null
   });
 
@@ -58,6 +61,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
         notificationsEnabled: data.notificationsEnabled,
         darkModeEnabled: data.darkModeEnabled,
         language: data.language || prev.language,
+        profileVisibility: data.profileVisibility ?? prev.profileVisibility,
         profilePictureUrl: data.profilePictureUrl ?? null
       }));
       setLoading(false);
@@ -74,7 +78,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     // bez přihlášení se nastavení na server neukládá
     if (!token) return;
 
-    const { travelGoal, notificationsEnabled, darkModeEnabled, language } = updated;
+    const { travelGoal, notificationsEnabled, darkModeEnabled, language, profileVisibility } = updated;
     try {
       await fetch(`${API_URL}/api/settings/update`, {
         method: "PUT",
@@ -82,7 +86,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
           "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ travelGoal, notificationsEnabled, darkModeEnabled, language })
+        body: JSON.stringify({ travelGoal, notificationsEnabled, darkModeEnabled, language, profileVisibility })
       });
     } catch (error) {
       console.error("Chyba při ukládání nastavení:", error);

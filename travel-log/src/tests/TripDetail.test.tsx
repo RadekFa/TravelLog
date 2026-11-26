@@ -20,6 +20,9 @@ vi.mock('../context/SettingsContext', () => ({
 vi.mock('../context/TripContext', () => ({
   useTrips: () => tripsMock
 }));
+vi.mock('../context/FriendsContext', () => ({
+  useFriends: () => ({ incomingRequests: 0, refreshIncoming: vi.fn() })
+}));
 
 const trip = (overrides: Partial<Trip> = {}): Trip => ({
   id: 5,

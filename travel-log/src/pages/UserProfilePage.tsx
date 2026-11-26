@@ -1,0 +1,182 @@
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { CalendarDays, Lock, X } from "lucide-react";
+import BottomMenu from "../components/BottomMenu";
+import PersonAvatar from "../components/PersonAvatar";
+import FriendActionButton from "../components/FriendActionButton";
+import SimpleWorldMap from "../components/SimpleWorldMap";
+import PhotoLightbox from "../components/PhotoLightbox";
+import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
+import type { Trip } from "../context/TripContext";
+import { socialApi, type Person, type Profile } from "../services/socialApi";
+import { countryFlag } from "../utils/countryAssets";
+import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
+import { API_URL } from "../config/api";
+import "../styles/pagesStyles/UserProfilePage.scss";
+
+// počet náhledů fotek na kartě cesty, další se otevřou v prohlížeči
+const VISIBLE_THUMBNAILS = 5;
+
+// karta cesty jiného cestovatele (jen pro čtení)
+const TripCard: React.FC<{ trip: Trip; onOpenPhoto: (index: number) => void }> = ({ trip, onOpenPhoto }) => {
+  const { t, lang } = useLanguage();
+  const format = (date: string) => new Date(date).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" });
+  const hidden = trip.photos.length - VISIBLE_THUMBNAILS;
+
+  return (
+    <li className="profile-trip-card" id={`trip-${trip.id}`}>
+      <div className="trip-card-header">
+        <img className="trip-card-flag" src={countryFlag(trip.country.isoCode)} alt="" />
+        <div>
+          <h3>{t(`countries.${trip.country.isoCode}`)}</h3>
+          <span className="trip-card-dates"><CalendarDays size={14} /> {format(trip.arrivalDate)} – {format(trip.departureDate)}</span>
+        </div>
+      </div>
+      {trip.note && <p className="trip-card-note">{trip.note}</p>}
+      {trip.photos.length > 0 && (
+        <div className="trip-card-photos">
+          {trip.photos.slice(0, VISIBLE_THUMBNAILS).map((photo, index) => (
+            <button key={photo.id} onClick={() => onOpenPhoto(index)} className="trip-card-thumb">
+              <img src={`${API_URL}${photo.url}`} alt={photo.caption || t('trip_detail.photo_alt')} loading="lazy" />
+              {index === VISIBLE_THUMBNAILS - 1 && hidden > 0 && (
+                <span className="more-photos">{t('profile_view.more_photos', { count: hidden })}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </li>
+  );
+};
+
+const UserProfilePage: React.FC = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { token } = useAuth();
+  const { t, plural, lang } = useLanguage();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [lightbox, setLightbox] = useState<{ trip: Trip; index: number } | null>(null);
+  // změna vztahu (např. přidání přítele) načte profil znovu, protože může zpřístupnit jeho obsah
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+    socialApi.profile(token, Number(id))
+      .then((data) => { if (!ignore) { setProfile(data); setFailed(false); } })
+      .catch(() => { if (!ignore) setFailed(true); });
+    return () => { ignore = true; };
+  }, [token, id, reloadKey]);
+
+  if (failed) return <div className="user-profile-status"><h2>{t('profile_view.not_found')}</h2></div>;
+  if (!profile) return <div className="user-profile-status"><h2>{t('social.loading')}</h2></div>;
+
+  const person = profile.user;
+  const updatePerson = (changed: Person) => {
+    setProfile({ ...profile, user: changed });
+    setReloadKey((key) => key + 1);
+  };
+
+  const trips = profile.trips ?? [];
+  const countryCodes = new Set(trips.map((trip) => trip.country.isoCode));
+  const continents = new Set(trips.map((trip) => trip.country.continent));
+
+  return (
+    <div className="user-profile-page">
+      <header className="user-profile-header">
+        <div className="user-profile-identity">
+          <PersonAvatar person={person} size={72} className="user-profile-avatar" />
+          <div>
+            <h1>{person.username}</h1>
+            {person.fullName && <p className="user-profile-fullname">{person.fullName}</p>}
+            {profile.registrationYear && (
+              <p className="user-profile-since">{t('profile_view.traveling_since', { year: profile.registrationYear })}</p>
+            )}
+          </div>
+        </div>
+        <div className="user-profile-actions">
+          <FriendActionButton person={person} onChange={updatePerson} allowRemove />
+          <button className="user-profile-back" onClick={() => navigate(-1)} aria-label={t('profile_view.back')}>
+            <X size={22} />
+          </button>
+        </div>
+      </header>
+
+      <main className="user-profile-content">
+        {!profile.visible ? (
+          <section className="user-profile-card user-profile-locked">
+            <Lock size={36} />
+            {person.relation === "FRIEND" ? (
+              <>
+                <h2>{t('profile_view.private_title')}</h2>
+                <p>{t('profile_view.private_text', { name: person.username })}</p>
+              </>
+            ) : (
+              <>
+                <h2>{t('profile_view.not_public_title')}</h2>
+                <p>{t('profile_view.not_public_text', { name: person.username })}</p>
+              </>
+            )}
+          </section>
+        ) : (
+          <>
+            <section className="user-profile-card user-profile-overview">
+              <div className="user-profile-stats">
+                <span className="stat-pill">{plural('profile_view.countries', countryCodes.size)}</span>
+                <span className="stat-pill">{plural('profile_view.continents', continents.size)}</span>
+              </div>
+              <SimpleWorldMap visitedCodes={countryCodes} />
+            </section>
+
+            <section className="user-profile-card">
+              <h2>{t('profile_view.achievements_title')}</h2>
+              {profile.achievements && profile.achievements.length > 0 ? (
+                <ul className="user-profile-achievements">
+                  {profile.achievements.map((achievement) => (
+                    <li key={achievement.code} title={t(`achievements.${achievement.code}.description`)}>
+                      <span
+                        className="achievement-icon"
+                        dangerouslySetInnerHTML={{ __html: achievementIcons[achievement.code] ?? fallbackAchievementIcon }}
+                      />
+                      <strong>{t(`achievements.${achievement.code}.title`)}</strong>
+                      <span>{new Date(achievement.earnedAt).toLocaleDateString(lang)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="user-profile-empty">{t('profile_view.no_achievements')}</p>
+              )}
+            </section>
+
+            <section className="user-profile-card">
+              <h2>{t('profile_view.trips_title')}</h2>
+              {trips.length > 0 ? (
+                <ul className="user-profile-trips">
+                  {trips.map((trip) => (
+                    <TripCard key={trip.id} trip={trip} onOpenPhoto={(index) => setLightbox({ trip, index })} />
+                  ))}
+                </ul>
+              ) : (
+                <p className="user-profile-empty">{t('profile_view.no_trips')}</p>
+              )}
+            </section>
+          </>
+        )}
+      </main>
+
+      {lightbox && (
+        <PhotoLightbox
+          photos={lightbox.trip.photos}
+          index={lightbox.index}
+          onIndexChange={(index) => setLightbox({ ...lightbox, index })}
+          onClose={() => setLightbox(null)}
+        />
+      )}
+
+      <BottomMenu />
+    </div>
+  );
+};
+
+export default UserProfilePage;

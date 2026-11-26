@@ -15,11 +15,16 @@ interface GeoObject {
 // zjednodušené hranice států bez Antarktidy, upravené z Natural Earth
 const geoUrl = '/world.geo.json';
 
-const SimpleWorldMap: React.FC = () => {
+interface Props {
+    // navštívené státy jiného cestovatele; bez zadání se zobrazí cesty přihlášeného uživatele
+    visitedCodes?: Set<string>;
+}
+
+const SimpleWorldMap: React.FC<Props> = ({ visitedCodes: otherVisited }) => {
     const { trips } = useTrips();
 
-    // stát je navštívený, pokud jeho ISO kód odpovídá některé z cest uživatele
-    const visitedCodes = new Set(trips.map(trip => trip.country.isoCode));
+    // stát je navštívený, pokud jeho ISO kód odpovídá některé z cest
+    const visitedCodes = otherVisited ?? new Set(trips.map(trip => trip.country.isoCode));
 
     return (
         <div className="simple-map-wrapper">

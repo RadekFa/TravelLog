@@ -8,12 +8,15 @@ import { AchievementToastProvider } from './context/AchievementToastContext';
 import './styles/Main.scss';
 import ScrollToTop from './components/ScrollToTop';
 import { AlertToastProvider } from './context/AlertToastContext';
+import { FriendsProvider } from './context/FriendsContext';
 
 const WelcomeScreen = lazy(() => import('./pages/WelcomeScreen'));
 const MainPage = lazy(() => import('./pages/MainPage'));
 const CountryList = lazy(() => import('./pages/CountryList'));
 const CountryDetail = lazy(() => import('./pages/CountryDetail'));
 const TripDetail = lazy(() => import('./pages/TripDetail'));
+const FriendsPage = lazy(() => import('./pages/FriendsPage'));
+const UserProfilePage = lazy(() => import('./pages/UserProfilePage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
@@ -68,6 +71,8 @@ const AppContent: React.FC = () => {
         <Route path="/countries" element={<ProtectedRoute><ThemeWrapper><CountryList /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/country/:code" element={<ProtectedRoute><ThemeWrapper><CountryDetail /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/trips/:id" element={<ProtectedRoute><ThemeWrapper><TripDetail /></ThemeWrapper></ProtectedRoute>} />
+        <Route path="/friends" element={<ProtectedRoute><ThemeWrapper><FriendsPage /></ThemeWrapper></ProtectedRoute>} />
+        <Route path="/users/:id" element={<ProtectedRoute><ThemeWrapper><UserProfilePage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><ThemeWrapper><SettingsPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ThemeWrapper><ProfilePage /></ThemeWrapper></ProtectedRoute>} />
 
@@ -95,7 +100,9 @@ const App: React.FC = () => {
             <TripProvider>
               <AchievementToastProvider>
                 <AlertToastProvider>
-                <AppContent />
+                  <FriendsProvider>
+                    <AppContent />
+                  </FriendsProvider>
                 </AlertToastProvider>
               </AchievementToastProvider>
             </TripProvider>
