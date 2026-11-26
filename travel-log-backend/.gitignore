@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Lokální zálohy databáze
+db-backup/
+
+# Logy aplikace
+logs/

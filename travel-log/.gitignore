@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# CSS generovane ze SCSS (Vite kompiluje .scss sam)
+src/styles/**/*.css
+src/styles/**/*.css.map
