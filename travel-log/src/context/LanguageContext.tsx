@@ -3,7 +3,7 @@ import { useSettings } from './SettingsContext';
 // IMPORT DAT ZE SLOŽKY DATA
 import { translationsData } from '../data/translations';
 
-export type LanguageCode = 'en' | 'es' | 'de';
+export type LanguageCode = 'cs' | 'en' | 'es' | 'de';
 
 interface LanguageContextType {
   lang: LanguageCode;

@@ -78,6 +78,7 @@ const Preferences = () => {
           onChange={(e) => updateSettings({ language: e.target.value })}
           aria-labelledby="language-label"
         >
+          <option value="cs">Čeština</option>
           <option value="en">English</option>
           <option value="de">Deutsch</option>
           <option value="es">Español</option>
