@@ -1,0 +1,320 @@
+@use '../variables.scss' as *;
+
+.trip-detail-status {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: $color-background;
+  color: $color-text-dark;
+  font-family: $font-family-primary;
+}
+
+.trip-detail-page {
+  min-height: 100vh;
+  padding-bottom: 110px;
+  background-color: $color-background;
+  color: $color-text-dark;
+  font-family: $font-family-primary;
+
+  // Hlavička (stejný styl jako detail země)
+  .header-trip-detail {
+    background-color: $color-dark-primary;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: $box-shadow;
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .nav-flag {
+      height: 48px;
+      width: auto;
+      border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-title-container {
+      display: flex;
+      flex-direction: column;
+
+      h1 {
+        color: #ffffff;
+        margin: 0;
+        font-family: $font-family-header;
+        font-size: 2.2rem;
+        font-weight: 600;
+        letter-spacing: $letter-spacing-header;
+        line-height: 1.1;
+      }
+
+      .nav-subtitle {
+        color: rgba(255, 255, 255, 0.6);
+        margin: 2px 0 0;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+    }
+
+    .back-button {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: $border-radius;
+      color: #ffffff;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      transition: background 0.2s ease;
+
+      &:hover { background: rgba(255, 255, 255, 0.2); }
+    }
+  }
+
+  .trip-detail-layout {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 30px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .trip-card {
+    background: $color-card-bg;
+    border-radius: $border-radius * 2;
+    box-shadow: $box-shadow;
+    padding: 24px;
+
+    h2 {
+      margin: 0 0 14px;
+      font-family: $font-family-header;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+  }
+
+  // Souhrn cesty
+  .trip-summary {
+    display: flex;
+    gap: 24px;
+    padding: 0;
+    overflow: hidden;
+
+    .trip-summary-image {
+      flex: 0 0 40%;
+      max-height: 260px;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    }
+
+    .trip-summary-info {
+      flex: 1;
+      padding: 24px 24px 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .trip-dates {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+  }
+
+  .trip-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .trip-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 50px;
+    background: color-mix(in srgb, $color-accent-strong 15%, transparent);
+    color: $color-text-dark;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .trip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .trip-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: $border-radius;
+    border: 1px solid $color-border;
+    background: transparent;
+    color: $color-text-dark;
+    font-family: $font-family-primary;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover { border-color: $color-accent-strong; }
+
+    &.primary {
+      background: $color-accent-strong;
+      border-color: $color-accent-strong;
+      color: #ffffff;
+
+      &:hover { filter: brightness(0.92); }
+    }
+  }
+
+  // Poznámka
+  .trip-note-text {
+    margin: 0;
+    white-space: pre-wrap; // zachová odstavce, které uživatel napsal
+    line-height: 1.6;
+  }
+
+  .trip-empty {
+    margin: 0;
+    color: $color-text-dark-muted;
+    font-style: italic;
+  }
+
+  // Fotky
+  .trip-photos-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+
+    .trip-photos-count {
+      color: $color-text-dark-muted;
+      font-size: 0.9rem;
+    }
+  }
+
+  .photo-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 2px dashed $color-border;
+    border-radius: $border-radius;
+    color: $color-text-dark;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.2s ease, background 0.2s ease;
+
+    &:hover,
+    &.drag-over {
+      border-color: $color-accent-strong;
+      background: color-mix(in srgb, $color-accent-strong 8%, transparent);
+    }
+
+    &.uploading {
+      cursor: progress;
+      opacity: 0.7;
+    }
+
+    .dropzone-title { font-weight: 600; }
+    .dropzone-hint { font-size: 0.85rem; color: $color-text-dark-muted; }
+
+    input { display: none; }
+  }
+
+  .trip-error {
+    color: $color-error;
+    margin: 0 0 12px;
+    font-weight: 600;
+  }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .photo-thumb {
+    position: relative;
+    aspect-ratio: 1;
+    padding: 0;
+    border: none;
+    border-radius: $border-radius;
+    overflow: hidden;
+    cursor: pointer;
+    background: $color-background;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    &:hover img { transform: scale(1.05); }
+
+    &:focus-visible { outline: 3px solid $color-accent-strong; }
+
+    .photo-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 18px 8px 6px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+      color: #ffffff;
+      font-size: 0.8rem;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+@media screen and (max-width: 710px) {
+  .trip-detail-page {
+    .header-trip-detail {
+      padding: 0 16px;
+
+      .header-title-container h1 { font-size: 1.6rem; }
+      .nav-flag { height: 36px; }
+    }
+
+    .trip-detail-layout { padding: 16px; }
+
+    .trip-summary {
+      flex-direction: column;
+
+      .trip-summary-image { flex-basis: auto; max-height: 180px; }
+      .trip-summary-info { padding: 0 20px 20px; }
+    }
+
+    .photo-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  }
+}

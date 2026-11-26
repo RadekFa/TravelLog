@@ -14,6 +14,9 @@ interface Country {
   isoCode: string;
 }
 
+// stejný limit hlídá backend (VisitRequest.note)
+const NOTE_MAX_LENGTH = 5000;
+
 type Props = {
   isOpen: boolean;
   onClose: () => void;
@@ -36,6 +39,7 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId }) => {
   const [dbCountries, setDbCountries] = useState<Country[]>([]);
   const [showList, setShowList] = useState(false);
   const [error, setError] = useState("");
+  const [note, setNote] = useState(() => tripToEdit?.note ?? "");
   const [range, setRange] = useState<{ start: Date | null; end: Date | null }>(() =>
     tripToEdit
       ? { start: new Date(tripToEdit.arrivalDate), end: new Date(tripToEdit.departureDate) }
@@ -62,6 +66,7 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId }) => {
     setSelectedCountryTranslatedName("");
     setSearchText("");
     setRange({ start: null, end: null });
+    setNote("");
     setError("");
     setShowList(false);
   };
@@ -116,9 +121,9 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId }) => {
       let newlyUnlockedAchievements: UnlockedAchievement[] = [];
 
       if (editTripId) {
-        newlyUnlockedAchievements = await updateTrip(editTripId, selectedCountry.isoCode, startStr, endStr);
+        newlyUnlockedAchievements = await updateTrip(editTripId, { countryCode: selectedCountry.isoCode, arrivalDate: startStr, departureDate: endStr, note });
       } else {
-        newlyUnlockedAchievements = await addTrip(selectedCountry.isoCode, startStr, endStr);
+        newlyUnlockedAchievements = await addTrip({ countryCode: selectedCountry.isoCode, arrivalDate: startStr, departureDate: endStr, note });
       }
 
       fireConfetti();
@@ -212,6 +217,20 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId }) => {
         <div>
           <h3 className="add-country-header">{t('add_trip.range_label')}</h3>
           <DateRangeInput value={range} onChange={setRange} />
+        </div>
+
+        <div>
+          <label className="add-country-header" htmlFor="trip-note">{t('add_trip.note_label')}</label>
+          <textarea
+            id="trip-note"
+            className="trip-note-input"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder={t('add_trip.note_placeholder')}
+            maxLength={NOTE_MAX_LENGTH}
+            rows={4}
+          />
+          <span className="trip-note-counter">{note.length} / {NOTE_MAX_LENGTH}</span>
         </div>
 
         {error && <p className="error-message">{error}</p>}

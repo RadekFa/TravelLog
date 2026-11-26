@@ -13,6 +13,7 @@ const WelcomeScreen = lazy(() => import('./pages/WelcomeScreen'));
 const MainPage = lazy(() => import('./pages/MainPage'));
 const CountryList = lazy(() => import('./pages/CountryList'));
 const CountryDetail = lazy(() => import('./pages/CountryDetail'));
+const TripDetail = lazy(() => import('./pages/TripDetail'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
@@ -66,6 +67,7 @@ const AppContent: React.FC = () => {
         <Route path="/map" element={<ProtectedRoute><ThemeWrapper><MainPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/countries" element={<ProtectedRoute><ThemeWrapper><CountryList /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/country/:code" element={<ProtectedRoute><ThemeWrapper><CountryDetail /></ThemeWrapper></ProtectedRoute>} />
+        <Route path="/trips/:id" element={<ProtectedRoute><ThemeWrapper><TripDetail /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><ThemeWrapper><SettingsPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ThemeWrapper><ProfilePage /></ThemeWrapper></ProtectedRoute>} />
 

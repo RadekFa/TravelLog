@@ -69,6 +69,29 @@ describe("Překladová funkce t()", () => {
     expect(screen.getByTestId('out')).toHaveTextContent('does_not_exist');
   });
 
+  test("plural() použije správný český tvar podle počtu", () => {
+    settingsMock.language = 'cs';
+    const Plural = ({ count }: { count: number }) => {
+      const { plural } = useLanguage();
+      return <span data-testid={`p${count}`}>{plural('trip_detail.days', count)}</span>;
+    };
+    render(<LanguageProvider><Plural count={1} /><Plural count={3} /><Plural count={5} /></LanguageProvider>);
+    expect(screen.getByTestId('p1')).toHaveTextContent('1 den');
+    expect(screen.getByTestId('p3')).toHaveTextContent('3 dny');
+    expect(screen.getByTestId('p5')).toHaveTextContent('5 dní');
+  });
+
+  test("plural() v angličtině rozliší jednotné a množné číslo", () => {
+    settingsMock.language = 'en';
+    const Plural = ({ count }: { count: number }) => {
+      const { plural } = useLanguage();
+      return <span data-testid={`p${count}`}>{plural('trip_detail.photos', count)}</span>;
+    };
+    render(<LanguageProvider><Plural count={1} /><Plural count={4} /></LanguageProvider>);
+    expect(screen.getByTestId('p1')).toHaveTextContent('1 photo');
+    expect(screen.getByTestId('p4')).toHaveTextContent('4 photos');
+  });
+
   test("nastaví jazyk dokumentu pro čtečky obrazovky", () => {
     settingsMock.language = 'de';
     render(<LanguageProvider><Translate k="settings.title" /></LanguageProvider>);

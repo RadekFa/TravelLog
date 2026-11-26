@@ -9,7 +9,7 @@
   justify-content: center;
   align-items: center;
   z-index: 1000;
-  backdrop-filter: blur(4px); 
+  backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
 
@@ -37,7 +37,35 @@
   width: 100%;
 }
 
+// poznámka k cestě
+.trip-note-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 90px;
+  resize: vertical;
+  border-radius: $border-radius;
+  border: 2px solid $color-accent-strong;
+  padding: 10px;
+  box-shadow: $box-shadow;
+  font-family: $font-family-primary;
+  font-size: 0.95rem;
+  background-color: $color-card-bg;
+  color: $color-text-dark;
+
+  &:focus { outline: none; box-shadow: $shadow-hover; }
+}
+
+.trip-note-counter {
+  display: block;
+  text-align: right;
+  font-size: 0.75rem;
+  color: $color-text-dark-muted;
+  margin-top: 4px;
+}
+
 .add-country-header {
+  display: block;
   font-family: $font-family-primary;
   font-size: $base-font-size;
   color: $color-text-dark;
@@ -50,15 +78,15 @@
 
 .input-with-clear {
   position: relative;
-  width: 100%; 
-  max-width: 275px; 
+  width: 100%;
+  max-width: 275px;
 
   .country-search-input {
     border-radius: $border-radius;
     border: 2px solid $color-accent-strong;
     padding: 10px;
-    padding-right: 35px; 
-    width: 110%; 
+    padding-right: 35px;
+    width: 110%;
     box-shadow: $box-shadow;
     transition: 0.2s ease;
     text-shadow: $box-shadow;
@@ -114,9 +142,9 @@
   &::-webkit-scrollbar { width: 4px; }
   &::-webkit-scrollbar-track { background: transparent; }
   &::-webkit-scrollbar-thumb {
-    background: $color-text-dark-bg-75;; 
+    background: $color-text-dark-bg-75;;
     border-radius: 10px;
-    &:hover { 
+    &:hover {
       background: $color-text-dark-bg-55;
     }
   }
@@ -184,13 +212,13 @@
 @media screen and (max-width: 400px) {
   .modal-content {
     width: 85%;
-  }  
+  }
   .input-with-clear {
 
   .country-search-input {
     border-radius: $border-radius;
     border: 2px solid $color-accent-strong;
-    width: 90%; 
+    width: 90%;
   }
   .clear-input-button {
     right: -10px;

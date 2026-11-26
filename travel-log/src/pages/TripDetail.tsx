@@ -1,0 +1,200 @@
+import React, { useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { Camera, CalendarDays, Globe, ImagePlus, Pencil, X } from "lucide-react";
+import BottomMenu from "../components/BottomMenu";
+import AddTripModal from "../components/AddTripModal";
+import PhotoLightbox from "../components/PhotoLightbox";
+import { useTrips } from "../context/TripContext";
+import { useLanguage } from "../context/LanguageContext";
+import { countryFlag, countryImage } from "../utils/countryAssets";
+import { prepareImageForUpload, UnsupportedImageError } from "../utils/image";
+import { API_URL } from "../config/api";
+import "../styles/pagesStyles/TripDetail.scss";
+
+// stejný limit hlídá backend (app.storage.max-photos-per-trip)
+const MAX_PHOTOS_PER_TRIP = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const TripDetail: React.FC = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { t, plural, lang } = useLanguage();
+  const { trips, loading, uploadPhotos, updatePhotoCaption, deletePhoto } = useTrips();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const [error, setError] = useState("");
+
+  const trip = trips.find((tr) => tr.id === Number(id));
+
+  if (loading) return <div className="trip-detail-status"><h2>{t('trip_detail.loading')}</h2></div>;
+  if (!trip) return <div className="trip-detail-status"><h2>{t('trip_detail.not_found')}</h2></div>;
+
+  const countryName = t(`countries.${trip.country.isoCode}`);
+  const formatDate = (date: string) =>
+    new Date(date).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+  // délka cesty včetně dne příjezdu i odjezdu
+  const days = Math.round((new Date(trip.departureDate).getTime() - new Date(trip.arrivalDate).getTime()) / DAY_MS) + 1;
+
+  const handleFiles = async (fileList: FileList | null) => {
+    const files = Array.from(fileList ?? []);
+    if (files.length === 0) return;
+    setError("");
+
+    if (trip.photos.length + files.length > MAX_PHOTOS_PER_TRIP) {
+      setError(t('trip_detail.too_many', { max: MAX_PHOTOS_PER_TRIP }));
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const prepared: Blob[] = [];
+      for (const file of files) {
+        try {
+          prepared.push(await prepareImageForUpload(file));
+        } catch (err) {
+          if (!(err instanceof UnsupportedImageError)) throw err;
+          setError(t('trip_detail.unsupported', { name: file.name }));
+        }
+      }
+      if (prepared.length > 0) {
+        await uploadPhotos(trip.id, prepared);
+      }
+    } catch (err) {
+      console.error("Photo upload failed:", err);
+      setError(t('trip_detail.upload_failed'));
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    if (!uploading) handleFiles(e.dataTransfer.files);
+  };
+
+  const handleDeletePhoto = async (photoId: number) => {
+    const remaining = trip.photos.length - 1;
+    await deletePhoto(trip.id, photoId);
+    // po smazání zůstane otevřená sousední fotka, poslední smazaná fotka galerii zavře
+    setLightboxIndex((current) => (remaining === 0 || current === null ? null : Math.min(current, remaining - 1)));
+  };
+
+  return (
+    <div className="trip-detail-page">
+      <header className="header-trip-detail">
+        <div className="header-left">
+          <img className="nav-flag" src={countryFlag(trip.country.isoCode)} alt={t('detail_page.flag')} />
+          <div className="header-title-container">
+            <h1>{countryName}</h1>
+            <p className="nav-subtitle">{t(`continents.${trip.country.continent}`)}</p>
+          </div>
+        </div>
+        <button className="back-button" onClick={() => navigate('/profile')} aria-label={t('trip_detail.back')}>
+          <X size={24} />
+        </button>
+      </header>
+
+      <main className="trip-detail-layout">
+        <section className="trip-card trip-summary">
+          <picture className="trip-summary-image">
+            <source srcSet={countryImage(trip.country.isoCode, 'avif')} type="image/avif" />
+            <source srcSet={countryImage(trip.country.isoCode, 'webp')} type="image/webp" />
+            <img src={countryImage(trip.country.isoCode, 'jpg')} alt={countryName} />
+          </picture>
+
+          <div className="trip-summary-info">
+            <p className="trip-dates">
+              <CalendarDays size={18} />
+              {formatDate(trip.arrivalDate)} – {formatDate(trip.departureDate)}
+            </p>
+            <div className="trip-badges">
+              <span className="trip-badge">{plural('trip_detail.days', days)}</span>
+              <span className="trip-badge"><Camera size={14} /> {plural('trip_detail.photos', trip.photos.length)}</span>
+            </div>
+            <div className="trip-actions">
+              <button className="trip-button primary" onClick={() => setIsEditing(true)}>
+                <Pencil size={16} /> {t('trip_detail.edit_trip')}
+              </button>
+              <button className="trip-button" onClick={() => navigate(`/country/${trip.country.isoCode}`)}>
+                <Globe size={16} /> {t('trip_detail.country_detail')}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className="trip-card trip-note">
+          <h2>{t('trip_detail.note_title')}</h2>
+          {trip.note
+            ? <p className="trip-note-text">{trip.note}</p>
+            : <p className="trip-empty">{t('trip_detail.no_note')}</p>}
+        </section>
+
+        <section className="trip-card trip-photos">
+          <div className="trip-photos-header">
+            <h2>{t('trip_detail.photos_title')}</h2>
+            <span className="trip-photos-count">{trip.photos.length} / {MAX_PHOTOS_PER_TRIP}</span>
+          </div>
+
+          <label
+            className={`photo-dropzone ${dragOver ? "drag-over" : ""} ${uploading ? "uploading" : ""}`}
+            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={handleDrop}
+          >
+            <ImagePlus size={28} />
+            <span className="dropzone-title">{uploading ? t('trip_detail.uploading') : t('trip_detail.add_photos')}</span>
+            <span className="dropzone-hint">{t('trip_detail.drop_hint')}</span>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              disabled={uploading}
+              onChange={(e) => handleFiles(e.target.files)}
+            />
+          </label>
+
+          {error && <p className="trip-error" role="alert">{error}</p>}
+
+          {trip.photos.length > 0 ? (
+            <div className="photo-grid">
+              {trip.photos.map((photo, index) => (
+                <button key={photo.id} className="photo-thumb" onClick={() => setLightboxIndex(index)}>
+                  <img src={`${API_URL}${photo.url}`} alt={photo.caption || t('trip_detail.photo_alt')} loading="lazy" />
+                  {photo.caption && <span className="photo-caption">{photo.caption}</span>}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="trip-empty">{t('trip_detail.no_photos')}</p>
+          )}
+        </section>
+      </main>
+
+      {lightboxIndex !== null && trip.photos[lightboxIndex] && (
+        <PhotoLightbox
+          photos={trip.photos}
+          index={lightboxIndex}
+          onIndexChange={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          onSaveCaption={(photoId, caption) => updatePhotoCaption(trip.id, photoId, caption)}
+          onDelete={handleDeletePhoto}
+        />
+      )}
+
+      {isEditing && (
+        <AddTripModal isOpen={isEditing} onClose={() => setIsEditing(false)} editTripId={trip.id} />
+      )}
+
+      <BottomMenu />
+    </div>
+  );
+};
+
+export default TripDetail;

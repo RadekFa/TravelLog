@@ -12,6 +12,9 @@ type TranslationParams = Record<string, string | number>;
 interface LanguageContextType {
   lang: LanguageCode;
   t: (key: string, params?: TranslationParams) => string;
+  // text podle počtu: vybere klíč key_one / key_few / key_many / key_other podle pravidel jazyka
+  // (čeština: 1 den, 2 dny, 5 dní) a dosadí {count}
+  plural: (key: string, count: number, params?: TranslationParams) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -47,7 +50,12 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
       : result;
   }, [currentLang]);
 
-  const value = useMemo(() => ({ lang: currentLang, t }), [currentLang, t]);
+  const plural = useCallback((key: string, count: number, params?: TranslationParams): string => {
+    const category = new Intl.PluralRules(currentLang).select(count);
+    return t(`${key}_${category}`, { count, ...params });
+  }, [currentLang, t]);
+
+  const value = useMemo(() => ({ lang: currentLang, t, plural }), [currentLang, t, plural]);
 
   return (
     <LanguageContext.Provider value={value}>

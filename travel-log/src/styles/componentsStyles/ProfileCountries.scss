@@ -3,7 +3,7 @@
 .profile-countries-section {
   width: 95vw;
   margin: 0px auto;
-  padding-bottom: 20px; 
+  padding-bottom: 20px;
 
   .section-header h2 {
     font-family: $font-family-header;
@@ -28,15 +28,15 @@
     &.collapsed {
       /* OPRAVA: Zvýšení max-height na 250px, aby se bezpečně vešly 2 řádky karet (2x 90px + 20px gap).
          Tím pádem první řádek nikdy nebude seříznutý maskou. */
-      max-height: 250px; 
-      
+      max-height: 250px;
+
       /* OPRAVA: Gradient začne blednout až dole, kde je (nebo by měla být) druhá řada. */
       mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
       -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
     }
 
     &.expanded {
-      max-height: 4000px; 
+      max-height: 4000px;
       mask-image: none;
       -webkit-mask-image: none;
     }
@@ -53,14 +53,23 @@
       -webkit-mask-image: none;
   }
 
+  // karta cesty otevírá její detail
+  .country-card.clickable {
+    cursor: pointer;
+    transition: box-shadow 0.2s ease;
+
+    &:hover { box-shadow: $shadow-hover; }
+    &:focus-visible { outline: 3px solid $color-accent-strong; }
+  }
+
   .country-card {
-    width: 100% !important; 
+    width: 100% !important;
     max-width: 100% !important;
-    height: 90px !important; 
+    height: 90px !important;
     background: $color-card-bg;
     border-radius: $border-radius;
     box-shadow: $box-shadow;
-    padding: 12px 20px; 
+    padding: 12px 20px;
     display: flex;
     position: relative;
     box-sizing: border-box;
@@ -76,7 +85,7 @@
 
     .card-main-info {
       display: flex;
-      flex-direction: row; 
+      flex-direction: row;
       align-items: center;
       gap: 15px;
       height: 100%;
@@ -97,7 +106,7 @@
         flex-direction: column;
         align-items: flex-start;
         overflow: hidden;
-        
+
         h3 {
           font-family: $font-family-header;
           font-size: 1.05rem;
@@ -113,6 +122,17 @@
           font-family: $font-family-primary;
           font-size: 0.75rem;
           color: #888;
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .photo-count-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 3px;
+          color: $color-accent-strong;
+          font-weight: 600;
         }
       }
     }
@@ -183,7 +203,7 @@
 
         .inline-delete-popover {
           position: absolute;
-          bottom: 130%; 
+          bottom: 130%;
           left: 50%;
           transform: translateX(-50%);
           background: #2b2b2b;
@@ -268,8 +288,8 @@
 }
 
 @media screen and (max-width: 710px) {
-  .profile-countries-section { 
-    width: 90vw; 
+  .profile-countries-section {
+    width: 90vw;
     padding-bottom: 20px;
   }
 }
