@@ -33,13 +33,14 @@ npm run lint
 ```
 
 ## 5. Struktura
-* `src/pages` – stránky aplikace (mapa, seznam a detail zemí, detail cesty, profil, přátelé, profil jiného cestovatele, nastavení, administrace)
+* `src/pages` – stránky aplikace (mapa, seznam a detail zemí, detail cesty, plánované trasy a jejich editor, profil, přátelé, profil jiného cestovatele, nastavení, administrace)
 * `src/components` – znovupoužitelné komponenty
 * `src/context` – sdílený stav (přihlášení, nastavení, cesty, jazyk, přátelé, notifikace)
-* `src/services/socialApi.ts` – volání API sociálního modulu (přátelé, žádosti, profily, aktivita)
+* `src/services/socialApi.ts`, `src/services/routesApi.ts` – volání API sociálního modulu a plánovaných tras
 * `src/data/locales` – překlady (`cs`, `en`, `es`, `de`). Všechny texty rozhraní jsou v nich, žádný text se nepíše přímo do komponent. Referenční data z backendu se překládají podle kódů: ISO kód státu (`cz`), kód kontinentu (`EU`), kód měny (`CZK`) a kód achievementu (`first_step`). Test `locales.test.ts` hlídá, že všechny jazyky mají stejné klíče.
 * `src/utils/language.ts` – podporované jazyky a výchozí jazyk nepřihlášeného návštěvníka (dřívější volba, jinak jazyk prohlížeče)
 * `src/data/achievementIcons.ts` – SVG ikony achievementů podle jejich kódu
 * `src/config/api.ts` – adresa backendu
 * `src/utils/countryAssets.ts` – cesty k obrázkům a vlajkám odvozené z ISO kódu (soubory v `public/countries` a `public/flags`)
 * `public/world.geo.json` – zjednodušené hranice států pro mapu (Natural Earth) s ISO kódem v atributu `iso`
+* `src/data/countryCentroids.ts` – středy států pro zastávky na mapě tras (těžiště největšího polygonu státu; malé státy, které mapa neobsahuje, doplněné ručně); `src/utils/geo.ts` počítá vzdušnou vzdálenost trasy

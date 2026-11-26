@@ -16,6 +16,7 @@
   .LinkSettings,
   .LinkCountries,
   .LinkHome,
+  .LinkRoutes,
   .LinkFriends,
   .LinkProfile {
     text-decoration: none;
@@ -68,7 +69,8 @@
     display: flex;
   }
 
-  .Friends-icon { box-sizing: border-box; padding: 12px 2px 2px; }
+  .Friends-icon,
+  .Routes-icon { box-sizing: border-box; padding: 12px 2px 2px; }
 
   .menu-badge {
     position: absolute;
@@ -96,6 +98,7 @@
   .LinkSettings,
   .LinkCountries,
   .LinkHome,
+  .LinkRoutes,
   .LinkFriends,
   .LinkProfile {
     p {

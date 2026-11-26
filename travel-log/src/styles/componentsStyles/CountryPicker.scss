@@ -1,0 +1,57 @@
+@use '../variables.scss' as *;
+
+.country-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 2px dashed $color-border;
+  border-radius: $border-radius;
+  background: $color-card-bg;
+  transition: border-color 0.2s ease;
+
+  &:focus-within { border-color: $color-accent-strong; border-style: solid; }
+
+  .country-picker-icon { color: $color-accent-strong; flex-shrink: 0; }
+
+  input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: $color-text-dark;
+    font-family: $font-family-primary;
+    font-size: 0.95rem;
+  }
+}
+
+.country-picker-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: $color-card-bg;
+  border-radius: $border-radius;
+  box-shadow: $box-shadow;
+  border: 1px solid $color-border;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: $color-text-dark;
+    font-family: $font-family-primary;
+    cursor: pointer;
+
+    &.highlighted { background: color-mix(in srgb, $color-accent-strong 15%, transparent); }
+
+    img { width: 24px; height: auto; border-radius: 2px; }
+  }
+}

@@ -50,6 +50,8 @@ interface TripContextType {
   uploadPhotos: (tripId: number, files: Blob[]) => Promise<void>;
   updatePhotoCaption: (tripId: number, photoId: number, caption: string) => Promise<void>;
   deletePhoto: (tripId: number, photoId: number) => Promise<void>;
+  // znovu načte cesty ze serveru (např. po dokončení plánované trasy)
+  reload: () => Promise<void>;
   loading: boolean;
 }
 
@@ -170,7 +172,7 @@ export const TripProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     tripRequest(`${tripId}/photos/${photoId}`, { method: "DELETE" });
 
   return (
-    <TripContext.Provider value={{ trips, addTrip, updateTrip, deleteTrip, uploadPhotos, updatePhotoCaption, deletePhoto, loading }}>
+    <TripContext.Provider value={{ trips, addTrip, updateTrip, deleteTrip, uploadPhotos, updatePhotoCaption, deletePhoto, reload: fetchVisits, loading }}>
       {children}
     </TripContext.Provider>
   );
