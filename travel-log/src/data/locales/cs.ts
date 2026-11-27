@@ -95,7 +95,8 @@ const cs = {
     friends_badge: "Nové žádosti o přátelství: {count}",
     routes: "Trasy",
     admin: "Admin",
-    label: "Hlavní navigace"
+    label: "Hlavní navigace",
+    next: "Kam příště?"
   },
   add_trip: {
     add_title: "Přidat novou cestu",
@@ -113,7 +114,15 @@ const cs = {
     note_placeholder: "Co jsi zažil(a)? Místa, lidé, jídlo…",
     change_country: "Změnit",
     pick_start: "Vyber den příjezdu",
-    pick_end: "Teď vyber den odjezdu"
+    pick_end: "Teď vyber den odjezdu",
+    transport_label: "Doprava",
+    photos_label: "Fotky",
+    add_photos: "Přidat fotky",
+    remove_photo: "Odebrat fotku",
+    existing_photos: "Cesta už má fotek: {count}. Další můžeš přidat i v detailu cesty.",
+    photos_failed: "Cesta je uložená, ale fotky se nepodařilo nahrát.",
+    photos_skipped: "Cesta je uložená, některé soubory ale nebyly obrázky.",
+    stamp_label: "Navštíveno"
   },
   explore_page: {
     title: "Objevuj svět",
@@ -673,6 +682,62 @@ const cs = {
     rarity_legendary: "Legendární",
     holders: "Má {percent} % cestovatelů",
     unlocked: "Získáno"
+  },
+  home: {
+    settings_title: "Domov",
+    settings_hint: "Vyber zemi, kde žiješ. Na mapě ji uvidíš vyznačenou a u států se ti ukáže vzdálenost od domova.",
+    pick_placeholder: "Vyber domovskou zemi…",
+    change_placeholder: "Změnit domovskou zemi…",
+    remove: "Odebrat",
+    on_map: "Domov",
+    your_home: "Tvůj domov",
+    distance: "{km} km od domova",
+    prompt_title: "Kde žiješ?",
+    prompt_text: "Vyber domovskou zemi – vyznačíme ji na mapě a spočítáme vzdálenosti k ostatním státům."
+  },
+  transport: {
+    PLANE: "Letadlo",
+    CAR: "Auto",
+    TRAIN: "Vlak",
+    BUS: "Autobus",
+    SHIP: "Loď",
+    BIKE: "Kolo"
+  },
+  celebration: {
+    title: "Oslava nové cesty",
+    hint: "Vyber, jak se má oslavit uložení cesty. Klepnutím si oslavu rovnou vyzkoušíš.",
+    random: "Náhodně",
+    confetti: "Konfety",
+    planes: "Letadla",
+    fireworks: "Ohňostroj",
+    emoji: "Cestovní emoji",
+    stamp: "Razítko"
+  },
+  map: {
+    zoom_in: "Přiblížit",
+    zoom_out: "Oddálit",
+    reset: "Zobrazit celý svět",
+    fullscreen: "Zobrazit přes celou obrazovku",
+    close: "Zavřít mapu",
+    not_visited: "Nenavštívené",
+    visited_count_one: "{count} navštívený stát",
+    visited_count_few: "{count} navštívené státy",
+    visited_count_many: "{count} navštíveného státu",
+    visited_count_other: "{count} navštívených států"
+  },
+  next_trip: {
+    title: "Kam příště?",
+    subtitle: "Hoď šipkou do mapy a nech náhodu vybrat tvou další cestu.",
+    only_new: "Jen nenavštívené",
+    throw: "Hodit šipku",
+    throw_again: "Hodit znovu",
+    pool: "Ve hře: {count}",
+    empty_pool: "Tady už jsi byl(a) všude – zkus jiný kontinent.",
+    verdict: "Šipka rozhodla",
+    open_detail: "Detail státu",
+    plan_route: "Naplánovat trasu",
+    already_visited: "Tady už jsi byl(a)",
+    history: "Předchozí hody:"
   },
   continents: {
     EU: "Evropa",

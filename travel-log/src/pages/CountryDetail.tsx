@@ -1,11 +1,12 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
 import {
-  ChevronLeft, Clock, Coins, Earth, Landmark, Languages, Maximize2, MapPin, Plus, Users, Grid3x3, Check,
+  ChevronLeft, Clock, House, Coins, Earth, Landmark, Languages, Maximize2, MapPin, Plus, Users, Grid3x3, Check,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTrips } from "../context/TripContext";
+import { useSettings } from "../context/SettingsContext";
 import BottomMenu from "../components/BottomMenu";
 import CountryCard from "../components/CountryCard";
 import TripCard from "../components/TripCard";
@@ -56,6 +57,7 @@ const CountryDetail = () => {
   const { t, lang, plural } = useLanguage();
   const { token } = useAuth();
   const { trips } = useTrips();
+  const { settings } = useSettings();
 
   // načtená data si pamatují kód státu; při přechodu na jiný stát se do načtení ukáže kostra stránky
   const [data, setData] = useState<{ code: string; country: Country | null; all: Country[]; error: string | null } | null>(null);
@@ -131,6 +133,11 @@ const CountryDetail = () => {
   }
 
   const iso = country.isoCode;
+  // vzdálenost od domovské země (vzdušnou čarou mezi středy států)
+  const homeCentroid = settings.homeCountry ? countryCentroids[settings.homeCountry] : undefined;
+  const homeDistance = homeCentroid && countryCentroids[iso] && settings.homeCountry !== iso
+    ? Math.round(distanceKm(homeCentroid, countryCentroids[iso]))
+    : null;
   const name = t(`countries.${iso}`);
   const capital = t(`capitals.${iso}`);
 
@@ -187,6 +194,8 @@ const CountryDetail = () => {
               <h1>{name}</h1>
               <div className="country-hero-meta">
                 <span><MapPin size={15} /> {capital}</span>
+                {iso === settings.homeCountry && <span className="chip chip-glass"><House size={13} /> {t('home.your_home')}</span>}
+                {homeDistance !== null && <span className="country-hero-distance"><House size={15} /> {t('home.distance', { km: homeDistance.toLocaleString(lang) })}</span>}
                 {visits.length > 0
                   ? <span className="chip chip-glass visited-chip"><Check size={13} strokeWidth={3} /> {plural('detail_page.visited_times', visits.length)}</span>
                   : <span className="chip chip-glass">{t('detail_page.not_visited')}</span>}
@@ -230,7 +239,7 @@ const CountryDetail = () => {
           <div className="visits-row">
             {visits.map((trip) => (
               <TripCard key={trip.id} to={`/trips/${trip.id}`} isoCode={iso} arrivalDate={trip.arrivalDate}
-                        departureDate={trip.departureDate} photoCount={trip.photos.length}
+                        departureDate={trip.departureDate} photoCount={trip.photos.length} transportMode={trip.transportMode}
                         coverUrl={trip.photos[0] ? `${API_URL}${trip.photos[0].url}` : null} />
             ))}
           </div>

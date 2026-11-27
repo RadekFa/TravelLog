@@ -1,5 +1,5 @@
 // Středy států pro mapu plánovaných tras: [zeměpisná šířka, zeměpisná délka], klíčem je ISO kód státu.
-// Vygenerováno z public/world.geo.json (těžiště největšího polygonu státu);
+// Vygenerováno z původní mapy Natural Earth 1:110m (těžiště největšího polygonu státu);
 // malé státy, které mapa neobsahuje, mají souřadnice hlavního ostrova nebo města.
 export const countryCentroids: Record<string, [number, number]> = {
   ad: [42.55, 1.58],

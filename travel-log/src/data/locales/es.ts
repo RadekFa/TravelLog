@@ -62,7 +62,8 @@ const es = {
     friends_badge: "{count} nuevas solicitudes de amistad",
     routes: "Rutas",
     admin: "Admin",
-    label: "Navegación principal"
+    label: "Navegación principal",
+    next: "¿A dónde ahora?"
   },
   add_trip: {
     add_title: "Añadir nuevo viaje",
@@ -80,7 +81,15 @@ const es = {
     note_placeholder: "¿Qué viviste? Lugares, personas, comida…",
     change_country: "Cambiar",
     pick_start: "Elige el día de llegada",
-    pick_end: "Ahora elige el día de salida"
+    pick_end: "Ahora elige el día de salida",
+    transport_label: "Transporte",
+    photos_label: "Fotos",
+    add_photos: "Añadir fotos",
+    remove_photo: "Quitar foto",
+    existing_photos: "Este viaje ya tiene {count} fotos. También puedes añadir más en el detalle del viaje.",
+    photos_failed: "El viaje está guardado, pero no se pudieron subir las fotos.",
+    photos_skipped: "El viaje está guardado, pero algunos archivos no eran imágenes.",
+    stamp_label: "Visitado"
   },
   explore_page: {
     title: "Explora el mundo",
@@ -673,6 +682,62 @@ const es = {
     rarity_legendary: "Legendario",
     holders: "Lo tiene el {percent} % de los viajeros",
     unlocked: "Obtenido"
+  },
+  home: {
+    settings_title: "Hogar",
+    settings_hint: "Elige el país donde vives. Lo verás marcado en el mapa y los países mostrarán su distancia de casa.",
+    pick_placeholder: "Elige tu país…",
+    change_placeholder: "Cambiar tu país…",
+    remove: "Quitar",
+    on_map: "Hogar",
+    your_home: "Tu hogar",
+    distance: "a {km} km de casa",
+    prompt_title: "¿Dónde vives?",
+    prompt_text: "Elige tu país: lo marcamos en el mapa y calculamos las distancias a otros países."
+  },
+  transport: {
+    PLANE: "Avión",
+    CAR: "Coche",
+    TRAIN: "Tren",
+    BUS: "Autobús",
+    SHIP: "Barco",
+    BIKE: "Bicicleta"
+  },
+  celebration: {
+    title: "Celebración de un viaje nuevo",
+    hint: "Elige cómo se celebra guardar un viaje. Toca una opción para probarla.",
+    random: "Aleatorio",
+    confetti: "Confeti",
+    planes: "Aviones",
+    fireworks: "Fuegos artificiales",
+    emoji: "Emojis de viaje",
+    stamp: "Sello"
+  },
+  map: {
+    zoom_in: "Acercar",
+    zoom_out: "Alejar",
+    reset: "Ver todo el mundo",
+    fullscreen: "Ver a pantalla completa",
+    close: "Cerrar mapa",
+    not_visited: "Sin visitar",
+    visited_count_one: "{count} país visitado",
+    visited_count_few: "{count} países visitados",
+    visited_count_many: "{count} países visitados",
+    visited_count_other: "{count} países visitados"
+  },
+  next_trip: {
+    title: "¿A dónde ahora?",
+    subtitle: "Lanza un dardo al mapa y deja que el azar elija tu próximo viaje.",
+    only_new: "Solo sin visitar",
+    throw: "Lanzar dardo",
+    throw_again: "Lanzar otra vez",
+    pool: "En juego: {count}",
+    empty_pool: "Ya has estado en todos aquí: prueba otro continente.",
+    verdict: "El dardo ha decidido",
+    open_detail: "Detalle del país",
+    plan_route: "Planificar ruta",
+    already_visited: "Ya has estado aquí",
+    history: "Lanzamientos anteriores:"
   },
   continents: {
     EU: "Europa",

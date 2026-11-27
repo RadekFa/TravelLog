@@ -5,6 +5,7 @@ import cz.upa.travellogbackend.dto.UserSettingDto;
 import cz.upa.travellogbackend.exception.NotFoundException;
 import cz.upa.travellogbackend.model.User;
 import cz.upa.travellogbackend.model.UserSetting;
+import cz.upa.travellogbackend.repository.CountryRepository;
 import cz.upa.travellogbackend.repository.UserRepository;
 import cz.upa.travellogbackend.repository.UserSettingRepository;
 import cz.upa.travellogbackend.storage.FileStorageService;
@@ -29,13 +30,16 @@ public class UserSettingService {
     private final UserRepository userRepository;
     private final FileStorageService storage;
     private final FileUrlSigner signer;
+    private final CountryRepository countryRepository;
 
     public UserSettingService(UserSettingRepository settingRepository, UserRepository userRepository,
-                              FileStorageService storage, FileUrlSigner signer) {
+                              FileStorageService storage, FileUrlSigner signer,
+                              CountryRepository countryRepository) {
         this.settingRepository = settingRepository;
         this.userRepository = userRepository;
         this.storage = storage;
         this.signer = signer;
+        this.countryRepository = countryRepository;
     }
 
     @Transactional
@@ -53,6 +57,7 @@ public class UserSettingService {
         if (dto.getProfileVisibility() != null) {
             settings.setProfileVisibility(dto.getProfileVisibility());
         }
+        settings.setHomeCountryCode(validHomeCountry(dto.getHomeCountry()));
         return toResponse(settings);
     }
 
@@ -101,6 +106,17 @@ public class UserSettingService {
     private SettingsResponse toResponse(UserSetting settings) {
         String pictureUrl = settings.getProfilePhotoPath() == null ? null : signer.signedUrl(settings.getProfilePhotoPath());
         return new SettingsResponse(settings.getTravelGoal(), settings.isNotificationsEnabled(),
-                settings.isDarkModeEnabled(), settings.getLanguage(), settings.getProfileVisibility(), pictureUrl);
+                settings.isDarkModeEnabled(), settings.getLanguage(), settings.getProfileVisibility(), pictureUrl,
+                settings.getHomeCountryCode());
+    }
+
+    // domovská země musí být stát z číselníku
+    private String validHomeCountry(String code) {
+        if (code == null || code.isBlank()) return null;
+        String iso = code.strip().toLowerCase();
+        if (!countryRepository.existsById(iso)) {
+            throw new IllegalArgumentException("Unknown country: " + code);
+        }
+        return iso;
     }
 }

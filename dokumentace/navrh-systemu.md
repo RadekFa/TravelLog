@@ -27,18 +27,21 @@ Backend je členěný do vrstev controller → service → repository → entity
 | Úspěchy se ukládají jen s okamžikem získání a po každé změně dat se synchronizují. | Datum získání je historický údaj, splnění podmínky se vždy přepočítá. |
 | Administrátor je cestovatel s rozšířeným oprávněním. | Jeden typ účtu, administrátor může aplikaci normálně používat. |
 | Blokace účtu je sloupec `blocked_at`, kontroluje se při přihlášení i v JWT filtru. | Blokace platí okamžitě, i pro již vydaný token. |
+| Mapa je TopoJSON z Natural Earth 1 : 50 m (`public/world.topo.json`, vytváří `scripts/build-map.cjs`), zjednodušený na ~200 kB. | Sdílené hranice se po zjednodušení ani při přiblížení nerozejdou; mapa obsahuje i mikrostáty. |
+| Animace přiblížení na stránce Kam příště? mění jen SVG transformaci skupiny s mapou. | Změna polohy mapy v knihovně v každém snímku animace by zahltila React vnořenými aktualizacemi. |
+| Volba oslavy po uložení cesty se pamatuje v prohlížeči (localStorage). | Je to čistě vzhledová předvolba, do databáze nepatří. |
 | Počasí se načítá přímo z prohlížeče. | Služba nevyžaduje klíč; jednodušší architektura. Nevýhodou je, že IP adresa uživatele je vidět službě Open-Meteo (viz další rozvoj). |
 
 ## 2. Datový model
 
-Schéma vytváří migrace Flyway `V1`–`V9`; Hibernate ho při startu jen kontroluje (`ddl-auto=validate`).
+Schéma vytváří migrace Flyway `V1`–`V10`; Hibernate ho při startu jen kontroluje (`ddl-auto=validate`).
 
 | Tabulka | Obsah | Klíčové vazby a omezení |
 |---|---|---|
 | `users` | e-mail, heslo (BCrypt), přezdívka, jméno, datum narození, role, okamžik registrace a blokace | unikátní e-mail a přezdívka |
-| `user_settings` | cestovatelský cíl, oznámení, tmavý režim, jazyk, viditelnost profilu, cesta k profilové fotce | 1 : 1 k `users` |
+| `user_settings` | cestovatelský cíl, oznámení, tmavý režim, jazyk, viditelnost profilu, cesta k profilové fotce, domovská země | 1 : 1 k `users`; domovská země je cizí klíč na `countries` |
 | `countries` | ISO kód, kontinent, počet obyvatel, rozloha, kód měny (196 států) | referenční data |
-| `user_visited_countries` | cesta: uživatel, stát, příjezd, odjezd, poznámka, okamžik zápisu | `CHECK` odjezd ≥ příjezd; stát `ON DELETE RESTRICT` |
+| `user_visited_countries` | cesta: uživatel, stát, příjezd, odjezd, poznámka, způsob dopravy, okamžik zápisu | `CHECK` odjezd ≥ příjezd a povolené hodnoty dopravy; stát `ON DELETE RESTRICT` |
 | `trip_photos` | relativní cesta k souboru, typ, velikost, popisek | N : 1 k cestě, mazání kaskádou |
 | `achievements` | kód, typ vyhodnocení, požadovaná hodnota, cílové kontinenty (31 úspěchů) | referenční data |
 | `user_achievements` | získaný úspěch a okamžik získání | unikátní dvojice uživatel – úspěch |

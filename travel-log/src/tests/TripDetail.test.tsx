@@ -32,6 +32,7 @@ const trip = (overrides: Partial<Trip> = {}): Trip => ({
   country: { isoCode: 'fr', continent: 'EU' },
   arrivalDate: '2025-06-01',
   departureDate: '2025-06-07',
+  transportMode: null,
   note: 'Paříž a Versailles.',
   photos: [
     { id: 1, url: '/api/files/users/1/trips/5/a.jpg?expires=1&sig=x', caption: 'Eiffelova věž', createdAt: '2025-06-08T10:00:00' },

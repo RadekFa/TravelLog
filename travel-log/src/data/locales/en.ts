@@ -95,7 +95,8 @@ const en = {
     friends_badge: "{count} new friend requests",
     routes: "Routes",
     admin: "Admin",
-    label: "Main navigation"
+    label: "Main navigation",
+    next: "Where next?"
   },
   add_trip: {
     add_title: "Add New Trip",
@@ -113,7 +114,15 @@ const en = {
     note_placeholder: "What did you experience? Places, people, food…",
     change_country: "Change",
     pick_start: "Pick the arrival day",
-    pick_end: "Now pick the departure day"
+    pick_end: "Now pick the departure day",
+    transport_label: "Transport",
+    photos_label: "Photos",
+    add_photos: "Add photos",
+    remove_photo: "Remove photo",
+    existing_photos: "This trip already has {count} photos. You can add more in the trip detail too.",
+    photos_failed: "The trip is saved, but the photos could not be uploaded.",
+    photos_skipped: "The trip is saved, but some files were not images.",
+    stamp_label: "Visited"
   },
   explore_page: {
     title: "Explore the world",
@@ -673,6 +682,62 @@ const en = {
     rarity_legendary: "Legendary",
     holders: "{percent} % of travellers have it",
     unlocked: "Earned"
+  },
+  home: {
+    settings_title: "Home",
+    settings_hint: "Choose the country you live in. It is marked on your map and countries show their distance from home.",
+    pick_placeholder: "Choose your home country…",
+    change_placeholder: "Change your home country…",
+    remove: "Remove",
+    on_map: "Home",
+    your_home: "Your home",
+    distance: "{km} km from home",
+    prompt_title: "Where do you live?",
+    prompt_text: "Choose your home country – we mark it on the map and calculate distances to other countries."
+  },
+  transport: {
+    PLANE: "Plane",
+    CAR: "Car",
+    TRAIN: "Train",
+    BUS: "Bus",
+    SHIP: "Ship",
+    BIKE: "Bike"
+  },
+  celebration: {
+    title: "New trip celebration",
+    hint: "Choose how saving a trip is celebrated. Tap an option to try it out.",
+    random: "Random",
+    confetti: "Confetti",
+    planes: "Planes",
+    fireworks: "Fireworks",
+    emoji: "Travel emoji",
+    stamp: "Stamp"
+  },
+  map: {
+    zoom_in: "Zoom in",
+    zoom_out: "Zoom out",
+    reset: "Show the whole world",
+    fullscreen: "Show full screen",
+    close: "Close map",
+    not_visited: "Not visited",
+    visited_count_one: "{count} country visited",
+    visited_count_few: "{count} countries visited",
+    visited_count_many: "{count} countries visited",
+    visited_count_other: "{count} countries visited"
+  },
+  next_trip: {
+    title: "Where next?",
+    subtitle: "Throw a dart at the map and let chance pick your next trip.",
+    only_new: "Only unvisited",
+    throw: "Throw a dart",
+    throw_again: "Throw again",
+    pool: "In play: {count}",
+    empty_pool: "You have been everywhere here – try another continent.",
+    verdict: "The dart has spoken",
+    open_detail: "Country details",
+    plan_route: "Plan a route",
+    already_visited: "You have been here",
+    history: "Previous throws:"
   },
   continents: {
     EU: "Europe",

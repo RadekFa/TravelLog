@@ -30,6 +30,10 @@ public class UserSetting {
     @Column(name = "profile_photo_path")
     private String profilePhotoPath;
 
+    // ISO kód domovské země (null = uživatel ji nezadal)
+    @Column(name = "home_country_code", length = 2)
+    private String homeCountryCode;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public User getUser() { return user; }
@@ -46,4 +50,6 @@ public class UserSetting {
     public void setProfileVisibility(ProfileVisibility profileVisibility) { this.profileVisibility = profileVisibility; }
     public String getProfilePhotoPath() { return profilePhotoPath; }
     public void setProfilePhotoPath(String profilePhotoPath) { this.profilePhotoPath = profilePhotoPath; }
+    public String getHomeCountryCode() { return homeCountryCode; }
+    public void setHomeCountryCode(String homeCountryCode) { this.homeCountryCode = homeCountryCode; }
 }

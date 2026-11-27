@@ -12,5 +12,6 @@ public record SettingsResponse(
         boolean darkModeEnabled,
         String language,
         ProfileVisibility profileVisibility,
-        String profilePictureUrl
+        String profilePictureUrl,
+        String homeCountry
 ) {}

@@ -1,0 +1,135 @@
+@use '../variables.scss' as *;
+
+.next-trip-page {
+  min-height: 100vh;
+  background: $color-background;
+}
+
+.next-trip-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.next-trip-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+// herní plocha: mapa a tlačítko hodu
+.next-trip-board {
+  position: relative;
+  padding: 0 !important;
+  overflow: hidden;
+  background: $hero-gradient !important;
+
+  svg { display: block; width: 100%; height: auto; }
+
+  // na tmavém pozadí karty mají státy světlejší tón
+  path { fill-opacity: 0.95; }
+
+  .dart-shaft { stroke: #ffffff; stroke-width: 2.2; stroke-linecap: round; }
+  .dart-tip { fill: #ffffff; }
+  .dart-flight { fill: $azure-500; stroke: $navy-800; stroke-width: 0.6; }
+  .dart { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); }
+  .dart-ripple { fill: none; stroke: $azure-300; stroke-width: 2; }
+
+  &.phase-spinning svg { animation: board-shake 0.18s linear infinite; }
+}
+
+@keyframes board-shake {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(0.6px, -0.6px); }
+}
+
+.next-trip-action {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+
+  .throw-button { pointer-events: auto; box-shadow: 0 10px 30px rgba(43, 195, 255, 0.45); }
+  .next-trip-pool {
+    @include glass-dark(10px);
+    padding: 4px 10px;
+    border-radius: $border-radius-pill;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+}
+
+// výsledek hodu
+.next-trip-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 20px;
+  margin-top: 18px;
+  padding: 16px !important;
+  text-align: left;
+
+  .next-trip-photo {
+    position: relative;
+    min-height: 220px;
+    overflow: hidden;
+    border-radius: $border-radius-lg;
+
+    picture { display: contents; }
+    img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .chip { position: absolute; top: 12px; left: 12px; }
+  }
+
+  .next-trip-info { display: flex; flex-direction: column; gap: 14px; padding: 6px 4px; }
+
+  .next-trip-name {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; box-shadow: $box-shadow-light; }
+    p { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: $color-accent-text; }
+    h2 { margin: 2px 0 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; }
+  }
+
+  .next-trip-facts {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 0;
+    padding: 0;
+    color: $color-text-secondary;
+    li { display: inline-flex; align-items: center; gap: 6px; }
+  }
+
+  .next-trip-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+}
+
+.next-trip-history {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 0.85rem;
+  color: $color-text-secondary;
+
+  .chip { text-decoration: none; }
+  .chip img { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; }
+}
+
+@media (max-width: 760px) {
+  .next-trip-result { grid-template-columns: 1fr; }
+  .next-trip-action { bottom: 10px; }
+}

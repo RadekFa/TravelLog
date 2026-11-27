@@ -26,6 +26,6 @@ public class VisitMapper {
                 .map(p -> new VisitDto.Photo(p.getId(), signer.signedUrl(p.getFilePath()), p.getCaption(), p.getCreatedAt()))
                 .toList();
         return new VisitDto(visit.getId(), visit.getCountry(), visit.getArrivalDate(), visit.getDepartureDate(),
-                visit.getNote(), photos);
+                visit.getNote(), visit.getTransportMode(), photos);
     }
 }

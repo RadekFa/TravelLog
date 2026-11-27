@@ -35,6 +35,9 @@ test('UI-01 Registrace na úvodní stránce a zápis první cesty s úspěchem',
   await days.nth(4).click();
   await days.nth(9).click();
   await expect(sheet.locator('.range-summary')).toContainText('6 dní');
+  // způsob dopravy: vybraná ikona se zvýrazní
+  await sheet.getByRole('radio', { name: 'Vlak' }).click();
+  await expect(sheet.getByRole('radio', { name: 'Vlak' })).toHaveAttribute('aria-checked', 'true');
   await sheet.locator('#trip-note').fill('První cesta z E2E testu');
   await sheet.getByRole('button', { name: 'Přidat cestu' }).click();
 
@@ -42,6 +45,7 @@ test('UI-01 Registrace na úvodní stránce a zápis první cesty s úspěchem',
   await expect(page.locator('.achievement-toast').first()).toBeVisible();
   await expect(page.locator('.map-legend .legend-number')).toHaveText(/^1\//);
   await expect(page.locator('.home-trips-row .trip-card')).toHaveCount(1);
+  await expect(page.locator('.home-trips-row .trip-card [title="Vlak"]')).toBeVisible();
 });
 
 test('UI-02 Detail státu s údaji, počasím, mapou a přidáním cesty', async ({ page, request }) => {
@@ -121,3 +125,25 @@ test('UI-05 Mobilní zobrazení: plovoucí lišta a žádné vodorovné posouvá
   // na úzkém displeji ukazuje lišta jen ikony
   await expect(page.locator('.bottom-menu-label').first()).toBeHidden();
 });
+
+test('UI-06 Kam příště?: hod šipkou vybere stát a z výsledku jde naplánovat trasa', async ({ page, request }) => {
+  const traveler = await registerViaApi(request, 'sip');
+  await loginViaUi(page, traveler);
+  await page.getByRole('link', { name: 'Kam příště?' }).first().click();
+  await expect(page).toHaveURL(/\/next$/);
+
+  await page.getByRole('tab', { name: 'Evropa' }).click();
+  await page.getByRole('button', { name: 'Hodit šipku' }).click();
+
+  // po ruletě a letu šipky se ukáže vybraný stát
+  const result = page.locator('.next-trip-result');
+  await expect(result).toBeVisible({ timeout: 8000 });
+  const country = await result.getByRole('heading', { level: 2 }).innerText();
+  expect(country.length).toBeGreaterThan(0);
+
+  await result.getByRole('link', { name: 'Naplánovat trasu' }).click();
+  await expect(page).toHaveURL(/\/routes\/new\?country=[a-z]{2}$/);
+  await expect(page.locator('.route-stop')).toHaveCount(1);
+  await expect(page.locator('.route-stop-title')).toContainText(country);
+});
+

@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Plane } from 'lucide-react';
+import { House, Plus, Plane } from 'lucide-react';
 import BottomMenu from '../components/BottomMenu';
 import PageHeader from '../components/PageHeader';
-import SimpleWorldMap from '../components/SimpleWorldMap';
+import SimpleWorldMap, { MapLegendChips } from '../components/SimpleWorldMap';
+import CountryPicker from '../components/CountryPicker';
 import MapLegend from '../components/MapLegend';
 import ContinentStats from '../components/ContinentStats';
 import ProgressBar from '../components/ProgressBar';
@@ -27,7 +28,7 @@ const MainPage: React.FC = () => {
     const [allCountries, setAllCountries] = useState<{ isoCode: string; continent: string }[]>([]);
     const { trips } = useTrips();
     const { token, user } = useAuth();
-    const { settings } = useSettings();
+    const { settings, updateSettings } = useSettings();
     const { t } = useLanguage();
 
     useEffect(() => {
@@ -67,13 +68,27 @@ const MainPage: React.FC = () => {
 
                 {isModalOpen && <AddTripModal isOpen={isModalOpen} onClose={() => setModalOpen(false)} />}
 
+                {!settings.homeCountry && (
+                    <section className="card home-prompt fade-in-up">
+                        <span className="home-prompt-icon tone-navy"><House size={20} /></span>
+                        <div>
+                            <h2>{t('home.prompt_title')}</h2>
+                            <p>{t('home.prompt_text')}</p>
+                        </div>
+                        <div className="home-prompt-picker">
+                            <CountryPicker onSelect={(code) => updateSettings({ homeCountry: code })} placeholder={t('home.pick_placeholder')} />
+                        </div>
+                    </section>
+                )}
+
                 <div className="home-grid fade-in-up">
                     <section className="card home-map-card" aria-label={t('main_page.map_title')}>
                         <div className="home-card-heading">
                             <h2>{t('main_page.map_title')}</h2>
                             <span>{t('main_page.map_hint')}</span>
                         </div>
-                        <SimpleWorldMap />
+                        <SimpleWorldMap expandable />
+                        <MapLegendChips visitedCount={uniqueVisitedCount} hasHome={!!settings.homeCountry} />
                     </section>
 
                     <div className="home-side">
@@ -100,7 +115,7 @@ const MainPage: React.FC = () => {
                         {recentTrips.map((trip) => (
                             <TripCard key={trip.id} to={`/trips/${trip.id}`} isoCode={trip.country.isoCode}
                                       arrivalDate={trip.arrivalDate} departureDate={trip.departureDate}
-                                      photoCount={trip.photos.length}
+                                      photoCount={trip.photos.length} transportMode={trip.transportMode}
                                       coverUrl={trip.photos[0] ? `${API_URL}${trip.photos[0].url}` : null} />
                         ))}
                     </div>

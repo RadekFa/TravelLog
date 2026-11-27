@@ -57,6 +57,14 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertEquals(450, level.get("xp").asLong());
         assertEquals(3, level.get("level").asInt());
         assertEquals("tourist", level.get("rank").asString());
+
+        // způsob dopravy je nepovinný, neznámá hodnota se odmítne
+        ApiClient.Response byTrain = api.post("/api/visits/add", eva.token(), Map.of(
+                "countryCode", "at", "arrivalDate", "2025-06-01", "departureDate", "2025-06-03", "note", "", "transportMode", "TRAIN"));
+        assertEquals(200, byTrain.status(), byTrain.body());
+        assertEquals("TRAIN", byTrain.json().get("visit").get("transportMode").asString());
+        assertEquals(400, api.post("/api/visits/add", eva.token(), Map.of(
+                "countryCode", "at", "arrivalDate", "2025-06-01", "departureDate", "2025-06-03", "note", "", "transportMode", "ROCKET")).status());
     }
 
     @Test
@@ -283,6 +291,15 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertEquals("de", current.get("language").asString());
         assertTrue(current.get("darkModeEnabled").asBoolean());
         assertEquals(40, current.get("travelGoal").asInt());
+
+        // domovská země: platný ISO kód se uloží, neznámý se odmítne, prázdná hodnota ji odebere
+        var withHome = new java.util.HashMap<>(settings("de", true, 40, "FRIENDS"));
+        withHome.put("homeCountry", "cz");
+        assertEquals(200, api.put("/api/settings/update", lucie.token(), withHome).status());
+        assertEquals("cz", api.get("/api/settings", lucie.token()).json().get("homeCountry").asString());
+        withHome.put("homeCountry", "zz");
+        assertEquals(400, api.put("/api/settings/update", lucie.token(), withHome).status());
+        assertEquals("cz", api.get("/api/settings", lucie.token()).json().get("homeCountry").asString());
 
         // cíl mimo rozsah 1–195 států se neuloží
         assertEquals(400, api.put("/api/settings/update", lucie.token(), settings("de", true, 500, "FRIENDS")).status());

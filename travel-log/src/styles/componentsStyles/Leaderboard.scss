@@ -30,7 +30,7 @@
     width: 140px;
     color: $color-text-dark;
     text-decoration: none;
-    animation: fade-in-up 0.6s $ease-out both;
+    animation: fade-in-up 0.6s $ease-out backwards;
 
     img { box-shadow: 0 0 0 3px $color-card-bg, $box-shadow; }
     strong { font-size: 0.95rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

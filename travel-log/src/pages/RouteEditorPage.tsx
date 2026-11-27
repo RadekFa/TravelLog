@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { translationsData } from "../data/translations";
 import { ArrowDown, ArrowUp, CheckCircle2, Trash2 } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import BottomMenu from "../components/BottomMenu";
@@ -50,6 +51,10 @@ const RouteEditorPage: React.FC = () => {
   const { showAlert } = useAlertToast();
   const { showAchievement } = useAchievementToast();
 
+  // nová trasa může začít se státem předaným v adrese (např. ze stránky Kam příště?)
+  const [searchParams] = useSearchParams();
+  const initialCountry = isNew ? searchParams.get("country") : null;
+
   const nextKey = useRef(0);
   const [loaded, setLoaded] = useState(isNew);
   const [notFound, setNotFound] = useState(false);
@@ -57,7 +62,10 @@ const RouteEditorPage: React.FC = () => {
   const [name, setName] = useState("");
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
   const [note, setNote] = useState("");
-  const [stops, setStops] = useState<StopDraft[]>([]);
+  const [stops, setStops] = useState<StopDraft[]>(() =>
+    initialCountry && translationsData.en.countries[initialCountry as keyof typeof translationsData.en.countries]
+      ? [{ key: nextKey.current++, countryCode: initialCountry, range: { start: null, end: null } }]
+      : []);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);

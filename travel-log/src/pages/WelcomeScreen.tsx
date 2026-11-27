@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, Suspense } from 'react';
+import { WORLD_MAP_URL } from '../config/mapStyles';
 import { useNavigate } from 'react-router-dom';
 import { motion, useInView, useReducedMotion, useScroll, useTransform, animate } from 'framer-motion';
 import { ComposableMap, Geographies, Geography } from 'react-simple-maps';
@@ -77,7 +78,7 @@ const AnimatedWorldMap: React.FC = () => {
   return (
     <div className="welcome-map" ref={ref}>
       <ComposableMap viewBox="70 80 740 400" projectionConfig={{ scale: 160 }}>
-        <Geographies geography="/world.geo.json">
+        <Geographies geography={WORLD_MAP_URL}>
           {({ geographies }) => geographies.map((geo) => {
             const on = visited.has(geo.properties.iso);
             const style = { fill: on ? '#2bc3ff' : 'rgba(255,255,255,0.12)', stroke: 'rgba(4,41,64,0.6)', strokeWidth: 0.6, outline: 'none',

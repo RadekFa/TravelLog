@@ -7,6 +7,8 @@ import BottomMenu from "../components/BottomMenu";
 import PageHeader from "../components/PageHeader";
 import TravelGoalSetting from "../components/TravelGoalSetting";
 import Preferences from "../components/Preferences";
+import HomeCountrySetting from "../components/HomeCountrySetting";
+import CelebrationSetting from "../components/CelebrationSetting";
 import About from "../components/About";
 import AccountSettings from "../components/AccountSettings";
 
@@ -29,6 +31,8 @@ const SettingsPage = () => {
 
         <TravelGoalSetting />
         <Preferences />
+        <HomeCountrySetting />
+        <CelebrationSetting />
         <AccountSettings />
         <About />
 

@@ -6,6 +6,7 @@ import AddTripModal from "../components/AddTripModal";
 import PhotoLightbox from "../components/PhotoLightbox";
 import { useTrips } from "../context/TripContext";
 import { useLanguage } from "../context/LanguageContext";
+import { transportIcons } from "../data/transport";
 import { countryFlag, countryImage } from "../utils/countryAssets";
 import { prepareImageForUpload, UnsupportedImageError } from "../utils/image";
 import { API_URL } from "../config/api";
@@ -37,6 +38,7 @@ const TripDetail: React.FC = () => {
   const formatDate = (date: string) =>
     new Date(date).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
   // délka cesty včetně dne příjezdu i odjezdu
+  const TransportIcon = trip.transportMode ? transportIcons[trip.transportMode] : null;
   const days = Math.round((new Date(trip.departureDate).getTime() - new Date(trip.arrivalDate).getTime()) / DAY_MS) + 1;
 
   const handleFiles = async (fileList: FileList | null) => {
@@ -126,6 +128,9 @@ const TripDetail: React.FC = () => {
             <div className="trip-badges">
               <span className="chip chip-glass">{plural('trip_detail.days', days)}</span>
               <span className="chip chip-glass"><Camera size={14} /> {plural('trip_detail.photos', trip.photos.length)}</span>
+              {TransportIcon && trip.transportMode && (
+                <span className="chip chip-glass"><TransportIcon size={14} /> {t(`transport.${trip.transportMode}`)}</span>
+              )}
             </div>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { WORLD_MAP_URL } from '../config/mapStyles';
 import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps';
 import { countryCentroids } from '../data/countryCentroids';
 import { mapScaleFor } from '../utils/geo';
@@ -22,7 +23,7 @@ const CountryLocationMap: React.FC<Props> = ({ isoCode, areaKm2, capital }) => {
     <div className="country-location-map">
       <ComposableMap width={WIDTH} height={HEIGHT} projection="geoMercator"
                      projectionConfig={{ center: [lon, lat], scale }}>
-        <Geographies geography="/world.geo.json">
+        <Geographies geography={WORLD_MAP_URL}>
           {({ geographies }) => geographies.map((geo) => {
             const current = geo.properties.iso === isoCode;
             const fill = current ? 'var(--map-country-visited)' : 'var(--map-country-default)';

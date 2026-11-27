@@ -58,7 +58,10 @@
     padding: 12px;
     border-radius: $border-radius;
     background: $color-card-muted;
-    animation: fade-in-up 0.35s $ease-out both;
+    animation: fade-in-up 0.35s $ease-out backwards;
+
+    // zastávka s otevřeným kalendářem musí být nad následujícími zastávkami
+    &:has(.calendar-popup) { position: relative; z-index: 30; }
   }
 
   .route-stop-number {

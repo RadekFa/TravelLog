@@ -18,9 +18,9 @@ Administrátor není samostatný typ účtu – je to cestovatel s rozšířený
 |---|---|---|
 | FR-01 | Registrace a přihlášení | Registrace e-mailem, heslem (min. 8 znaků, velké písmeno a číslice), přezdívkou, jménem a datem narození. Přihlášení vrací JWT token platný 24 hodin; po vypršení je uživatel automaticky odhlášen. |
 | FR-02 | Správa účtu | Úprava jména, přezdívky a data narození, změna hesla s ověřením současného hesla, profilová fotka s ořezem, zrušení účtu s potvrzením heslem (smaže i soubory). E-mail se nemění. |
-| FR-03 | Zápis cest | Cesta = jeden stát, termín (příjezd ≤ odjezd) a nepovinná poznámka (max. 5 000 znaků). Cestu lze upravit a smazat. |
+| FR-03 | Zápis cest | Cesta = jeden stát, termín (příjezd ≤ odjezd), nepovinný způsob dopravy (letadlo, auto, vlak, autobus, loď, kolo), nepovinná poznámka (max. 5 000 znaků) a fotky přímo ve formuláři. Cestu lze upravit a smazat. Uložení oslaví zvolená animace (konfety, letadla, ohňostroj, cestovní emoji, razítko do pasu nebo náhodně). |
 | FR-04 | Fotky z cest | Nahrání fotek JPEG, PNG a WebP (max. 10 MB na soubor, 30 na cestu), popisky, zvětšené zobrazení, mazání. Typ souboru se ověřuje podle obsahu, ne podle přípony. |
-| FR-05 | Interaktivní mapa a statistiky | Mapa světa s obarvenými navštívenými státy (klik otevře detail státu), počet a podíl navštívených států, počet kontinentů, cest a dní na cestách, pokrok po kontinentech a k osobnímu cíli, poslední cesty. |
+| FR-05 | Interaktivní mapa a statistiky | Mapa světa s obarvenými navštívenými státy a vyznačeným domovem (klik otevře detail státu, malé státy mají klikací bod), přiblížení a posun, zobrazení přes celou obrazovku, počet a podíl navštívených států, počet kontinentů, cest a dní na cestách, pokrok po kontinentech a k osobnímu cíli, poslední cesty. |
 | FR-06 | Encyklopedie států | Seznam 196 států s vyhledáváním (i podle hlavního města) a filtry podle kontinentu a stavu návštěvy. Detail státu: počet obyvatel, rozloha, hustota zalidnění, hlavní město, jazyk, měna, místní čas s rozdílem vůči uživateli, kontinent, mapa polohy s hlavním městem, vlastní návštěvy a nejbližší státy. |
 | FR-07 | Počasí | Aktuální počasí v hlavním městě státu, hodinová předpověď na 24 hodin a předpověď na 7 dní (teploty, srážky, pocitová teplota, vlhkost, vítr, východ a západ slunce). |
 | FR-08 | Úspěchy | 31 úspěchů ve čtyřech kategoriích (objevování, regiony, cesty, komunita). Vyhodnocují se automaticky po každé změně cest, fotek, tras a přátelství; získání se oznámí. U každého úspěchu se zobrazuje pokrok a vzácnost (podíl cestovatelů, kteří ho mají). |
@@ -33,6 +33,8 @@ Administrátor není samostatný typ účtu – je to cestovatel s rozšířený
 | FR-15 | Správa uživatelů | Hledání a filtrování uživatelů, změna role, blokace a odblokování, smazání. Administrátor nemůže zablokovat, smazat ani degradovat sám sebe; jiného administrátora nelze zablokovat. |
 | FR-16 | Záznamy | Historie přihlášení (úspěch, špatné heslo, blokovaný účet, IP adresa, prohlížeč) a záznam všech zásahů administrátorů. |
 | FR-17 | Moderace obsahu | Přehled nejnovějších fotek a poznámek všech uživatelů, smazání fotky a vymazání poznámky. |
+| FR-18 | Domovská země | Uživatel si zvolí zemi, kde žije. Zobrazí se na mapě a u států se ukazuje vzdálenost od domova. |
+| FR-19 | Kam příště? | Náhodný výběr dalšího cíle „hodem šipky“ do mapy s volbou kontinentu a jen nenavštívených států; z výsledku lze otevřít detail státu nebo založit trasu. |
 
 ## 3. Nefunkční požadavky
 
@@ -51,6 +53,6 @@ Administrátor není samostatný typ účtu – je to cestovatel s rozšířený
 
 1. Evidují se návštěvy celých států, ne měst ani regionů.
 2. Počasí poskytuje služba Open-Meteo; bez připojení k internetu nebo při výpadku služby se karta počasí nezobrazí (aplikace ukáže hlášku a funguje dál).
-3. Mapové podklady (hranice států) jsou součástí aplikace (Natural Earth), detail státu už nezávisí na službě Google Maps.
+3. Mapové podklady (hranice států Natural Earth 1 : 50 m) jsou součástí aplikace, detail státu už nezávisí na službě Google Maps.
 4. Hesla nelze obnovit, protože se ukládají jen jako hash; obnova hesla e-mailem zatím není implementována.
 5. Aplikace nemá offline režim.

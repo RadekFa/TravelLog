@@ -47,3 +47,6 @@ export const mapScaleFor = (areaKm2: number, latitude: number): number => {
   const corrected = raw * Math.cos((latitude * Math.PI) / 180);
   return Math.min(Math.max(corrected, 220), 9000);
 };
+
+// přiblížení mapy na stát podle jeho rozlohy (stránka Kam příště?)
+export const zoomForArea = (areaKm2: number): number => Math.min(8, Math.max(2, 2000 / Math.sqrt(Math.max(areaKm2, 1))));

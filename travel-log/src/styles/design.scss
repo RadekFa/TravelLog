@@ -275,6 +275,85 @@
   .tone-navy { background: linear-gradient(135deg, $navy-600, $navy-700); }
 }
 
+// dlaždice s ikonou pro výběr jedné možnosti: vybraná v barvě akcentu, ostatní šedé
+.choice-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  border: none;
+  border-radius: $border-radius;
+  background: transparent;
+  color: $color-text-secondary;
+  font: 600 0.78rem $font-family-primary;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s $ease-out;
+
+  .choice-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: $color-card-muted;
+    filter: grayscale(1);
+    opacity: 0.7;
+    transition: background-color 0.25s ease, color 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  &:hover .choice-icon { opacity: 1; }
+  &:active { transform: scale(0.94); }
+  &:focus-visible { outline: none; .choice-icon { box-shadow: 0 0 0 3px $color-accent-soft; } }
+
+  &.selected {
+    color: $color-accent-text;
+    .choice-icon {
+      background: linear-gradient(135deg, $azure-400, $azure-500);
+      color: $navy-800;
+      filter: none;
+      opacity: 1;
+      box-shadow: 0 6px 16px rgba(43, 195, 255, 0.35);
+    }
+  }
+}
+
+// přepínač ve stylu iOS
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 51px;
+  height: 31px;
+  flex-shrink: 0;
+
+  input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    background: $slider-background;
+    transition: background-color 0.25s ease;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s $ease-spring;
+    }
+  }
+
+  input:checked + .slider { background: $color-accent-strong; }
+  input:checked + .slider::before { transform: translateX(20px); }
+  input:focus-visible + .slider { box-shadow: 0 0 0 3px $color-accent-soft; }
+}
+
 // --- prázdný stav -------------------------------------------------------------
 .empty-state {
   display: flex;
@@ -313,7 +392,8 @@
 }
 
 // plynulý nástup obsahu stránky
-.fade-in-up { animation: fade-in-up 0.5s $ease-out both; }
+// backwards: po doběhnutí na prvku nezůstane transformace, která by uzavřela vyskakovací panely do vlastní vrstvy
+.fade-in-up { animation: fade-in-up 0.5s $ease-out backwards; }
 
 @keyframes fade-in-up {
   from { opacity: 0; transform: translateY(12px); }
@@ -339,4 +419,39 @@
 @media (max-width: 600px) {
   .page { padding-left: 16px; padding-right: 16px; }
   .page-header { padding-top: 24px; flex-wrap: wrap; }
+}
+
+// razítko do pasu (oslava uložení cesty, vytváří ho utils/celebrations.ts)
+.passport-stamp {
+  position: fixed;
+  z-index: 2001;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 230px;
+  padding: 18px 30px;
+  border: 5px double $azure-600;
+  border-radius: 22px;
+  background: color-mix(in srgb, $color-background-elevated 88%, transparent);
+  color: $azure-600;
+  font-family: $font-family-header;
+  text-transform: uppercase;
+  pointer-events: none;
+  box-shadow: 0 20px 60px rgba(4, 41, 64, 0.25);
+  animation: passport-stamp 2.6s $ease-out both;
+
+  .passport-stamp-label { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.3em; }
+  strong { font-size: 2rem; font-weight: 900; letter-spacing: 0.04em; line-height: 1.1; text-align: center; }
+  .passport-stamp-date { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.15em; opacity: 0.8; }
+}
+
+@keyframes passport-stamp {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-14deg) scale(2.4); }
+  14% { opacity: 1; transform: translate(-50%, -50%) rotate(-10deg) scale(0.94); }
+  20% { transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
+  80% { opacity: 1; transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-10deg) scale(1.04); }
 }

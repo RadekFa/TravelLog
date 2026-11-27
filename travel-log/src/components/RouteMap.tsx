@@ -1,4 +1,5 @@
 import React from "react";
+import { WORLD_MAP_URL } from '../config/mapStyles';
 import { ComposableMap, Geographies, Geography, Line, Marker, ZoomableGroup } from "react-simple-maps";
 import { countryCentroids } from "../data/countryCentroids";
 import { mapColors } from "../config/mapStyles";
@@ -32,7 +33,7 @@ const RouteMap: React.FC<Props> = ({ countryCodes }) => {
       <ComposableMap projectionConfig={{ scale: 150 }} width={800} height={450}>
         {/* posouvání a zoom kolečkem jsou vypnuté, aby mapa nebránila posouvání stránky */}
         <ZoomableGroup center={center} zoom={zoom} filterZoomEvent={() => false}>
-          <Geographies geography="/world.geo.json">
+          <Geographies geography={WORLD_MAP_URL}>
             {({ geographies }: { geographies: GeoObject[] }) =>
               geographies.map((geo) => {
                 const highlighted = geo.properties.iso !== null && onRoute.has(geo.properties.iso);

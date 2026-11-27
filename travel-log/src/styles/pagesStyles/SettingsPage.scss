@@ -35,3 +35,37 @@
 }
 
 .sign-out-button { margin-top: 6px; }
+
+// domovská země
+.home-country-setting {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px !important;
+
+  .home-country-current {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: $box-shadow-light; }
+    strong { flex: 1; }
+  }
+
+  .home-country-hint { margin: 0; color: $color-text-secondary; font-size: 0.9rem; }
+}
+
+// výběr oslavy (dlaždice sdílí vzhled s volbou dopravy ve formuláři cesty)
+.celebration-setting {
+  padding: 14px 16px !important;
+  .celebration-hint { margin: 0 0 12px; color: $color-text-secondary; font-size: 0.9rem; }
+}
+
+.celebration-options {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .celebration-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

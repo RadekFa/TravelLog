@@ -1,14 +1,18 @@
+// Hranice států: Natural Earth 1:50m jako TopoJSON s ISO kódem v properties.iso (vytváří scripts/build-map.cjs)
+export const WORLD_MAP_URL = '/world.topo.json';
+
 // Definice barev pro mapu napojená na CSS proměnné
 export const mapColors = {
     // 👑 Použijeme CSS proměnné, které za chvíli nadefinujeme ve variables.scss
     default: 'var(--map-country-default)',   // Nenavštívená země
     visited: 'var(--map-country-visited)',   // Navštívená země
+    home: 'var(--map-country-home)',         // Domovská země
     stroke: 'var(--map-country-stroke)',    // Hranice zemí
 };
 
 // Funkce zůstává vizuálně stejná, ale díky var() bude dynamická hned od startu
-export const getGeographyStyle = (isVisited: boolean) => {
-  const baseFill = isVisited ? mapColors.visited : mapColors.default;
+export const getGeographyStyle = (isVisited: boolean, isHome = false) => {
+  const baseFill = isHome ? mapColors.home : isVisited ? mapColors.visited : mapColors.default;
 
   return {
     default: {

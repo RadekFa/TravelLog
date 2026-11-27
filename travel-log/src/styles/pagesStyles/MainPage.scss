@@ -33,7 +33,27 @@
 .home-map-card {
   display: flex;
   flex-direction: column;
+  gap: 8px;
   .simple-map-wrapper { flex: 1; justify-content: center; }
+}
+
+// výzva k výběru domovské země
+.home-prompt {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  text-align: left;
+
+  .home-prompt-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; }
+  h2 { margin: 0; font-size: 1.05rem; }
+  p { margin: 2px 0 0; font-size: 0.9rem; color: $color-text-secondary; }
+  > div:nth-child(2) { flex: 1; }
+  .home-prompt-picker { width: min(320px, 100%); }
+}
+
+@media (max-width: 700px) {
+  .home-prompt { flex-wrap: wrap; .home-prompt-picker { width: 100%; } }
 }
 
 // vodorovně posuvná řada posledních cest

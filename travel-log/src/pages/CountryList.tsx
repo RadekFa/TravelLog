@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { Search, Shuffle } from "lucide-react";
+import { Link } from "react-router-dom";
+import DartIcon from "../components/DartIcon";
+import { Search } from "lucide-react";
 import BottomMenu from "../components/BottomMenu";
 import PageHeader from "../components/PageHeader";
 import ContinentRow, { type ExploreCountry } from "../components/ContinentRow";
@@ -21,7 +22,6 @@ const CountryList: React.FC = () => {
   const { t, plural } = useLanguage();
   const { token } = useAuth();
   const { trips } = useTrips();
-  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [continent, setContinent] = useState<string>('all');
   const [visitFilter, setVisitFilter] = useState<VisitFilter>('all');
@@ -59,13 +59,6 @@ const CountryList: React.FC = () => {
   // bez filtrů se státy ukazují v řadách po kontinentech, jinak v mřížce
   const showRows = continent === 'all' && visitFilter === 'all' && query === '';
 
-  // náhodný dosud nenavštívený stát jako tip na další cestu
-  const surprise = () => {
-    const pool = countries.filter((c) => !visitedCodes.has(c.isoCode));
-    const pick = (pool.length > 0 ? pool : countries)[Math.floor(Math.random() * (pool.length || countries.length))];
-    if (pick) navigate(`/country/${pick.isoCode}`);
-  };
-
   const continentTabs = [{ key: 'all', label: t('explore_page.all') }, ...CONTINENTS.map((c) => ({ key: c, label: t(`continents.${c}`) }))];
   const visitTabs: { key: VisitFilter; label: string }[] = [
     { key: 'all', label: t('explore_page.filter_all') },
@@ -80,9 +73,9 @@ const CountryList: React.FC = () => {
           eyebrow={t('explore_page.visited_of', { visited: visitedCodes.size, total: countries.length || 196 })}
           title={t('explore_page.title')}
           actions={
-            <button type="button" className="btn btn-secondary surprise-button" onClick={surprise} disabled={countries.length === 0}>
-              <Shuffle size={18} /> <span>{t('explore_page.surprise')}</span>
-            </button>
+            <Link to="/next" className="btn btn-secondary surprise-button">
+              <DartIcon size={18} /> <span>{t('bottom_menu.next')}</span>
+            </Link>
           }
         />
 

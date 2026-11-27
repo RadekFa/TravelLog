@@ -1,5 +1,7 @@
 package cz.upa.travellogbackend.dto;
 
+import cz.upa.travellogbackend.model.TransportMode;
+
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,6 +26,9 @@ public class VisitRequest {
     @Size(max = 5000, message = "Note must be at most 5000 characters")
     private String note;
 
+    // způsob dopravy (nepovinný); neznámá hodnota se odmítne už při čtení požadavku
+    private TransportMode transportMode;
+
     // odjezd nesmí předcházet příjezdu (stejné pravidlo hlídá i CHECK constraint v DB)
     @AssertTrue(message = "Departure date must not be before arrival date")
     public boolean isDateRangeValid() {
@@ -39,4 +44,6 @@ public class VisitRequest {
     public void setDepartureDate(LocalDate departureDate) { this.departureDate = departureDate; }
     public String getNote() { return note; }
     public void setNote(String note) { this.note = note; }
+    public TransportMode getTransportMode() { return transportMode; }
+    public void setTransportMode(TransportMode transportMode) { this.transportMode = transportMode; }
 }

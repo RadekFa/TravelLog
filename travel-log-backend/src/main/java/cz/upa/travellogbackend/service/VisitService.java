@@ -133,6 +133,7 @@ public class VisitService {
         visit.setArrivalDate(request.getArrivalDate());
         visit.setDepartureDate(request.getDepartureDate());
         visit.setNote(blankToNull(request.getNote()));
+        visit.setTransportMode(request.getTransportMode());
     }
 
     private VisitDto toDto(UserVisitedCountry visit) {

@@ -14,6 +14,7 @@ Před spuštěním je nutné mít běžící MySQL server. Databázi, tabulky i 
 * `db/migration/V7__planned_routes.sql` – plánované trasy a jejich zastávky
 * `db/migration/V8__admin_actions.sql` – záznam akcí administrátorů (audit log)
 * `db/migration/V9__blocking_login_history_achievements.sql` – blokace účtů (`users.blocked_at`), historie přihlášení (`login_events`) a nové kategorie úspěchů
+* `db/migration/V10__home_country_and_transport.sql` – domovská země v nastavení a způsob dopravy u cesty
 * `db/demo/R__demo_data.sql` – demo uživatelé a cesty pro vývoj (v produkci se nespouští)
 
 Změny schématu se dělají vždy **novou migrací** (`V4__popis.sql`, …), už aplikované migrace se neupravují. Hibernate schéma jen kontroluje proti entitám (`ddl-auto=validate`).

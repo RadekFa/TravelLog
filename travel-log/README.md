@@ -50,5 +50,6 @@ Na Windows je potřeba spouštět z cesty s velkým písmenem disku (`C:\...`), 
 * `src/data/achievementIcons.ts` – SVG ikony achievementů podle jejich kódu
 * `src/config/api.ts` – adresa backendu
 * `src/utils/countryAssets.ts` – cesty k obrázkům a vlajkám odvozené z ISO kódu (soubory v `public/countries` a `public/flags`)
-* `public/world.geo.json` – zjednodušené hranice států pro mapu (Natural Earth) s ISO kódem v atributu `iso`
+* `public/world.topo.json` – hranice států pro mapu (Natural Earth 1 : 50 m jako TopoJSON, ISO kód v `properties.iso`); vytváří ho `scripts/build-map.cjs`
+* `public/countries/` – fotografie států (AVIF, WebP, JPG); autoři a licence vyměněných fotek jsou v `public/countries/ATTRIBUTION.md`, novou fotku připraví `scripts/make-country-image.cjs`
 * `src/data/countryCentroids.ts` – středy států pro zastávky na mapě tras (těžiště největšího polygonu státu; malé státy, které mapa neobsahuje, doplněné ručně); `src/utils/geo.ts` počítá vzdušnou vzdálenost trasy

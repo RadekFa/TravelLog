@@ -11,6 +11,10 @@ export interface TripPhoto {
   createdAt: string;
 }
 
+// způsob dopravy na cestu (kódy stejné jako TransportMode na backendu)
+export const TRANSPORT_MODES = ['PLANE', 'CAR', 'TRAIN', 'BUS', 'SHIP', 'BIKE'] as const;
+export type TransportMode = typeof TRANSPORT_MODES[number];
+
 export interface Trip {
   id: number;
   country: {
@@ -20,6 +24,7 @@ export interface Trip {
   arrivalDate: string;
   departureDate: string;
   note: string | null;
+  transportMode: TransportMode | null;
   photos: TripPhoto[];
 }
 
@@ -29,6 +34,13 @@ export interface TripInput {
   arrivalDate: string;
   departureDate: string;
   note: string;
+  transportMode: TransportMode | null;
+}
+
+// výsledek uložení cesty: id cesty (pro nahrání fotek) a nově získané úspěchy
+export interface SaveTripResult {
+  tripId: number;
+  unlocked: UnlockedAchievement[];
 }
 
 // achievement, který uživatel získal uložením cesty (texty a ikonu dohledá frontend podle kódu)
@@ -42,9 +54,9 @@ export interface UnlockedAchievement {
 
 interface TripContextType {
   trips: Trip[];
-  // vrací achievementy nově odemčené touto změnou
-  addTrip: (input: TripInput) => Promise<UnlockedAchievement[]>;
-  updateTrip: (tripId: number, input: TripInput) => Promise<UnlockedAchievement[]>;
+  // vrací id cesty a úspěchy nově odemčené touto změnou; při chybě vyhodí výjimku
+  addTrip: (input: TripInput) => Promise<SaveTripResult>;
+  updateTrip: (tripId: number, input: TripInput) => Promise<SaveTripResult>;
   deleteTrip: (tripId: number) => Promise<void>;
   // operace s fotkami vyhazují chybu se zprávou ze serveru, aby ji stránka mohla zobrazit
   uploadPhotos: (tripId: number, files: Blob[]) => Promise<void>;
@@ -98,27 +110,22 @@ export const TripProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setTrips(prev => prev.map(trip => trip.id === updated.id ? updated : trip));
   };
 
-  const saveTrip = async (url: string, method: 'POST' | 'PUT', input: TripInput) => {
-    try {
-      const response = await fetch(url, {
-        method,
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(input)
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        await fetchVisits();
-        return data.newlyUnlocked || []; // Vrátíme achievementy do modalu
-      }
-      console.error("Failed to save trip:", await errorMessage(response));
-    } catch (error) {
-      console.error("Failed to save trip:", error);
+  // chyba se nepolyká: formulář ji musí uživateli ukázat místo oslavy
+  const saveTrip = async (url: string, method: 'POST' | 'PUT', input: TripInput): Promise<SaveTripResult> => {
+    const response = await fetch(url, {
+      method,
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(input)
+    });
+    if (!response.ok) {
+      throw new Error(await errorMessage(response));
     }
-    return [];
+    const data = await response.json();
+    await fetchVisits();
+    return { tripId: data.visit.id, unlocked: data.newlyUnlocked || [] };
   };
 
   const addTrip = (input: TripInput) => saveTrip(`${API_URL}/api/visits/add`, 'POST', input);

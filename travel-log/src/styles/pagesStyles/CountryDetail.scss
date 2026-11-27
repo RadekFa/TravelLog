@@ -95,7 +95,7 @@
     font-size: 0.95rem;
     font-weight: 500;
 
-    > span:first-child { display: inline-flex; align-items: center; gap: 5px; }
+    > span:first-child, .country-hero-distance { display: inline-flex; align-items: center; gap: 5px; }
   }
 
   .visited-chip { background: rgba(43, 195, 255, 0.85); color: $color-navy; border-color: rgba(255, 255, 255, 0.4); }

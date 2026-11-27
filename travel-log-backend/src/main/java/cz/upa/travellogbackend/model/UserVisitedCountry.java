@@ -40,6 +40,10 @@ public class UserVisitedCountry {
     @Column(columnDefinition = "text")
     private String note;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "transport_mode")
+    private TransportMode transportMode; // způsob dopravy (nepovinný)
+
     // čas zaznamenání cesty (pro přehled aktivity přátel)
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -65,6 +69,8 @@ public class UserVisitedCountry {
     public void setDepartureDate(LocalDate departureDate) { this.departureDate = departureDate; }
     public String getNote() { return note; }
     public void setNote(String note) { this.note = note; }
+    public TransportMode getTransportMode() { return transportMode; }
+    public void setTransportMode(TransportMode transportMode) { this.transportMode = transportMode; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public List<TripPhoto> getPhotos() { return photos; }
 

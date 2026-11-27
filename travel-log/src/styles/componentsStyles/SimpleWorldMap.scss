@@ -1,6 +1,7 @@
 @use '../variables.scss' as *;
 
 .simple-map-wrapper {
+  position: relative;
   width: 100%;
   margin: 0 auto;
   display: flex;
@@ -11,8 +12,103 @@
     width: 100%;
     height: auto;
     display: block;
+    touch-action: pan-y; // nepřiblížená mapa nebrání posouvání stránky prstem
   }
 
-  // stát se při najetí jemně zvedne
   path[role="link"]:focus-visible { outline: none; stroke: $color-accent-strong; stroke-width: 2; }
+
+  // body malých států
+  .map-dot {
+    cursor: pointer;
+    stroke: var(--map-country-stroke);
+    transition: opacity 0.2s ease;
+    &:hover { opacity: 0.7; }
+  }
+  .map-dot-default { fill: color-mix(in srgb, var(--color-text-secondary) 55%, transparent); }
+  .map-dot-visited { fill: var(--map-country-visited); }
+  .map-dot-home { fill: var(--map-country-home); }
+
+  // špendlík domova
+  .map-home-pin {
+    pointer-events: none;
+    circle { fill: $navy-800; stroke: #ffffff; stroke-width: 1.6; }
+    path { fill: none; stroke: #ffffff; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  }
+
+  // tlačítka přiblížení v pravém dolním rohu
+  .map-controls {
+    @include glass(16px);
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 16px;
+
+    button {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: $color-text-dark;
+      cursor: pointer;
+
+      &:hover:not(:disabled) { background: $color-accent-soft; color: $color-accent-text; }
+      &:disabled { opacity: 0.3; cursor: default; }
+    }
+  }
+
+  &.fullscreen {
+    flex: 1;
+    min-height: 0;
+    svg { height: 100%; touch-action: none; }
+    .map-controls { right: 16px; bottom: 24px; }
+  }
+}
+
+// mapa přes celou obrazovku
+.map-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1600;
+  display: flex;
+  flex-direction: column;
+  background: $color-background;
+  animation: overlay-in 0.25s ease both;
+
+  .map-fullscreen-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 24px;
+    text-align: left;
+
+    h2 { margin: 0 0 6px; font-size: 1.4rem; font-weight: 800; color: $color-text-dark; }
+  }
+}
+
+// legenda barev mapy
+.map-legend-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.8rem;
+  color: $color-text-secondary;
+
+  span { display: inline-flex; align-items: center; gap: 6px; }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    &.visited { background: var(--map-country-visited); }
+    &.home { background: var(--map-country-home); }
+    &.default { background: var(--map-country-default); }
+  }
 }

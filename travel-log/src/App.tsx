@@ -18,6 +18,7 @@ const TripDetail = lazy(() => import('./pages/TripDetail'));
 const FriendsPage = lazy(() => import('./pages/FriendsPage'));
 const UserProfilePage = lazy(() => import('./pages/UserProfilePage'));
 const RoutesPage = lazy(() => import('./pages/RoutesPage'));
+const NextTripPage = lazy(() => import('./pages/NextTripPage'));
 const RouteEditorPage = lazy(() => import('./pages/RouteEditorPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
@@ -74,6 +75,7 @@ const AppContent: React.FC = () => {
         <Route path="/trips/:id" element={<ProtectedRoute><ThemeWrapper><TripDetail /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/friends" element={<ProtectedRoute><ThemeWrapper><FriendsPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/users/:id" element={<ProtectedRoute><ThemeWrapper><UserProfilePage /></ThemeWrapper></ProtectedRoute>} />
+        <Route path="/next" element={<ProtectedRoute><ThemeWrapper><NextTripPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/routes" element={<ProtectedRoute><ThemeWrapper><RoutesPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/routes/new" element={<ProtectedRoute><ThemeWrapper><RouteEditorPage key="new" /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/routes/:id" element={<ProtectedRoute><ThemeWrapper><RouteEditorPage /></ThemeWrapper></ProtectedRoute>} />
