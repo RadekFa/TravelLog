@@ -1,86 +1,42 @@
 @use '../variables.scss' as *;
 
-
-
-.main-page-placeholder {
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    font-family: $font-family-primary;
-}   
-
-.header-explore{
-    margin: 0;
-    z-index: 10;
-    background: $color-background;
-    border: none;
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 0px;
-
-    h1{
-    text-align: left;
-    margin-top: 0;
-    padding-top: 20px;
-    padding-bottom: 20px;
-    padding-left: 2.5vw;
-    font-family: $font-family-header;
-    color: #fff;
-    font-size: $base-font-size * $golden-ratio * $golden-ratio;
-    letter-spacing: $letter-spacing-header; 
-    font-weight: 600;
-    background-color: $color-dark-primary;
+.country-list-page {
+  min-height: 100vh;
+  background: $color-background;
 }
 
-#country-search-input{
-    border-radius: $border-radius;
-    border: 2px solid $color-accent-strong;
-    padding: 10px;
-    margin-left: 2.5vw;
-    width: 300px;
-    display: block;
-    align-self: left;
-    box-shadow: $box-shadow; 
-    transition: 0.2s ease;
-    text-shadow: $box-shadow;
-    font-family: $font-family-primary;
-    font-style: italic;
-    background: $color-card-bg;
-    color: $color-text-dark;
- 
-    &:hover {
-    transform: scale(1.02);
-    transition: 0.2s ease;
-    outline: none;
-    }
+.explore-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 
-    &:focus {
-        transition: 0.2s ease;
-        outline: none;
-        box-shadow: $shadow-hover;
-    }
-}
+  .search-field { flex: 1 1 260px; max-width: 380px; }
 }
 
-
-
-// omezeno na seznam zemí, jinak by po jeho načtení měnilo <main> všech stránek
-.country-list-page main {
-    margin-top: 0px;
-    padding-bottom: 120px;
-    text-shadow: $box-shadow;
+.explore-count {
+  margin: 26px 0 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: $color-text-secondary;
 }
 
-@media screen and (max-width: 710px){
-.header-explore{
-    h1{
-    padding-left: 2.5vw;
-    font-size: $base-font-size * $golden-ratio;
-}
-#country-search-input{
-    width: calc(80vw);
-    margin-left: 2.5vw;
-} 
-}
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
 }
 
+.explore-skeleton {
+  display: flex;
+  gap: 14px;
+  margin-top: 70px;
+  overflow: hidden;
+  .skeleton { flex: 0 0 220px; height: 290px; border-radius: $border-radius-lg; }
+}
+
+@media (max-width: 600px) {
+  .surprise-button { width: 48px; min-height: 48px; padding: 0; span { display: none; } }
+  .explore-controls .search-field { max-width: none; flex-basis: 100%; }
+  .explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}

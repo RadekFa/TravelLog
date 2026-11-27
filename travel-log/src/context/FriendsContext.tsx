@@ -15,15 +15,15 @@ interface FriendsContextType {
 const FriendsContext = createContext<FriendsContextType | undefined>(undefined);
 
 export const FriendsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const { token, user } = useAuth();
+  const { token } = useAuth();
   const { settings } = useSettings();
   const [incomingRequests, setIncomingRequests] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const refreshIncoming = useCallback(() => setRefreshKey((key) => key + 1), []);
 
-  // odznak se načítá jen cestovatelům se zapnutými oznámeními (administrátor sociální funkce nemá)
-  const enabled = !!token && user?.role === 'ROLE_USER' && settings.notificationsEnabled;
+  // odznak se načítá jen se zapnutými oznámeními
+  const enabled = !!token && settings.notificationsEnabled;
 
   useEffect(() => {
     if (!enabled) return;

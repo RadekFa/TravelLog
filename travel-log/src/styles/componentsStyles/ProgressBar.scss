@@ -1,80 +1,58 @@
 @use '../variables.scss' as *;
 
 .goal-progress {
-  width: 95vw;
-  text-align: center;
-  background-color: $color-card-bg;
-  border-radius: $border-radius;
-  box-shadow: $box-shadow;
-  padding: 10px 0;
-  margin-left: auto;
-  margin-right: auto;
-  margin-top: 0px;
-  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
 
-  // FLEXBOX REZIDENCE PRO ZAROVNÁNÍ STRAN
   .progress-header-row {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end; 
-    margin-bottom: 10px;
-
-    .header-left-side {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-    }
+    align-items: center;
+    gap: 12px;
   }
 
-  .h2-progressBar {
-    font-size: $base-font-size * $golden-ratio;
-    margin-bottom: 4px; 
-    font-family: $font-family-header;
-    text-align: left;
-    margin-left: 20px;
+  .goal-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    background: $color-accent-soft;
+    color: $color-accent-text;
   }
 
-  // UPRAVENO: Nyní sdílí naprosto stejný styl jako pravý text (.progress-remaining)
-  .progress-count {
-    font-size: $base-font-size;
-    font-weight: 600; 
-    color: $color-text-dark;
-    display: block;
-    font-family: $font-family-primary;
-    text-align: left;
-    margin-left: 20px;
-    margin-bottom: 0;
-    opacity: 0.7; 
+  .header-left-side {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .h2-progressBar { margin: 0; font-size: 1.05rem; font-weight: 700; }
+  .progress-count { font-size: 0.85rem; color: $color-text-secondary; }
+  .goal-percent { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+
+  .progress-bar {
+    height: 10px;
+    border-radius: 5px;
+    background: $slider-background;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #0a8fd1, $color-accent-strong);
+    transition: width 1.2s $ease-out;
   }
 
   .progress-remaining {
-    font-size: $base-font-size;
-    color: $color-text-dark;
-    font-family: $font-family-primary;
+    margin: 0;
+    font-size: 0.9rem;
     font-weight: 600;
-    margin-right: 20px; 
-    opacity: 0.7;
-  }
-
-  .progress-bar {
-    width: calc(100% - 40px);
-    height: 14px;
-    background: $slider-background;
-    border-radius: 7px;
-    overflow: hidden;
-    margin-bottom: 10px;
-    justify-self: center;
-
-    .progress-fill {
-      height: 100%;
-      background: $color-accent-strong;
-      transition: width 0.5s ease;
-    }
-  }
-}
-
-@media screen and (max-width: 710px){
-  .goal-progress {
-    width: 90vw;
+    color: $color-text-secondary;
   }
 }

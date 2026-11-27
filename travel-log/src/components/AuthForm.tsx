@@ -163,11 +163,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ isLogin, toggleAuth }) => {
           email: data.email || values.email
         });
 
-        if (data.role === 'ROLE_ADMIN') {
-          navigate('/admin');
-        } else {
-          navigate('/map');
-        }
+        navigate('/map');
       } else {
         helpers.setSubmitting(false);
 

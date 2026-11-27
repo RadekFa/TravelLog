@@ -6,7 +6,22 @@ const cs = {
     title: "Travel Log",
     subtitle: "Sleduj navštívené země, prohlížej si své statistiky a plánuj další dobrodružství.",
     error_loading: "Chyba při načítání zemí",
-    select_range: "Vyber termín cesty (D. M. RRRR)"
+    select_range: "Vyber termín cesty (D. M. RRRR)",
+    greeting_morning: "Dobré ráno, {name}",
+    greeting_afternoon: "Dobré odpoledne, {name}",
+    greeting_evening: "Dobrý večer, {name}",
+    heading: "Tvůj svět",
+    add_trip: "Přidat cestu",
+    map_title: "Mapa cest",
+    map_hint: "Klepni na stát a otevři jeho detail",
+    stat_continents: "Kontinentů",
+    stat_trips: "Cest",
+    stat_days: "Dní na cestách",
+    continents_title: "Kontinenty",
+    recent_title: "Poslední cesty",
+    see_all: "Zobrazit vše",
+    recent_empty_title: "Zatím tu nic není",
+    recent_empty_text: "Zapiš svou první cestu a mapa se začne barvit."
   },
   settings: {
     title: "Nastavení",
@@ -74,7 +89,9 @@ const cs = {
     profile: "Profil",
     friends: "Přátelé",
     friends_badge: "Nové žádosti o přátelství: {count}",
-    routes: "Trasy"
+    routes: "Trasy",
+    admin: "Admin",
+    label: "Hlavní navigace"
   },
   add_trip: {
     add_title: "Přidat novou cestu",
@@ -89,13 +106,33 @@ const cs = {
     err_select: "Vyber prosím zemi ze seznamu.",
     err_server: "Při ukládání cesty došlo k chybě serveru.",
     note_label: "Poznámky",
-    note_placeholder: "Co jsi zažil(a)? Místa, lidé, jídlo…"
+    note_placeholder: "Co jsi zažil(a)? Místa, lidé, jídlo…",
+    change_country: "Změnit",
+    pick_start: "Vyber den příjezdu",
+    pick_end: "Teď vyber den odjezdu"
   },
   explore_page: {
-    title: "Pojďme objevovat...",
-    search_placeholder: "Hledat...",
+    title: "Objevuj svět",
+    search_placeholder: "Hledat stát nebo hlavní město…",
     loading: "Načítám země z databáze...",
-    error_fetch: "Chyba při načítání dat"
+    error_fetch: "Chyba při načítání dat",
+    visited: "Navštíveno",
+    visited_of: "{visited} z {total} navštíveno",
+    scroll_left: "Posunout doleva",
+    scroll_right: "Posunout doprava",
+    all: "Vše",
+    filter_all: "Všechny",
+    filter_visited: "Navštívené",
+    filter_unvisited: "Nenavštívené",
+    continent_filter: "Kontinent",
+    visit_filter: "Stav návštěvy",
+    surprise: "Překvap mě",
+    empty_title: "Nic jsme nenašli",
+    empty_text: "Zkus jiný název nebo zruš filtry.",
+    results_one: "{count} stát",
+    results_few: "{count} státy",
+    results_many: "{count} státu",
+    results_other: "{count} států"
   },
   detail_page: {
     loading: "Načítám detail...",
@@ -112,7 +149,24 @@ const cs = {
     currency: "Měna",
     similar_destinations: "Podobné destinace",
     back_to_list: "Zpět na seznam zemí",
-    map_title: "Mapa"
+    map_title: "Poloha",
+    density: "Hustota zalidnění",
+    density_unit: "obyvatel na km²",
+    local_time: "Místní čas",
+    same_time: "Stejný čas jako u tebe",
+    time_diff: "{diff} h oproti tobě",
+    facts_title: "V kostce",
+    weather_title: "Počasí",
+    your_visits: "Tvoje návštěvy",
+    not_visited: "Zatím nenavštíveno",
+    not_visited_title: "{name} ti zatím chybí",
+    not_visited_text: "Byl(a) jsi tu? Zapiš cestu a stát se ti obarví na mapě.",
+    nearby_title: "Nedaleko odsud",
+    distance: "{km} km odsud",
+    visited_times_one: "Navštíveno {count}×",
+    visited_times_few: "Navštíveno {count}×",
+    visited_times_many: "Navštíveno {count}×",
+    visited_times_other: "Navštíveno {count}×"
   },
   achievement_toast: {
     unlocked: "Nový úspěch!"
@@ -460,6 +514,42 @@ const cs = {
     delete_password_label: "Pro potvrzení zadej své heslo",
     delete_button: "Zrušit můj účet",
     delete_failed: "Účet se nepodařilo zrušit."
+  },
+  common: {
+    back: "Zpět"
+  },
+  trip_card: {
+    days_one: "{count} den",
+    days_few: "{count} dny",
+    days_many: "{count} dne",
+    days_other: "{count} dní"
+  },
+  weather: {
+    title: "{place}",
+    loading: "Načítám počasí…",
+    failed: "Počasí se teď nepodařilo načíst.",
+    now: "Teď",
+    today: "Dnes",
+    hourly: "Hodinová předpověď",
+    daily: "Předpověď na 7 dní",
+    high_low: "Max. {high}° · Min. {low}°",
+    feels_like: "Pocitově",
+    humidity: "Vlhkost",
+    wind: "Vítr",
+    sun: "Východ – západ",
+    source: "Data: Open-Meteo",
+    condition_clear: "Jasno",
+    condition_partly: "Polojasno",
+    condition_cloudy: "Zataženo",
+    condition_fog: "Mlha",
+    condition_drizzle: "Mrholení",
+    condition_rain: "Déšť",
+    condition_snow: "Sněžení",
+    condition_thunder: "Bouřky"
+  },
+  calendar: {
+    previous: "Předchozí měsíc",
+    next: "Další měsíc"
   },
   continents: {
     EU: "Evropa",

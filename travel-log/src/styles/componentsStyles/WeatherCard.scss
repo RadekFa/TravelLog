@@ -1,0 +1,174 @@
+@use '../variables.scss' as *;
+
+// karta počasí – barva oblohy podle aktuálního stavu a denní doby
+.weather-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border-radius: $border-radius-lg;
+  box-shadow: $box-shadow;
+  color: #ffffff;
+  text-align: left;
+  overflow: hidden;
+  isolation: isolate;
+  transition: background 0.6s ease;
+
+  &.weather-loading { min-height: 520px; }
+
+  p { margin: 0; }
+
+  // obloha
+  &.sky-clear.sky-day { background: linear-gradient(180deg, #2a7fd4 0%, #4fa8ee 60%, #7cc4f6 100%); }
+  &.sky-clear.sky-night { background: linear-gradient(180deg, #071330 0%, #14275a 100%); }
+  &.sky-partly.sky-day { background: linear-gradient(180deg, #3a7cc0 0%, #6aa2d4 100%); }
+  &.sky-partly.sky-night { background: linear-gradient(180deg, #0d1b38 0%, #253961 100%); }
+  &.sky-cloudy.sky-day, &.sky-fog.sky-day { background: linear-gradient(180deg, #5a7189 0%, #8ea2b6 100%); }
+  &.sky-cloudy.sky-night, &.sky-fog.sky-night { background: linear-gradient(180deg, #1c2431 0%, #374354 100%); }
+  &.sky-rain.sky-day { background: linear-gradient(180deg, #3c4f63 0%, #627689 100%); }
+  &.sky-rain.sky-night { background: linear-gradient(180deg, #151d28 0%, #2e3a4a 100%); }
+  &.sky-snow.sky-day { background: linear-gradient(180deg, #6c86a2 0%, #a9bcd0 100%); }
+  &.sky-snow.sky-night { background: linear-gradient(180deg, #1f2a3a 0%, #46566c 100%); }
+  &.sky-thunder { background: linear-gradient(180deg, #23263a 0%, #474b63 100%); }
+
+  // jemný lesk v horní části
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto 0;
+    height: 50%;
+    background: radial-gradient(120% 80% at 80% 0%, rgba(255, 255, 255, 0.18), transparent 60%);
+  }
+}
+
+.weather-now {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+
+  .weather-icon { flex-shrink: 0; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.18)); animation: weather-float 6s ease-in-out infinite; }
+}
+
+.weather-place { font-size: 1rem; font-weight: 600; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.15); }
+
+.weather-temperature {
+  font-size: 4.6rem;
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin-top: 4px !important;
+}
+
+.weather-condition { font-size: 1.05rem; font-weight: 600; opacity: 0.95; }
+.weather-range { font-size: 0.95rem; font-weight: 500; opacity: 0.85; margin-top: 2px !important; }
+
+// průsvitné panely uvnitř karty
+.weather-panel {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.weather-panel-title {
+  margin-bottom: 4px !important;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.weather-hourly {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+  &:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.6); }
+}
+
+.weather-hour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 46px;
+  font-size: 0.85rem;
+
+  span { font-weight: 600; opacity: 0.85; white-space: nowrap; }
+  strong { font-weight: 600; }
+}
+
+.weather-day {
+  display: grid;
+  grid-template-columns: 52px 44px 34px 1fr 34px;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 0.95rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  &:last-child { border-bottom: none; }
+
+  .weather-day-name { font-weight: 600; text-transform: capitalize; }
+  .weather-day-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    small { font-size: 0.65rem; font-weight: 700; color: #8fe0ff; margin-top: -3px; }
+  }
+  .weather-day-min { text-align: right; opacity: 0.65; font-weight: 500; }
+  .weather-day-max { font-weight: 600; }
+}
+
+.weather-bar {
+  position: relative;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.18);
+
+  .weather-bar-fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+  .weather-bar-now {
+    position: absolute;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid rgba(0, 0, 0, 0.25);
+    transform: translate(-50%, -50%);
+  }
+}
+
+.weather-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.weather-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  span { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.75; }
+  strong { font-size: 1.45rem; font-weight: 500; }
+  .weather-sun { font-size: 1rem; }
+}
+
+.weather-source { font-size: 0.7rem; opacity: 0.6; text-align: right; }
+
+.weather-failed { min-height: 160px; justify-content: center; }
+
+@keyframes weather-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}

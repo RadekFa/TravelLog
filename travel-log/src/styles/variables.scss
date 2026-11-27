@@ -1,93 +1,170 @@
 // ==========================================================================
-// 1. DYNAMICKÉ CSS PROMĚNNÉ (Mění se v prohlížeči podle data-theme)
+// DESIGNOVÉ TOKENY
+// Barvy se mění podle data-theme na <html> (nastavuje SettingsContext),
+// SCSS proměnné níže jsou jen pojmenované odkazy na CSS proměnné.
+// Paleta: tmavě modrá (#042940) a azurová (#2bc3ff), neutrální odstíny s nádechem modré.
 // ==========================================================================
 
 :root {
-  --color-background: #fafafa;
+  --color-background: #f2f5f8;
+  --color-background-elevated: #ffffff;
   --color-dark-primary: #042940;
   --color-card-bg: #ffffff;
-  --color-text-dark: #343a40;
+  --color-card-muted: #f5f7fa;        // vnořené plochy uvnitř karty (pole, dlaždice)
+  --color-text-dark: #0d1f2b;         // hlavní text
+  --color-text-secondary: #5b6b78;    // popisky
   --color-text-light: #ffffff;
-  --color-border: #cccccc;
-  --box-shadow: 4px 4px 6px rgba(0, 0, 0, 0.1);
-  --box-shadow-light: 2px 2px 6px rgba(255, 255, 255, 0.308);
-  --bottom-menu-background: rgba(255, 255, 255, 0.8);
-  --gradient-overlay: linear-gradient(to left, color-mix(in srgb, #fafafa 76%, transparent), #fafafa);
-  --box-shadow-button-right: 12px 0 12px 20px color-mix(in srgb, #fafafa 76%, transparent);
-  --box-shadow-button-left: 20px 0 12px -1px color-mix(in srgb, #fafafa 76%, transparent);
-  --cancel-button: #ececec;
-  --slider-background: #ccc;
-  --map-country-default: #ccc;   
-  --map-country-visited: #2bc3ff;   
+  --color-border: rgba(4, 41, 64, 0.09);
+  --color-separator: rgba(4, 41, 64, 0.07);
+  --color-accent-soft: rgba(43, 195, 255, 0.14);
+  --color-accent-text: #0089c2;       // azurová s dostatečným kontrastem na světlém pozadí
+  --box-shadow: 0 1px 2px rgba(4, 41, 64, 0.04), 0 10px 30px rgba(4, 41, 64, 0.07);
+  --box-shadow-hover: 0 2px 6px rgba(4, 41, 64, 0.06), 0 18px 40px rgba(4, 41, 64, 0.12);
+  --box-shadow-light: 0 1px 3px rgba(4, 41, 64, 0.08);
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --glass-shadow: 0 12px 40px rgba(4, 41, 64, 0.18), 0 2px 8px rgba(4, 41, 64, 0.08);
+  --bottom-menu-background: var(--glass-bg);
+  --gradient-overlay: linear-gradient(to left, color-mix(in srgb, #f2f5f8 76%, transparent), #f2f5f8);
+  --box-shadow-button-right: 12px 0 12px 20px color-mix(in srgb, #f2f5f8 76%, transparent);
+  --box-shadow-button-left: 20px 0 12px -1px color-mix(in srgb, #f2f5f8 76%, transparent);
+  --cancel-button: #e9edf1;
+  --slider-background: #dde3e9;
+  --map-country-default: #d9e0e7;
+  --map-country-visited: #2bc3ff;
   --map-country-stroke: #ffffff;
-  --timecapsule-bg: #fdfdfd;
+  --map-ocean: transparent;
+  --timecapsule-bg: #f5f7fa;
+  --hero-gradient: linear-gradient(135deg, #042940 0%, #06456b 55%, #0a6a9c 100%);
+  color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --color-background: #2D2D2D;      
-  --color-dark-primary: #042940;    
-  --color-card-bg: #373737;         
-  --color-text-dark: #fff;       // Téměř bílá, skvěle čitelná (slate-50)
-  --color-text-light: #f1f5f9;      // Světlý text na tmavých panelech
-  --color-border: #334155;          // Tmavé ohraničení (slate-700)
-  --box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.4); 
-  --box-shadow-light: 2px 2px 6px rgba(0, 0, 0, 0.5);
-  --bottom-menu-background: #2d2d2dbd; 
-  --gradient-overlay: linear-gradient(to left, color-mix(in srgb, #2D2D2D 76%, transparent), #2D2D2D);
-  --box-shadow-button-right: 12px 0 12px 20px color-mix(in srgb, #2D2D2D 76%, transparent);
-  --box-shadow-button-left: 20px 0 12px -1px color-mix(in srgb, #2D2D2D 76%, transparent);
-  --cancel-button: #373737;
-  --slider-background: #555555;
-  --map-country-default: #555555;   // Tmavší šedá, aby země nesvítily na tmavém podkladu karty
-  --map-country-visited: #2bc3ff;   // Tyrkysová zůstává zářivá, aby skvěle kontrastovala
-  --map-country-stroke: #373737;
-  --timecapsule-bg: #555555;
+  --color-background: #070e14;
+  --color-background-elevated: #111b23;
+  --color-dark-primary: #042940;
+  --color-card-bg: #111b23;
+  --color-card-muted: #19252f;
+  --color-text-dark: #f1f5f8;
+  --color-text-secondary: #93a3b0;
+  --color-text-light: #f1f5f9;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-separator: rgba(255, 255, 255, 0.06);
+  --color-accent-soft: rgba(43, 195, 255, 0.16);
+  --color-accent-text: #5cd3ff;
+  --box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.35);
+  --box-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.45), 0 18px 40px rgba(0, 0, 0, 0.5);
+  --box-shadow-light: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --glass-bg: rgba(22, 32, 41, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --gradient-overlay: linear-gradient(to left, color-mix(in srgb, #070e14 76%, transparent), #070e14);
+  --box-shadow-button-right: 12px 0 12px 20px color-mix(in srgb, #070e14 76%, transparent);
+  --box-shadow-button-left: 20px 0 12px -1px color-mix(in srgb, #070e14 76%, transparent);
+  --cancel-button: #1f2b35;
+  --slider-background: #24313c;
+  --map-country-default: #24313c;
+  --map-country-visited: #2bc3ff;
+  --map-country-stroke: #111b23;
+  --timecapsule-bg: #19252f;
+  --hero-gradient: linear-gradient(135deg, #031c2c 0%, #042940 55%, #075079 100%);
+  color-scheme: dark;
 }
 
 // ==========================================================================
-// 2. MAPOVÁNÍ SASS PROMĚNNÝCH (Ponechány tvé původní názvy)
+// SCSS ODKAZY NA TOKENY
 // ==========================================================================
 
 $color-dark-primary: var(--color-dark-primary);
 $color-background: var(--color-background);
+$color-background-elevated: var(--color-background-elevated);
 $color-text-dark: var(--color-text-dark);
+$color-text-secondary: var(--color-text-secondary);
 $color-text-light: var(--color-text-light);
 $color-border: var(--color-border);
+$color-separator: var(--color-separator);
+$color-accent-soft: var(--color-accent-soft);
+$color-accent-text: var(--color-accent-text);
 $box-shadow: var(--box-shadow);
+$box-shadow-hover: var(--box-shadow-hover);
 $color-card-bg: var(--color-card-bg);
+$color-card-muted: var(--color-card-muted);
 $box-shadow-light: var(--box-shadow-light);
 $bottom-menu-background: var(--bottom-menu-background);
-$color-accent-strong: #2bc3ff;  
+$color-accent-strong: #2bc3ff;
+$color-navy: #042940;
 $color-white: #ffffff;
-$color-error: #ce0306; 
-$shadow-hover: 0px 0px 6px $color-accent-strong;
+$color-error: #e5484d;
+$color-success: #30a46c;
+$color-warning: #f5a524;
+$shadow-hover: var(--box-shadow-hover);
 $gradient-overlay: var(--gradient-overlay);
 $box-shadow-button-right: var(--box-shadow-button-right);
 $box-shadow-button-left: var(--box-shadow-button-left);
 $cancel-button: var(--cancel-button);
 $slider-background: var(--slider-background);
 $timecapsule-bg: var(--timecapsule-bg);
-// -----------fonts-----------
-$font-family-primary: Helvetica, Arial, sans-serif;
-$font-family-header: 'Montserrat', Helvetica, Arial, sans-serif;
+$hero-gradient: var(--hero-gradient);
+
+// -----------písmo-----------
+// systémové písmo (SF Pro na Apple zařízeních, Segoe UI Variable na Windows)
+$font-family-primary: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-header: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 $golden-ratio: 1.618;
 $base-font-size: 16px;
-$letter-spacing-button: 2px;
-$letter-spacing-header: -1px;
+$letter-spacing-button: 0;
+$letter-spacing-header: -0.02em;
 
-// Ostatní
-$border-radius: 8px;
+// -----------zaoblení-----------
+$border-radius: 14px;      // ovládací prvky, menší karty
+$border-radius-lg: 22px;   // karty
+$border-radius-xl: 28px;   // velké plochy (hero, modální okna)
+$border-radius-pill: 999px;
 
-// ==========================================================================
-// 3. GLOBÁLNÍ FIX PRO COLOR.SCALE (Třeba pro AddtripModal.scss)
-// ==========================================================================
-// Kdykoliv bude komponenta potřebovat zprůhledněný text, použiješ tyto proměnné
-// namísto nefunkčního color.scale($color-text-dark, ...)
-$color-text-dark-muted: color-mix(in srgb, $color-text-dark 40%, transparent); // Původní -60% alpha
-$color-text-dark-bg-75: color-mix(in srgb, $color-text-dark 25%, transparent); // Původní -75% alpha
-$color-text-dark-bg-55: color-mix(in srgb, $color-text-dark 45%, transparent); // Původní -55% alpha
+// -----------pohyb-----------
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+$ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+// průhledné odstíny textu (color.scale s CSS proměnnými nefunguje)
+$color-text-dark-muted: var(--color-text-secondary);
+$color-text-dark-bg-75: color-mix(in srgb, $color-text-dark 12%, transparent);
+$color-text-dark-bg-55: color-mix(in srgb, $color-text-dark 35%, transparent);
+
+// "liquid glass" – průsvitná plocha s rozmazaným pozadím
+@mixin glass($blur: 24px) {
+  background: var(--glass-bg);
+  backdrop-filter: blur($blur) saturate(180%);
+  -webkit-backdrop-filter: blur($blur) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+// tmavší sklo pro prvky položené na fotografii (čitelné i na světlém snímku)
+@mixin glass-dark($blur: 16px) {
+  background: rgba(4, 21, 33, 0.38);
+  backdrop-filter: blur($blur) saturate(160%);
+  -webkit-backdrop-filter: blur($blur) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+// karta – základní stavební prvek obsahu
+@mixin card($padding: 20px) {
+  background: $color-card-bg;
+  border-radius: $border-radius-lg;
+  box-shadow: $box-shadow;
+  padding: $padding;
+}
+
+// jemná reakce na stisk
+@mixin pressable {
+  transition: transform 0.2s $ease-out, box-shadow 0.25s $ease-out, background-color 0.2s ease, opacity 0.2s ease;
+  &:active:not(:disabled) { transform: scale(0.97); }
+}
 
 // zatřesení
 @mixin apply-shake-animation($duration: 0.4s) {
-    animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    animation: shake $duration cubic-bezier(.36,.07,.19,.97) both;
 }

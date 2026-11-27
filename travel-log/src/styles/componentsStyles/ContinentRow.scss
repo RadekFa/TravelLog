@@ -1,115 +1,55 @@
 @use '../variables.scss' as *;
 
-.continent-section{
-  background-color: $color-background;
+.continent-section {
+  .continent-progress { font-size: 0.9rem; font-weight: 600; color: $color-text-secondary; }
 }
-h2{
-    font-size: $base-font-size * $golden-ratio;
-    margin-left: 2.5vw;
-    color: $color-text-dark;
-    text-align: left;
-    z-index: 600;
-    font-family: $font-family-header;
-  }
 
- .scroll-container {
+.scroll-container {
   position: relative;
-  width: 95vw;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
 
   .country-row {
-  display: flex;
-  flex-wrap: nowrap;     
-  gap: 10px;
-  overflow-x: auto;      
-  overflow-y: hidden;
-  scroll-behavior: smooth;
-  padding: 0 0 20px 0;
-  scrollbar-width: none; 
-  &::-webkit-scrollbar { display: none; }
-
-  &.last-row {
-    padding-bottom: 0px; 
+    display: flex;
+    gap: 14px;
+    margin: 0 -20px;
+    padding: 4px 20px 18px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 20px;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
   }
- }
 
-  
+  // kulaté skleněné šipky, které se objeví jen když je kam posouvat
   .scroll-btn {
-    border: none;
-    width: 50px;
-    height: 300px;
+    @include glass(16px);
+    position: absolute;
+    z-index: 5;
+    top: calc(50% - 9px);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: $color-text-dark;
     cursor: pointer;
-    transition: 0.2s ease;
-    z-index: 500;
-    
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) scale(0.85);
+    transition: opacity 0.25s ease, transform 0.25s $ease-out;
 
-    
+    &.left { left: -8px; }
+    &.right { right: -8px; }
 
-    &.left {
-      position: absolute;
-      left: -5px; 
-      top: 0; 
-      color: $color-accent-strong;
-      width: 48px;
-      height: 300px; 
-      display: flex; 
-      align-items: center; 
-      justify-content: center;
-      padding: 0; 
-      margin: 0; 
-      border: none;
-      background: $gradient-overlay;
-      box-shadow: $box-shadow-button-left;
-      transition: 0.2s ease;
-      
-
-      &:active {
-        opacity: 0.8;
-        transition: 0.1s ease;
-      }
-    }
-
-    &.right {
-      position: absolute;
-      right: -5px; 
-      color: $color-accent-strong;
-      top: 0; 
-      width: 48px;
-      height: 300px; 
-      display: flex; 
-      align-items: center; 
-      justify-content: center;
-      padding: 0; 
-      margin: 0; 
-      border: none;
-      box-shadow: $box-shadow-button-right;
-      background: $gradient-overlay;
-      
-      
-      &:active {
-        opacity: 0.8;
-        transition: 0.1s ease;
-      }
-    }
+    &.visible { opacity: 1; pointer-events: auto; transform: translateY(-50%); }
+    &:hover { transform: translateY(-50%) scale(1.06); }
   }
 }
 
-@media screen and (max-width: 480px){
-   .scroll-container {
-    width: calc(100% - 10px);
-    margin-left: 10px;
-  .scroll-btn {
-    display: none;
-
-    &.left {
-      display: none;
-    }
-
-    &.right {
-      display: none;
-    }
-  }
+@media (hover: none), (max-width: 600px) {
+  .scroll-container .scroll-btn { display: none; }
 }
+
+@media (max-width: 600px) {
+  .scroll-container .country-row { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
 }

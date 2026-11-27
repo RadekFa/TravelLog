@@ -1,107 +1,80 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import CountryCard from "./CountryCard";
 import "../styles/componentsStyles/ContinentRow.scss";
-import { useLanguage } from "../context/LanguageContext"; // PŘIDÁNO
+import { useLanguage } from "../context/LanguageContext";
 
-interface Country {
+export interface ExploreCountry {
   isoCode: string;
   continent: string;
+  population?: number | null;
 }
 
 interface ContinentRowProps {
   continent: string;
-  countries: Country[];
-  isLast?: boolean; // <-- PŘIDÁNO DO PROPS INTERFACE
+  countries: ExploreCountry[];
+  visitedCodes: Set<string>;
+  // počet všech států kontinentu (řada může být zúžená vyhledáváním)
+  total?: number;
 }
 
-const ScrollArrow = ({
-  direction,
-  onClick,
-  disabled,
-}: {
-  direction: "left" | "right";
-  onClick: () => void;
-  disabled: boolean;
-}) => (
-  <svg
-    className={`scroll-btn ${direction} ${disabled ? "disabled" : ""}`}
-    onClick={disabled ? undefined : onClick}
-    viewBox="0 0 20 20"
-    style={direction === "right" ? { transform: "rotate(180deg)" } : undefined}
-  >
-    <path
-      d="M16.1795 3.26875C15.7889 2.87823 15.1558 2.87823 14.7652 3.26875L8.12078 9.91322C6.94952 11.0845 6.94916 12.9833 8.11996 14.155L14.6903 20.7304C15.0808 21.121 15.714 21.121 16.1045 20.7304C16.495 20.3399 16.495 19.7067 16.1045 19.3162L9.53246 12.7442C9.14194 12.3536 9.14194 11.7205 9.53246 11.33L16.1795 4.68297C16.57 4.29244 16.57 3.65928 16.1795 3.26875Z"
-      fill="currentColor"
-    />
-  </svg>
-);
-
-const ContinentRow: React.FC<ContinentRowProps> = ({ continent, countries, isLast }) => {
-  const { t } = useLanguage(); // PŘIDÁNO
+// vodorovně posuvná řada karet jednoho kontinentu se šipkami pro myš
+const ContinentRow: React.FC<ContinentRowProps> = ({ continent, countries, visitedCodes, total }) => {
+  const { t } = useLanguage();
   const rowRef = useRef<HTMLDivElement>(null);
-  const [showLeft, setShowLeft] = useState(false);
-  const [showRight, setShowRight] = useState(false);
+  const [canScroll, setCanScroll] = useState({ left: false, right: false });
 
-  const checkScroll = () => {
-    if (!rowRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = rowRef.current;
-    const maxScrollLeft = scrollWidth - clientWidth;
-    const EPS = 2;
-    setShowLeft(scrollLeft > EPS);
-    setShowRight(scrollLeft < maxScrollLeft - EPS);
-  };
+  const checkScroll = useCallback(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const max = row.scrollWidth - row.clientWidth;
+    setCanScroll({ left: row.scrollLeft > 2, right: row.scrollLeft < max - 2 });
+  }, []);
 
   useEffect(() => {
     const row = rowRef.current;
     if (!row) return;
-    const init = () => checkScroll();
-    requestAnimationFrame(init);
-    const resizeObserver = new ResizeObserver(checkScroll);
-    resizeObserver.observe(row);
-    row.addEventListener("scroll", checkScroll);
-    window.addEventListener("resize", checkScroll);
+    requestAnimationFrame(checkScroll);
+    const observer = new ResizeObserver(checkScroll);
+    observer.observe(row);
+    row.addEventListener("scroll", checkScroll, { passive: true });
     return () => {
       row.removeEventListener("scroll", checkScroll);
-      window.removeEventListener("resize", checkScroll);
-      resizeObserver.disconnect();
+      observer.disconnect();
     };
-  }, []);
+  }, [checkScroll, countries.length]);
 
-  const scrollBy = (amount: number) => {
-    rowRef.current?.scrollTo({
-      left: rowRef.current.scrollLeft + amount,
-      behavior: "smooth",
-    });
+  const scrollBy = (direction: 1 | -1) => {
+    const row = rowRef.current;
+    if (row) row.scrollBy({ left: direction * row.clientWidth * 0.8, behavior: "smooth" });
   };
 
+  const visited = countries.filter((c) => visitedCodes.has(c.isoCode)).length;
+
   return (
-    // OPRAVA: Dynamicky doplňujeme třídu "last-row" na základě prop isLast
-    <section className={`continent-section ${isLast ? "last-row" : ""}`}>
-      {/* DYNAMICKÝ PŘEKLAD KONTINENTU */}
-      <h2>{t(`continents.${continent}`)}</h2>
+    <section className="continent-section">
+      <div className="section-title">
+        <h2>{t(`continents.${continent}`)}</h2>
+        <span className="continent-progress">{t('explore_page.visited_of', { visited, total: total ?? countries.length })}</span>
+      </div>
 
       <div className="scroll-container">
-        {showLeft && (
-          <ScrollArrow
-            direction="left"
-            onClick={() => scrollBy(-600)}
-            disabled={!showLeft}
-          />
-        )}
+        <button type="button" className={`scroll-btn left${canScroll.left ? ' visible' : ''}`} onClick={() => scrollBy(-1)}
+                aria-label={t('explore_page.scroll_left')} tabIndex={canScroll.left ? 0 : -1}>
+          <ChevronLeft size={22} />
+        </button>
 
         <div ref={rowRef} className="country-row">
           {countries.map((country) => (
-            <CountryCard key={country.isoCode} isoCode={country.isoCode} />
+            <CountryCard key={country.isoCode} isoCode={country.isoCode} population={country.population}
+                         visited={visitedCodes.has(country.isoCode)} />
           ))}
         </div>
 
-        {showRight && (
-          <ScrollArrow
-            direction="right"
-            onClick={() => scrollBy(600)}
-            disabled={!showRight}
-          />
-        )}
+        <button type="button" className={`scroll-btn right${canScroll.right ? ' visible' : ''}`} onClick={() => scrollBy(1)}
+                aria-label={t('explore_page.scroll_right')} tabIndex={canScroll.right ? 0 : -1}>
+          <ChevronRight size={22} />
+        </button>
       </div>
     </section>
   );

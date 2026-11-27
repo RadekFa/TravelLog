@@ -23,6 +23,9 @@ vi.mock('../context/TripContext', () => ({
 vi.mock('../context/FriendsContext', () => ({
   useFriends: () => ({ incomingRequests: 0, refreshIncoming: vi.fn() })
 }));
+vi.mock('../context/AuthContext', () => ({
+  useAuth: () => ({ token: 'token', user: { id: 31, role: 'ROLE_USER' } })
+}));
 
 const trip = (overrides: Partial<Trip> = {}): Trip => ({
   id: 5,

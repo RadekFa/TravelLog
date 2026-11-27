@@ -6,7 +6,22 @@ const de = {
     title: "Reisetagebuch",
     subtitle: "Verfolgen Sie die besuchten Länder, erkunden Sie Ihre Statistiken und planen Sie neue Abenteuer.",
     error_loading: "Fehler beim Laden der Länder",
-    select_range: "Reisezeitraum auswählen (Monat DD, JJJJ)"
+    select_range: "Reisezeitraum auswählen (Monat DD, JJJJ)",
+    greeting_morning: "Guten Morgen, {name}",
+    greeting_afternoon: "Guten Tag, {name}",
+    greeting_evening: "Guten Abend, {name}",
+    heading: "Deine Welt",
+    add_trip: "Reise hinzufügen",
+    map_title: "Reisekarte",
+    map_hint: "Tippe auf ein Land, um Details zu öffnen",
+    stat_continents: "Kontinente",
+    stat_trips: "Reisen",
+    stat_days: "Reisetage",
+    continents_title: "Kontinente",
+    recent_title: "Letzte Reisen",
+    see_all: "Alle anzeigen",
+    recent_empty_title: "Noch nichts hier",
+    recent_empty_text: "Erfasse deine erste Reise und die Karte füllt sich mit Farbe."
   },
   profile: {
     visited_countries: "Besuchte Länder",
@@ -74,7 +89,9 @@ const de = {
     profile: "Profil",
     friends: "Freunde",
     friends_badge: "{count} neue Freundschaftsanfragen",
-    routes: "Routen"
+    routes: "Routen",
+    admin: "Admin",
+    label: "Hauptnavigation"
   },
   add_trip: {
     add_title: "Neue Reise",
@@ -89,13 +106,33 @@ const de = {
     err_select: "Bitte wählen Sie ein Land aus der Liste aus.",
     err_server: "Serverfehler beim Speichern der Reise.",
     note_label: "Notizen",
-    note_placeholder: "Was hast du erlebt? Orte, Menschen, Essen…"
+    note_placeholder: "Was hast du erlebt? Orte, Menschen, Essen…",
+    change_country: "Ändern",
+    pick_start: "Wähle den Anreisetag",
+    pick_end: "Wähle jetzt den Abreisetag"
   },
   explore_page: {
-    title: "Lass uns erkunden...",
-    search_placeholder: "Suchen...",
+    title: "Entdecke die Welt",
+    search_placeholder: "Land oder Hauptstadt suchen…",
     loading: "Länder werden aus der Datenbank geladen...",
-    error_fetch: "Fehler beim Laden der Daten"
+    error_fetch: "Fehler beim Laden der Daten",
+    visited: "Besucht",
+    visited_of: "{visited} von {total} besucht",
+    scroll_left: "Nach links scrollen",
+    scroll_right: "Nach rechts scrollen",
+    all: "Alle",
+    filter_all: "Alle",
+    filter_visited: "Besucht",
+    filter_unvisited: "Nicht besucht",
+    continent_filter: "Kontinent",
+    visit_filter: "Besuchsstatus",
+    surprise: "Überrasch mich",
+    empty_title: "Nichts gefunden",
+    empty_text: "Versuche einen anderen Namen oder entferne die Filter.",
+    results_one: "{count} Land",
+    results_few: "{count} Länder",
+    results_many: "{count} Länder",
+    results_other: "{count} Länder"
   },
   detail_page: {
     loading: "Details werden geladen...",
@@ -112,7 +149,24 @@ const de = {
     currency: "Währung",
     similar_destinations: "Ähnliche Reiseziele",
     back_to_list: "Zurück zur Länderliste",
-    map_title: "Karte"
+    map_title: "Lage",
+    density: "Bevölkerungsdichte",
+    density_unit: "Einwohner pro km²",
+    local_time: "Ortszeit",
+    same_time: "Gleiche Zeit wie bei dir",
+    time_diff: "{diff} h gegenüber dir",
+    facts_title: "Auf einen Blick",
+    weather_title: "Wetter",
+    your_visits: "Deine Besuche",
+    not_visited: "Noch nicht besucht",
+    not_visited_title: "{name} fehlt dir noch",
+    not_visited_text: "Warst du schon hier? Erfasse die Reise und das Land leuchtet auf deiner Karte.",
+    nearby_title: "In der Nähe",
+    distance: "{km} km entfernt",
+    visited_times_one: "{count}× besucht",
+    visited_times_few: "{count}× besucht",
+    visited_times_many: "{count}× besucht",
+    visited_times_other: "{count}× besucht"
   },
   achievement_toast: {
     unlocked: "Erfolg freigeschaltet!"
@@ -460,6 +514,42 @@ const de = {
     delete_password_label: "Gib zur Bestätigung dein Passwort ein",
     delete_button: "Mein Konto löschen",
     delete_failed: "Das Konto konnte nicht gelöscht werden."
+  },
+  common: {
+    back: "Zurück"
+  },
+  trip_card: {
+    days_one: "{count} Tag",
+    days_few: "{count} Tage",
+    days_many: "{count} Tage",
+    days_other: "{count} Tage"
+  },
+  weather: {
+    title: "{place}",
+    loading: "Wetter wird geladen…",
+    failed: "Das Wetter konnte gerade nicht geladen werden.",
+    now: "Jetzt",
+    today: "Heute",
+    hourly: "Stündliche Vorhersage",
+    daily: "7-Tage-Vorhersage",
+    high_low: "H: {high}° · T: {low}°",
+    feels_like: "Gefühlt",
+    humidity: "Feuchtigkeit",
+    wind: "Wind",
+    sun: "Sonnenauf- und -untergang",
+    source: "Daten: Open-Meteo",
+    condition_clear: "Klar",
+    condition_partly: "Teilweise bewölkt",
+    condition_cloudy: "Bewölkt",
+    condition_fog: "Nebel",
+    condition_drizzle: "Nieselregen",
+    condition_rain: "Regen",
+    condition_snow: "Schnee",
+    condition_thunder: "Gewitter"
+  },
+  calendar: {
+    previous: "Vorheriger Monat",
+    next: "Nächster Monat"
   },
   continents: {
     EU: "Europa",

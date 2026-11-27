@@ -1,285 +1,243 @@
 @use '../variables.scss' as *;
 
-body {
-  margin: 0;
-  padding: 0;
-  background-color: $color-background;
-}
-
 .country-detail-page {
   min-height: 100vh;
-  padding-bottom: 110px;
-  background-color: $color-background;
+  background: $color-background;
+}
 
-  // Header
-  .header-country-detail {
-    background-color: $color-dark-primary;
-    height: 80px;
+// --- úvodní fotka -------------------------------------------------------------
+.country-hero {
+  position: relative;
+  height: clamp(340px, 52vh, 480px);
+  margin-top: 20px;
+  overflow: hidden;
+  border-radius: $border-radius-xl;
+  background: $color-navy;
+  box-shadow: $box-shadow;
+  color: #ffffff;
+  isolation: isolate;
+
+  &.skeleton { background: $color-card-muted; }
+
+  picture { display: contents; }
+
+  .country-hero-image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: hero-zoom 14s ease-out both;
+  }
+
+  .country-hero-shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(4, 21, 33, 0.35) 0%, rgba(4, 21, 33, 0) 30%, rgba(4, 21, 33, 0.2) 55%, rgba(4, 21, 33, 0.85) 100%);
+  }
+
+  .country-hero-top {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    right: 18px;
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    padding: 0 40px;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    box-shadow: $box-shadow;
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      text-align: left;
-
-      .header-title-container {
-        display: flex;
-        flex-direction: column;
-
-        h1 {
-          color: #ffffff;
-          margin: 0;
-          font-family: $font-family-header;
-          font-size: 2.2rem;
-          font-weight: 600;
-          letter-spacing: $letter-spacing-header;
-          line-height: 1.1;
-        }
-
-        .nav-subtitle {
-          color: rgba(255, 255, 255, 0.6);
-          margin: 2px 0 0 0;
-          font-family: $font-family-primary;
-          font-size: 0.9rem;
-          font-weight: 400;
-          text-transform: uppercase;
-          letter-spacing: 1px;
-        }
-      }
-
-      .nav-flag {
-        height: 48px;
-        width: auto;
-        object-fit: contain;
-        border-radius: 4px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-      }
-    }
-
-    .back-button {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: $border-radius;
-      color: #ffffff;
-      padding: 10px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s ease;
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.2);
-        transform: scale(1.05);
-      }
-    }
+    align-items: center;
   }
 
-  .detail-main-layout {
-    width: 95vw;
-    margin: 0px auto;
-    margin-top: 40px;
-    padding-bottom: 0;
-
-    .detail-top-wrapper {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 30px;
-      align-items: stretch;
-    }
+  .country-hero-bottom {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    bottom: 26px;
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
   }
 
-  // LEVÁ PŮLKA: Mřížka 6 karet
-  .detail-info {
+  .country-hero-flag {
+    width: 72px;
+    height: 52px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .country-hero-eyebrow {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  h1 {
+    margin: 2px 0 8px;
+    font-family: $font-family-header;
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  .country-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    font-size: 0.95rem;
+    font-weight: 500;
+
+    > span:first-child { display: inline-flex; align-items: center; gap: 5px; }
+  }
+
+  .visited-chip { background: rgba(43, 195, 255, 0.85); color: $color-navy; border-color: rgba(255, 255, 255, 0.4); }
+}
+
+@keyframes hero-zoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+
+// --- sloupce s informacemi a počasím ----------------------------------------------
+.detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+  gap: 0 24px;
+  align-items: start;
+}
+
+.detail-side { position: sticky; top: 16px; }
+
+.fact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fact-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px;
+  text-align: left;
+
+  .fact-icon {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    width: 100%;
-
-    .detail-text {
-      box-shadow: $box-shadow;
-      background-color: $color-card-bg;
-      border-radius: $border-radius;
-      display: grid;
-      grid-template-rows: 40px 50px;
-      grid-template-columns: 50px auto;
-      align-items: center;
-      justify-items: start;
-      border: 1px solid transparent;
-      padding: 10px;
-      transition: transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.3s ease;
-
-      svg {
-        height: 16px;
-        width: 16px;
-        color: $color-accent-strong;
-        display: block;
-        margin-left: 20px;
-        justify-self: start;
-        grid-row: 1/2;
-        grid-column: 1/2;
-      }
-
-      .bold-info {
-        font-weight: 400;
-        text-align: left;
-        display: inline-block;
-        font-size: $base-font-size;
-        font-family: $font-family-header;
-        grid-row: 1/2;
-        grid-column: 2/3;
-        color: rgba($color-text-dark, 0.6);
-        margin: 0;
-        text-transform: uppercase;
-      }
-
-      .regular-info {
-        font-weight: 500;
-        text-align: left;
-        margin: 0;
-        margin-left: 20px;
-        display: block;
-        font-size: $base-font-size * $golden-ratio;
-        font-family: $font-family-primary;
-        grid-row: 2/3;
-        grid-column: 1/3;
-        color: $color-text-dark;
-      }
-    }
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    color: #ffffff;
   }
 
-  // PRAVÁ PŮLKA: Obrázek s fixním poměrem stran 16:9
-  .detail-visual-image-wrapper {
-    width: 100%;
-
-    .visual-image-frame {
-      width: 100%;
-      aspect-ratio: 16 / 9; // Nastaven striktní poměr stran
-      display: block;
-      border-radius: $border-radius;
-      overflow: hidden;
-      box-shadow: $box-shadow;
-      border: 1px solid $color-border;
-
-      .country-main-img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        border-radius: $border-radius; // Opravený a dopsaný zaoblený roh
-      }
-    }
+  .fact-label { font-size: 0.78rem; font-weight: 600; color: $color-text-secondary; }
+  .fact-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
   }
+  .fact-hint { font-size: 0.78rem; color: $color-text-secondary; }
+}
 
-  // MAPA
-  .detail-bottom-map-wrapper {
-    width: 100%;
-    height: 400px;
-    margin-top: 30px;
-    border-radius: $border-radius;
-    overflow: hidden;
-    box-shadow: $box-shadow;
-    border: 1px solid $color-border;
+// barvy ikon po vzoru systémového nastavení
+.tint-blue { background: #0a84ff; }
+.tint-green { background: #30d158; }
+.tint-purple { background: #bf5af2; }
+.tint-red { background: #ff453a; }
+.tint-orange { background: #ff9f0a; }
+.tint-yellow { background: #e6b800; }
+.tint-indigo { background: #5e5ce6; }
+.tint-teal { background: #00b3c7; }
 
-    .detail-map-full {
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-  }
+.location-card {
+  padding: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, $color-accent-strong 6%, $color-card-bg);
 
-  // SPODNÍ GEOMETRICKÝ PÁS (ŽÁDNÝ SCROLL, VYSOKÁ MATEMATICKÁ PŘESNOST PRO KARTY)
-  .more-countries-responsive-section {
-    margin-top: 50px;
-    width: 100%;
-    overflow: hidden; 
+  svg { display: block; width: 100%; height: auto; }
 
-    h2 {
-      font-family: $font-family-header;
-      font-size: 1.8rem;
-      letter-spacing: $letter-spacing-header;
-      color: $color-text-dark;
-      margin-bottom: 25px;
-      text-align: left;
-      margin-left: 0;
-      margin-top: 0;
-    }
-
-    .countries-flex-layout {
-      display: grid;
-      // Vloží pouze tolika 200px sloupců, kolik se jich vejde na pixel přesně
-      grid-template-columns: repeat(auto-fill, 200px); 
-      
-      // Dokonale rozprostře sloupce od levého kraje k pravému
-      justify-content: space-between; 
-      gap: 15px; // Nejnižší garantovaná mezera
-      
-      width: 100%;
-      height: 290px; // Výška zabraňuje vertikálnímu přetečení
-      overflow: hidden; 
-
-      .flex-card-item {
-        width: 200px;
-        height: 280px;
-
-        // ODSTRANĚNÍ VLAJKY POUZE V TÉTO SEKCI V DETAILU
-        .flag-icon {
-          display: none !important;
-        }
-      }
-    }
+  .capital-dot { fill: #ffffff; stroke: $color-navy; stroke-width: 2.5; }
+  .capital-pulse { fill: rgba(43, 195, 255, 0.35); animation: capital-pulse 2.2s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+  .capital-label {
+    font: 700 15px $font-family-primary;
+    fill: $color-text-dark;
+    paint-order: stroke;
+    stroke: $color-card-bg;
+    stroke-width: 4px;
   }
 }
 
-// STRUKTURA POD VELIKOST DISPLEJE 710PX (MOBILY)
-@media screen and (max-width: 710px) {
-  .country-detail-page {
-    
-    .detail-main-layout {
-      width: 90vw !important;
+@keyframes capital-pulse {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
 
-      .detail-top-wrapper {
-        grid-template-columns: 1fr;
-        gap: 25px;
-      }
-    }
-    
-    .detail-visual-image-wrapper {
-      order: -1;
-      // Odstraněna pevná výška (height: 230px), o poměr stran se postará aspect-ratio
-      
-      .visual-image-frame {
-        aspect-ratio: 16 / 9; // Drží tvar kina i na mobilech
-      }
-    }
+// --- návštěvy a okolí ------------------------------------------------------------
+.visits-row,
+.nearby-row {
+  display: flex;
+  gap: 16px;
+  margin: 0 -20px;
+  padding: 4px 20px 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 20px;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
 
-    .detail-info {
-      grid-template-columns: 1fr;
-    }
+.visits-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  background: $hero-gradient;
+  color: #ffffff;
 
-    .detail-bottom-map-wrapper {
-      height: 280px;
-    }
+  h3 { margin: 0 0 4px; font-size: 1.15rem; }
+  p { margin: 0; opacity: 0.8; }
+}
 
-    .more-countries-responsive-section {
-      .countries-flex-layout {
-        // Přizpůsobení gridu pro menší karty na mobilu (170px)
-        grid-template-columns: repeat(auto-fill, 170px);
-        gap: 10px;
-        height: 260px;
+.nearby-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  scroll-snap-align: start;
 
-        .flex-card-item {
-          width: 170px;
-          height: 250px;
-        }
-      }
-    }
+  .nearby-distance { padding-left: 6px; font-size: 0.85rem; font-weight: 600; color: $color-text-secondary; }
+}
+
+.detail-error { margin-top: 40px; }
+
+@media (max-width: 1100px) {
+  .fact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .detail-columns { grid-template-columns: 1fr; }
+  .detail-side { position: static; }
+}
+
+@media (max-width: 600px) {
+  .country-hero {
+    margin-top: 12px;
+    border-radius: $border-radius-lg;
+    .country-hero-bottom { left: 18px; right: 18px; bottom: 18px; flex-direction: column; align-items: flex-start; gap: 10px; }
+    .country-hero-flag { width: 54px; height: 40px; }
   }
+  .visits-empty { flex-direction: column; align-items: flex-start; }
+  .visits-row, .nearby-row { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
 }

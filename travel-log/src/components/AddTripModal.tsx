@@ -1,160 +1,81 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import confetti from "canvas-confetti";
+import { Check, Search, X } from "lucide-react";
 import "../styles/componentsStyles/AddTripModal.scss";
 import { useTrips, type UnlockedAchievement } from "../context/TripContext";
-import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
-import DateRangeInput from "./DateRangeInput";
-import { countryFlag } from "../utils/countryAssets";
+import RangeCalendar, { type DateRange } from "./RangeCalendar";
+import { countryFlag, countryImage } from "../utils/countryAssets";
+import { toIsoDate } from "../utils/date";
+import { formatDateRange, tripDays } from "../utils/format";
+import { translationsData } from "../data/translations";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
-import { API_URL } from '../config/api';
-
-interface Country {
-  isoCode: string;
-}
 
 // stejný limit hlídá backend (VisitRequest.note)
 const NOTE_MAX_LENGTH = 5000;
+const ALL_COUNTRY_CODES = Object.keys(translationsData.en.countries);
+
+const normalize = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 type Props = {
   isOpen: boolean;
   onClose: () => void;
   editTripId?: number | null;
+  // předvybraný stát (např. při přidání cesty z detailu státu)
+  initialCountry?: string;
 };
 
-const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId }) => {
-  const { t } = useLanguage();
-  const { token } = useAuth();
+// formulář pro zápis nebo úpravu cesty ve stylu vysouvacího panelu
+const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId, initialCountry }) => {
+  const { t, lang, plural } = useLanguage();
   const { addTrip, updateTrip, trips } = useTrips();
   const { showAchievement } = useAchievementToast();
 
   // modal se připojuje až při otevření, výchozí hodnoty se proto nastaví přímo z upravované cesty
   const tripToEdit = editTripId ? trips.find(trip => trip.id === editTripId) : undefined;
 
-  const [selectedCountryTranslatedName, setSelectedCountryTranslatedName] = useState(
-    () => tripToEdit ? t(`countries.${tripToEdit.country.isoCode}`) : ""
-  );
+  const [countryCode, setCountryCode] = useState<string | null>(() => tripToEdit?.country.isoCode ?? initialCountry ?? null);
   const [searchText, setSearchText] = useState("");
-  const [dbCountries, setDbCountries] = useState<Country[]>([]);
-  const [showList, setShowList] = useState(false);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [note, setNote] = useState(() => tripToEdit?.note ?? "");
-  const [range, setRange] = useState<{ start: Date | null; end: Date | null }>(() =>
+  const [range, setRange] = useState<DateRange>(() =>
     tripToEdit
       ? { start: new Date(tripToEdit.arrivalDate), end: new Date(tripToEdit.departureDate) }
       : { start: null, end: null }
   );
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  const countryRef = useRef<HTMLDivElement>(null);
+  const visitedCodes = useMemo(() => new Set(trips.map((trip) => trip.country.isoCode)), [trips]);
+  const countries = useMemo(
+    () => ALL_COUNTRY_CODES.map((code) => ({ code, name: t(`countries.${code}`) })).sort((a, b) => a.name.localeCompare(b.name, lang)),
+    [t, lang]
+  );
+  const query = normalize(searchText.trim());
+  const matches = countries.filter((c) => query === "" || normalize(c.name).includes(query));
 
+  // zavření klávesou Escape a zákaz posouvání stránky pod panelem
   useEffect(() => {
-    if (isOpen && token && dbCountries.length === 0) {
-      fetch(`${API_URL}/api/countries`, {
-        headers: { "Authorization": `Bearer ${token}` }
-      })
-        .then(res => res.json())
-        .then(data => setDbCountries(data))
-        .catch(err => {
-            console.error("Error loading countries:", err);
-            setError(t('add_trip.err_server'));
-        });
-    }
-  }, [isOpen, token, t, dbCountries.length]);
-
-  const resetForm = () => {
-    setSelectedCountryTranslatedName("");
-    setSearchText("");
-    setRange({ start: null, end: null });
-    setNote("");
-    setError("");
-    setShowList(false);
-  };
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (countryRef.current && !countryRef.current.contains(e.target as Node)) {
-        setShowList(false);
-      }
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [isOpen, onClose]);
 
-  const filteredCountries = dbCountries.filter(c => {
-    const translatedName = t(`countries.${c.isoCode}`).toLowerCase();
-    return translatedName.includes(searchText.toLowerCase());
-  });
-
-  const isValid =
-    selectedCountryTranslatedName.trim() !== "" &&
-    range.start !== null &&
-    range.end !== null &&
-    range.start <= range.end;
-
-  const handleSave = async () => {
-    setError("");
-
-    if (!isValid) {
-      setError(t('add_trip.err_fill'));
-      return;
-    }
-
-    const selectedCountry = dbCountries.find((c) => t(`countries.${c.isoCode}`) === selectedCountryTranslatedName);
-
-    if (!selectedCountry) {
-      setError(t('add_trip.err_select'));
-      return;
-    }
-
-    try {
-      const formatDateForBack = (date: Date) => {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
-      };
-
-      const startStr = formatDateForBack(range.start!);
-      const endStr = formatDateForBack(range.end!);
-
-      let newlyUnlockedAchievements: UnlockedAchievement[] = [];
-
-      if (editTripId) {
-        newlyUnlockedAchievements = await updateTrip(editTripId, { countryCode: selectedCountry.isoCode, arrivalDate: startStr, departureDate: endStr, note });
-      } else {
-        newlyUnlockedAchievements = await addTrip({ countryCode: selectedCountry.isoCode, arrivalDate: startStr, departureDate: endStr, note });
-      }
-
-      fireConfetti();
-
-      // Zpracování nových achievementů
-      if (newlyUnlockedAchievements && newlyUnlockedAchievements.length > 0) {
-        newlyUnlockedAchievements.forEach((ach) => {
-          // Text i ikonu dohledáme podle kódu achievementu
-          showAchievement({
-            code: ach.code,
-            title: t(`achievements.${ach.code}.title`),
-            svgIcon: achievementIcons[ach.code] ?? fallbackAchievementIcon
-          });
-        });
-      }
-
-      resetForm();
-      onClose();
-    } catch (err) {
-      console.error("Save trip error:", err);
-      setError(t('add_trip.err_server'));
-    }
-  };
+  const isValid = countryCode !== null && range.start !== null && range.end !== null && range.start <= range.end;
 
   const fireConfetti = () => {
-    const duration = 3 * 1000;
+    const duration = 2500;
     const animationEnd = Date.now() + duration;
-    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 2000 };
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 2000, colors: ['#2bc3ff', '#042940', '#ffd60a', '#ffffff'] };
     const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
-
-    const interval: ReturnType<typeof setInterval> = setInterval(function() {
+    const interval: ReturnType<typeof setInterval> = setInterval(() => {
       const timeLeft = animationEnd - Date.now();
       if (timeLeft <= 0) return clearInterval(interval);
       const particleCount = 50 * (timeLeft / duration);
@@ -163,84 +84,116 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId }) => {
     }, 250);
   };
 
+  const handleSave = async () => {
+    setError("");
+    if (!isValid || !countryCode) {
+      setError(t('add_trip.err_fill'));
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const input = { countryCode, arrivalDate: toIsoDate(range.start!), departureDate: toIsoDate(range.end!), note };
+      const unlocked: UnlockedAchievement[] = editTripId ? await updateTrip(editTripId, input) : await addTrip(input);
+
+      fireConfetti();
+      unlocked.forEach((achievement) => showAchievement({
+        code: achievement.code,
+        title: t(`achievements.${achievement.code}.title`),
+        svgIcon: achievementIcons[achievement.code] ?? fallbackAchievementIcon,
+      }));
+      onClose();
+    } catch (err) {
+      console.error("Save trip error:", err);
+      setError(t('add_trip.err_server'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (!isOpen) return null;
 
+  const rangeSummary = range.start && range.end
+    ? `${formatDateRange(toIsoDate(range.start), toIsoDate(range.end), lang)} · ${plural('trip_card.days', tripDays(toIsoDate(range.start), toIsoDate(range.end)))}`
+    : range.start ? t('add_trip.pick_end') : t('add_trip.pick_start');
+
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
-        <h2>{editTripId ? t('add_trip.edit_title') : t('add_trip.add_title')}</h2>
-
-        <div className="country-search-wrapper" ref={countryRef}>
-          <h3 className="add-country-header">{t('add_trip.country_label')}</h3>
-          <div className="input-with-clear">
-            <input
-              type="text"
-              className="country-search-input"
-              placeholder={t('add_trip.placeholder')}
-              value={showList ? searchText : selectedCountryTranslatedName}
-              disabled={!!editTripId}
-              onChange={(e) => {
-                  setSearchText(e.target.value);
-                  setShowList(true);
-              }}
-              onFocus={() => {
-                  if (!editTripId) {
-                      setShowList(true);
-                      setSearchText(selectedCountryTranslatedName);
-                  }
-              }}
-            />
-            {!editTripId && selectedCountryTranslatedName && (
-              <button className="clear-input-button" onClick={() => { resetForm(); setShowList(true); }} type="button">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.99486 7.00636C6.60433 7.39689 6.60433 8.03005 6.99486 8.42058L10.58 12.0057L6.99486 15.5909C6.60433 15.9814 6.60433 16.6146 6.99486 17.0051C7.38538 17.3956 8.01855 17.3956 8.40907 17.0051L11.9942 13.4199L15.5794 17.0051C15.9699 17.3956 16.6031 17.3956 16.9936 17.0051C17.3841 16.6146 17.3841 15.9814 16.9936 15.5909L13.4084 12.0057L16.9936 8.42059C17.3841 8.03007 17.3841 7.3969 16.9936 7.00638C16.603 6.61585 15.9699 6.61585 15.5794 7.00638L11.9942 10.5915L8.40907 7.00636C8.01855 6.61584 7.38538 6.61584 6.99486 7.00636Z" /></svg>
-              </button>
-            )}
+    <div className="sheet-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="add-trip-title">
+        {countryCode && (
+          <div className="sheet-hero">
+            <picture>
+              <source srcSet={countryImage(countryCode, 'avif')} type="image/avif" />
+              <img src={countryImage(countryCode, 'webp')} alt="" />
+            </picture>
+            <div className="sheet-hero-content">
+              <img className="sheet-hero-flag" src={countryFlag(countryCode)} alt="" />
+              <div>
+                <strong>{t(`countries.${countryCode}`)}</strong>
+                <span>{t(`capitals.${countryCode}`)}</span>
+              </div>
+              {!editTripId && (
+                <button type="button" className="btn btn-sm sheet-change" onClick={() => { setCountryCode(null); setTimeout(() => searchRef.current?.focus(), 0); }}>
+                  {t('add_trip.change_country')}
+                </button>
+              )}
+            </div>
           </div>
+        )}
 
-          {showList && !editTripId && (
-            <ul className="country-dropdown">
-              {filteredCountries.map((c) => (
-                <li key={c.isoCode} onClick={() => {
-                  setSelectedCountryTranslatedName(t(`countries.${c.isoCode}`));
-                  setSearchText("");
-                  setShowList(false);
-                  setError("");
-                }}>
-                  <img src={countryFlag(c.isoCode)} alt="" />
-                  {t(`countries.${c.isoCode}`)}
-                </li>
-              ))}
-            </ul>
+        <header className="sheet-header">
+          <h2 id="add-trip-title">{editTripId ? t('add_trip.edit_title') : t('add_trip.add_title')}</h2>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('add_trip.cancel')}><X size={20} /></button>
+        </header>
+
+        <div className="sheet-body">
+          {!countryCode && (
+            <section className="sheet-section">
+              <h3><span className="step">1</span>{t('add_trip.country_label')}</h3>
+              <label className="search-field">
+                <Search size={18} />
+                <input ref={searchRef} type="search" className="input" placeholder={t('add_trip.placeholder')} value={searchText}
+                       onChange={(e) => setSearchText(e.target.value)} aria-label={t('add_trip.country_label')} autoFocus />
+              </label>
+              <ul className="country-options" role="listbox" aria-label={t('add_trip.country_label')}>
+                {matches.map((c) => (
+                  <li key={c.code} role="option" aria-selected={false}>
+                    <button type="button" onClick={() => { setCountryCode(c.code); setSearchText(""); setError(""); }}>
+                      <img src={countryFlag(c.code)} alt="" />
+                      <span>{c.name}</span>
+                      {visitedCodes.has(c.code) && <Check size={16} className="option-visited" aria-label={t('explore_page.visited')} />}
+                    </button>
+                  </li>
+                ))}
+                {matches.length === 0 && <li className="no-options">{t('explore_page.empty_title')}</li>}
+              </ul>
+            </section>
           )}
+
+          <section className="sheet-section">
+            <h3><span className="step">{countryCode ? 1 : 2}</span>{t('add_trip.range_label')}</h3>
+            <p className={`range-summary${range.start && range.end ? ' complete' : ''}`}>{rangeSummary}</p>
+            <div className="sheet-calendar">
+              <RangeCalendar value={range} onChange={setRange} months={2} />
+            </div>
+          </section>
+
+          <section className="sheet-section">
+            <h3><span className="step">{countryCode ? 2 : 3}</span><label htmlFor="trip-note">{t('add_trip.note_label')}</label></h3>
+            <textarea id="trip-note" className="input trip-note-input" value={note} onChange={(e) => setNote(e.target.value)}
+                      placeholder={t('add_trip.note_placeholder')} maxLength={NOTE_MAX_LENGTH} rows={4} />
+            <span className="trip-note-counter">{note.length} / {NOTE_MAX_LENGTH}</span>
+          </section>
+
+          {error && <p className="error-message" role="alert">{error}</p>}
         </div>
 
-        <div>
-          <h3 className="add-country-header">{t('add_trip.range_label')}</h3>
-          <DateRangeInput value={range} onChange={setRange} />
-        </div>
-
-        <div>
-          <label className="add-country-header" htmlFor="trip-note">{t('add_trip.note_label')}</label>
-          <textarea
-            id="trip-note"
-            className="trip-note-input"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder={t('add_trip.note_placeholder')}
-            maxLength={NOTE_MAX_LENGTH}
-            rows={4}
-          />
-          <span className="trip-note-counter">{note.length} / {NOTE_MAX_LENGTH}</span>
-        </div>
-
-        {error && <p className="error-message">{error}</p>}
-
-        <div className="modal-buttons">
-          <button onClick={onClose} className="cancel-button" type="button">{t('add_trip.cancel')}</button>
-          <button className="add-button" onClick={handleSave} disabled={!isValid} type="button">
+        <footer className="sheet-footer">
+          <button onClick={onClose} className="btn btn-ghost" type="button">{t('add_trip.cancel')}</button>
+          <button className="btn btn-primary btn-lg" onClick={handleSave} disabled={!isValid || saving} type="button">
             {editTripId ? t('add_trip.save_btn') : t('add_trip.add_btn')}
           </button>
-        </div>
+        </footer>
       </div>
     </div>
   );

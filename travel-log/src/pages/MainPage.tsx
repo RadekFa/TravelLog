@@ -1,74 +1,120 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { Plus, Plane } from 'lucide-react';
 import BottomMenu from '../components/BottomMenu';
-import '../styles/pagesStyles/MainPage.scss';
-import React, { useState, useEffect } from 'react';
+import PageHeader from '../components/PageHeader';
 import SimpleWorldMap from '../components/SimpleWorldMap';
 import MapLegend from '../components/MapLegend';
 import ContinentStats from '../components/ContinentStats';
 import ProgressBar from '../components/ProgressBar';
 import AddTripModal from "../components/AddTripModal";
+import TripCard from '../components/TripCard';
 import { useTrips } from '../context/TripContext';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { useLanguage } from '../context/LanguageContext';
 import { API_URL } from '../config/api';
+import { tripDays } from '../utils/format';
+import '../styles/pagesStyles/MainPage.scss';
+
+const RECENT_TRIPS = 10;
+
+// pozdrav podle denní doby
+const greetingKey = (hour: number) => hour < 12 ? 'main_page.greeting_morning' : hour < 18 ? 'main_page.greeting_afternoon' : 'main_page.greeting_evening';
 
 const MainPage: React.FC = () => {
     const [isModalOpen, setModalOpen] = useState(false);
     const [allCountries, setAllCountries] = useState<{ isoCode: string; continent: string }[]>([]);
     const { trips } = useTrips();
-    const { token } = useAuth();
+    const { token, user } = useAuth();
     const { settings } = useSettings();
     const { t } = useLanguage();
 
     useEffect(() => {
         if (!token) return;
-
-        fetch(`${API_URL}/api/countries`, {
-            headers: { "Authorization": `Bearer ${token}` }
-        })
+        fetch(`${API_URL}/api/countries`, { headers: { "Authorization": `Bearer ${token}` } })
             .then(res => res.json())
             .then(data => setAllCountries(data))
             .catch(err => console.error(t('main_page.error_loading'), err));
     }, [token, t]);
 
-    const visitedCountries = trips.map(t => t.country);
+    const visitedCountries = trips.map(trip => trip.country);
     const uniqueVisitedCount = new Set(visitedCountries.map(c => c.isoCode)).size;
+    const continentCount = new Set(visitedCountries.map(c => c.continent)).size;
+    const daysTravelled = trips.reduce((sum, trip) => sum + tripDays(trip.arrivalDate, trip.departureDate), 0);
+
+    const recentTrips = useMemo(
+        () => [...trips].sort((a, b) => b.arrivalDate.localeCompare(a.arrivalDate)).slice(0, RECENT_TRIPS),
+        [trips]
+    );
+
+    const firstName = (user?.fullName || user?.username || '').split(' ')[0];
 
     return (
         <div className="main-page-layout">
-            <header className="MainPage-header">
-                {/* PŘELOŽENO */}
-                <h1 className="main-title">{t('main_page.title')}</h1>
-                <p className='subtitle-mainPage'>{t('main_page.subtitle')}</p>
+            <div className="page">
+                <PageHeader
+                    eyebrow={t(greetingKey(new Date().getHours()), { name: firstName })}
+                    title={t('main_page.heading')}
+                    actions={
+                        <button type="button" className="btn btn-primary add-trip-button" onClick={() => setModalOpen(true)}
+                                aria-label={t('main_page.add_trip')}>
+                            <Plus size={20} strokeWidth={2.5} />
+                            <span>{t('main_page.add_trip')}</span>
+                        </button>
+                    }
+                />
 
-                <svg className="plus-icon" viewBox="0 0 24 24" stroke="currentColor" onClick={() => setModalOpen(true)}>
-                    <path d="M13 3C13 2.44772 12.5523 2 12 2C11.4477 2 11 2.44772 11 3V11H3C2.44772 11 2 11.4477 2 12C2 12.5523 2.44772 13 3 13H11V21C11 21.5523 11.4477 22 12 22C12.5523 22 13 21.5523 13 21V13H21C21.5523 13 22 12.5523 22 12C22 11.4477 21.5523 11 21 11H13V3Z" fill="currentColor" />
-                </svg>
-            </header>
+                {isModalOpen && <AddTripModal isOpen={isModalOpen} onClose={() => setModalOpen(false)} />}
 
-            {isModalOpen && <AddTripModal isOpen={isModalOpen} onClose={() => setModalOpen(false)} />}
+                <div className="home-grid fade-in-up">
+                    <section className="card home-map-card" aria-label={t('main_page.map_title')}>
+                        <div className="home-card-heading">
+                            <h2>{t('main_page.map_title')}</h2>
+                            <span>{t('main_page.map_hint')}</span>
+                        </div>
+                        <SimpleWorldMap />
+                    </section>
 
-            <main className="map-content-placeholder">
-                <div id="travel-grid">
-                    <SimpleWorldMap />
-
-                    <div className="right-column">
+                    <div className="home-side">
                         <MapLegend
                             visitedCount={uniqueVisitedCount}
                             totalCount={allCountries.length > 0 ? allCountries.length : 195}
+                            continentCount={continentCount}
+                            tripCount={trips.length}
+                            daysTravelled={daysTravelled}
                         />
-
-                        <ContinentStats
-                            visitedCountries={visitedCountries}
-                            allCountries={allCountries}
-                        />
+                        <ProgressBar visitedCount={uniqueVisitedCount} travelGoal={settings.travelGoal} />
                     </div>
                 </div>
-                <ProgressBar
-                    visitedCount={uniqueVisitedCount}
-                    travelGoal={settings.travelGoal}
-                />
-            </main>
+
+                <div className="section-title"><h2>{t('main_page.continents_title')}</h2></div>
+                <ContinentStats visitedCountries={visitedCountries} allCountries={allCountries} />
+
+                <div className="section-title">
+                    <h2>{t('main_page.recent_title')}</h2>
+                    {trips.length > 0 && <Link className="section-link" to="/profile">{t('main_page.see_all')}</Link>}
+                </div>
+                {recentTrips.length > 0 ? (
+                    <div className="home-trips-row">
+                        {recentTrips.map((trip) => (
+                            <TripCard key={trip.id} to={`/trips/${trip.id}`} isoCode={trip.country.isoCode}
+                                      arrivalDate={trip.arrivalDate} departureDate={trip.departureDate}
+                                      photoCount={trip.photos.length}
+                                      coverUrl={trip.photos[0] ? `${API_URL}${trip.photos[0].url}` : null} />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="card empty-state">
+                        <span className="empty-icon"><Plane size={28} /></span>
+                        <h3>{t('main_page.recent_empty_title')}</h3>
+                        <p>{t('main_page.recent_empty_text')}</p>
+                        <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
+                            <Plus size={18} /> {t('main_page.add_trip')}
+                        </button>
+                    </div>
+                )}
+            </div>
 
             <BottomMenu />
         </div>

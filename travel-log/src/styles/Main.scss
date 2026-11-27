@@ -1,74 +1,51 @@
 @use './variables.scss' as *;
+@use './design.scss';
 
 // Podpora pro plynulé přepínání barev na hlavním kontejneru aplikovaných stránek
 .app-theme-container {
   background-color: $color-background;
   color: $color-text-dark;
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Základní text (tloušťka 400) */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  /* Zkontroluj, jestli se tvůj soubor jmenuje 'regular' nebo '400' */
-  src: url('/fonts/montserrat-v31-latin-regular.woff2') format('woff2'); 
-}
-
-/* Polotučné texty (tloušťka 600) */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/montserrat-v31-latin-600.woff2') format('woff2');
-}
-
-/* Tučné nadpisy (tloušťka 700) */
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/montserrat-v31-latin-700.woff2') format('woff2');
-}
-// FIX: Úprava webkit autofillu, aby fungoval pro světlé i tmavé inputy
+// Webkit autofill: vnitřní stín přebije výchozí žluté/modré pozadí prohlížeče
 .input-group input:-webkit-autofill,
 .input-group input:-webkit-autofill:hover,
 .input-group input:-webkit-autofill:focus,
 .input-group input:-webkit-autofill:active {
-    // Vnitřní stín zabrání té ošklivé výchozí žluté/modré barvě od prohlížeče
-    box-shadow: 0 0 0 30px var(--color-card-bg) inset !important;
-    
-    // ZMĚNA: Text se přizpůsobí – na Welcome screen bude tmavý, v mapě/profilu ve tmě světlý
+    box-shadow: 0 0 0 30px var(--color-card-muted) inset !important;
     -webkit-text-fill-color: $color-text-dark !important;
-    
     transition: background-color 5000s ease-in-out 0s;
 }
 
-/* OPRAVA: html a body dostanou pojistku proti horizontálnímu přetékání */
 html, body {
   margin: 0;
   padding: 0;
-  background-color: #fafafa; // Výchozí barva pro welcome gate a admin panel
+  background-color: $color-background;
+  color: $color-text-dark;
+  font-family: $font-family-primary;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   max-width: 100%;
-  overflow-x: hidden; /* Stoprocentně utne jakékoliv posouvání do stran */
+  overflow-x: hidden; // pojistka proti vodorovnému posouvání
 }
 
-/* OPRAVA: #root se teď bude striktně držet šířky okna a nepřeteče kvůli vw jednotkám */
 #root {
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
   padding: 0;
   text-align: center;
-  overflow-x: hidden; /* Druhá pojistka pro vnitřní flexboxy a gridy */
+  overflow-x: hidden;
   box-sizing: border-box;
 }
 
-/* Globální reset, aby paddingy a bordery nenafukovaly šířku prvků */
+// Globální reset, aby paddingy a bordery nenafukovaly šířku prvků
 *, *::before, *::after {
   box-sizing: border-box;
 }
+
+button, input, select, textarea { font-family: inherit; }
+
+::selection { background: $color-accent-soft; }

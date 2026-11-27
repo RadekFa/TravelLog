@@ -1,115 +1,107 @@
 @use '../variables.scss' as *;
 
-.bottom-menu-placeholder {
-  display: flex;
+// plovoucí ostrůvek – nedotýká se okrajů obrazovky
+.bottom-menu {
   position: fixed;
   z-index: 900;
-  width: 100%;
-  bottom: 0;
-  justify-content: space-around;
+  left: 0;
+  right: 0;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none; // klikatelný je jen samotný ostrůvek
+}
+
+.bottom-menu-island {
+  @include glass(28px);
+  pointer-events: auto;
+  display: flex;
   align-items: center;
-  color: $color-white;
-  background: $bottom-menu-background;
-  border-top: 1px solid $color-border;
-
-
-  .LinkSettings,
-  .LinkCountries,
-  .LinkHome,
-  .LinkRoutes,
-  .LinkFriends,
-  .LinkProfile {
-    text-decoration: none;
-    color: $color-text-dark;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    transition: 0.3s ease-in-out;
-
-    p {
-      margin: 0;
-      letter-spacing: 0px;
-      font-weight: bold;
-      padding-bottom: 10px;
-      font-family: $font-family-primary;
-    }
-
-    &.active {
-      color: $color-accent-strong;
-
-      .menu-icon {
-        color: $color-accent-strong;
-      }
-    }
-
-    &:not(.active) {
-      &:hover {
-        opacity: 0.7;
-        transition: 0.3s ease-in-out;
-        transform: scale(1.03);
-      }
-      &:active {
-        transform: scale(0.97);
-        transition: 0.1s ease-in-out;
-      }
-    }
-  }
-
-  .menu-icon {
-    width: 45px;
-    height: 45px;
-    cursor: pointer;
-    padding: 10px 0 0 0;
+  gap: 2px;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: $border-radius-pill;
+  animation: bottom-menu-in 0.6s $ease-out both;
 }
 
-  // ikona přátel s odznakem nových žádostí
-  .menu-icon-wrapper {
-    position: relative;
-    display: flex;
-  }
+.bottom-menu-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 72px;
+  height: 56px;
+  padding: 0 12px;
+  border-radius: $border-radius-pill;
+  color: $color-text-secondary;
+  font-family: $font-family-primary;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.25s ease, transform 0.2s $ease-out;
 
-  .Friends-icon,
-  .Routes-icon { box-sizing: border-box; padding: 12px 2px 2px; }
+  &:hover:not(.active) { color: $color-text-dark; }
+  &:active { transform: scale(0.94); }
+  &:focus-visible { outline: 3px solid $color-accent-soft; outline-offset: 1px; }
 
-  .menu-badge {
+  &.active { color: $color-accent-text; }
+
+  .bottom-menu-pill {
     position: absolute;
-    top: 6px;
-    right: -6px;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    box-sizing: border-box;
-    border-radius: 9px;
-    background: $color-error;
-    color: #ffffff;
-    font-family: $font-family-primary;
+    inset: 0;
+    z-index: 0;
+    border-radius: $border-radius-pill;
+    background: $color-accent-soft;
+  }
+
+  .bottom-menu-icon,
+  .bottom-menu-label {
+    position: relative;
+    z-index: 1;
+  }
+
+  .bottom-menu-icon { display: flex; }
+
+  .bottom-menu-label {
     font-size: 0.7rem;
-    font-weight: 700;
-    line-height: 18px;
-    text-align: center;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
   }
 }
 
+.menu-badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  border: 2px solid $color-card-bg;
+  background: $color-error;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
 
+@keyframes bottom-menu-in {
+  from { opacity: 0; transform: translateY(30px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
 
-@media screen and (max-width: 710px){
-  .bottom-menu-placeholder {
-  .LinkSettings,
-  .LinkCountries,
-  .LinkHome,
-  .LinkRoutes,
-  .LinkFriends,
-  .LinkProfile {
-    p {
-      display: none;
-    }
+// na úzkých displejích jen ikony
+@media (max-width: 560px) {
+  .bottom-menu-item {
+    min-width: 0;
+    flex: 1 1 0;
+    height: 52px;
+    padding: 0 14px;
+    .bottom-menu-label { display: none; }
   }
-  .menu-icon {
-    width: 45px;
-    height: 45px;
-    cursor: pointer;
-    padding: 10px 0 10px 0;
-}
-}
+  .bottom-menu-island { width: 100%; justify-content: space-between; }
 }

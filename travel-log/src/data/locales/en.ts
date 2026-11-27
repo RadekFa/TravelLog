@@ -6,7 +6,22 @@ const en = {
     title: "Travel Log",
     subtitle: "Track the countries you've visited, explore your stats, and plan your next adventures.",
     error_loading: "Error loading countries",
-    select_range: "Select trip range (Month DD, YYYY)"
+    select_range: "Select trip range (Month DD, YYYY)",
+    greeting_morning: "Good morning, {name}",
+    greeting_afternoon: "Good afternoon, {name}",
+    greeting_evening: "Good evening, {name}",
+    heading: "Your world",
+    add_trip: "Add trip",
+    map_title: "Travel map",
+    map_hint: "Tap a country to open its details",
+    stat_continents: "Continents",
+    stat_trips: "Trips",
+    stat_days: "Days travelling",
+    continents_title: "Continents",
+    recent_title: "Recent trips",
+    see_all: "See all",
+    recent_empty_title: "Nothing here yet",
+    recent_empty_text: "Record your first trip and the map starts filling with colour."
   },
   settings: {
     title: "Settings",
@@ -74,7 +89,9 @@ const en = {
     profile: "Profile",
     friends: "Friends",
     friends_badge: "{count} new friend requests",
-    routes: "Routes"
+    routes: "Routes",
+    admin: "Admin",
+    label: "Main navigation"
   },
   add_trip: {
     add_title: "Add New Trip",
@@ -89,13 +106,33 @@ const en = {
     err_select: "Please select a country from the list.",
     err_server: "Server error while saving trip.",
     note_label: "Notes",
-    note_placeholder: "What did you experience? Places, people, food…"
+    note_placeholder: "What did you experience? Places, people, food…",
+    change_country: "Change",
+    pick_start: "Pick the arrival day",
+    pick_end: "Now pick the departure day"
   },
   explore_page: {
-    title: "Let's explore...",
-    search_placeholder: "Search...",
+    title: "Explore the world",
+    search_placeholder: "Search a country or capital…",
     loading: "Loading countries from database...",
-    error_fetch: "Error loading data"
+    error_fetch: "Error loading data",
+    visited: "Visited",
+    visited_of: "{visited} of {total} visited",
+    scroll_left: "Scroll left",
+    scroll_right: "Scroll right",
+    all: "All",
+    filter_all: "All",
+    filter_visited: "Visited",
+    filter_unvisited: "Not visited",
+    continent_filter: "Continent",
+    visit_filter: "Visit status",
+    surprise: "Surprise me",
+    empty_title: "Nothing found",
+    empty_text: "Try a different name or clear the filters.",
+    results_one: "{count} country",
+    results_few: "{count} countries",
+    results_many: "{count} countries",
+    results_other: "{count} countries"
   },
   detail_page: {
     loading: "Loading detail...",
@@ -112,7 +149,24 @@ const en = {
     currency: "Currency",
     similar_destinations: "Similar destinations",
     back_to_list: "Back to country list",
-    map_title: "Map"
+    map_title: "Location",
+    density: "Population density",
+    density_unit: "people per km²",
+    local_time: "Local time",
+    same_time: "Same time as you",
+    time_diff: "{diff} h from you",
+    facts_title: "At a glance",
+    weather_title: "Weather",
+    your_visits: "Your visits",
+    not_visited: "Not visited yet",
+    not_visited_title: "{name} is still missing",
+    not_visited_text: "Have you been here? Record the trip and the country lights up on your map.",
+    nearby_title: "Nearby",
+    distance: "{km} km away",
+    visited_times_one: "Visited {count}×",
+    visited_times_few: "Visited {count}×",
+    visited_times_many: "Visited {count}×",
+    visited_times_other: "Visited {count}×"
   },
   achievement_toast: {
     unlocked: "Achievement unlocked!"
@@ -460,6 +514,42 @@ const en = {
     delete_password_label: "Enter your password to confirm",
     delete_button: "Delete my account",
     delete_failed: "Account could not be deleted."
+  },
+  common: {
+    back: "Back"
+  },
+  trip_card: {
+    days_one: "{count} day",
+    days_few: "{count} days",
+    days_many: "{count} days",
+    days_other: "{count} days"
+  },
+  weather: {
+    title: "{place}",
+    loading: "Loading weather…",
+    failed: "The weather could not be loaded right now.",
+    now: "Now",
+    today: "Today",
+    hourly: "Hourly forecast",
+    daily: "7-day forecast",
+    high_low: "H: {high}° · L: {low}°",
+    feels_like: "Feels like",
+    humidity: "Humidity",
+    wind: "Wind",
+    sun: "Sunrise – sunset",
+    source: "Data: Open-Meteo",
+    condition_clear: "Clear",
+    condition_partly: "Partly cloudy",
+    condition_cloudy: "Cloudy",
+    condition_fog: "Fog",
+    condition_drizzle: "Drizzle",
+    condition_rain: "Rain",
+    condition_snow: "Snow",
+    condition_thunder: "Thunderstorms"
+  },
+  calendar: {
+    previous: "Previous month",
+    next: "Next month"
   },
   continents: {
     EU: "Europe",

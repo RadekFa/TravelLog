@@ -1,47 +1,66 @@
 import React, { useEffect, useState } from 'react';
-import '../styles/componentsStyles/MapLegend.scss'; 
+import '../styles/componentsStyles/MapLegend.scss';
 import { useLanguage } from '../context/LanguageContext';
 
 interface MapLegendProps {
   visitedCount: number;
   totalCount?: number;
+  continentCount?: number;
+  tripCount?: number;
+  daysTravelled?: number;
 }
 
-const MapLegend: React.FC<MapLegendProps> = ({ visitedCount, totalCount = 195 }) => {
-  const { t } = useLanguage();
-  const percentage = (visitedCount / totalCount) * 100;
-  const radius = 35;
-  const circumference = 2 * Math.PI * radius;
+const RADIUS = 52;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-  const [animatedOffset, setAnimatedOffset] = useState(circumference);
+// hlavní karta statistik: podíl procestovaného světa a souhrnná čísla
+const MapLegend: React.FC<MapLegendProps> = ({ visitedCount, totalCount = 195, continentCount = 0, tripCount = 0, daysTravelled = 0 }) => {
+  const { t, lang } = useLanguage();
+  const percentage = totalCount > 0 ? (visitedCount / totalCount) * 100 : 0;
+  const [animatedOffset, setAnimatedOffset] = useState(CIRCUMFERENCE);
 
+  // kruh se po načtení plynule vyplní
   useEffect(() => {
-    const targetOffset = circumference - (percentage / 100) * circumference;
-    const timeout = setTimeout(() => {
-      setAnimatedOffset(targetOffset);
-    }, 100);
+    const timeout = setTimeout(() => setAnimatedOffset(CIRCUMFERENCE - (percentage / 100) * CIRCUMFERENCE), 150);
     return () => clearTimeout(timeout);
-  }, [percentage, circumference]);
+  }, [percentage]);
+
+  const stats = [
+    { value: continentCount, label: t('main_page.stat_continents') },
+    { value: tripCount, label: t('main_page.stat_trips') },
+    { value: daysTravelled, label: t('main_page.stat_days') },
+  ];
 
   return (
-    <div className="map-legend">
-      <div className="legend-info">
-        <div className="countries">
-          <p className="legend-number">{visitedCount}</p>
+    <section className="map-legend" aria-label={t('map_legend.world')}>
+      <div className="legend-top">
+        <div className="legend-main">
           <p className="legend-label">{t('map_legend.countries')}</p>
+          <p className="legend-number">{visitedCount}<span>/{totalCount}</span></p>
         </div>
 
-        <svg width="100" height="100" className="progress-ring">
-          <circle className="progress-ring__background" stroke="#eee" strokeWidth="15" fill="transparent" r={radius} cx="50" cy="50" />
-          <circle className="progress-ring__circle" stroke="#2bc3ff" strokeWidth="15" fill="transparent" r={radius} cx="50" cy="50" strokeDasharray={circumference} strokeDashoffset={animatedOffset} />
-        </svg>
-
-        <div className="percents">
-          <p className="legend-number">{Math.round(percentage)}%</p>
-          <p className="legend-label">{t('map_legend.world')}</p>
+        <div className="legend-ring">
+          <svg viewBox="0 0 128 128" className="progress-ring" aria-hidden="true">
+            <circle className="progress-ring__background" strokeWidth="12" fill="transparent" r={RADIUS} cx="64" cy="64" />
+            <circle className="progress-ring__circle" strokeWidth="12" fill="transparent" r={RADIUS} cx="64" cy="64"
+                    strokeDasharray={CIRCUMFERENCE} strokeDashoffset={animatedOffset} />
+          </svg>
+          <div className="legend-ring-value">
+            <strong>{Math.round(percentage)}%</strong>
+            <span>{t('map_legend.world')}</span>
+          </div>
         </div>
       </div>
-    </div>
+
+      <div className="legend-stats">
+        {stats.map((stat) => (
+          <div key={stat.label} className="legend-stat">
+            <strong>{stat.value.toLocaleString(lang)}</strong>
+            <span>{stat.label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 };
 

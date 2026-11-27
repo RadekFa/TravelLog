@@ -1,0 +1,100 @@
+@use '../variables.scss' as *;
+
+.range-calendar {
+  display: flex;
+  gap: 28px;
+  color: $color-text-dark;
+  font-family: $font-family-primary;
+
+  .range-month { flex: 1; min-width: 0; }
+}
+
+.range-month-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+
+  .range-month-title { font-weight: 700; font-size: 1rem; text-transform: capitalize; }
+}
+
+.range-nav,
+.range-nav-spacer {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.range-nav {
+  border: none;
+  background: $color-accent-soft;
+  color: $color-accent-text;
+  cursor: pointer;
+  transition: transform 0.2s $ease-out;
+  &:active { transform: scale(0.9); }
+}
+
+.range-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 4px;
+}
+
+.range-weekday {
+  padding: 4px 0 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: $color-text-secondary;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+// den: pozadí rozsahu je na tlačítku, kroužek začátku/konce na vnitřním span
+.range-day {
+  position: relative;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: 500 0.95rem $font-family-primary;
+  cursor: pointer;
+
+  span {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin: 0 auto;
+    border-radius: 50%;
+    transition: background-color 0.15s ease;
+  }
+
+  &:hover span { background: $color-accent-soft; }
+  &.today span { color: $color-accent-text; font-weight: 800; }
+
+  &.in-range { background: $color-accent-soft; }
+  &.start:not(.single) { background: linear-gradient(90deg, transparent 50%, $color-accent-soft 50%); }
+  &.end:not(.single) { background: linear-gradient(90deg, $color-accent-soft 50%, transparent 50%); }
+
+  &.start span,
+  &.end span {
+    background: $color-accent-strong;
+    color: $color-navy;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(43, 195, 255, 0.4);
+  }
+
+  &:focus-visible { outline: none; span { box-shadow: 0 0 0 3px $color-accent-soft; } }
+}
+
+.range-nav.next-inline { visibility: hidden; }
+
+@media (max-width: 640px) {
+  .range-calendar.months-2 .range-month:last-child { display: none; }
+  .range-nav.next-inline { visibility: visible; }
+}

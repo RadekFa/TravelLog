@@ -55,7 +55,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean 
 };
 
 const AppContent: React.FC = () => {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   return (
     <Suspense fallback={<PageLoader />}>
@@ -63,9 +63,8 @@ const AppContent: React.FC = () => {
         <Route
             path="/"
             element={
-                isAuthenticated
-                ? (user?.role === 'ROLE_ADMIN' ? <Navigate to="/admin" /> : <Navigate to="/map" />)
-                : <WelcomeScreen />
+                // administrátor je zároveň cestovatel – po přihlášení začíná na mapě jako ostatní
+                isAuthenticated ? <Navigate to="/map" /> : <WelcomeScreen />
             }
         />
 
@@ -85,7 +84,7 @@ const AppContent: React.FC = () => {
           path="/admin"
           element={
             <ProtectedRoute adminOnly={true}>
-              <AdminPage />
+              <ThemeWrapper><AdminPage /></ThemeWrapper>
             </ProtectedRoute>
           }
         />

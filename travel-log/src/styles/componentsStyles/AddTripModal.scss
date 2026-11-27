@@ -1,228 +1,193 @@
-@use "../variables.scss" as *;
-@use "sass:color";
+@use '../variables.scss' as *;
 
-.modal-overlay {
+// tmavé rozmazané pozadí pod panelem
+.sheet-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  z-index: 1500;
   display: flex;
-  justify-content: center;
   align-items: center;
-  z-index: 1000;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 14, 23, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: overlay-in 0.25s ease both;
 }
 
-.modal-content {
-  max-width: 400px;
-  background: $color-background;
-  border-radius: $border-radius;
-  box-shadow: $box-shadow;
-  padding: 20px;
+.sheet {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-
-  h2 {
-    font-family: $font-family-header;
-    font-size: $base-font-size * $golden-ratio;
-    color: $color-text-dark;
-    text-shadow: $box-shadow;
-    margin: 0;
-  }
-}
-
-.country-search-wrapper {
-  position: relative;
-  width: 100%;
-}
-
-// poznámka k cestě
-.trip-note-input {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 90px;
-  resize: vertical;
-  border-radius: $border-radius;
-  border: 2px solid $color-accent-strong;
-  padding: 10px;
-  box-shadow: $box-shadow;
-  font-family: $font-family-primary;
-  font-size: 0.95rem;
-  background-color: $color-card-bg;
+  width: min(720px, 100%);
+  max-height: min(92vh, 900px);
+  overflow: hidden;
+  border-radius: $border-radius-xl;
+  background: $color-background;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
   color: $color-text-dark;
-
-  &:focus { outline: none; box-shadow: $shadow-hover; }
-}
-
-.trip-note-counter {
-  display: block;
-  text-align: right;
-  font-size: 0.75rem;
-  color: $color-text-dark-muted;
-  margin-top: 4px;
-}
-
-.add-country-header {
-  display: block;
-  font-family: $font-family-primary;
-  font-size: $base-font-size;
-  color: $color-text-dark;
-  margin-bottom: 6px;
-  font-weight: 500;
   text-align: left;
-  padding-left: 10px;
-  margin-top: 2px;
+  animation: sheet-in 0.45s $ease-out both;
 }
 
-.input-with-clear {
+.sheet-hero {
   position: relative;
-  width: 100%;
-  max-width: 275px;
+  height: 150px;
+  flex-shrink: 0;
+  overflow: hidden;
+  color: #ffffff;
+  isolation: isolate;
 
-  .country-search-input {
-    border-radius: $border-radius;
-    border: 2px solid $color-accent-strong;
-    padding: 10px;
-    padding-right: 35px;
-    width: 110%;
-    box-shadow: $box-shadow;
-    transition: 0.2s ease;
-    text-shadow: $box-shadow;
-    font-family: $font-family-primary;
-    font-style: italic;
-    background-color: $color-card-bg;
-    color: $color-text-dark;
+  picture { display: contents; }
+  img:not(.sheet-hero-flag) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  &::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(4, 21, 33, 0.05), rgba(4, 21, 33, 0.75)); }
 
-    &:hover { transform: scale(1.005); }
-    &:focus { outline: none; box-shadow: $shadow-hover; }
-  }
-
-  .clear-input-button {
+  .sheet-hero-content {
     position: absolute;
-    right: -20px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    color: $color-text-dark-muted;
-    padding: 0;
+    left: 24px;
+    right: 24px;
+    bottom: 18px;
     display: flex;
     align-items: center;
+    gap: 14px;
 
-    svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    &:hover { color: $color-accent-strong; }
+    div { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    strong { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    span { font-size: 0.9rem; opacity: 0.85; }
   }
+
+  .sheet-hero-flag {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+  }
+
+  .sheet-change { @include glass-dark(12px); color: #ffffff; }
 }
 
-.country-dropdown {
-  position: absolute;
-  top: 70px;
-  left: 50%;
-  width: 95%;
-  max-height: 160px;
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 8px;
+
+  h2 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+  .icon-btn { width: 38px; height: 38px; box-shadow: none; }
+}
+
+.sheet-body {
+  flex: 1;
   overflow-y: auto;
+  padding: 8px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sheet-section {
+  padding: 18px;
+  border-radius: $border-radius-lg;
   background: $color-card-bg;
-  border-radius: $border-radius;
-  box-shadow: $box-shadow;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  z-index: 1000;
-  border: 1px solid $color-border;
-  transform: translate(-50%);
-  text-align: left;
+  box-shadow: $box-shadow-light;
 
-  &::-webkit-scrollbar { width: 4px; }
-  &::-webkit-scrollbar-track { background: transparent; }
-  &::-webkit-scrollbar-thumb {
-    background: $color-text-dark-bg-75;;
-    border-radius: 10px;
-    &:hover {
-      background: $color-text-dark-bg-55;
-    }
-  }
-  scrollbar-width: thin;
-  scrollbar-color: $color-text-dark-bg-75 transparent;
-
-  li {
-    padding: 10px 12px;
+  h3 {
     display: flex;
     align-items: center;
     gap: 10px;
-    cursor: pointer;
-    font-family: $font-family-primary;
-    transition: 0.15s ease;
+    margin: 0 0 14px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
 
-    img {
-      width: 22px;
-      height: 15px;
-      border-radius: 2px;
-      box-shadow: $box-shadow;
-      flex-shrink: 0;
-    }
-    &:hover { background: color-mix(in srgb, $color-accent-strong 12%, transparent); }
+  .step {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: $color-accent-soft;
+    color: $color-accent-text;
+    font-size: 0.8rem;
+    font-weight: 800;
   }
 }
 
-.error-message {
-  color: #d32f2f;
-  font-size: $base-font-size;
-  font-style: italic;
-  margin: -6px 0 0 0;
+.country-options {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 10px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: $color-text-dark;
+    font: 500 0.95rem $font-family-primary;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover, &:focus-visible { background: $color-accent-soft; outline: none; }
+    img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: $box-shadow-light; }
+    span { flex: 1; }
+  }
+
+  .option-visited { color: $color-accent-text; }
+  .no-options { padding: 14px 10px; color: $color-text-secondary; }
 }
 
-.modal-buttons {
+.range-summary {
+  margin: -6px 0 14px;
+  font-size: 0.9rem;
+  color: $color-text-secondary;
+  &.complete { color: $color-accent-text; font-weight: 700; }
+}
+
+.trip-note-input { resize: vertical; min-height: 96px; line-height: 1.5; }
+
+.trip-note-counter {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: $color-text-secondary;
+  text-align: right;
+}
+
+.error-message { margin: 0; color: $color-error; font-weight: 600; }
+
+.sheet-footer {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 5px;
-
-  button {
-    padding: 10px 18px;
-    border-radius: $border-radius;
-    border: none;
-    font-family: $font-family-primary;
-    cursor: pointer;
-    transition: 0.2s ease;
-    font-weight: 500;
-  }
-
-  .cancel-button {
-    background: $cancel-button;
-    color: $color-text-dark;
-    &:hover { background: color-mix(in srgb, $cancel-button 85%, $color-text-dark); } // ztmavne / zesvětlí podle režimu
-  }
-
-  .add-button {
-    background: $color-accent-strong;
-    color: #fff;
-    &:hover:not(:disabled) { background: color.scale($color-accent-strong, $lightness: -10%); }
-    &:disabled { cursor: not-allowed; opacity: 0.6; }
-  }
+  padding: 14px 24px 20px;
+  border-top: 1px solid $color-separator;
+  background: $color-background;
 }
 
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
 
-@media screen and (max-width: 400px) {
-  .modal-content {
-    width: 85%;
-  }
-  .input-with-clear {
-
-  .country-search-input {
-    border-radius: $border-radius;
-    border: 2px solid $color-accent-strong;
-    width: 90%;
-  }
-  .clear-input-button {
-    right: -10px;
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(40px) scale(0.98); }
+  to { opacity: 1; transform: none; }
 }
-  }
 
+// na telefonu vyjíždí panel zespodu přes celou šířku
+@media (max-width: 640px) {
+  .sheet-overlay { align-items: flex-end; padding: 0; }
+  .sheet {
+    width: 100%;
+    max-height: 94vh;
+    border-radius: $border-radius-xl $border-radius-xl 0 0;
+  }
+  .sheet-body { padding: 8px 14px 14px; }
+  .sheet-section { padding: 14px; }
+  .sheet-footer { padding-bottom: calc(16px + env(safe-area-inset-bottom)); .btn-lg { flex: 1; } }
 }

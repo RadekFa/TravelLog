@@ -1,91 +1,99 @@
 @use '../variables.scss' as *;
 
-// Karta si vezme své plné velké rozměry buď v horizontálním scrollu, nebo ve spodním pásu detailu země
-.scroll-container .country-card,
-.countries-flex-layout .country-card {
+.country-card {
+  position: relative;
+  display: block;
   flex: 0 0 auto;
-  background: $color-card-bg;
-  border-radius: $border-radius;
-  box-shadow: $box-shadow;
+  width: 220px;
+  height: 290px;
   overflow: hidden;
-  display: grid;
-  grid-template-rows: 1fr 80px;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  transition: transform 0.2s ease;
-  width: 200px;
-  height: 280px;
-  cursor: pointer;
-  justify-items: center;
+  border-radius: $border-radius-lg;
+  background: $color-navy;
+  box-shadow: $box-shadow;
+  color: #ffffff;
+  text-align: left;
+  text-decoration: none;
+  isolation: isolate;
+  scroll-snap-align: start;
+  transition: transform 0.35s $ease-out, box-shadow 0.35s $ease-out;
 
-  picture {
-    display: contents; 
-  }
+  &.fluid { width: 100%; height: auto; aspect-ratio: 3 / 4; }
+
+  &:hover { transform: translateY(-4px); box-shadow: $box-shadow-hover; }
+  &:hover .country-image { transform: scale(1.07); }
+  &:active { transform: scale(0.97); }
+  &:focus-visible { outline: 3px solid $color-accent-strong; outline-offset: 3px; }
+
+  picture { display: contents; }
 
   .country-image {
-    justify-self: center;
-    align-self: flex-start;
-    overflow: hidden;
-    height: 200px;
-    width: 190px;
-    margin-top: 5px;
-    border-radius: $border-radius;
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    grid-row: 1 / 2;
-    grid-column: 1 / 3;
-    transition: transform 0.4s ease;
-    z-index: 1; 
+    transition: transform 0.8s $ease-out;
   }
 
-  &:hover {
-    transform: scale(1.03);
+  .country-card-shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(4, 21, 33, 0.2) 0%, rgba(4, 21, 33, 0) 28%, rgba(4, 21, 33, 0.1) 50%, rgba(4, 21, 33, 0.82) 100%);
   }
 
-  &:active {
-    opacity: 0.8;
-    transform: scale(0.95);
+  .country-card-top {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
   }
 
-  .country-info {
-    display: contents; 
-    
-    .flag-icon {
-      width: 40px;
-      height: auto;
-      position: relative;
-      top: -110px; 
-      left: 65px;
-      box-shadow: $box-shadow;
-      z-index: 10; 
-    }
+  .visited-chip { background: rgba(43, 195, 255, 0.85); border-color: rgba(255, 255, 255, 0.4); color: $color-navy; }
+
+  .flag-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  }
+
+  .country-card-bottom {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
   }
 
   .country-name {
-    font-size: $base-font-size;
-    font-weight: bold;
-    color: $color-text-dark;
-    font-family: $font-family-primary;
     display: block;
-    grid-row: 2 / 3;
-    grid-column: 1 / 3;
+    font-family: $font-family-header;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .country-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 6px;
+    font-size: 0.8rem;
+    opacity: 0.88;
+
+    span { display: inline-flex; align-items: center; gap: 4px; }
   }
 }
 
-// Mobilní responzivita pro velké karty (zmenšení na 170px na mobilech)
-@media screen and (max-width: 710px) {
-  .scroll-container .country-card,
-  .countries-flex-layout .country-card {
-    width: 170px;
-    height: 250px;
-
-    .country-image {
-      height: 170px;
-      width: 160px;
-    }
-
-    .flag-icon {
-      top: -95px; 
-      left: 55px;
-    }
-  }
+@media (max-width: 600px) {
+  .country-card:not(.fluid) { width: 180px; height: 240px; }
+  .country-card .country-name { font-size: 1.05rem; }
 }

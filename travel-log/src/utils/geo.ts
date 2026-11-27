@@ -39,3 +39,11 @@ export const routeViewport = (countryCodes: string[]): { center: [number, number
     zoom: Math.min(8, Math.max(1, 300 / span)),
   };
 };
+
+// měřítko Mercatorova zobrazení tak, aby stát zhruba vyplnil mapu (malé státy mají horní mez)
+export const mapScaleFor = (areaKm2: number, latitude: number): number => {
+  const raw = 1_400_000 / Math.sqrt(Math.max(areaKm2, 1));
+  // Mercator státy u pólů zvětšuje, proto se měřítko úměrně zmenší
+  const corrected = raw * Math.cos((latitude * Math.PI) / 180);
+  return Math.min(Math.max(corrected, 220), 9000);
+};

@@ -1,0 +1,323 @@
+@use './variables.scss' as *;
+
+// ==========================================================================
+// SPOLEČNÉ STAVEBNÍ PRVKY ROZHRANÍ
+// Stránky a komponenty je skládají místo vlastních variant téhož.
+// ==========================================================================
+
+// --- rozvržení stránky ---------------------------------------------------
+.page {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  // spodní odsazení nechává místo plovoucí liště
+  padding: 0 20px calc(130px + env(safe-area-inset-bottom));
+  text-align: left;
+  font-family: $font-family-primary;
+  color: $color-text-dark;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 36px 0 22px;
+
+  .page-header-text { min-width: 0; }
+
+  .page-eyebrow {
+    margin: 0 0 4px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: $color-accent-text;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: $font-family-header;
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: $letter-spacing-header;
+    line-height: 1.1;
+    color: $color-text-dark;
+  }
+
+  .page-subtitle {
+    margin: 6px 0 0;
+    font-size: 1rem;
+    color: $color-text-secondary;
+    max-width: 60ch;
+  }
+
+  .page-header-actions {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .page-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 10px -6px;
+    padding: 4px 8px;
+    border: none;
+    background: none;
+    border-radius: $border-radius-pill;
+    color: $color-accent-text;
+    font: 600 0.95rem $font-family-primary;
+    cursor: pointer;
+    &:hover { background: $color-accent-soft; }
+  }
+}
+
+.section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 34px 0 14px;
+
+  h2 {
+    margin: 0;
+    font-family: $font-family-header;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: $color-text-dark;
+  }
+
+  .section-link {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: $color-accent-text;
+    text-decoration: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+}
+
+// --- karta ----------------------------------------------------------------
+.card {
+  @include card;
+  color: $color-text-dark;
+
+  &.card-interactive {
+    @include pressable;
+    cursor: pointer;
+    &:hover { box-shadow: $box-shadow-hover; transform: translateY(-2px); }
+  }
+}
+
+.card-muted {
+  background: $color-card-muted;
+  border-radius: $border-radius;
+  padding: 14px 16px;
+}
+
+// --- tlačítka -------------------------------------------------------------
+.btn {
+  @include pressable;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: none;
+  border-radius: $border-radius-pill;
+  font: 600 0.95rem $font-family-primary;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &:focus-visible { outline: 3px solid $color-accent-soft; outline-offset: 2px; }
+
+  &.btn-primary { background: $color-accent-strong; color: $color-navy; }
+  &.btn-primary:hover:not(:disabled) { background: #4fcdff; }
+  &.btn-dark { background: $color-navy; color: #ffffff; }
+  [data-theme="dark"] &.btn-dark { background: #ffffff; color: $color-navy; }
+  &.btn-secondary { background: $color-accent-soft; color: $color-accent-text; }
+  &.btn-ghost { background: transparent; color: $color-text-dark; }
+  &.btn-ghost:hover:not(:disabled) { background: $color-card-muted; }
+  &.btn-danger { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
+  &.btn-danger-solid { background: $color-error; color: #ffffff; }
+  &.btn-sm { min-height: 34px; padding: 0 14px; font-size: 0.85rem; }
+  &.btn-lg { min-height: 52px; padding: 0 26px; font-size: 1.05rem; }
+  &.btn-block { width: 100%; }
+}
+
+// kulaté tlačítko s ikonou (zavřít, přidat, nastavení…)
+.icon-btn {
+  @include pressable;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: $color-card-bg;
+  color: $color-text-dark;
+  box-shadow: $box-shadow-light;
+  cursor: pointer;
+  text-decoration: none;
+
+  &:hover { box-shadow: $box-shadow; }
+  &.icon-btn-accent { background: $color-accent-strong; color: $color-navy; }
+  &.icon-btn-glass { @include glass-dark; color: #ffffff; }
+  &:focus-visible { outline: 3px solid $color-accent-soft; outline-offset: 2px; }
+}
+
+// --- štítky -----------------------------------------------------------------
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: $border-radius-pill;
+  background: $color-card-muted;
+  color: $color-text-dark;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+
+  &.chip-accent { background: $color-accent-soft; color: $color-accent-text; }
+  &.chip-success { background: color-mix(in srgb, $color-success 15%, transparent); color: $color-success; }
+  &.chip-danger { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
+  &.chip-warning { background: color-mix(in srgb, $color-warning 18%, transparent); color: #b7791f; }
+  &.chip-glass { @include glass-dark(12px); color: #ffffff; }
+}
+
+// segmentový přepínač (karty, filtry)
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: $border-radius-pill;
+  // poloprůhledný podklad funguje na kartě i na pozadí stránky
+  background: color-mix(in srgb, $color-text-dark 6%, transparent);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: $border-radius-pill;
+    background: transparent;
+    color: $color-text-secondary;
+    font: 600 0.9rem $font-family-primary;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+
+    &.active {
+      background: $color-card-bg;
+      color: $color-text-dark;
+      box-shadow: $box-shadow-light;
+    }
+  }
+}
+
+// --- formulářové prvky -------------------------------------------------------
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+
+  > span, > label { font-size: 0.85rem; font-weight: 600; color: $color-text-secondary; }
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: $border-radius;
+  background: color-mix(in srgb, $color-text-dark 5%, transparent);
+  color: $color-text-dark;
+  font: 400 1rem $font-family-primary;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+
+  &::placeholder { color: $color-text-secondary; opacity: 0.8; }
+  &:focus { outline: none; border-color: $color-accent-strong; box-shadow: 0 0 0 4px $color-accent-soft; background: $color-card-bg; }
+  &:disabled { opacity: 0.6; }
+}
+
+// vyhledávací pole s ikonou
+.search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  svg { position: absolute; left: 14px; color: $color-text-secondary; pointer-events: none; }
+  .input { padding-left: 42px; border-radius: $border-radius-pill; }
+}
+
+// --- prázdný stav -------------------------------------------------------------
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 20px;
+  text-align: center;
+  color: $color-text-secondary;
+
+  .empty-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: $color-accent-soft;
+    color: $color-accent-text;
+  }
+
+  h3 { margin: 4px 0 0; color: $color-text-dark; font-size: 1.1rem; }
+  p { margin: 0; max-width: 40ch; }
+}
+
+// --- nenápadné načítání ---------------------------------------------------------
+.skeleton {
+  border-radius: $border-radius;
+  background: linear-gradient(90deg, $color-card-muted 25%, $color-card-bg 50%, $color-card-muted 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+// plynulý nástup obsahu stránky
+.fade-in-up { animation: fade-in-up 0.5s $ease-out both; }
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .page { padding-left: 16px; padding-right: 16px; }
+  .page-header { padding-top: 24px; flex-wrap: wrap; }
+}
