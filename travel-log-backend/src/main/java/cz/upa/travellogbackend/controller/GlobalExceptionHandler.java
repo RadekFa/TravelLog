@@ -63,7 +63,8 @@ public class GlobalExceptionHandler {
     // Zachytává business výjimky (např. "Email is already taken!" vyhozené z UserService)
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ApiErrorResponse> handleRuntimeExceptions(RuntimeException ex) {
-        logger.error("Business logic error: {}", ex.getMessage());
+        // odmítnutý požadavek (400) není chyba serveru, proto jen varování
+        logger.warn("Request rejected: {}", ex.getMessage());
 
         ApiErrorResponse response = new ApiErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),

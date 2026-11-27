@@ -26,3 +26,7 @@ dist-ssr
 # CSS generovane ze SCSS (Vite kompiluje .scss sam)
 src/styles/**/*.css
 src/styles/**/*.css.map
+
+# výsledky UI scénářů (Playwright)
+e2e-report/
+test-results/

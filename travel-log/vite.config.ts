@@ -9,5 +9,7 @@ export default defineConfig({
     globals: true,
     environment: "jsdom",
     setupFiles: "./src/setupTests.ts",
+    // UI scénáře v e2e/ spouští Playwright, ne Vitest
+    exclude: ["node_modules/**", "dist/**", "e2e/**"],
   },
 });

@@ -1,0 +1,301 @@
+package cz.upa.travellogbackend.scenario;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/*
+modelové scénáře podle zadání práce – každý prochází celou aplikaci od HTTP požadavku po databázi
+popis scénářů a jejich vazba na požadavky je v dokumentace/testovani.md
+*/
+class ModelScenariosTest extends ScenarioTestBase {
+
+    // nejmenší soubor, který úložiště podle signatury rozpozná jako JPEG
+    private static final byte[] JPEG = jpeg();
+
+    private static byte[] jpeg() {
+        byte[] data = new byte[256];
+        byte[] header = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0x10, 'J', 'F', 'I', 'F', 0, 1};
+        System.arraycopy(header, 0, data, 0, header.length);
+        return data;
+    }
+
+    private Map<String, Object> settings(String language, boolean dark, int goal, String visibility) {
+        return Map.of("travelGoal", goal, "notificationsEnabled", true, "darkModeEnabled", dark,
+                "language", language, "profileVisibility", visibility);
+    }
+
+    @Test
+    @DisplayName("MS-01 Nový cestovatel zapíše první cestu a získá úspěch i body")
+    void ms01_firstTrip() {
+        Traveler eva = register("eva");
+
+        // nový uživatel nemá žádná data a začíná na první úrovni
+        assertEquals(0, api.get("/api/visits/my-visits", eva.token()).json().size());
+        assertEquals(1, api.get("/api/gamification/level", eva.token()).json().get("level").asInt());
+
+        ApiClient.Response added = addTrip(eva, "fr", "2025-05-01", "2025-05-07", "Paříž a Loira");
+        assertEquals(200, added.status(), added.body());
+        assertTrue(containsCode(added.json().get("newlyUnlocked"), "code", "first_step"), "first trip unlocks first_step");
+
+        JsonNode trips = api.get("/api/visits/my-visits", eva.token()).json();
+        assertEquals(1, trips.size());
+        assertEquals("fr", trips.get(0).get("country").get("isoCode").asString());
+        assertEquals("Paříž a Loira", trips.get(0).get("note").asString());
+
+        assertTrue(isUnlocked(api.get("/api/achievements", eva.token()).json(), "first_step"));
+
+        // 1 stát (100) + 1 kontinent (250) + 1 cesta (25) + 1 úspěch (75)
+        JsonNode level = api.get("/api/gamification/level", eva.token()).json();
+        assertEquals(450, level.get("xp").asLong());
+        assertEquals(3, level.get("level").asInt());
+        assertEquals("tourist", level.get("rank").asString());
+    }
+
+    @Test
+    @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
+    void ms02_editAndDeleteTrip() {
+        Traveler petr = register("petr");
+        long tripId = addTrip(petr, "it", "2024-07-10", "2024-07-20", null).json().get("visit").get("id").asLong();
+
+        // odjezd před příjezdem se neuloží
+        ApiClient.Response invalid = api.put("/api/visits/" + tripId, petr.token(),
+                Map.of("countryCode", "it", "arrivalDate", "2024-07-20", "departureDate", "2024-07-10", "note", ""));
+        assertEquals(400, invalid.status());
+
+        ApiClient.Response updated = api.put("/api/visits/" + tripId, petr.token(),
+                Map.of("countryCode", "it", "arrivalDate", "2024-07-01", "departureDate", "2024-07-20", "note", "Delší pobyt"));
+        assertEquals(200, updated.status(), updated.body());
+        // 20 dní splní podmínku úspěchu za dlouhý pobyt
+        assertTrue(containsCode(updated.json().get("newlyUnlocked"), "code", "long_stay"));
+
+        assertEquals(200, api.delete("/api/visits/" + tripId, petr.token()).status());
+        JsonNode achievements = api.get("/api/achievements", petr.token()).json();
+        assertFalse(isUnlocked(achievements, "first_step"), "achievement is revoked with the last trip");
+        assertFalse(isUnlocked(achievements, "long_stay"));
+        assertEquals(0, api.get("/api/gamification/level", petr.token()).json().get("xp").asLong());
+    }
+
+    @Test
+    @DisplayName("MS-03 Fotky cesty: nahrání, podepsaný odkaz, ochrana proti cizím zásahům a smazání")
+    void ms03_tripPhotos() {
+        Traveler jana = register("jana");
+        Traveler stranger = register("cizi");
+        long tripId = addTrip(jana, "gr", "2025-06-01", "2025-06-10", "Ostrovy").json().get("visit").get("id").asLong();
+
+        ApiClient.Response uploaded = api.upload("/api/visits/" + tripId + "/photos", jana.token(), "files", "more.jpg", "image/jpeg", JPEG);
+        assertEquals(200, uploaded.status(), uploaded.body());
+        JsonNode photo = uploaded.json().get("photos").get(0);
+        String url = photo.get("url").asString();
+        assertTrue(url.contains("sig="), "photo is served through a signed URL");
+
+        // podepsaný odkaz funguje bez přihlášení, pozměněný podpis ne
+        assertEquals(200, api.get(url, null).status());
+        assertEquals(403, api.get(url.replaceAll("sig=[^&]+", "sig=forged"), null).status());
+
+        // soubor, který není obrázek, se odmítne
+        ApiClient.Response notImage = api.upload("/api/visits/" + tripId + "/photos", jana.token(), "files", "virus.jpg", "image/jpeg",
+                "not an image".getBytes(StandardCharsets.UTF_8));
+        assertEquals(400, notImage.status());
+
+        // cizí uživatel fotku smazat nemůže
+        int foreign = api.delete("/api/visits/" + tripId + "/photos/" + photo.get("id").asLong(), stranger.token()).status();
+        assertTrue(foreign == 403 || foreign == 404, "foreign delete must be refused, was " + foreign);
+
+        ApiClient.Response deleted = api.delete("/api/visits/" + tripId + "/photos/" + photo.get("id").asLong(), jana.token());
+        assertEquals(200, deleted.status());
+        assertEquals(0, deleted.json().get("photos").size());
+    }
+
+    @Test
+    @DisplayName("MS-04 Plánovaná trasa se po návratu převede na cesty, budoucí trasu dokončit nelze")
+    void ms04_plannedRoute() {
+        Traveler tom = register("tom");
+        ApiClient.Response created = api.post("/api/routes", tom.token(), Map.of(
+                "name", "Alpy 2025", "plannedStart", "2025-08-01", "plannedEnd", "2025-08-10", "note", "",
+                "stops", List.of(
+                        Map.of("countryCode", "at", "arrivalDate", "2025-08-01", "departureDate", "2025-08-05"),
+                        Map.of("countryCode", "ch", "arrivalDate", "2025-08-05", "departureDate", "2025-08-10"))));
+        assertEquals(201, created.status(), created.body());
+        long routeId = created.json().get("id").asLong();
+
+        ApiClient.Response completed = api.post("/api/routes/" + routeId + "/complete", tom.token(), "{}");
+        assertEquals(200, completed.status(), completed.body());
+        assertEquals(2, completed.json().get("createdTrips").asInt());
+        assertFalse(completed.json().get("route").get("completedAt").isNull());
+        assertTrue(containsCode(completed.json().get("newlyUnlocked"), "code", "planner"));
+        assertEquals(2, api.get("/api/visits/my-visits", tom.token()).json().size());
+
+        // dokončenou trasu nelze dokončit znovu (cesty by vznikly dvakrát)
+        assertEquals(400, api.post("/api/routes/" + routeId + "/complete", tom.token(), "{}").status());
+
+        String nextYear = LocalDate.now().plusYears(1).toString();
+        long futureId = api.post("/api/routes", tom.token(), Map.of(
+                "name", "Budoucnost", "note", "",
+                "stops", List.of(Map.of("countryCode", "jp", "arrivalDate", nextYear, "departureDate", nextYear)))).json().get("id").asLong();
+        assertEquals(400, api.post("/api/routes/" + futureId + "/complete", tom.token(), "{}").status());
+
+        // trasy jsou soukromé
+        Traveler other = register("jiny");
+        int foreign = api.get("/api/routes/" + routeId, other.token()).status();
+        assertTrue(foreign == 403 || foreign == 404, "foreign route must be hidden, was " + foreign);
+    }
+
+    @Test
+    @DisplayName("MS-05 Přátelé a soukromí: žádost, přijetí, viditelnost profilu, aktivita a žebříček")
+    void ms05_friendsAndPrivacy() {
+        Traveler alice = register("alice");
+        Traveler bob = register("bob");
+        Traveler carol = register("carol");
+        addTrip(alice, "jp", "2025-03-01", "2025-03-14", "Sakury");
+
+        // hledání najde cestovatele, ale nikdy neprozradí e-mail
+        JsonNode found = api.get("/api/profiles/search?q=" + alice.username(), carol.token()).json();
+        assertTrue(containsCode(found, "username", alice.username()));
+        assertTrue(found.get(0).path("email").isMissingNode(), "search results must not contain e-mail");
+
+        assertEquals(200, api.post("/api/friends/requests", bob.token(), Map.of("userId", alice.id())).status());
+        long requestId = api.get("/api/friends/requests", alice.token()).json().get("incoming").get(0).get("id").asLong();
+        // žádost může přijmout jen adresát
+        assertEquals(403, api.post("/api/friends/requests/" + requestId + "/accept", bob.token(), "{}").status());
+        assertEquals(200, api.post("/api/friends/requests/" + requestId + "/accept", alice.token(), "{}").status());
+        assertTrue(containsCode(api.get("/api/friends", bob.token()).json(), "username", alice.username()));
+        assertTrue(isUnlocked(api.get("/api/achievements", alice.token()).json(), "social_traveler"));
+
+        // výchozí soukromí "jen přátelé": přítel profil vidí, cizí uživatel ne
+        assertTrue(api.get("/api/profiles/" + alice.id(), bob.token()).json().get("visible").asBoolean());
+        JsonNode hidden = api.get("/api/profiles/" + alice.id(), carol.token()).json();
+        assertFalse(hidden.get("visible").asBoolean());
+        assertTrue(hidden.get("trips").isNull());
+
+        // aktivita přátel a žebříček
+        assertTrue(containsCode(api.get("/api/friends/feed", bob.token()).json(), "countryCode", "jp"));
+        assertTrue(containsCode(leaderboardPeople(bob), "username", alice.username()));
+
+        // soukromý profil zmizí i přátelům, veřejný uvidí každý
+        api.put("/api/settings/update", alice.token(), settings("cs", false, 30, "PRIVATE"));
+        assertFalse(api.get("/api/profiles/" + alice.id(), bob.token()).json().get("visible").asBoolean());
+        assertFalse(containsCode(leaderboardPeople(bob), "username", alice.username()));
+        api.put("/api/settings/update", alice.token(), settings("cs", false, 30, "PUBLIC"));
+        assertTrue(api.get("/api/profiles/" + alice.id(), carol.token()).json().get("visible").asBoolean());
+    }
+
+    private JsonNode leaderboardPeople(Traveler who) {
+        var people = tools.jackson.databind.json.JsonMapper.builder().build().createArrayNode();
+        for (JsonNode entry : api.get("/api/gamification/leaderboard", who.token()).json()) people.add(entry.get("person"));
+        return people;
+    }
+
+    @Test
+    @DisplayName("MS-06 Administrátor: přehled, blokace, historie přihlášení, záznam akcí a běžné používání aplikace")
+    void ms06_administration() {
+        Traveler admin = registerAdmin("admin");
+        Traveler dana = register("dana");
+        Traveler erik = register("erik");
+
+        // běžný uživatel do administrace nesmí
+        assertEquals(403, api.get("/api/admin/overview", dana.token()).status());
+        assertEquals(200, api.get("/api/admin/overview", admin.token()).status());
+
+        // administrátor je zároveň cestovatel
+        assertEquals(200, addTrip(admin, "es", "2025-02-01", "2025-02-05", null).status());
+        assertEquals(200, api.post("/api/friends/requests", admin.token(), Map.of("userId", dana.id())).status());
+
+        // blokace: platný token přestane fungovat, přihlášení se odmítne a účet zmizí z hledání
+        assertEquals(204, api.post("/api/admin/users/" + dana.id() + "/block", admin.token(), "{}").status());
+        assertEquals(401, api.get("/api/visits/my-visits", dana.token()).status());
+        ApiClient.Response blockedLogin = login(dana.email(), PASSWORD);
+        assertEquals(403, blockedLogin.status());
+        assertTrue(blockedLogin.body().contains("blocked"));
+        assertEquals(0, api.get("/api/profiles/search?q=" + dana.username(), erik.token()).json().size());
+        assertEquals(404, api.get("/api/profiles/" + dana.id(), erik.token()).status());
+
+        // sebe zablokovat nelze
+        assertEquals(400, api.post("/api/admin/users/" + admin.id() + "/block", admin.token(), "{}").status());
+
+        assertEquals(204, api.delete("/api/admin/users/" + dana.id() + "/block", admin.token()).status());
+        assertEquals(200, login(dana.email(), PASSWORD).status());
+
+        // historie přihlášení zachytí pokus zablokovaného účtu i špatné heslo
+        login(erik.email(), "Spatne123");
+        JsonNode failed = api.get("/api/admin/logins?failed=true&size=50", admin.token()).json().get("items");
+        assertTrue(containsCode(failed, "outcome", "BLOCKED"));
+        assertTrue(containsCode(failed, "outcome", "WRONG_PASSWORD"));
+
+        // smazání uživatele a záznam všech zásahů
+        assertEquals(200, api.delete("/api/users/" + erik.id(), admin.token()).status());
+        assertEquals(401, login(erik.email(), PASSWORD).status());
+        JsonNode actions = api.get("/api/admin/actions?size=20", admin.token()).json().get("items");
+        assertTrue(containsCode(actions, "action", "BLOCK_USER"));
+        assertTrue(containsCode(actions, "action", "UNBLOCK_USER"));
+        assertTrue(containsCode(actions, "action", "DELETE_USER"));
+
+        JsonNode overview = api.get("/api/admin/overview", admin.token()).json();
+        assertTrue(overview.get("users").asLong() >= 2);
+        assertTrue(overview.get("failedLoginsLast7Days").asLong() >= 2);
+        assertEquals(30, api.get("/api/admin/activity?days=30", admin.token()).json().size());
+    }
+
+    @Test
+    @DisplayName("MS-07 Zabezpečení: bez tokenu ani s cizím tokenem se k datům nikdo nedostane, hesla jsou hashovaná")
+    void ms07_security() {
+        Traveler owner = register("vlastnik");
+        Traveler intruder = register("utocnik");
+        long tripId = addTrip(owner, "pt", "2025-09-01", "2025-09-05", "Soukromá poznámka").json().get("visit").get("id").asLong();
+
+        assertEquals(401, api.get("/api/visits/my-visits", null).status());
+        assertEquals(401, api.get("/api/visits/my-visits", "neplatny.token.xyz").status());
+
+        int foreignUpdate = api.put("/api/visits/" + tripId, intruder.token(),
+                Map.of("countryCode", "pt", "arrivalDate", "2025-09-01", "departureDate", "2025-09-05", "note", "hack")).status();
+        assertTrue(foreignUpdate == 403 || foreignUpdate == 404, "foreign update must be refused, was " + foreignUpdate);
+        assertEquals(0, api.get("/api/visits/my-visits", intruder.token()).json().size());
+
+        // heslo je uložené jako BCrypt hash
+        String hash = userRepository.findById(owner.id()).orElseThrow().getPassword();
+        assertTrue(hash.startsWith("$2"), "password must be stored as a BCrypt hash");
+        assertNotEquals(PASSWORD, hash);
+
+        // duplicitní e-mail a slabé heslo registrace odmítne
+        ApiClient.Response duplicate = api.post("/api/users/register", null, Map.of(
+                "email", owner.email(), "password", PASSWORD, "username", "duplicita" + owner.id(), "fullName", "X"));
+        assertTrue(duplicate.status() >= 400 && duplicate.status() < 500);
+        assertEquals(400, api.post("/api/users/register", null, Map.of(
+                "email", "slabe" + owner.id() + "@scenario.test", "password", "slabe", "username", "slabe" + owner.id(), "fullName", "X")).status());
+        assertEquals(401, login(owner.email(), "Spatne123").status());
+    }
+
+    @Test
+    @DisplayName("MS-08 Nastavení a účet: jazyk, tmavý režim, cíl, změna hesla a zrušení účtu")
+    void ms08_settingsAndAccount() {
+        Traveler lucie = register("lucie");
+
+        ApiClient.Response saved = api.put("/api/settings/update", lucie.token(), settings("de", true, 40, "FRIENDS"));
+        assertEquals(200, saved.status(), saved.body());
+        JsonNode current = api.get("/api/settings", lucie.token()).json();
+        assertEquals("de", current.get("language").asString());
+        assertTrue(current.get("darkModeEnabled").asBoolean());
+        assertEquals(40, current.get("travelGoal").asInt());
+
+        // cíl mimo rozsah 1–195 států se neuloží
+        assertEquals(400, api.put("/api/settings/update", lucie.token(), settings("de", true, 500, "FRIENDS")).status());
+
+        String newPassword = "NoveHeslo456";
+        assertTrue(api.put("/api/account/password", lucie.token(),
+                Map.of("currentPassword", "Spatne123", "newPassword", newPassword)).status() >= 400);
+        assertEquals(204, api.put("/api/account/password", lucie.token(),
+                Map.of("currentPassword", PASSWORD, "newPassword", newPassword)).status());
+        assertEquals(401, login(lucie.email(), PASSWORD).status());
+        assertEquals(200, login(lucie.email(), newPassword).status());
+
+        assertEquals(204, api.post("/api/account/delete", lucie.token(), Map.of("password", newPassword)).status());
+        assertEquals(401, login(lucie.email(), newPassword).status());
+    }
+}

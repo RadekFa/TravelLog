@@ -77,7 +77,9 @@ Aplikace je navržena v souladu s principy **vícevrstvé architektury**:
 * **Sociální modul a soukromí:** Přátelství (`/api/friends`) a profily ostatních cestovatelů (`/api/profiles`). Nastavení soukromí profilu (`PUBLIC`, `FRIENDS`, `PRIVATE`) se vyhodnocuje na jediném místě (`ProfileVisibility.allows`, používá ho `PeopleMapper`); obsah profilu včetně podepsaných odkazů na fotky se vydá jen oprávněnému uživateli. E-mail se ostatním uživatelům nikdy nezobrazuje ani neprohledává.
 
 ## 5. Testování
-Jednotkové testy ověřují registraci uživatelů, kontrolu unikátnosti e-mailu a ukládání hashovaných hesel; integrační test ověřuje start aplikace včetně migrací a validace schématu (vyžaduje běžící MySQL).
+* **Jednotkové testy** (JUnit 5, Mockito) ověřují logiku služeb: registraci a účty, přátelství a soukromí, plánované trasy, administraci a blokaci, výpočet bodů, úrovní a úspěchů, úložiště souborů a podepisování odkazů.
+* **Modelové scénáře** (`scenario/ModelScenariosTest`) spustí celou aplikaci na náhodném portu a ovládají ji přes REST API jako skutečný klient – od registrace po administraci (popis v `dokumentace/testovani.md`).
+* Integrační testy používají profil `test` (`src/test/resources/application-test.properties`) a vlastní databázi `travel_log_test`, kterou Flyway před během smaže a znovu vytvoří; vývojová databáze se jich netýká. Vyžadují běžící MySQL, adresu lze změnit proměnnou `TEST_DB_URL`.
 
 ```bash
 # Windows:

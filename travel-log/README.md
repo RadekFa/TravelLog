@@ -32,6 +32,12 @@ npm run test:ui   # grafické rozhraní Vitest
 npm run lint
 ```
 
+UI modelové scénáře (Playwright, složka `e2e/`) procházejí aplikaci v prohlížeči. Vyžadují běžící frontend i backend a nainstalovaný Microsoft Edge (prohlížeč se nestahuje):
+```bash
+E2E_BASE_URL=http://localhost:5173 E2E_API_URL=http://localhost:8080 npm run test:e2e
+```
+Na Windows je potřeba spouštět z cesty s velkým písmenem disku (`C:\...`), jinak Playwright načte své moduly dvakrát. Výsledky se ukládají do `e2e-report/`.
+
 ## 5. Struktura
 * `src/pages` – stránky aplikace (mapa, seznam a detail zemí, detail cesty, plánované trasy a jejich editor, profil, přátelé, profil jiného cestovatele, nastavení, administrace)
 * `src/components` – znovupoužitelné komponenty
