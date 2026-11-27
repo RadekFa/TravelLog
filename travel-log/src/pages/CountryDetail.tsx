@@ -148,14 +148,14 @@ const CountryDetail = () => {
 
   const density = country.areaKm2 > 0 ? country.population / country.areaKm2 : 0;
   const facts = [
-    { key: 'population', icon: Users, tint: 'blue', label: t('detail_page.population'), value: formatCompact(country.population, lang), hint: country.population.toLocaleString(lang) },
-    { key: 'area', icon: Maximize2, tint: 'green', label: t('detail_page.area'), value: `${formatCompact(country.areaKm2, lang)} km²`, hint: `${country.areaKm2.toLocaleString(lang)} km²` },
-    { key: 'density', icon: Grid3x3, tint: 'purple', label: t('detail_page.density'), value: `${Math.round(density).toLocaleString(lang)}`, hint: t('detail_page.density_unit') },
-    { key: 'capital', icon: Landmark, tint: 'red', label: t('detail_page.capital'), value: capital },
-    { key: 'language', icon: Languages, tint: 'orange', label: t('detail_page.language'), value: t(`languages.${iso}`) },
-    { key: 'currency', icon: Coins, tint: 'yellow', label: t('detail_page.currency'), value: t(`currencies.${country.currencyCode}`), hint: country.currencyCode },
-    { key: 'time', icon: Clock, tint: 'indigo', label: t('detail_page.local_time'), value: timeValue, hint: timeHint },
-    { key: 'continent', icon: Earth, tint: 'teal', label: t('detail_page.continent'), value: t(`continents.${country.continent}`) },
+    { key: 'population', icon: Users, tint: 'azure', label: t('detail_page.population'), value: formatCompact(country.population, lang), hint: country.population.toLocaleString(lang) },
+    { key: 'area', icon: Maximize2, tint: 'soft', label: t('detail_page.area'), value: `${formatCompact(country.areaKm2, lang)} km²`, hint: `${country.areaKm2.toLocaleString(lang)} km²` },
+    { key: 'density', icon: Grid3x3, tint: 'ocean', label: t('detail_page.density'), value: `${Math.round(density).toLocaleString(lang)}`, hint: t('detail_page.density_unit') },
+    { key: 'capital', icon: Landmark, tint: 'navy', label: t('detail_page.capital'), value: capital },
+    { key: 'language', icon: Languages, tint: 'azure', label: t('detail_page.language'), value: t(`languages.${iso}`) },
+    { key: 'currency', icon: Coins, tint: 'ocean', label: t('detail_page.currency'), value: t(`currencies.${country.currencyCode}`), hint: country.currencyCode },
+    { key: 'time', icon: Clock, tint: 'navy', label: t('detail_page.local_time'), value: timeValue, hint: timeHint },
+    { key: 'continent', icon: Earth, tint: 'soft', label: t('detail_page.continent'), value: t(`continents.${country.continent}`) },
   ];
 
   return (
@@ -201,7 +201,7 @@ const CountryDetail = () => {
             <div className="fact-grid">
               {facts.map(({ key, icon: Icon, tint, label, value, hint }) => (
                 <div key={key} className={`fact-tile card fact-${key}`}>
-                  <span className={`fact-icon tint-${tint}`}><Icon size={18} /></span>
+                  <span className={`fact-icon tone-${tint}`}><Icon size={18} /></span>
                   <span className="fact-label">{label}</span>
                   <strong className="fact-value">{value}</strong>
                   {hint && <span className="fact-hint">{hint}</span>}

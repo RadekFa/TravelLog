@@ -74,7 +74,7 @@
     }
   }
 
-  input:checked + .slider { background: #30d158; }
+  input:checked + .slider { background: $color-accent-strong; }
   input:checked + .slider::before { transform: translateX(20px); }
   input:focus-visible + .slider { box-shadow: 0 0 0 3px $color-accent-soft; }
 }

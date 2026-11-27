@@ -4,7 +4,7 @@
   position: relative;
   overflow: hidden;
   text-align: left;
-  background: linear-gradient(140deg, color-mix(in srgb, #ff9f0a 16%, $color-card-bg) 0%, $color-card-bg 55%, color-mix(in srgb, $color-accent-strong 14%, $color-card-bg) 100%);
+  background: linear-gradient(140deg, color-mix(in srgb, $color-accent-strong 18%, $color-card-bg) 0%, $color-card-bg 55%, color-mix(in srgb, $color-accent-strong 14%, $color-card-bg) 100%);
 
   .year-review-header {
     display: flex;
@@ -20,7 +20,7 @@
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #ff9f0a, #ff375f);
+    background: linear-gradient(135deg, $azure-500, $navy-600);
     color: #ffffff;
     flex-shrink: 0;
   }

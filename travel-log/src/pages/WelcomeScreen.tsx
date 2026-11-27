@@ -115,12 +115,12 @@ const WelcomeScreen: React.FC = () => {
   const heroWords = t('welcome.hero_title').split(' ');
 
   const bento = [
-    { key: 'map', icon: MapIcon, tint: 'blue', wide: true },
-    { key: 'weather', icon: CloudSun, tint: 'teal' },
-    { key: 'achievements', icon: Trophy, tint: 'orange' },
-    { key: 'social', icon: Users, tint: 'purple' },
-    { key: 'routes', icon: Route, tint: 'green' },
-    { key: 'journal', icon: Camera, tint: 'red', wide: true },
+    { key: 'map', icon: MapIcon, tint: 'azure', wide: true },
+    { key: 'weather', icon: CloudSun, tint: 'soft' },
+    { key: 'achievements', icon: Trophy, tint: 'azure' },
+    { key: 'social', icon: Users, tint: 'ocean' },
+    { key: 'routes', icon: Route, tint: 'soft' },
+    { key: 'journal', icon: Camera, tint: 'navy', wide: true },
   ];
 
   const steps = [
@@ -243,7 +243,7 @@ const WelcomeScreen: React.FC = () => {
                               viewport={{ once: true, amount: 0.25 }}
                               transition={{ duration: 0.6, delay: (index % 3) * 0.1, ease: [0.22, 1, 0.36, 1] }}
                               whileHover={reduce ? undefined : { y: -6 }}>
-                <span className={`bento-icon tint-${tint}`}><Icon size={22} /></span>
+                <span className={`bento-icon tone-${tint}`}><Icon size={22} /></span>
                 <h3>{t(`welcome.bento_${key}_title`)}</h3>
                 <p>{t(`welcome.bento_${key}_desc`)}</p>
                 {key === 'achievements' && (
@@ -322,8 +322,8 @@ const WelcomeScreen: React.FC = () => {
                              initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
                              viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.6, delay: index * 0.12 }}>
                 <div className="stars-row">
-                  {[...Array(Math.floor(rev.stars))].map((_, i) => <Star key={i} size={15} fill="#ffc107" color="#ffc107" />)}
-                  {rev.stars % 1 !== 0 && <StarHalf size={15} fill="#ffc107" color="#ffc107" />}
+                  {[...Array(Math.floor(rev.stars))].map((_, i) => <Star key={i} size={15} fill="#2bc3ff" color="#2bc3ff" />)}
+                  {rev.stars % 1 !== 0 && <StarHalf size={15} fill="#2bc3ff" color="#2bc3ff" />}
                 </div>
                 <blockquote>„{rev.text}“</blockquote>
                 <figcaption>

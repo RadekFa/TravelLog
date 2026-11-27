@@ -5,8 +5,8 @@ import type { DailyActivity } from '../services/adminApi';
 
 const SERIES = [
   { key: 'activeUsers', color: '#2bc3ff' },
-  { key: 'newTrips', color: '#30d158' },
-  { key: 'registrations', color: '#bf5af2' },
+  { key: 'newTrips', color: '#0a6a9c' },
+  { key: 'registrations', color: '#8fe0ff' },
 ] as const;
 
 // denní aktivita za posledních 30 dní: přihlášení uživatelé, nové cesty a registrace

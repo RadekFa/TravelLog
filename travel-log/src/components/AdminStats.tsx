@@ -22,22 +22,22 @@ const AdminStats: React.FC<{ overview: AdminOverview | null }> = ({ overview }) 
   }
 
   const cards: StatCard[] = [
-    { icon: Users, tint: 'blue', label: t('admin.stat_users'), value: overview.users, sub: t('admin.stat_users_new', { count: overview.newUsersLast30Days }) },
-    { icon: Activity, tint: 'green', label: t('admin.stat_logins'), value: overview.activeLoginsLast7Days, sub: t('admin.stat_logins_sub') },
-    { icon: Plane, tint: 'indigo', label: t('admin.stat_trips'), value: overview.trips, sub: t('admin.stat_active_trips', { count: overview.activeUsersLast30Days }) },
-    { icon: Camera, tint: 'purple', label: t('admin.stat_photos'), value: overview.photos, sub: t('admin.stat_photos_sub', { size: formatBytes(overview.photoStorageBytes, lang) }) },
-    { icon: Route, tint: 'teal', label: t('admin.stat_routes'), value: overview.routes, sub: t('admin.stat_routes_sub', { count: overview.completedRoutes }) },
-    { icon: HeartHandshake, tint: 'red', label: t('admin.stat_friendships'), value: overview.friendships, sub: t('admin.stat_friendships_sub') },
-    { icon: KeyRound, tint: 'orange', label: t('admin.stat_failed_logins'), value: overview.failedLoginsLast7Days, sub: t('admin.stat_failed_logins_sub'),
+    { icon: Users, tint: 'azure', label: t('admin.stat_users'), value: overview.users, sub: t('admin.stat_users_new', { count: overview.newUsersLast30Days }) },
+    { icon: Activity, tint: 'soft', label: t('admin.stat_logins'), value: overview.activeLoginsLast7Days, sub: t('admin.stat_logins_sub') },
+    { icon: Plane, tint: 'navy', label: t('admin.stat_trips'), value: overview.trips, sub: t('admin.stat_active_trips', { count: overview.activeUsersLast30Days }) },
+    { icon: Camera, tint: 'ocean', label: t('admin.stat_photos'), value: overview.photos, sub: t('admin.stat_photos_sub', { size: formatBytes(overview.photoStorageBytes, lang) }) },
+    { icon: Route, tint: 'soft', label: t('admin.stat_routes'), value: overview.routes, sub: t('admin.stat_routes_sub', { count: overview.completedRoutes }) },
+    { icon: HeartHandshake, tint: 'navy', label: t('admin.stat_friendships'), value: overview.friendships, sub: t('admin.stat_friendships_sub') },
+    { icon: KeyRound, tint: 'azure', label: t('admin.stat_failed_logins'), value: overview.failedLoginsLast7Days, sub: t('admin.stat_failed_logins_sub'),
       alert: overview.failedLoginsLast7Days > 0 },
-    { icon: Ban, tint: 'yellow', label: t('admin.stat_blocked'), value: overview.blockedUsers, sub: t('admin.stat_blocked_sub') },
+    { icon: Ban, tint: 'ocean', label: t('admin.stat_blocked'), value: overview.blockedUsers, sub: t('admin.stat_blocked_sub') },
   ];
 
   return (
     <div className="admin-stats-row">
       {cards.map(({ icon: Icon, tint, label, value, sub, alert }) => (
         <div key={label} className={`stat-card card${alert ? ' alert' : ''}`}>
-          <span className={`stat-icon tint-${tint}`}><Icon size={18} /></span>
+          <span className={`stat-icon tone-${tint}`}><Icon size={18} /></span>
           <p className="stat-value">{value.toLocaleString(lang)}</p>
           <p className="stat-label">{label}</p>
           <p className="stat-subtext">{sub}</p>

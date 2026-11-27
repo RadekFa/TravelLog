@@ -1,7 +1,8 @@
 // Výchozí avatar z iniciál uživatele, vykreslený jako SVG přímo v prohlížeči.
 // Nahrazuje externí službu, které by se jinak posílalo jméno uživatele.
 
-const COLORS = ['#2bc3ff', '#042940', '#f59e0b', '#10b981', '#8b5cf6', '#ef4444', '#0ea5e9', '#ec4899'];
+// odstíny palety aplikace (tmavě modrá → azurová)
+const COLORS = ['#042940', '#06456b', '#0a6a9c', '#0a8fd1', '#2bc3ff', '#5cd3ff'];
 
 export const initials = (name: string) =>
   name

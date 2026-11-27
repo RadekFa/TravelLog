@@ -17,17 +17,17 @@ const UserStats = () => {
   const goalPercentage = settings.travelGoal > 0 ? Math.round((visitedCount / settings.travelGoal) * 100) : 0;
 
   const stats = [
-    { key: 'countries', icon: Flag, tint: 'blue', value: visitedCount, label: t('user_stats.countries_visited') },
-    { key: 'continents', icon: Earth, tint: 'teal', value: continentCount, label: t('user_stats.continents_visited') },
-    { key: 'goal', icon: Target, tint: 'orange', value: `${goalPercentage}%`, label: t('user_stats.travel_goal') },
-    { key: 'since', icon: CalendarHeart, tint: 'purple', value: user?.registrationYear || new Date().getFullYear(), label: t('user_stats.traveling_since') },
+    { key: 'countries', icon: Flag, tint: 'azure', value: visitedCount, label: t('user_stats.countries_visited') },
+    { key: 'continents', icon: Earth, tint: 'soft', value: continentCount, label: t('user_stats.continents_visited') },
+    { key: 'goal', icon: Target, tint: 'azure', value: `${goalPercentage}%`, label: t('user_stats.travel_goal') },
+    { key: 'since', icon: CalendarHeart, tint: 'ocean', value: user?.registrationYear || new Date().getFullYear(), label: t('user_stats.traveling_since') },
   ];
 
   return (
     <div className="travel-stats">
       {stats.map(({ key, icon: Icon, tint, value, label }) => (
         <div key={key} className="stat-box card">
-          <span className={`stat-icon tint-${tint}`}><Icon size={18} /></span>
+          <span className={`stat-icon tone-${tint}`}><Icon size={18} /></span>
           <p className="stats-amount">{value}</p>
           <p className="stats-label">{label}</p>
         </div>

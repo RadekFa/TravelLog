@@ -73,7 +73,7 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId, initialCou
   const fireConfetti = () => {
     const duration = 2500;
     const animationEnd = Date.now() + duration;
-    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 2000, colors: ['#2bc3ff', '#042940', '#ffd60a', '#ffffff'] };
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 2000, colors: ['#2bc3ff', '#042940', '#8fe0ff', '#0a6a9c', '#ffffff'] };
     const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
     const interval: ReturnType<typeof setInterval> = setInterval(() => {
       const timeLeft = animationEnd - Date.now();

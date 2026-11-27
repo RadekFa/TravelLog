@@ -16,7 +16,7 @@ const Preferences = () => {
 
       <div className="preference-item">
         <div className="pref-content">
-          <span className="pref-icon tint-red"><Bell size={17} /></span>
+          <span className="pref-icon tone-navy"><Bell size={17} /></span>
           <span>{t('settings.notifications')}</span>
         </div>
         <label className="switch">
@@ -32,7 +32,7 @@ const Preferences = () => {
 
       <div className="preference-item">
         <div className="pref-content">
-          <span className="pref-icon tint-indigo"><Moon size={17} /></span>
+          <span className="pref-icon tone-navy"><Moon size={17} /></span>
           <span>{t('settings.dark_mode')}</span>
         </div>
         <label className="switch">
@@ -48,7 +48,7 @@ const Preferences = () => {
 
       <div className="preference-item language-select">
         <div className="pref-content">
-          <span className="pref-icon tint-blue"><Globe size={17} /></span>
+          <span className="pref-icon tone-azure"><Globe size={17} /></span>
           <span id="language-label">{t('settings.language')}</span>
         </div>
         <LanguageSelect aria-labelledby="language-label" />
@@ -57,7 +57,7 @@ const Preferences = () => {
       {/* soukromí profilu: kdo vidí mapu, statistiky a cesty */}
       <div className="preference-item language-select">
         <div className="pref-content">
-          <span className="pref-icon tint-green"><Lock size={17} /></span>
+          <span className="pref-icon tone-soft"><Lock size={17} /></span>
           <span id="visibility-label">{t('settings.visibility_label')}</span>
         </div>
         <select

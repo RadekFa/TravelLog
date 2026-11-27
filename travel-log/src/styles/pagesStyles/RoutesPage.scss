@@ -61,7 +61,7 @@
     font-size: 0.75rem;
     font-weight: 700;
     &.planned { background: $color-accent-soft; color: $color-accent-text; }
-    &.completed { background: color-mix(in srgb, $color-success 15%, transparent); color: $color-success; }
+    &.completed { background: $color-navy; color: #ffffff; }
   }
 
   .route-card-flags {

@@ -12,14 +12,14 @@ const About = () => {
 
       <div className="about-item">
         <div className="about-content">
-          <span className="pref-icon tint-teal"><Info size={17} /></span>
+          <span className="pref-icon tone-soft"><Info size={17} /></span>
           <span>{t('settings.about_app')}</span>
         </div>
       </div>
 
       <div className="about-item" id="help-support">
         <div className="about-content">
-          <span className="pref-icon tint-orange"><CircleHelp size={17} /></span>
+          <span className="pref-icon tone-azure"><CircleHelp size={17} /></span>
           <span>{t('settings.help')}</span>
         </div>
       </div>

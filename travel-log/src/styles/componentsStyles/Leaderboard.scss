@@ -37,7 +37,7 @@
     > span { font-size: 0.8rem; color: $color-text-secondary; }
   }
 
-  .podium-crown { position: absolute; top: -26px; color: #ffb800; filter: drop-shadow(0 2px 6px rgba(255, 184, 0, 0.5)); }
+  .podium-crown { position: absolute; top: -26px; color: $azure-500; filter: drop-shadow(0 2px 6px rgba(43, 195, 255, 0.5)); }
 
   .podium-step {
     display: grid;
@@ -50,9 +50,9 @@
     font-weight: 900;
   }
 
-  .place-1 { animation-delay: 0.1s; .podium-step { height: 110px; background: linear-gradient(180deg, #ffd60a, #ff9f0a); } }
-  .place-2 { animation-delay: 0.2s; .podium-step { height: 80px; background: linear-gradient(180deg, #c7d0da, #8e9aa8); } }
-  .place-3 { animation-delay: 0.3s; .podium-step { height: 60px; background: linear-gradient(180deg, #f0a96b, #c46f2c); } }
+  .place-1 { animation-delay: 0.1s; .podium-step { height: 110px; background: linear-gradient(180deg, $azure-400, $azure-600); } }
+  .place-2 { animation-delay: 0.2s; .podium-step { height: 80px; background: linear-gradient(180deg, $navy-600, $navy-700); } }
+  .place-3 { animation-delay: 0.3s; .podium-step { height: 60px; background: linear-gradient(180deg, $navy-700, $navy-800); } }
 }
 
 .leaderboard-list {

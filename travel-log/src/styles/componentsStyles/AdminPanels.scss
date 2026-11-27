@@ -163,7 +163,7 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 
   &:hover:not(:disabled) { background: $color-accent-soft; color: $color-accent-text; }
-  &.warning:hover:not(:disabled) { background: color-mix(in srgb, $color-warning 16%, transparent); color: #b7791f; }
+  &.warning:hover:not(:disabled) { background: color-mix(in srgb, $color-error 12%, transparent); color: $color-error; }
   &.danger:hover:not(:disabled) { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
   &.success { color: $color-success; }
   &:disabled { opacity: 0.3; cursor: not-allowed; }
@@ -265,8 +265,8 @@
 
     &.delete_user, &.delete_photo, &.block_user { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
     &.change_role { background: $color-accent-soft; color: $color-accent-text; }
-    &.unblock_user { background: color-mix(in srgb, $color-success 15%, transparent); color: $color-success; }
-    &.clear_note { background: color-mix(in srgb, $color-warning 18%, transparent); color: #b7791f; }
+    &.unblock_user { background: $color-accent-soft; color: $color-accent-text; }
+    &.clear_note { background: $color-card-muted; color: $color-text-secondary; }
   }
 }
 

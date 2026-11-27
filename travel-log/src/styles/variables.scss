@@ -95,10 +95,22 @@ $box-shadow-light: var(--box-shadow-light);
 $bottom-menu-background: var(--bottom-menu-background);
 $color-accent-strong: #2bc3ff;
 $color-navy: #042940;
+
+// tonální škála palety: tmavě modrá → azurová (všechny barvy rozhraní jsou jejich odstíny)
+$navy-900: #021a29;
+$navy-800: #042940;
+$navy-700: #06456b;
+$navy-600: #0a6a9c;
+$azure-600: #0a8fd1;
+$azure-500: #2bc3ff;
+$azure-400: #5cd3ff;
+$azure-300: #8fe0ff;
+$azure-200: #c3efff;
 $color-white: #ffffff;
-$color-error: #e5484d;
-$color-success: #30a46c;
-$color-warning: #f5a524;
+$color-error: #e5484d; // jediná barva mimo paletu – chyby a nevratné akce
+// kladný výsledek se značí akcentem, varování neutrálně; samostatnou barvu má jen chyba
+$color-success: var(--color-accent-text);
+$color-warning: var(--color-text-secondary);
 $shadow-hover: var(--box-shadow-hover);
 $gradient-overlay: var(--gradient-overlay);
 $box-shadow-button-right: var(--box-shadow-button-right);

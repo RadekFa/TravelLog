@@ -187,9 +187,9 @@
   line-height: 1.2;
 
   &.chip-accent { background: $color-accent-soft; color: $color-accent-text; }
-  &.chip-success { background: color-mix(in srgb, $color-success 15%, transparent); color: $color-success; }
+  &.chip-success { background: $color-accent-soft; color: $color-accent-text; }
   &.chip-danger { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
-  &.chip-warning { background: color-mix(in srgb, $color-warning 18%, transparent); color: #b7791f; }
+  &.chip-warning { background: transparent; color: $color-text-secondary; box-shadow: inset 0 0 0 1px $color-border; }
   &.chip-glass { @include glass-dark(12px); color: #ffffff; }
 }
 
@@ -264,15 +264,16 @@
   .input { padding-left: 42px; border-radius: $border-radius-pill; }
 }
 
-// barvy ikon po vzoru systémového nastavení
-.tint-blue { background: #0a84ff; }
-.tint-green { background: #30d158; }
-.tint-purple { background: #bf5af2; }
-.tint-red { background: #ff453a; }
-.tint-orange { background: #ff9f0a; }
-.tint-yellow { background: #e6b800; }
-.tint-indigo { background: #5e5ce6; }
-.tint-teal { background: #00b3c7; }
+// ikony v zaoblených čtverečcích – jen odstíny dvou barev palety
+.tone-navy { background: linear-gradient(135deg, $navy-700, $navy-800); color: #ffffff; }
+.tone-ocean { background: linear-gradient(135deg, $azure-600, $navy-600); color: #ffffff; }
+.tone-azure { background: linear-gradient(135deg, $azure-400, $azure-500); color: $navy-800; }
+.tone-soft { background: $color-accent-soft; color: $color-accent-text; }
+
+// v tmavém režimu by tmavě modrá splynula s pozadím
+[data-theme="dark"] {
+  .tone-navy { background: linear-gradient(135deg, $navy-600, $navy-700); }
+}
 
 // --- prázdný stav -------------------------------------------------------------
 .empty-state {
