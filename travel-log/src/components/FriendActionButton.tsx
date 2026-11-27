@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useFriends } from "../context/FriendsContext";
 import { useAlertToast } from "../context/AlertToastContext";
+import ConfirmPopover from "./ConfirmPopover";
 import { socialApi, type Person } from "../services/socialApi";
 import "../styles/componentsStyles/FriendActionButton.scss";
 
@@ -22,7 +23,6 @@ const FriendActionButton: React.FC<Props> = ({ person, onChange, allowRemove = f
   const { refreshIncoming } = useFriends();
   const { showAlert } = useAlertToast();
   const [busy, setBusy] = useState(false);
-  const [confirmRemove, setConfirmRemove] = useState(false);
 
   const run = async (action: () => Promise<Person>) => {
     setBusy(true);
@@ -34,7 +34,6 @@ const FriendActionButton: React.FC<Props> = ({ person, onChange, allowRemove = f
       showAlert(t('social.action_failed'), 'error');
     } finally {
       setBusy(false);
-      setConfirmRemove(false);
     }
   };
 
@@ -82,24 +81,19 @@ const FriendActionButton: React.FC<Props> = ({ person, onChange, allowRemove = f
       if (!allowRemove) {
         return <span className="friend-action-status friend"><UserCheck size={16} /> {t('social.friends_label')}</span>;
       }
-      return confirmRemove ? (
-        <div className="friend-action-group">
-          <span className="friend-action-status">{t('social.remove_confirm', { name: person.username })}</span>
-          <button
-            className="friend-action danger"
-            disabled={busy}
-            onClick={() => run(async () => { await socialApi.removeFriend(token, person.id); return withoutRelation(); })}
-          >
-            {t('social.yes')}
-          </button>
-          <button className="friend-action subtle" onClick={() => setConfirmRemove(false)}>{t('social.no')}</button>
-        </div>
-      ) : (
+      return (
         <div className="friend-action-group">
           <span className="friend-action-status friend"><UserCheck size={16} /> {t('social.friends_label')}</span>
-          <button className="friend-action subtle" onClick={() => setConfirmRemove(true)} title={t('social.remove_friend')} aria-label={t('social.remove_friend')}>
-            <UserMinus size={16} />
-          </button>
+          <ConfirmPopover
+            message={t('social.remove_confirm', { name: person.username })} confirmLabel={t('social.yes')} cancelLabel={t('social.no')}
+            align="end" onConfirm={() => run(async () => { await socialApi.removeFriend(token, person.id); return withoutRelation(); })}
+            renderTrigger={(toggle, open) => (
+              <button className="friend-action subtle" onClick={toggle} aria-expanded={open} disabled={busy}
+                      title={t('social.remove_friend')} aria-label={t('social.remove_friend')}>
+                <UserMinus size={16} />
+              </button>
+            )}
+          />
         </div>
       );
   }

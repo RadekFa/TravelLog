@@ -81,15 +81,8 @@
     &:focus-visible { opacity: 1; outline: 2px solid $color-accent-strong; }
   }
 
-  &:hover .action-btn { opacity: 1; }
+  &:hover .action-btn, .action-btn.active { opacity: 1; }
 
-  .inline-delete {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
 
   .trip-row-chevron { color: $color-text-secondary; opacity: 0.5; flex-shrink: 0; }
 }
@@ -99,6 +92,3 @@
   .trip-row .action-btn { opacity: 1; }
 }
 
-@media (max-width: 560px) {
-  .trip-row .inline-delete span { display: none; }
-}

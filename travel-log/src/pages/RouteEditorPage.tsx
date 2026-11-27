@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { translationsData } from "../data/translations";
 import { ArrowDown, ArrowUp, CheckCircle2, Trash2 } from "lucide-react";
 import PageHeader from "../components/PageHeader";
+import ConfirmPopover from "../components/ConfirmPopover";
 import BottomMenu from "../components/BottomMenu";
 import CountryPicker from "../components/CountryPicker";
 import DateRangeInput from "../components/DateRangeInput";
@@ -68,7 +69,6 @@ const RouteEditorPage: React.FC = () => {
       : []);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   // naplní formulář daty trasy ze serveru (settery a ref jsou stabilní, funkce se nemění)
   const fill = useCallback((route: PlannedRoute) => {
@@ -248,17 +248,17 @@ const RouteEditorPage: React.FC = () => {
             <button type="submit" className="btn btn-primary" disabled={!canSave}>
               {busy ? t('routes.saving') : t('routes.save')}
             </button>
-            {!isNew && (confirmDelete ? (
-              <span className="route-delete-confirm">
-                {t('routes.delete_confirm')}
-                <button type="button" className="btn btn-danger-solid btn-sm" onClick={remove} disabled={busy}>{t('routes.yes')}</button>
-                <button type="button" className="btn btn-ghost" onClick={() => setConfirmDelete(false)}>{t('routes.no')}</button>
-              </span>
-            ) : (
-              <button type="button" className="btn btn-ghost" onClick={() => setConfirmDelete(true)}>
-                <Trash2 size={16} /> {t('routes.delete')}
-              </button>
-            ))}
+            {!isNew && (
+              <ConfirmPopover
+                message={t('routes.delete_confirm')} confirmLabel={t('routes.yes')} cancelLabel={t('routes.no')} align="start"
+                onConfirm={remove}
+                renderTrigger={(toggle, open) => (
+                  <button type="button" className="btn btn-ghost" onClick={toggle} aria-expanded={open} disabled={busy}>
+                    <Trash2 size={16} /> {t('routes.delete')}
+                  </button>
+                )}
+              />
+            )}
           </div>
         </form>
 

@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAlertToast } from "../context/AlertToastContext";
 import { adminApi, type ModerationNote, type ModerationPhoto, type PageResponse } from "../services/adminApi";
+import ConfirmPopover from './ConfirmPopover';
 import { API_URL } from "../config/api";
 import "../styles/componentsStyles/AdminPanels.scss";
 
@@ -38,8 +39,6 @@ const AdminModeration: React.FC = () => {
   const { showAlert } = useAlertToast();
   const photos = usePaged<ModerationPhoto>((page) => adminApi.photos(token, page));
   const notes = usePaged<ModerationNote>((page) => adminApi.notes(token, page));
-  // položka čekající na potvrzení odstranění, např. "photo-12" nebo "note-7"
-  const [confirming, setConfirming] = useState<string | null>(null);
 
   const formatDate = (date: string) => new Date(date).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" });
 
@@ -50,17 +49,8 @@ const AdminModeration: React.FC = () => {
     } catch (error) {
       console.error("Moderation action failed:", error);
       showAlert(t('admin.moderation_failed'), 'error');
-    } finally {
-      setConfirming(null);
     }
   };
-
-  const confirmButtons = (onConfirm: () => void) => (
-    <span className="admin-confirm">
-      <button className="admin-btn danger" onClick={onConfirm}>{t('admin.yes')}</button>
-      <button className="admin-btn" onClick={() => setConfirming(null)}>{t('admin.no')}</button>
-    </span>
-  );
 
   return (
     <div className="admin-moderation">
@@ -80,17 +70,16 @@ const AdminModeration: React.FC = () => {
                 <span>{formatDate(photo.createdAt)}</span>
                 {photo.caption && <em>{photo.caption}</em>}
               </figcaption>
-              {confirming === `photo-${photo.id}` ? (
-                <div className="moderation-actions">
-                  {t('admin.delete_photo_confirm')}
-                  {confirmButtons(() => run(() => adminApi.deletePhoto(token, photo.id),
-                    () => photos.setItems((items) => items.filter((p) => p.id !== photo.id))))}
-                </div>
-              ) : (
-                <button className="admin-btn danger-outline" onClick={() => setConfirming(`photo-${photo.id}`)}>
-                  <Trash2 size={14} /> {t('admin.delete_photo')}
-                </button>
-              )}
+              <ConfirmPopover
+                message={t('admin.delete_photo_confirm')} confirmLabel={t('admin.yes')} cancelLabel={t('admin.no')} align="start"
+                onConfirm={() => run(() => adminApi.deletePhoto(token, photo.id),
+                  () => photos.setItems((items) => items.filter((p) => p.id !== photo.id)))}
+                renderTrigger={(toggle, open) => (
+                  <button className="admin-btn danger-outline" aria-expanded={open} onClick={toggle}>
+                    <Trash2 size={14} /> {t('admin.delete_photo')}
+                  </button>
+                )}
+              />
             </figure>
           ))}
         </div>
@@ -107,17 +96,16 @@ const AdminModeration: React.FC = () => {
                 <strong>{note.owner.username}</strong> · {t(`countries.${note.countryCode}`)} · {formatDate(note.createdAt)}
               </div>
               <p>{note.note}</p>
-              {confirming === `note-${note.tripId}` ? (
-                <div className="moderation-actions">
-                  {t('admin.clear_note_confirm')}
-                  {confirmButtons(() => run(() => adminApi.clearNote(token, note.tripId),
-                    () => notes.setItems((items) => items.filter((n) => n.tripId !== note.tripId))))}
-                </div>
-              ) : (
-                <button className="admin-btn danger-outline" onClick={() => setConfirming(`note-${note.tripId}`)}>
-                  <Trash2 size={14} /> {t('admin.clear_note')}
-                </button>
-              )}
+              <ConfirmPopover
+                message={t('admin.clear_note_confirm')} confirmLabel={t('admin.yes')} cancelLabel={t('admin.no')} align="start"
+                onConfirm={() => run(() => adminApi.clearNote(token, note.tripId),
+                  () => notes.setItems((items) => items.filter((n) => n.tripId !== note.tripId)))}
+                renderTrigger={(toggle, open) => (
+                  <button className="admin-btn danger-outline" aria-expanded={open} onClick={toggle}>
+                    <Trash2 size={14} /> {t('admin.clear_note')}
+                  </button>
+                )}
+              />
             </li>
           ))}
         </ul>

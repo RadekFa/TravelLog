@@ -56,14 +56,6 @@
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
-.admin-confirm {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
 
 .admin-more { display: flex; justify-content: center; }
 
@@ -219,7 +211,6 @@
   }
 }
 
-.moderation-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 0.8rem; }
 
 .moderation-notes {
   list-style: none;

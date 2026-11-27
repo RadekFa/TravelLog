@@ -71,14 +71,13 @@ const SimpleWorldMap: React.FC<Props> = ({ visitedCodes: otherVisited, expandabl
         };
     };
 
-    // kolečko myši mapu přibližuje jen na celé obrazovce, jinak by brzdilo posouvání stránky;
-    // na dotykovém displeji se nepřiblížená mapa nedá táhnout, aby šla stránka posouvat prstem
+    // kolečko myši mapu přibližuje i ve zmenšené verzi;
+    // na dotykovém displeji se nepřiblížená mapa nedá táhnout jedním prstem, aby šla stránka posouvat
     // (knihovna předává událost, typy v @types/react-simple-maps uvádějí chybně SVG prvek)
     const filterZoomEvent = useCallback((event: Event) => {
         const mouse = event as MouseEvent;
         if (mouse.ctrlKey || mouse.button) return false; // stejně jako výchozí filtr knihovny
         if (fullscreen) return true;
-        if (event.type === 'wheel') return false;
         if (event.type.startsWith('touch') && zoomLevel <= 1) return (event as TouchEvent).touches?.length > 1;
         return true;
     }, [fullscreen, zoomLevel]) as unknown as (element: SVGElement) => boolean;

@@ -14,6 +14,7 @@ import { useTrips } from "../context/TripContext";
 import { gamificationApi, type Level } from "../services/gamificationApi";
 import { API_URL } from "../config/api";
 import { initialsAvatar } from "../utils/avatar";
+import { cropTransform } from "../utils/image";
 import "../styles/pagesStyles/ProfilePage.scss";
 
 const ProfilePage = () => {
@@ -122,15 +123,15 @@ const ProfilePage = () => {
       canvas.height = targetSize;
 
       if (ctx) {
-        ctx.clearRect(0, 0, targetSize, targetSize);
+        // JPEG nemá průhlednost – případný okraj mimo fotku bude bílý, ne černý
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, targetSize, targetSize);
 
-        // Přesuneme počátek do středu plátna pro korektní rotace/škálování z bodu nula
-        ctx.translate(targetSize / 2, targetSize / 2);
-
-        // Přepočet měřítka z rozměru masky (220px) na finální plátno (200px)
-        const maskToTargetRatio = targetSize / 220;
-        ctx.scale(zoom * maskToTargetRatio, zoom * maskToTargetRatio);
-        ctx.translate(offset.x, offset.y);
+        // Stejná transformace jako náhled v editoru: CSS "translate(x, y) scale(zoom)" kolem středu masky,
+        // tj. posun se NEnásobí přiblížením. Proto se na plátně nejdřív posouvá a teprve pak zvětšuje.
+        const transform = cropTransform(targetSize, 220, zoom, offset); // maska v editoru má 220 px
+        ctx.translate(transform.translateX, transform.translateY);
+        ctx.scale(transform.scale, transform.scale);
 
         // Zrcadlení chování CSS "object-fit: cover" pro zachování proporcí stran
         const imgRatio = img.width / img.height;

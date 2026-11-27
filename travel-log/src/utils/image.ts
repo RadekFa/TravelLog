@@ -36,3 +36,15 @@ export const prepareImageForUpload = async (file: File): Promise<Blob> => {
     );
   });
 };
+
+// Transformace plátna pro ořez profilové fotky, která odpovídá náhledu v editoru:
+// náhled používá CSS "translate(x, y) scale(zoom)" kolem středu masky, posun se tedy nenásobí přiblížením.
+// Výsledek: posun počátku do středu plátna + přepočtený posun, pak zvětšení (bod p se zobrazí na translate + scale · p).
+export const cropTransform = (targetSize: number, maskSize: number, zoom: number, offset: { x: number; y: number }) => {
+  const ratio = targetSize / maskSize;
+  return {
+    translateX: targetSize / 2 + offset.x * ratio,
+    translateY: targetSize / 2 + offset.y * ratio,
+    scale: zoom * ratio,
+  };
+};

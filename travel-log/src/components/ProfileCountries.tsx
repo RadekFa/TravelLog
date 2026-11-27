@@ -6,6 +6,7 @@ import { useTrips } from "../context/TripContext";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/componentsStyles/ProfileCountries.scss";
 import AddTripModal from "./AddTripModal";
+import ConfirmPopover from "./ConfirmPopover";
 import { countryFlag } from "../utils/countryAssets";
 
 const ProfileCountries = () => {
@@ -15,7 +16,6 @@ const ProfileCountries = () => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTripId, setEditingTripId] = useState<number | null>(null);
-  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
   const sortedTrips = [...trips].sort(
     (a, b) => new Date(b.arrivalDate || 0).getTime() - new Date(a.arrivalDate || 0).getTime()
   );
@@ -33,7 +33,6 @@ const ProfileCountries = () => {
   const handleDeleteConfirm = async (id: number) => {
     try {
       await deleteTrip(id);
-      setDeleteConfirmId(null);
     } catch (err) {
       console.error("Failed to delete trip:", err);
     }
@@ -75,22 +74,19 @@ const ProfileCountries = () => {
 
                 {/* tlačítka nesmí otevřít detail cesty */}
                 <div className="card-actions-block" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-                  {deleteConfirmId === trip.id ? (
-                    <div className="inline-delete">
-                      <span>{t('profile.delete_confirm')}</span>
-                      <button className="btn btn-sm btn-danger-solid" onClick={() => handleDeleteConfirm(trip.id)}>{t('profile.yes')}</button>
-                      <button className="btn btn-sm btn-ghost" onClick={() => setDeleteConfirmId(null)}>{t('profile.no')}</button>
-                    </div>
-                  ) : (
-                    <>
-                      <button className="action-btn" title={t('profile.edit')} aria-label={t('profile.edit')} onClick={() => handleEditClick(trip.id)}>
-                        <Pencil size={16} />
-                      </button>
-                      <button className="action-btn delete" title={t('profile.delete')} aria-label={t('profile.delete')} onClick={() => setDeleteConfirmId(trip.id)}>
+                  <button className="action-btn" title={t('profile.edit')} aria-label={t('profile.edit')} onClick={() => handleEditClick(trip.id)}>
+                    <Pencil size={16} />
+                  </button>
+                  <ConfirmPopover
+                    message={t('profile.delete_confirm')} confirmLabel={t('profile.yes')} cancelLabel={t('profile.no')}
+                    align="end" onConfirm={() => handleDeleteConfirm(trip.id)}
+                    renderTrigger={(toggle, open) => (
+                      <button className={`action-btn delete${open ? ' active' : ''}`} title={t('profile.delete')} aria-label={t('profile.delete')}
+                              aria-expanded={open} onClick={toggle}>
                         <Trash2 size={16} />
                       </button>
-                    </>
-                  )}
+                    )}
+                  />
                 </div>
                 <ChevronRight size={18} className="trip-row-chevron" />
               </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Trash2, X } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
+import ConfirmPopover from "./ConfirmPopover";
 import type { TripPhoto } from "../context/TripContext";
 import { API_URL } from "../config/api";
 import "../styles/componentsStyles/PhotoLightbox.scss";
@@ -21,7 +22,6 @@ const PhotoLightbox: React.FC<Props> = ({ photos, index, onIndexChange, onClose,
   const photo = photos[index];
   const [caption, setCaption] = useState(photo.caption ?? "");
   const [shownPhotoId, setShownPhotoId] = useState(photo.id);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -29,7 +29,6 @@ const PhotoLightbox: React.FC<Props> = ({ photos, index, onIndexChange, onClose,
   if (photo.id !== shownPhotoId) {
     setShownPhotoId(photo.id);
     setCaption(photo.caption ?? "");
-    setConfirmDelete(false);
     setError("");
   }
 
@@ -116,17 +115,18 @@ const PhotoLightbox: React.FC<Props> = ({ photos, index, onIndexChange, onClose,
             </button>
           </form>}
 
-          {onDelete && (confirmDelete ? (
-            <div className="lightbox-delete-confirm">
-              <span>{t('trip_detail.delete_photo_confirm')}</span>
-              <button className="btn-yes" onClick={deletePhoto} disabled={busy}>{t('trip_detail.yes')}</button>
-              <button className="btn-no" onClick={() => setConfirmDelete(false)}>{t('trip_detail.no')}</button>
-            </div>
-          ) : (
-            <button className="lightbox-delete" onClick={() => setConfirmDelete(true)} aria-label={t('trip_detail.delete_photo')} title={t('trip_detail.delete_photo')}>
-              <Trash2 size={18} />
-            </button>
-          ))}
+          {onDelete && (
+            <ConfirmPopover
+              message={t('trip_detail.delete_photo_confirm')} confirmLabel={t('trip_detail.yes')} cancelLabel={t('trip_detail.no')}
+              align="end" onConfirm={deletePhoto}
+              renderTrigger={(toggle, open) => (
+                <button className="lightbox-delete" onClick={toggle} aria-expanded={open} disabled={busy}
+                        aria-label={t('trip_detail.delete_photo')} title={t('trip_detail.delete_photo')}>
+                  <Trash2 size={18} />
+                </button>
+              )}
+            />
+          )}
         </div>
 
         {error && <p className="lightbox-error">{error}</p>}
