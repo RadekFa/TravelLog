@@ -17,12 +17,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     // Vyhledá uživatele podle emailu (Optional zamezí NullPointerException)
     Optional<User> findByEmail(String email);
 
-    // Vyhledá seznam uživatelů, jejichž jméno NEBO email obsahuje hledaný řetězec (nezáleží na velikosti písmen)
-    List<User> findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(String fullName, String email);
-
-    // Nová metoda pro stránkování (dělá to stejné jako metoda nad ní, ale vrací objekt Page na základě parametru Pageable)
-    Page<User> findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(String fullName, String email, Pageable pageable);
-
     // Počet uživatelů zaregistrovaných od daného okamžiku (statistiky administrace)
     long countByCreatedAtAfter(LocalDateTime since);
 
@@ -52,14 +46,4 @@ public interface UserRepository extends JpaRepository<User, Long> {
            "ORDER BY u.username")
     List<User> searchTravelers(@Param("query") String query, @Param("selfId") Long selfId, Pageable pageable);
 
-    @Query("SELECT COUNT(uvc) FROM UserVisitedCountry uvc") // Vlastní JPQL dotaz pro spočítání všech záznamů v tabulce navštívených zemí
-    long countTotalVisits(); // Metoda vrátí celkový počet
-
-    // Agregační JPQL dotaz: Seskupí uživatele podle roku registrace a spočítá, kolik jich v daném roce přibylo
-    @Query("SELECT YEAR(u.createdAt), COUNT(u) FROM User u GROUP BY YEAR(u.createdAt) ORDER BY YEAR(u.createdAt) ASC")
-    List<Object[]> countUsersByYear(); // Vrací list polí objektů (první prvek pole je rok, druhý prvek je počet)
-
-    // Agregační JPQL dotaz: Vyextrahuje rok z data příjezdu a spočítá návštěvy zemí po letech, seřazeno vzestupně
-    @Query("SELECT YEAR(uvc.arrivalDate), COUNT(uvc) FROM UserVisitedCountry uvc GROUP BY YEAR(uvc.arrivalDate) ORDER BY YEAR(uvc.arrivalDate) ASC")
-    List<Object[]> countVisitsByYear(); // Vrací výsledek podobně jako předchozí metoda
 }

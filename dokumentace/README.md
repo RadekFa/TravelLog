@@ -22,8 +22,16 @@ npm run preview
 ```
 
 ### 4. Spuštění testů (Vitest)
-Projekt obsahuje 7 jednotkových testů, které ověřují klíčovou logiku aplikace:
+Frontend obsahuje jednotkové testy komponent a výpočtů (Vitest). Popis všech testů včetně modelových scénářů je v [testovani.md](testovani.md):
 ```bash
 npm test          # Spuštění v terminálu
 npm run test:ui   # Spuštění v grafickém rozhraní Vitest
 ```
+
+### Aktualizovaná dokumentace
+PDF dokumenty popisují původní verzi aplikace. Stav po dokončení implementace popisují:
+* [specifikace-pozadavku.md](specifikace-pozadavku.md) – aktéři, funkční a nefunkční požadavky, omezení
+* [navrh-systemu.md](navrh-systemu.md) – architektura, datový model, API, zabezpečení, gamifikace, designový systém
+* [testovani.md](testovani.md) – strategie testování, modelové scénáře, výsledky a nalezené chyby
+* [zhodnoceni-a-dalsi-rozvoj.md](zhodnoceni-a-dalsi-rozvoj.md) – splnění zadání, zhodnocení a návrhy dalšího rozvoje
+
