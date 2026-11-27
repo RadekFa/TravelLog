@@ -33,6 +33,15 @@ public interface UserVisitedCountryRepository extends JpaRepository<UserVisitedC
            countQuery = "SELECT COUNT(v) FROM UserVisitedCountry v WHERE v.note IS NOT NULL")
     Page<UserVisitedCountry> findRecentWithNote(Pageable pageable);
 
+    // nově zaznamenané cesty po dnech: [datum, počet]
+    @Query("SELECT CAST(v.createdAt AS LocalDate), COUNT(v) FROM UserVisitedCountry v WHERE v.createdAt >= :since GROUP BY CAST(v.createdAt AS LocalDate)")
+    List<Object[]> countDailyNewTrips(@Param("since") LocalDateTime since);
+
+    // souhrn cest vybraných uživatelů: [id uživatele, počet států, počet kontinentů, počet cest]
+    @Query("SELECT v.user.id, COUNT(DISTINCT v.country.isoCode), COUNT(DISTINCT v.country.continent), COUNT(v) " +
+           "FROM UserVisitedCountry v WHERE v.user.id IN :userIds GROUP BY v.user.id")
+    List<Object[]> summarizeByUserIds(@Param("userIds") Collection<Long> userIds);
+
     // nejnovější zaznamenané cesty vybraných uživatelů (přehled aktivity přátel)
     @Query("SELECT v FROM UserVisitedCountry v WHERE v.user.id IN :userIds ORDER BY v.createdAt DESC")
     List<UserVisitedCountry> findRecentByUserIds(@Param("userIds") Collection<Long> userIds, Pageable pageable);

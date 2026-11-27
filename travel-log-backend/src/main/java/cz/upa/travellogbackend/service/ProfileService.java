@@ -68,7 +68,7 @@ public class ProfileService {
     public ProfileDto getProfile(String email, Long userId) {
         User me = findUser(email);
         User owner = userRepository.findById(userId)
-                .filter(u -> "ROLE_USER".equals(u.getRole()))
+                .filter(u -> !u.isBlocked()) // zablokovaný účet se ostatním nezobrazuje
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
         PersonDto person = people.toPerson(me, owner);

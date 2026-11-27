@@ -3,10 +3,13 @@ package cz.upa.travellogbackend.controller;
 import cz.upa.travellogbackend.dto.AdminDtos; // DTO administrace
 import cz.upa.travellogbackend.dto.UserRegistrationDto; // Import DTO
 import cz.upa.travellogbackend.service.AdminService; // Správa uživatelů se záznamem akcí
+import cz.upa.travellogbackend.model.LoginEvent; // Výsledek pokusu o přihlášení
 import cz.upa.travellogbackend.model.User; // Import entity
 import cz.upa.travellogbackend.security.JwtUtils; // Třída pro generování tokenů
 import cz.upa.travellogbackend.repository.UserRepository; // Import repozitáře
+import cz.upa.travellogbackend.service.LoginHistoryService; // Historie přihlášení
 import cz.upa.travellogbackend.service.UserService; // Import servisní vrstvy
+import jakarta.servlet.http.HttpServletRequest; // IP adresa a prohlížeč pro historii přihlášení
 import jakarta.validation.Valid; // Anotace pro spuštění validace nad objektem
 import org.slf4j.Logger; // Rozhraní pro logování
 import org.slf4j.LoggerFactory; // Třída pro získání loggeru
@@ -20,6 +23,8 @@ import org.springframework.web.bind.annotation.*; // Veškeré webové/REST anot
 
 import java.security.Principal; // Přihlášený administrátor
 import java.util.HashMap; // Implementace mapy (slovníku)
+import java.util.LinkedHashMap; // Mapa se zachovaným pořadím klíčů
+import java.util.Optional; // Výsledek hledání uživatele
 import java.util.List; // Rozhraní seznamu
 import java.util.Map; // Rozhraní mapy
 import java.util.TreeMap; // Implementace mapy, která udržuje klíče seřazené
@@ -40,47 +45,61 @@ public class UserController {
     private final PasswordEncoder passwordEncoder; // Odkaz na kryptování
     private final JwtUtils jwtUtils; // Odkaz na generátor tokenů
     private final AdminService adminService; // Zásahy administrátora do uživatelských účtů
+    private final LoginHistoryService loginHistory; // Záznam pokusů o přihlášení
 
     /**
      * Konstruktor pro Dependency Injection bez využití Lomboku.
      */
     public UserController(UserService userService, UserRepository userRepository,
-                          PasswordEncoder passwordEncoder, JwtUtils jwtUtils, AdminService adminService) {
+                          PasswordEncoder passwordEncoder, JwtUtils jwtUtils, AdminService adminService,
+                          LoginHistoryService loginHistory) {
         this.userService = userService; // Nastavení služby
         this.userRepository = userRepository; // Nastavení repozitáře
         this.passwordEncoder = passwordEncoder; // Nastavení encoderu
         this.jwtUtils = jwtUtils; // Nastavení utility pro JWT
         this.adminService = adminService; // Nastavení služby administrace
+        this.loginHistory = loginHistory;
     }
 
     @PostMapping("/login") // Očekává HTTP POST požadavek na /api/users/login
-    public ResponseEntity<?> loginUser(@RequestBody User loginData) { // Tělo požadavku se namapuje do objektu User
-        logger.info("Login attempt for user: {}", loginData.getEmail()); // Zaloguje pokus o přihlášení na úrovni INFO
+    public ResponseEntity<?> loginUser(@RequestBody User loginData, HttpServletRequest request) {
+        logger.info("Login attempt for user: {}", loginData.getEmail());
 
-        return userService.findByEmail(loginData.getEmail()) // Zkusí najít uživatele podle emailu
-                .map(user -> { // Pokud ho najde (Optional obsahuje hodnotu)
-                    if (passwordEncoder.matches(loginData.getPassword(), user.getPassword())) { // Ověří, zda čisté heslo z requestu odpovídá hashi v DB
-                        String token = jwtUtils.generateToken(user.getEmail(), user.getRole()); // Vygeneruje zabezpečený JWT token
-                        logger.info("Login successful for user: {}", user.getEmail()); // Zaloguje úspěch
+        Optional<User> found = userService.findByEmail(loginData.getEmail());
+        if (found.isEmpty()) {
+            logger.warn("User not found: {}", loginData.getEmail());
+            // Stejná odpověď jako u špatného hesla, aby nešlo zjistit, které e-maily jsou registrované
+            return ResponseEntity.status(401).body("Invalid email or password.");
+        }
 
-                        // OPRAVA: Přidán registrationYear do přihlašovacího balíčku pro React
-                        return ResponseEntity.ok(Map.of( // Vrací HTTP 200 OK a v těle (body) odesílá mapu
-                                "token", token, // Předání tokenu pro budoucí požadavky
-                                "id", user.getId(), // ID pro rozpoznání vlastního účtu ve frontendu
-                                "email", user.getEmail(),
-                                "role", user.getRole(), // Zjištění práv ve frontendu
-                                "username", user.getUsername(), // Jméno pro zobrazení v UI
-                                "registrationYear", user.getRegistrationYear() // Rok registrace (přidáno dodatečně)
-                        ));
-                    }
-                    logger.warn("Invalid password attempt for user: {}", loginData.getEmail()); // Zaloguje špatné heslo jako varování
-                    return ResponseEntity.status(401).body("Invalid email or password."); // Vrací chybu 401 Unauthorized
-                })
-                .orElseGet(() -> { // Pokud uživatele nenajde (Optional je prázdný)
-                    logger.warn("User not found: {}", loginData.getEmail()); // Zaloguje varování
-                    // Stejná odpověď jako u špatného hesla, aby nešlo zjistit, které e-maily jsou registrované
-                    return ResponseEntity.status(401).body("Invalid email or password.");
-                });
+        User user = found.get();
+        if (!passwordEncoder.matches(loginData.getPassword(), user.getPassword())) {
+            logger.warn("Invalid password attempt for user: {}", loginData.getEmail());
+            loginHistory.record(user, LoginEvent.Outcome.WRONG_PASSWORD, request);
+            return ResponseEntity.status(401).body("Invalid email or password.");
+        }
+
+        // zablokovaný účet se dozví důvod až po zadání správného hesla
+        if (user.isBlocked()) {
+            logger.warn("Blocked user tried to log in: {}", user.getEmail());
+            loginHistory.record(user, LoginEvent.Outcome.BLOCKED, request);
+            return ResponseEntity.status(403).body("Account is blocked.");
+        }
+
+        String token = jwtUtils.generateToken(user.getEmail(), user.getRole());
+        loginHistory.record(user, LoginEvent.Outcome.SUCCESS, request);
+        logger.info("Login successful for user: {}", user.getEmail());
+
+        // Map.of nepřipouští null, celé jméno ale může chybět
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("token", token); // Předání tokenu pro budoucí požadavky
+        body.put("id", user.getId()); // ID pro rozpoznání vlastního účtu ve frontendu
+        body.put("email", user.getEmail());
+        body.put("role", user.getRole()); // Zjištění práv ve frontendu
+        body.put("username", user.getUsername()); // Jméno pro zobrazení v UI
+        body.put("fullName", user.getFullName() != null ? user.getFullName() : "");
+        body.put("registrationYear", user.getRegistrationYear());
+        return ResponseEntity.ok(body);
     }
 
     @PostMapping("/register") // Očekává HTTP POST požadavek na /api/users/register

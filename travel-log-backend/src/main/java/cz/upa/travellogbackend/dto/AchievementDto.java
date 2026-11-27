@@ -14,15 +14,18 @@ public class AchievementDto {
     private int requirementValue;
     private int currentValue;
     private LocalDateTime earnedAt;
+    // podíl uživatelů, kteří úspěch získali (v procentech), pro zobrazení vzácnosti
+    private double holdersPercent;
 
     public AchievementDto(String code, String type, boolean unlocked,
-                          int requirementValue, int currentValue, LocalDateTime earnedAt) {
+                          int requirementValue, int currentValue, LocalDateTime earnedAt, double holdersPercent) {
         this.code = code;
         this.type = type;
         this.unlocked = unlocked;
         this.requirementValue = requirementValue;
         this.currentValue = currentValue;
         this.earnedAt = earnedAt;
+        this.holdersPercent = holdersPercent;
     }
 
     // gettery pro serializaci objektu do formátu json
@@ -32,4 +35,5 @@ public class AchievementDto {
     public int getRequirementValue() { return requirementValue; }
     public int getCurrentValue() { return currentValue; }
     public LocalDateTime getEarnedAt() { return earnedAt; }
+    public double getHoldersPercent() { return holdersPercent; }
 }

@@ -12,4 +12,5 @@ public interface PlannedRouteRepository extends JpaRepository<PlannedRoute, Long
     List<PlannedRoute> findByUserIdOrderByCreatedAtDesc(Long userId);
 
     long countByCompletedAtIsNotNull();
+    long countByUserIdAndCompletedAtIsNotNull(Long userId);
 }

@@ -34,4 +34,8 @@ public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
     long countByAddresseeIdAndStatus(Long addresseeId, FriendshipStatus status);
 
     long countByStatus(FriendshipStatus status);
+
+    // počet přátel uživatele (přijatá přátelství na kterékoli straně)
+    @Query("SELECT COUNT(f) FROM Friendship f WHERE f.status = :status AND (f.requester.id = :userId OR f.addressee.id = :userId)")
+    long countOfUser(@Param("userId") Long userId, @Param("status") FriendshipStatus status);
 }

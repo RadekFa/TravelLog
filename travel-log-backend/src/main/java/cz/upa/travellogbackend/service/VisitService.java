@@ -106,6 +106,7 @@ public class VisitService {
             visit.addPhoto(photo);
         }
         visitRepository.flush(); // přidělí fotkám id dřív, než je vrátíme klientovi
+        achievementService.syncAchievements(visit.getUser()); // úspěchy za počet fotek
         return toDto(visit);
     }
 
@@ -122,6 +123,8 @@ public class VisitService {
         TripPhoto photo = findPhoto(visit, photoId);
         visit.getPhotos().remove(photo);
         storage.deleteAfterCommit(photo.getFilePath());
+        visitRepository.flush();
+        achievementService.syncAchievements(visit.getUser());
         return toDto(visit);
     }
 

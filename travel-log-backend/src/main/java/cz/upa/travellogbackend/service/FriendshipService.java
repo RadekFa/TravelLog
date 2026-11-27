@@ -33,11 +33,14 @@ public class FriendshipService {
     private final FriendshipRepository friendshipRepository;
     private final UserRepository userRepository;
     private final PeopleMapper people;
+    private final AchievementService achievementService;
 
-    public FriendshipService(FriendshipRepository friendshipRepository, UserRepository userRepository, PeopleMapper people) {
+    public FriendshipService(FriendshipRepository friendshipRepository, UserRepository userRepository, PeopleMapper people,
+                             AchievementService achievementService) {
         this.friendshipRepository = friendshipRepository;
         this.userRepository = userRepository;
         this.people = people;
+        this.achievementService = achievementService;
     }
 
     @Transactional
@@ -52,6 +55,7 @@ public class FriendshipService {
             // druhá strana už žádost poslala: naše žádost ji přijme
             if (existing.getStatus() == FriendshipStatus.PENDING && existing.getAddressee().getId().equals(me.getId())) {
                 existing.accept();
+                syncBoth(me, target);
                 logger.info("Friend request {} accepted by reciprocal request", existing.getId());
             }
         }, () -> {
@@ -69,6 +73,7 @@ public class FriendshipService {
             throw new ForbiddenException("Only the recipient can accept a friend request");
         }
         request.accept();
+        syncBoth(me, request.getRequester());
         return people.toPerson(me, request.getRequester());
     }
 
@@ -90,6 +95,13 @@ public class FriendshipService {
                 .filter(f -> f.getStatus() == FriendshipStatus.ACCEPTED)
                 .orElseThrow(() -> new NotFoundException("Friendship not found"));
         friendshipRepository.delete(friendship);
+        syncBoth(me, friendship.otherThan(me));
+    }
+
+    // počet přátel ovlivňuje úspěchy obou stran
+    private void syncBoth(User a, User b) {
+        achievementService.syncAchievements(a);
+        achievementService.syncAchievements(b);
     }
 
     @Transactional(readOnly = true)
@@ -136,10 +148,10 @@ public class FriendshipService {
                 .orElseThrow(() -> new NotFoundException("User not found"));
     }
 
-    // sociální funkce se týkají jen cestovatelů, ne administrátorských účtů
+    // sociální funkce jsou dostupné všem cestovatelům včetně administrátorů, kromě zablokovaných účtů
     private User findTraveler(Long userId) {
         return userRepository.findById(userId)
-                .filter(u -> "ROLE_USER".equals(u.getRole()))
+                .filter(u -> !u.isBlocked())
                 .orElseThrow(() -> new NotFoundException("User not found"));
     }
 }

@@ -7,6 +7,7 @@ import cz.upa.travellogbackend.model.FriendshipStatus;
 import cz.upa.travellogbackend.model.User;
 import cz.upa.travellogbackend.repository.FriendshipRepository;
 import cz.upa.travellogbackend.repository.UserRepository;
+import cz.upa.travellogbackend.service.AchievementService;
 import cz.upa.travellogbackend.service.FriendshipService;
 import cz.upa.travellogbackend.service.PeopleMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +32,9 @@ class FriendshipServiceTest {
 
     @Mock
     private PeopleMapper people;
+
+    @Mock
+    private AchievementService achievementService;
 
     @InjectMocks
     private FriendshipService friendshipService;
@@ -76,9 +80,20 @@ class FriendshipServiceTest {
     }
 
     @Test
-    void sendRequest_ShouldRejectAdministratorAccount() {
-        bob.setRole("ROLE_ADMIN");
+    void sendRequest_ShouldRejectBlockedAccount() {
+        bob.setBlockedAt(java.time.LocalDateTime.now());
         assertThrows(NotFoundException.class, () -> friendshipService.sendRequest("alice@example.com", 2L));
+        verify(friendshipRepository, never()).save(any());
+    }
+
+    @Test
+    void sendRequest_AdministratorIsRegularTraveler() {
+        bob.setRole("ROLE_ADMIN");
+        when(friendshipRepository.findBetween(1L, 2L)).thenReturn(Optional.empty());
+
+        friendshipService.sendRequest("alice@example.com", 2L);
+
+        verify(friendshipRepository).save(argThat(f -> f.getAddressee() == bob));
     }
 
     @Test
@@ -91,6 +106,9 @@ class FriendshipServiceTest {
         assertEquals(FriendshipStatus.ACCEPTED, fromBob.getStatus());
         assertNotNull(fromBob.getAcceptedAt());
         verify(friendshipRepository, never()).save(any());
+        // nové přátelství se počítá do úspěchů obou stran
+        verify(achievementService).syncAchievements(alice);
+        verify(achievementService).syncAchievements(bob);
     }
 
     @Test

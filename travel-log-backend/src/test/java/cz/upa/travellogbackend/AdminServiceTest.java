@@ -2,6 +2,7 @@ package cz.upa.travellogbackend;
 
 import cz.upa.travellogbackend.model.*;
 import cz.upa.travellogbackend.repository.*;
+import cz.upa.travellogbackend.service.AchievementService;
 import cz.upa.travellogbackend.service.AdminService;
 import cz.upa.travellogbackend.service.UserService;
 import cz.upa.travellogbackend.storage.FileStorageService;
@@ -28,7 +29,9 @@ class AdminServiceTest {
     @Mock private PlannedRouteRepository routeRepository;
     @Mock private FriendshipRepository friendshipRepository;
     @Mock private AdminActionRepository actionRepository;
+    @Mock private LoginEventRepository loginRepository;
     @Mock private UserService userService;
+    @Mock private AchievementService achievementService;
     @Mock private FileStorageService storage;
     @Mock private FileUrlSigner signer;
     @InjectMocks private AdminService adminService;
@@ -62,6 +65,28 @@ class AdminServiceTest {
         assertThrows(IllegalArgumentException.class, () -> adminService.changeRole("admin@example.com", 1L, "ROLE_USER"));
         verify(userService, never()).deleteUser(anyLong());
         assertEquals("ROLE_ADMIN", admin.getRole());
+    }
+
+    @Test
+    void blockUser_ShouldBlockTravelerAndRecordAction() {
+        adminService.blockUser("admin@example.com", 3L);
+
+        assertNotNull(emma.getBlockedAt());
+        verify(actionRepository).save(argThat(a -> a.getAction() == AdminAction.Type.BLOCK_USER && a.getTargetId() == 3L));
+
+        adminService.unblockUser("admin@example.com", 3L);
+        assertNull(emma.getBlockedAt());
+        verify(actionRepository).save(argThat(a -> a.getAction() == AdminAction.Type.UNBLOCK_USER));
+    }
+
+    @Test
+    void blockUser_ShouldRefuseAdministrators() {
+        // sebe ani jiného administrátora zablokovat nelze (administrátora je nutné nejdřív odebrat z role)
+        assertThrows(IllegalArgumentException.class, () -> adminService.blockUser("admin@example.com", 1L));
+        emma.setRole("ROLE_ADMIN");
+        assertThrows(IllegalArgumentException.class, () -> adminService.blockUser("admin@example.com", 3L));
+        assertNull(emma.getBlockedAt());
+        verify(actionRepository, never()).save(any());
     }
 
     @Test

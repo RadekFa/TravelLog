@@ -1,5 +1,6 @@
 package cz.upa.travellogbackend.security;
 
+import cz.upa.travellogbackend.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,6 +29,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private JwtUtils jwtUtils;
 
+    @Autowired
+    private UserRepository userRepository;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
@@ -41,6 +45,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             token = authHeader.substring(7);
             if (jwtUtils.validateToken(token)) {
                 email = jwtUtils.getEmailFromToken(token);
+                // zablokovaný účet přestane fungovat okamžitě, ne až po vypršení tokenu
+                if (userRepository.existsByEmailAndBlockedAtIsNotNull(email)) {
+                    email = null;
+                }
             }
         }
 

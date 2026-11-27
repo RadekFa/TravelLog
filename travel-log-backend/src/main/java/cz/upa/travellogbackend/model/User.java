@@ -44,6 +44,9 @@ public class User {
     @Column(name = "created_at", nullable = false, updatable = false) // Okamžik registrace, po vytvoření se nemění
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    @Column(name = "blocked_at") // Okamžik zablokování účtu administrátorem; null = aktivní účet
+    private LocalDateTime blockedAt;
+
     @Formula("(SELECT COUNT(DISTINCT v.country_code) FROM user_visited_countries v WHERE v.user_id = id)") // Počet unikátních zemí spočítaný přímo v DB
     private int visitedCountriesCount; // Slouží pro přehled uživatelů v administraci
 
@@ -76,6 +79,10 @@ public class User {
     public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public LocalDateTime getBlockedAt() { return blockedAt; }
+    public void setBlockedAt(LocalDateTime blockedAt) { this.blockedAt = blockedAt; }
+    @JsonIgnore
+    public boolean isBlocked() { return blockedAt != null; }
     public int getRegistrationYear() { return createdAt.getYear(); } // Odvozený rok registrace pro frontend a statistiky
     public int getVisitedCountriesCount() { return visitedCountriesCount; }
     public UserSetting getSettings() { return settings; }

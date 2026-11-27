@@ -1,5 +1,6 @@
 package cz.upa.travellogbackend.dto;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -21,8 +22,22 @@ public final class AdminDtos {
             long routes,
             long completedRoutes,
             long friendships,
+            long blockedUsers,
+            long activeLoginsLast7Days,
+            long failedLoginsLast7Days,
             List<TopCountry> topCountries
     ) {}
+
+    // uživatel v administraci; e-mail vidí jen administrátor
+    public record UserRow(Long id, String username, String fullName, String email, String role,
+                          LocalDateTime createdAt, LocalDateTime blockedAt, LocalDateTime lastLoginAt,
+                          long countries, long trips) {}
+
+    // pokus o přihlášení (historie přihlášení)
+    public record LoginEntry(Long id, Owner user, String outcome, String ipAddress, String userAgent, LocalDateTime createdAt) {}
+
+    // aktivita jednoho dne pro graf: aktivní uživatelé (přihlášení), nové cesty a registrace
+    public record DailyActivity(LocalDate date, long activeUsers, long newTrips, long registrations) {}
 
     // stát s počtem cest a počtem různých cestovatelů, kteří ho navštívili
     public record TopCountry(String isoCode, long trips, long travelers) {}

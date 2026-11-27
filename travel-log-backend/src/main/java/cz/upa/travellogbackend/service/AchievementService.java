@@ -7,18 +7,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /*
 servisní vrstva pro výpočet a správu cestovatelských úspěchů
-pokrok k jednotlivým úspěchům se počítá z aktuální historie návštěv uživatele
-tabulka user_achievements uchovává okamžik získání a synchronizuje se po každé změně cest
-podporuje celkový počet zemí, počet zemí na vybraných kontinentech a počet navštívených kontinentů
+pokrok k jednotlivým úspěchům se počítá z aktuálních dat uživatele (cesty, fotky, trasy, přátelé)
+tabulka user_achievements uchovává okamžik získání a synchronizuje se po každé změně těchto dat
+vzácnost úspěchu je podíl uživatelů, kteří ho získali
 */
 @Service
 public class AchievementService {
@@ -26,75 +24,135 @@ public class AchievementService {
     private final AchievementRepository achievementRepository;
     private final UserVisitedCountryRepository visitedCountryRepository;
     private final UserAchievementRepository userAchievementRepository;
+    private final TripPhotoRepository photoRepository;
+    private final PlannedRouteRepository routeRepository;
+    private final FriendshipRepository friendshipRepository;
+    private final UserRepository userRepository;
 
     public AchievementService(AchievementRepository achievementRepository,
                               UserVisitedCountryRepository visitedCountryRepository,
-                              UserAchievementRepository userAchievementRepository) {
+                              UserAchievementRepository userAchievementRepository,
+                              TripPhotoRepository photoRepository,
+                              PlannedRouteRepository routeRepository,
+                              FriendshipRepository friendshipRepository,
+                              UserRepository userRepository) {
         this.achievementRepository = achievementRepository;
         this.visitedCountryRepository = visitedCountryRepository;
         this.userAchievementRepository = userAchievementRepository;
+        this.photoRepository = photoRepository;
+        this.routeRepository = routeRepository;
+        this.friendshipRepository = friendshipRepository;
+        this.userRepository = userRepository;
     }
 
-    // vrací všechny úspěchy s aktuálním pokrokem a datem získání
+    // souhrn dat uživatele, ze kterého se počítá pokrok ke všem úspěchům
+    record Progress(List<UserVisitedCountry> trips, long photos, long completedRoutes, long friends) {
+
+        Set<Country> countries() {
+            return trips.stream().map(UserVisitedCountry::getCountry).collect(Collectors.toSet());
+        }
+
+        // nejdelší cesta ve dnech včetně dne příjezdu i odjezdu
+        int longestTripDays() {
+            return trips.stream()
+                    .filter(t -> t.getArrivalDate() != null && t.getDepartureDate() != null)
+                    .mapToInt(t -> (int) ChronoUnit.DAYS.between(t.getArrivalDate(), t.getDepartureDate()) + 1)
+                    .max().orElse(0);
+        }
+
+        // nejvyšší počet cest do jednoho státu
+        int mostVisitsToOneCountry() {
+            return trips.stream()
+                    .collect(Collectors.groupingBy(t -> t.getCountry().getIsoCode(), Collectors.counting()))
+                    .values().stream().mapToInt(Long::intValue).max().orElse(0);
+        }
+    }
+
+    // vrací všechny úspěchy s aktuálním pokrokem, datem získání a vzácností
+    @Transactional
     public List<AchievementDto> getAchievementsForUser(Long userId) {
-        Set<Country> visited = getVisitedCountries(userId);
+        User user = userRepository.findById(userId).orElseThrow();
+        // nové druhy úspěchů se doplní i uživatelům, kteří od jejich přidání nic nezměnili
+        syncAchievements(user);
+
+        Progress progress = loadProgress(userId);
         Map<String, LocalDateTime> earned = userAchievementRepository.findByUserId(userId).stream()
                 .collect(Collectors.toMap(ua -> ua.getAchievement().getCode(), UserAchievement::getEarnedAt));
+        Map<String, Double> rarity = holdersPercentByCode();
 
         return achievementRepository.findAll().stream()
-                .map(a -> toDto(a, calculateProgress(a, visited), earned.get(a.getCode())))
+                .map(a -> toDto(a, calculateProgress(a, progress), earned.get(a.getCode()), rarity.getOrDefault(a.getCode(), 0.0)))
                 .collect(Collectors.toList());
     }
 
-    // srovná uložené úspěchy se stavem cest a vrátí ty, které uživatel právě získal
+    // srovná uložené úspěchy se stavem dat a vrátí ty, které uživatel právě získal
     @Transactional
     public List<AchievementDto> syncAchievements(User user) {
-        Set<Country> visited = getVisitedCountries(user.getId());
+        Progress progress = loadProgress(user.getId());
         Map<String, UserAchievement> stored = userAchievementRepository.findByUserId(user.getId()).stream()
                 .collect(Collectors.toMap(ua -> ua.getAchievement().getCode(), Function.identity()));
 
         List<AchievementDto> newlyUnlocked = new ArrayList<>();
         for (Achievement achievement : achievementRepository.findAll()) {
-            int progress = calculateProgress(achievement, visited);
-            boolean fulfilled = progress >= achievement.getRequirementValue();
+            int value = calculateProgress(achievement, progress);
+            boolean fulfilled = value >= achievement.getRequirementValue();
             UserAchievement existing = stored.get(achievement.getCode());
 
             if (fulfilled && existing == null) {
                 UserAchievement saved = userAchievementRepository.save(new UserAchievement(user, achievement));
-                newlyUnlocked.add(toDto(achievement, progress, saved.getEarnedAt()));
+                newlyUnlocked.add(toDto(achievement, value, saved.getEarnedAt(), 0.0));
             } else if (!fulfilled && existing != null) {
-                // uživatel podmínku přestal splňovat (smazal nebo upravil cestu)
+                // uživatel podmínku přestal splňovat (smazal cestu, fotku nebo přítele)
                 userAchievementRepository.delete(existing);
             }
         }
         return newlyUnlocked;
     }
 
-    private Set<Country> getVisitedCountries(Long userId) {
-        return visitedCountryRepository.findByUserId(userId).stream()
-                .map(UserVisitedCountry::getCountry)
-                .collect(Collectors.toSet());
+    private Progress loadProgress(Long userId) {
+        return new Progress(
+                visitedCountryRepository.findByUserId(userId),
+                photoRepository.countByVisitUserId(userId),
+                routeRepository.countByUserIdAndCompletedAtIsNotNull(userId),
+                friendshipRepository.countOfUser(userId, FriendshipStatus.ACCEPTED));
     }
 
-    private int calculateProgress(Achievement achievement, Set<Country> visited) {
+    static int calculateProgress(Achievement achievement, Progress progress) {
         return switch (achievement.getType()) {
-            case TOTAL_COUNTRIES -> visited.size();
+            case TOTAL_COUNTRIES -> progress.countries().size();
             case CONTINENT_COUNTRIES -> {
                 Set<Continent> targets = achievement.getTargetContinentSet();
-                yield (int) visited.stream().filter(c -> targets.contains(c.getContinent())).count();
+                yield (int) progress.countries().stream().filter(c -> targets.contains(c.getContinent())).count();
             }
-            case CONTINENTS_VISITED -> (int) visited.stream().map(Country::getContinent).distinct().count();
+            case CONTINENTS_VISITED -> (int) progress.countries().stream().map(Country::getContinent).distinct().count();
+            case TRIPS_TOTAL -> progress.trips().size();
+            case PHOTOS_UPLOADED -> (int) progress.photos();
+            case LONGEST_TRIP_DAYS -> progress.longestTripDays();
+            case REPEAT_VISITS -> progress.mostVisitsToOneCountry();
+            case ROUTES_COMPLETED -> (int) progress.completedRoutes();
+            case FRIENDS -> (int) progress.friends();
         };
     }
 
-    private AchievementDto toDto(Achievement achievement, int progress, LocalDateTime earnedAt) {
+    // podíl uživatelů s daným úspěchem v procentech
+    private Map<String, Double> holdersPercentByCode() {
+        long users = Math.max(userRepository.count(), 1);
+        Map<String, Double> result = new HashMap<>();
+        for (Object[] row : userAchievementRepository.countHoldersByCode()) {
+            result.put((String) row[0], Math.round(((Long) row[1]) * 1000.0 / users) / 10.0);
+        }
+        return result;
+    }
+
+    private AchievementDto toDto(Achievement achievement, int progress, LocalDateTime earnedAt, double holdersPercent) {
         return new AchievementDto(
                 achievement.getCode(),
                 achievement.getType().name(),
                 progress >= achievement.getRequirementValue(),
                 achievement.getRequirementValue(),
                 progress,
-                earnedAt
+                earnedAt,
+                holdersPercent
         );
     }
 }

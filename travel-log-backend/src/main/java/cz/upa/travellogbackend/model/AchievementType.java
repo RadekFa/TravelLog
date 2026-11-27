@@ -5,9 +5,17 @@ výčtový typ definující způsob vyhodnocení achievementu
 celkový počet navštívených zemí jako globální milník
 počet zemí navštívených na zadaných kontinentech (achievement.targetContinents)
 počet různých navštívených kontinentů
+počet zaznamenaných cest, nahraných fotek, dokončených plánovaných tras a přátel
+délka nejdelší cesty ve dnech a nejvyšší počet návštěv jednoho státu
 */
 public enum AchievementType {
     TOTAL_COUNTRIES,
     CONTINENT_COUNTRIES,
-    CONTINENTS_VISITED
+    CONTINENTS_VISITED,
+    TRIPS_TOTAL,
+    PHOTOS_UPLOADED,
+    LONGEST_TRIP_DAYS,
+    REPEAT_VISITS,
+    ROUTES_COMPLETED,
+    FRIENDS
 }

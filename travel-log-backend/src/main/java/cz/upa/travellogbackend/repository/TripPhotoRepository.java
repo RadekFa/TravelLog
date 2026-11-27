@@ -5,6 +5,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Collection;
+import java.util.List;
 
 /*
 repozitář fotek cest pro administraci (moderace obsahu a statistiky úložiště)
@@ -16,6 +20,12 @@ public interface TripPhotoRepository extends JpaRepository<TripPhoto, Long> {
     @Query(value = "SELECT p FROM TripPhoto p JOIN FETCH p.visit v JOIN FETCH v.user JOIN FETCH v.country ORDER BY p.createdAt DESC",
            countQuery = "SELECT COUNT(p) FROM TripPhoto p")
     Page<TripPhoto> findRecent(Pageable pageable);
+
+    long countByVisitUserId(Long userId);
+
+    // počet fotek vybraných uživatelů: [id uživatele, počet]
+    @Query("SELECT p.visit.user.id, COUNT(p) FROM TripPhoto p WHERE p.visit.user.id IN :userIds GROUP BY p.visit.user.id")
+    List<Object[]> countByUserIds(@Param("userIds") Collection<Long> userIds);
 
     // celkové místo zabrané fotkami v úložišti
     @Query("SELECT COALESCE(SUM(p.sizeBytes), 0) FROM TripPhoto p")

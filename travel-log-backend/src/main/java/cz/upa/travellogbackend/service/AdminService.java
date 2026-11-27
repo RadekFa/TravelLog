@@ -9,12 +9,17 @@ import cz.upa.travellogbackend.storage.FileStorageService;
 import cz.upa.travellogbackend.storage.FileUrlSigner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /*
@@ -29,6 +34,8 @@ public class AdminService {
     private static final Set<String> ROLES = Set.of("ROLE_USER", "ROLE_ADMIN");
     private static final int TOP_COUNTRIES = 10;
     private static final int MAX_PAGE_SIZE = 50;
+    private static final int MAX_ACTIVITY_DAYS = 90;
+    private static final Set<String> USER_FILTERS = Set.of("all", "blocked", "admins");
 
     private final UserRepository userRepository;
     private final UserVisitedCountryRepository visitRepository;
@@ -36,21 +43,26 @@ public class AdminService {
     private final PlannedRouteRepository routeRepository;
     private final FriendshipRepository friendshipRepository;
     private final AdminActionRepository actionRepository;
+    private final LoginEventRepository loginRepository;
     private final UserService userService;
+    private final AchievementService achievementService;
     private final FileStorageService storage;
     private final FileUrlSigner signer;
 
     public AdminService(UserRepository userRepository, UserVisitedCountryRepository visitRepository,
                         TripPhotoRepository photoRepository, PlannedRouteRepository routeRepository,
                         FriendshipRepository friendshipRepository, AdminActionRepository actionRepository,
-                        UserService userService, FileStorageService storage, FileUrlSigner signer) {
+                        LoginEventRepository loginRepository, UserService userService,
+                        AchievementService achievementService, FileStorageService storage, FileUrlSigner signer) {
         this.userRepository = userRepository;
         this.visitRepository = visitRepository;
         this.photoRepository = photoRepository;
         this.routeRepository = routeRepository;
         this.friendshipRepository = friendshipRepository;
         this.actionRepository = actionRepository;
+        this.loginRepository = loginRepository;
         this.userService = userService;
+        this.achievementService = achievementService;
         this.storage = storage;
         this.signer = signer;
     }
@@ -58,6 +70,7 @@ public class AdminService {
     @Transactional(readOnly = true)
     public AdminDtos.Overview getOverview() {
         LocalDateTime monthAgo = LocalDateTime.now().minusDays(30);
+        LocalDateTime weekAgo = LocalDateTime.now().minusDays(7);
         List<AdminDtos.TopCountry> topCountries = visitRepository.findTopCountries(PageRequest.of(0, TOP_COUNTRIES)).stream()
                 .map(row -> new AdminDtos.TopCountry((String) row[0], (Long) row[1], (Long) row[2]))
                 .toList();
@@ -71,7 +84,78 @@ public class AdminService {
                 routeRepository.count(),
                 routeRepository.countByCompletedAtIsNotNull(),
                 friendshipRepository.countByStatus(FriendshipStatus.ACCEPTED),
+                userRepository.countByBlockedAtIsNotNull(),
+                loginRepository.countActiveUsersSince(weekAgo),
+                loginRepository.countFailedSince(weekAgo),
                 topCountries);
+    }
+
+    // aktivita po dnech za posledních N dní (dny bez aktivity mají nuly)
+    @Transactional(readOnly = true)
+    public List<AdminDtos.DailyActivity> getActivity(int days) {
+        int span = Math.min(Math.max(days, 1), MAX_ACTIVITY_DAYS);
+        LocalDate today = LocalDate.now();
+        LocalDate first = today.minusDays(span - 1L);
+        LocalDateTime since = first.atStartOfDay();
+        Map<LocalDate, Long> logins = byDate(loginRepository.countDailyActiveUsers(since));
+        Map<LocalDate, Long> trips = byDate(visitRepository.countDailyNewTrips(since));
+        Map<LocalDate, Long> registrations = byDate(userRepository.countDailyRegistrations(since));
+        List<AdminDtos.DailyActivity> result = new ArrayList<>();
+        for (LocalDate day = first; day.compareTo(today) <= 0; day = day.plusDays(1)) {
+            result.add(new AdminDtos.DailyActivity(day, logins.getOrDefault(day, 0L), trips.getOrDefault(day, 0L),
+                    registrations.getOrDefault(day, 0L)));
+        }
+        return result;
+    }
+
+    // seznam uživatelů s počtem cest a posledním přihlášením
+    @Transactional(readOnly = true)
+    public PageResponse<AdminDtos.UserRow> getUsers(String query, String status, int page, int size) {
+        String normalizedStatus = USER_FILTERS.contains(status) ? status : "all";
+        Page<User> users = userRepository.adminSearch(query == null ? "" : query.strip(), normalizedStatus, pageRequest(page, size));
+        List<Long> ids = users.getContent().stream().map(User::getId).toList();
+        Map<Long, long[]> summaries = new HashMap<>();
+        Map<Long, LocalDateTime> lastLogins = new HashMap<>();
+        if (!ids.isEmpty()) {
+            for (Object[] row : visitRepository.summarizeByUserIds(ids)) {
+                summaries.put((Long) row[0], new long[]{(Long) row[1], (Long) row[3]});
+            }
+            for (Object[] row : loginRepository.findLastLogins(ids)) {
+                lastLogins.put((Long) row[0], (LocalDateTime) row[1]);
+            }
+        }
+        return PageResponse.of(users, u -> {
+            long[] summary = summaries.getOrDefault(u.getId(), new long[2]);
+            return new AdminDtos.UserRow(u.getId(), u.getUsername(), u.getFullName(), u.getEmail(), u.getRole(),
+                    u.getCreatedAt(), u.getBlockedAt(), lastLogins.get(u.getId()), summary[0], summary[1]);
+        });
+    }
+
+    // historie přihlášení všech uživatelů nebo jednoho uživatele
+    @Transactional(readOnly = true)
+    public PageResponse<AdminDtos.LoginEntry> getLogins(Long userId, boolean failedOnly, int page, int size) {
+        return PageResponse.of(loginRepository.search(userId, failedOnly, pageRequest(page, size)), e -> new AdminDtos.LoginEntry(
+                e.getId(), owner(e.getUser()), e.getOutcome().name(), e.getIpAddress(), e.getUserAgent(), e.getCreatedAt()));
+    }
+
+    // zablokovaný uživatel se nepřihlásí a ostatním se nezobrazuje; administrátora je nutné nejdřív odebrat z role
+    @Transactional
+    public void blockUser(String adminEmail, Long userId) {
+        User target = findTarget(adminEmail, userId);
+        if ("ROLE_ADMIN".equals(target.getRole())) {
+            throw new IllegalArgumentException("Administrators cannot be blocked, remove the role first");
+        }
+        if (target.isBlocked()) return;
+        target.setBlockedAt(LocalDateTime.now());
+        audit(adminEmail, AdminAction.Type.BLOCK_USER, AdminAction.TargetType.USER, userId, target.getUsername());
+    }
+
+    @Transactional
+    public void unblockUser(String adminEmail, Long userId) {
+        User target = findTarget(adminEmail, userId);
+        if (!target.isBlocked()) return;
+        target.setBlockedAt(null);
+        audit(adminEmail, AdminAction.Type.UNBLOCK_USER, AdminAction.TargetType.USER, userId, target.getUsername());
     }
 
     @Transactional(readOnly = true)
@@ -88,6 +172,8 @@ public class AdminService {
         UserVisitedCountry visit = photo.getVisit();
         visit.getPhotos().remove(photo);
         storage.deleteAfterCommit(photo.getFilePath());
+        photoRepository.flush();
+        achievementService.syncAchievements(visit.getUser()); // smazaná fotka může vzít úspěch za počet fotek
         audit(adminEmail, AdminAction.Type.DELETE_PHOTO, AdminAction.TargetType.PHOTO, photoId,
                 visit.getUser().getUsername() + " / " + visit.getCountry().getIsoCode());
     }
@@ -137,7 +223,7 @@ public class AdminService {
         User target = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
         if (target.getEmail().equals(adminEmail)) {
-            throw new IllegalArgumentException("Administrators cannot delete or demote themselves");
+            throw new IllegalArgumentException("Administrators cannot delete, block or demote themselves");
         }
         return target;
     }
@@ -147,6 +233,12 @@ public class AdminService {
                 .orElseThrow(() -> new NotFoundException("User not found"));
         actionRepository.save(new AdminAction(admin, type, targetType, targetId, details));
         logger.info("ADMIN {}: {} {} #{} ({})", admin.getUsername(), type, targetType, targetId, details);
+    }
+
+    private static Map<LocalDate, Long> byDate(List<Object[]> rows) {
+        Map<LocalDate, Long> result = new HashMap<>();
+        for (Object[] row : rows) result.put((LocalDate) row[0], (Long) row[1]);
+        return result;
     }
 
     private static AdminDtos.Owner owner(User user) {
