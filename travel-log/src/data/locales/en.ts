@@ -70,7 +70,11 @@ const en = {
     delete: "Delete",
     avatar_alt: "Profile photo",
     editor_alt: "Photo editor",
-    user_fallback: "User"
+    user_fallback: "User",
+    trips_count_one: "{count} trip",
+    trips_count_few: "{count} trips",
+    trips_count_many: "{count} trips",
+    trips_count_other: "{count} trips"
   },
   progress_bar: {
     goal_title: "Travel Goal",
@@ -219,7 +223,32 @@ const en = {
     link_privacy: "Privacy Policy",
     link_cookies: "Cookie Settings",
     link_support: "Support Center",
-    copyright: "© 2026 TravelLog. All rights reserved. Made with ♥ by explorers."
+    copyright: "© 2026 TravelLog. All rights reserved. Made with ♥ by explorers.",
+    log_in: "Log in",
+    cta_start: "Get started free",
+    hero_badge: "Your travel journal",
+    float_new_country: "New country",
+    float_level: "Level 7 · Explorer",
+    scroll_hint: "Scroll down",
+    map_title: "Watch your world fill with colour",
+    map_subtitle: "Every trip you record colours a country on the map. Your stats add up automatically.",
+    counter_countries: "countries visited",
+    counter_continents: "continents",
+    counter_km: "travelled",
+    bento_map_title: "Interactive map",
+    bento_map_desc: "Tap a country to open its details – photos, facts, local time and your visits.",
+    bento_weather_title: "Live weather",
+    bento_weather_desc: "Current weather and a forecast for the capital of every country.",
+    bento_achievements_title: "Achievements and levels",
+    bento_achievements_desc: "Earn points, unlock rare badges and level up.",
+    bento_social_title: "Friends and leaderboard",
+    bento_social_desc: "Follow your friends' travels and see how you rank.",
+    bento_routes_title: "Route planning",
+    bento_routes_desc: "Plan a trip across several countries and record it with one tap once you're back.",
+    bento_journal_title: "Photos and notes",
+    bento_journal_desc: "Keep memories for every trip – captioned photos and your own notes.",
+    auth_title: "Ready to go?",
+    auth_subtitle: "Create an account in seconds, or log in and pick up where you left off."
   },
   auth: {
     welcome_back: "Welcome Back",
@@ -256,7 +285,8 @@ const en = {
     v_passwords_match: "Passwords must match.",
     v_too_short: "Too short.",
     v_birth_date: "Birth date is required.",
-    err_username_taken: "This username is already taken."
+    err_username_taken: "This username is already taken.",
+    err_blocked: "Your account has been blocked. Please contact support."
   },
   admin: {
     title: "Administration",
@@ -295,7 +325,7 @@ const en = {
     chart_trips_sub: "Trips of all users by year of arrival",
     showing_count: "Showing {count} registered members",
     cannot_change_own_role: "You cannot change your own role",
-    no_users: "No matching users found.",
+    no_users: "No user matches the search.",
     tab_overview: "Overview",
     tab_users: "Users",
     tab_moderation: "Moderation",
@@ -340,7 +370,46 @@ const en = {
     top_travelers_one: "{count} traveler",
     top_travelers_few: "{count} travelers",
     top_travelers_many: "{count} travelers",
-    top_travelers_other: "{count} travelers"
+    top_travelers_other: "{count} travelers",
+    eyebrow: "System management",
+    tab_logins: "Logins",
+    activity_chart_title: "Activity in the last 30 days",
+    activity_chart_hint: "Daily summary",
+    series_activeUsers: "Users logged in",
+    series_newTrips: "New trips",
+    series_registrations: "Sign-ups",
+    stat_logins: "Active users",
+    stat_logins_sub: "Logged in during the last 7 days",
+    stat_active_trips: "{count} travellers recorded a trip in 30 days",
+    stat_failed_logins: "Failed logins",
+    stat_failed_logins_sub: "In the last 7 days",
+    stat_blocked: "Blocked accounts",
+    stat_blocked_sub: "Cannot log in",
+    filter_all: "Everyone",
+    filter_blocked: "Blocked",
+    filter_admins: "Administrators",
+    status_blocked: "Blocked",
+    never: "never",
+    joined: "Joined: {date}",
+    last_login: "Last login: {date}",
+    col_trips: "trips",
+    show_logins: "Login history",
+    block: "Block",
+    unblock: "Unblock",
+    block_confirm: "Block this account?",
+    cannot_block_admin: "Remove the administrator role first",
+    alert_blocked: "Account {name} has been blocked.",
+    alert_unblocked: "Account {name} is active again.",
+    logins_all: "All",
+    logins_failed: "Failed",
+    logins_hint: "Login attempts to existing accounts in the last 180 days.",
+    logins_empty: "No records yet.",
+    outcome_SUCCESS: "Success",
+    outcome_WRONG_PASSWORD: "Wrong password",
+    outcome_BLOCKED: "Blocked",
+    action_BLOCK_USER: "Blocked user",
+    action_UNBLOCK_USER: "Unblocked user",
+    records_count: "Records: {count}"
   },
   trip_detail: {
     loading: "Loading trip…",
@@ -413,7 +482,8 @@ const en = {
     search_hint: "Type at least 2 characters.",
     no_results: "No travelers found.",
     feed_trip: "added a trip to {country}",
-    feed_achievement: "earned the achievement {achievement}"
+    feed_achievement: "earned the achievement {achievement}",
+    tab_leaderboard: "Leaderboard"
   },
   profile_view: {
     back: "Back",
@@ -550,6 +620,59 @@ const en = {
   calendar: {
     previous: "Previous month",
     next: "Next month"
+  },
+  gamification: {
+    level: "Level {level}",
+    xp_total: "{xp} XP",
+    xp_to_next: "{xp} XP to level {level}",
+    breakdown_title: "How you earn points",
+    per_item: "{xp} XP each",
+    source_countries: "Countries visited",
+    source_continents: "Continents",
+    source_trips: "Trips recorded",
+    source_achievements: "Achievements earned",
+    source_photos: "Trip photos (up to 100)",
+    rank_newcomer: "Newcomer",
+    rank_tourist: "Tourist",
+    rank_traveler: "Traveller",
+    rank_explorer: "Explorer",
+    rank_adventurer: "Adventurer",
+    rank_globetrotter: "Globetrotter",
+    rank_legend: "Legend",
+    leaderboard_title: "Friends leaderboard",
+    leaderboard_hint: "Points for countries, continents, trips, achievements and photos.",
+    leaderboard_empty: "Add friends and compare your travels.",
+    you: "You",
+    countries_one: "{count} country",
+    countries_few: "{count} countries",
+    countries_many: "{count} countries",
+    countries_other: "{count} countries"
+  },
+  year_review: {
+    title: "{year} in travel",
+    subtitle: "Your travels this year in numbers.",
+    empty: "No trips this year yet – how about planning one?",
+    trips: "Trips",
+    new_countries: "New countries",
+    days: "Days travelling",
+    longest: "Longest trip",
+    longest_in: "Longest: {country}"
+  },
+  achievements_ui: {
+    filter_all: "All",
+    filter_unlocked: "Earned",
+    filter_locked: "Remaining",
+    category_all: "All",
+    category_explorer: "Exploring",
+    category_regions: "Regions",
+    category_journeys: "Journeys",
+    category_community: "Community",
+    rarity_common: "Common",
+    rarity_rare: "Rare",
+    rarity_epic: "Epic",
+    rarity_legendary: "Legendary",
+    holders: "{percent} % of travellers have it",
+    unlocked: "Earned"
   },
   continents: {
     EU: "Europe",
@@ -1377,6 +1500,50 @@ const en = {
     master_of_the_world: {
       title: "Master of the World",
       description: "You have visited every inhabited continent."
+    },
+    frequent_flyer: {
+      title: "Frequent Flyer",
+      description: "Record 10 trips."
+    },
+    road_warrior: {
+      title: "Always on the Road",
+      description: "Record 25 trips."
+    },
+    shutterbug: {
+      title: "Shutterbug",
+      description: "Upload 10 photos to your trips."
+    },
+    photo_archivist: {
+      title: "Keeper of Memories",
+      description: "Upload 50 photos to your trips."
+    },
+    long_stay: {
+      title: "Long Stay",
+      description: "Spend at least 14 days on one trip."
+    },
+    nomad: {
+      title: "Nomad",
+      description: "Spend at least 30 days on one trip."
+    },
+    regular_guest: {
+      title: "Regular Guest",
+      description: "Visit the same country three times."
+    },
+    planner: {
+      title: "Planner",
+      description: "Complete your first planned route."
+    },
+    master_planner: {
+      title: "Itinerary Master",
+      description: "Complete 5 planned routes."
+    },
+    social_traveler: {
+      title: "Social Traveller",
+      description: "Add your first friend."
+    },
+    travel_crew: {
+      title: "Travel Crew",
+      description: "Have at least 5 friends."
     }
   }
 };

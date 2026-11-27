@@ -1,0 +1,76 @@
+// Gamifikace: úroveň přihlášeného uživatele, žebříček přátel a úspěchy.
+import { API_URL } from '../config/api';
+import type { Person } from './socialApi';
+
+export interface LevelBreakdown {
+  countries: number;
+  continents: number;
+  trips: number;
+  achievements: number;
+  photos: number;
+}
+
+export interface Level {
+  xp: number;
+  level: number;
+  levelStartXp: number;
+  nextLevelXp: number;
+  rank: string;
+  breakdown: LevelBreakdown;
+}
+
+export interface LeaderboardEntry {
+  person: Person;
+  me: boolean;
+  xp: number;
+  level: number;
+  rank: string;
+  countries: number;
+  continents: number;
+}
+
+export interface Achievement {
+  code: string;
+  type: string;
+  unlocked: boolean;
+  requirementValue: number;
+  currentValue: number;
+  earnedAt: string | null;
+  holdersPercent: number;
+}
+
+// bodové hodnoty aktivit (stejné jako GamificationService na backendu)
+export const XP_RULES = { countries: 100, continents: 250, trips: 25, achievements: 75, photos: 5 } as const;
+
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
+
+// vzácnost podle podílu cestovatelů, kteří úspěch mají
+export const rarityOf = (holdersPercent: number): Rarity =>
+  holdersPercent < 5 ? 'legendary' : holdersPercent < 15 ? 'epic' : holdersPercent < 40 ? 'rare' : 'common';
+
+export type AchievementCategory = 'explorer' | 'regions' | 'journeys' | 'community';
+
+export const categoryOf = (type: string): AchievementCategory => {
+  switch (type) {
+    case 'CONTINENT_COUNTRIES': return 'regions';
+    case 'TRIPS_TOTAL':
+    case 'LONGEST_TRIP_DAYS':
+    case 'REPEAT_VISITS':
+    case 'ROUTES_COMPLETED': return 'journeys';
+    case 'PHOTOS_UPLOADED':
+    case 'FRIENDS': return 'community';
+    default: return 'explorer';
+  }
+};
+
+const get = async <T>(token: string | null, path: string): Promise<T> => {
+  const response = await fetch(`${API_URL}/api/${path}`, { headers: { 'Authorization': `Bearer ${token}` } });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+};
+
+export const gamificationApi = {
+  level: (token: string | null) => get<Level>(token, 'gamification/level'),
+  leaderboard: (token: string | null) => get<LeaderboardEntry[]>(token, 'gamification/leaderboard'),
+  achievements: (token: string | null) => get<Achievement[]>(token, 'achievements'),
+};

@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarDays, Plus, Route as RouteIcon } from "lucide-react";
+import PageHeader from "../components/PageHeader";
 import BottomMenu from "../components/BottomMenu";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { routesApi, type PlannedRoute } from "../services/routesApi";
-import { countryFlag } from "../utils/countryAssets";
+import { countryFlag, countryImage } from "../utils/countryAssets";
 import { routeDistanceKm } from "../utils/geo";
 import "../styles/pagesStyles/RoutesPage.scss";
 
@@ -29,15 +30,16 @@ const RoutesPage: React.FC = () => {
 
   return (
     <div className="routes-page">
-      <header className="routes-header">
-        <div>
-          <h1>{t('routes.title')}</h1>
-          <p>{t('routes.subtitle')}</p>
-        </div>
-        <Link to="/routes/new" className="routes-new-button">
-          <Plus size={18} /> {t('routes.new_route')}
-        </Link>
-      </header>
+      <div className="page">
+      <PageHeader
+        title={t('routes.title')}
+        subtitle={t('routes.subtitle')}
+        actions={
+          <Link to="/routes/new" className="btn btn-primary routes-new-button">
+            <Plus size={18} strokeWidth={2.5} /> <span>{t('routes.new_route')}</span>
+          </Link>
+        }
+      />
 
       <main className="routes-content">
         {failed ? (
@@ -45,9 +47,10 @@ const RoutesPage: React.FC = () => {
         ) : routes === null ? (
           <p className="routes-empty">{t('routes.loading')}</p>
         ) : routes.length === 0 ? (
-          <div className="routes-empty-state">
-            <RouteIcon size={48} />
+          <div className="card empty-state">
+            <span className="empty-icon"><RouteIcon size={28} /></span>
             <p>{t('routes.empty')}</p>
+            <Link to="/routes/new" className="btn btn-primary"><Plus size={18} /> {t('routes.new_route')}</Link>
           </div>
         ) : (
           <ul className="routes-list">
@@ -56,6 +59,11 @@ const RoutesPage: React.FC = () => {
               return (
                 <li key={route.id}>
                   <Link to={`/routes/${route.id}`} className="route-card">
+                    {codes[0] && (
+                      <div className="route-card-cover">
+                        <img src={countryImage(codes[0], 'webp')} alt="" loading="lazy" />
+                      </div>
+                    )}
                     <div className="route-card-top">
                       <h2>{route.name}</h2>
                       <span className={`route-status ${route.completedAt ? "completed" : "planned"}`}>
@@ -88,6 +96,7 @@ const RoutesPage: React.FC = () => {
           </ul>
         )}
       </main>
+      </div>
 
       <BottomMenu />
     </div>

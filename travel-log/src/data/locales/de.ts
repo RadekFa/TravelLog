@@ -44,7 +44,11 @@ const de = {
     delete: "Löschen",
     avatar_alt: "Profilfoto",
     editor_alt: "Fotoeditor",
-    user_fallback: "Benutzer"
+    user_fallback: "Benutzer",
+    trips_count_one: "{count} Reise",
+    trips_count_few: "{count} Reisen",
+    trips_count_many: "{count} Reisen",
+    trips_count_other: "{count} Reisen"
   },
   user_stats: {
     countries_visited: "Besuchte Länder",
@@ -219,7 +223,32 @@ const de = {
     link_privacy: "Datenschutzerklärung",
     link_cookies: "Cookie-Einstellungen",
     link_support: "Support-Center",
-    copyright: "© 2026 TravelLog. Alle Rechte vorbehalten. Mit ♥ von Entdeckern gemacht."
+    copyright: "© 2026 TravelLog. Alle Rechte vorbehalten. Mit ♥ von Entdeckern gemacht.",
+    log_in: "Anmelden",
+    cta_start: "Kostenlos starten",
+    hero_badge: "Dein Reisetagebuch",
+    float_new_country: "Neues Land",
+    float_level: "Level 7 · Entdecker:in",
+    scroll_hint: "Nach unten scrollen",
+    map_title: "Sieh zu, wie deine Welt Farbe bekommt",
+    map_subtitle: "Jede erfasste Reise färbt ein Land auf der Karte. Die Statistiken rechnen sich von selbst.",
+    counter_countries: "besuchte Länder",
+    counter_continents: "Kontinente",
+    counter_km: "unterwegs",
+    bento_map_title: "Interaktive Karte",
+    bento_map_desc: "Tippe auf ein Land und öffne die Details – Fotos, Fakten, Ortszeit und deine Besuche.",
+    bento_weather_title: "Live-Wetter",
+    bento_weather_desc: "Aktuelles Wetter und Vorhersage für die Hauptstadt jedes Landes.",
+    bento_achievements_title: "Erfolge und Level",
+    bento_achievements_desc: "Sammle Punkte, schalte seltene Abzeichen frei und steige auf.",
+    bento_social_title: "Freunde und Bestenliste",
+    bento_social_desc: "Verfolge die Reisen deiner Freunde und vergleiche dich mit ihnen.",
+    bento_routes_title: "Routenplanung",
+    bento_routes_desc: "Plane eine Reise durch mehrere Länder und erfasse sie nach der Rückkehr mit einem Tipp.",
+    bento_journal_title: "Fotos und Notizen",
+    bento_journal_desc: "Bewahre Erinnerungen zu jeder Reise auf – Fotos mit Beschreibung und eigene Notizen.",
+    auth_title: "Bereit loszulegen?",
+    auth_subtitle: "Erstelle in Sekunden ein Konto oder melde dich an und mach weiter, wo du aufgehört hast."
   },
   auth: {
     welcome_back: "Willkommen zurück",
@@ -256,7 +285,8 @@ const de = {
     v_passwords_match: "Die Passwörter müssen übereinstimmen.",
     v_too_short: "Zu kurz.",
     v_birth_date: "Geburtsdatum ist erforderlich.",
-    err_username_taken: "Dieser Benutzername ist bereits vergeben."
+    err_username_taken: "Dieser Benutzername ist bereits vergeben.",
+    err_blocked: "Dein Konto wurde gesperrt. Bitte wende dich an den Support."
   },
   admin: {
     title: "Verwaltung",
@@ -295,7 +325,7 @@ const de = {
     chart_trips_sub: "Reisen aller Benutzer nach Ankunftsjahr",
     showing_count: "{count} registrierte Mitglieder",
     cannot_change_own_role: "Du kannst deine eigene Rolle nicht ändern",
-    no_users: "Keine passenden Benutzer gefunden.",
+    no_users: "Kein Nutzer entspricht der Suche.",
     tab_overview: "Übersicht",
     tab_users: "Benutzer",
     tab_moderation: "Moderation",
@@ -340,7 +370,46 @@ const de = {
     top_travelers_one: "{count} Reisende Person",
     top_travelers_few: "{count} Reisende",
     top_travelers_many: "{count} Reisende",
-    top_travelers_other: "{count} Reisende"
+    top_travelers_other: "{count} Reisende",
+    eyebrow: "Systemverwaltung",
+    tab_logins: "Anmeldungen",
+    activity_chart_title: "Aktivität der letzten 30 Tage",
+    activity_chart_hint: "Tägliche Übersicht",
+    series_activeUsers: "Angemeldete Nutzer",
+    series_newTrips: "Neue Reisen",
+    series_registrations: "Registrierungen",
+    stat_logins: "Aktive Nutzer",
+    stat_logins_sub: "In den letzten 7 Tagen angemeldet",
+    stat_active_trips: "{count} Reisende haben in 30 Tagen eine Reise erfasst",
+    stat_failed_logins: "Fehlgeschlagene Anmeldungen",
+    stat_failed_logins_sub: "In den letzten 7 Tagen",
+    stat_blocked: "Gesperrte Konten",
+    stat_blocked_sub: "Können sich nicht anmelden",
+    filter_all: "Alle",
+    filter_blocked: "Gesperrt",
+    filter_admins: "Administratoren",
+    status_blocked: "Gesperrt",
+    never: "nie",
+    joined: "Registriert: {date}",
+    last_login: "Letzte Anmeldung: {date}",
+    col_trips: "Reisen",
+    show_logins: "Anmeldeverlauf",
+    block: "Sperren",
+    unblock: "Entsperren",
+    block_confirm: "Konto sperren?",
+    cannot_block_admin: "Entferne zuerst die Administratorrolle",
+    alert_blocked: "Das Konto {name} wurde gesperrt.",
+    alert_unblocked: "Das Konto {name} ist wieder aktiv.",
+    logins_all: "Alle",
+    logins_failed: "Fehlgeschlagen",
+    logins_hint: "Anmeldeversuche bei bestehenden Konten der letzten 180 Tage.",
+    logins_empty: "Noch keine Einträge.",
+    outcome_SUCCESS: "Erfolgreich",
+    outcome_WRONG_PASSWORD: "Falsches Passwort",
+    outcome_BLOCKED: "Gesperrt",
+    action_BLOCK_USER: "Nutzer gesperrt",
+    action_UNBLOCK_USER: "Nutzer entsperrt",
+    records_count: "Einträge: {count}"
   },
   trip_detail: {
     loading: "Reise wird geladen…",
@@ -413,7 +482,8 @@ const de = {
     search_hint: "Gib mindestens 2 Zeichen ein.",
     no_results: "Keine Reisenden gefunden.",
     feed_trip: "hat eine Reise hinzugefügt: {country}",
-    feed_achievement: "hat den Erfolg {achievement} erhalten"
+    feed_achievement: "hat den Erfolg {achievement} erhalten",
+    tab_leaderboard: "Bestenliste"
   },
   profile_view: {
     back: "Zurück",
@@ -550,6 +620,59 @@ const de = {
   calendar: {
     previous: "Vorheriger Monat",
     next: "Nächster Monat"
+  },
+  gamification: {
+    level: "Level {level}",
+    xp_total: "{xp} XP",
+    xp_to_next: "Noch {xp} XP bis Level {level}",
+    breakdown_title: "So sammelst du Punkte",
+    per_item: "{xp} XP pro Stück",
+    source_countries: "Besuchte Länder",
+    source_continents: "Kontinente",
+    source_trips: "Erfasste Reisen",
+    source_achievements: "Erfolge",
+    source_photos: "Reisefotos (max. 100)",
+    rank_newcomer: "Neuling",
+    rank_tourist: "Tourist",
+    rank_traveler: "Reisende:r",
+    rank_explorer: "Entdecker:in",
+    rank_adventurer: "Abenteurer:in",
+    rank_globetrotter: "Weltenbummler:in",
+    rank_legend: "Legende",
+    leaderboard_title: "Bestenliste der Freunde",
+    leaderboard_hint: "Punkte für Länder, Kontinente, Reisen, Erfolge und Fotos.",
+    leaderboard_empty: "Füge Freunde hinzu und vergleiche eure Reisen.",
+    you: "Du",
+    countries_one: "{count} Land",
+    countries_few: "{count} Länder",
+    countries_many: "{count} Länder",
+    countries_other: "{count} Länder"
+  },
+  year_review: {
+    title: "{year} auf Reisen",
+    subtitle: "Deine Reisen dieses Jahr in Zahlen.",
+    empty: "Dieses Jahr noch keine Reise – wie wäre es mit einer Planung?",
+    trips: "Reisen",
+    new_countries: "Neue Länder",
+    days: "Reisetage",
+    longest: "Längste Reise",
+    longest_in: "Längste: {country}"
+  },
+  achievements_ui: {
+    filter_all: "Alle",
+    filter_unlocked: "Erreicht",
+    filter_locked: "Offen",
+    category_all: "Alle",
+    category_explorer: "Entdecken",
+    category_regions: "Regionen",
+    category_journeys: "Reisen",
+    category_community: "Community",
+    rarity_common: "Gewöhnlich",
+    rarity_rare: "Selten",
+    rarity_epic: "Episch",
+    rarity_legendary: "Legendär",
+    holders: "{percent} % der Reisenden haben ihn",
+    unlocked: "Erreicht"
   },
   continents: {
     EU: "Europa",
@@ -1377,6 +1500,50 @@ const de = {
     master_of_the_world: {
       title: "Meister der Welt",
       description: "Du hast jeden bewohnten Kontinent besucht."
+    },
+    frequent_flyer: {
+      title: "Vielflieger:in",
+      description: "Erfasse 10 Reisen."
+    },
+    road_warrior: {
+      title: "Immer unterwegs",
+      description: "Erfasse 25 Reisen."
+    },
+    shutterbug: {
+      title: "Fotograf:in",
+      description: "Lade 10 Fotos zu deinen Reisen hoch."
+    },
+    photo_archivist: {
+      title: "Hüter:in der Erinnerungen",
+      description: "Lade 50 Fotos zu deinen Reisen hoch."
+    },
+    long_stay: {
+      title: "Langer Aufenthalt",
+      description: "Verbringe mindestens 14 Tage auf einer Reise."
+    },
+    nomad: {
+      title: "Nomade",
+      description: "Verbringe mindestens 30 Tage auf einer Reise."
+    },
+    regular_guest: {
+      title: "Stammgast",
+      description: "Besuche dasselbe Land dreimal."
+    },
+    planner: {
+      title: "Planer:in",
+      description: "Schließe deine erste geplante Route ab."
+    },
+    master_planner: {
+      title: "Routenprofi",
+      description: "Schließe 5 geplante Routen ab."
+    },
+    social_traveler: {
+      title: "Gesellige Reisende",
+      description: "Füge deinen ersten Freund hinzu."
+    },
+    travel_crew: {
+      title: "Reisetruppe",
+      description: "Habe mindestens 5 Freunde."
     }
   }
 };

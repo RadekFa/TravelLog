@@ -1,120 +1,54 @@
 @use '../variables.scss' as *;
 
 .route-editor-status {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: $color-background;
-  color: $color-text-dark;
-  font-family: $font-family-primary;
+  padding: 60px 20px;
+  text-align: center;
+  color: $color-text-secondary;
 }
 
 .route-editor-page {
   min-height: 100vh;
-  padding-bottom: 110px;
-  background-color: $color-background;
-  color: $color-text-dark;
-  font-family: $font-family-primary;
-
-  .route-editor-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20px 40px;
-    background-color: $color-dark-primary;
-    color: #ffffff;
-    box-shadow: $box-shadow;
-
-    h1 {
-      margin: 0;
-      font-family: $font-family-header;
-      font-size: 2rem;
-      font-weight: 600;
-      letter-spacing: $letter-spacing-header;
-    }
-  }
-
-  .route-editor-back {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: $border-radius;
-    color: #ffffff;
-    padding: 8px;
-    cursor: pointer;
-    display: flex;
-
-    &:hover { background: rgba(255, 255, 255, 0.2); }
-  }
+  background: $color-background;
+  text-align: left;
 
   .route-editor-layout {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 24px 40px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: 24px;
+    gap: 20px;
     align-items: start;
   }
 
   .route-editor-form,
   .route-editor-side {
-    background: $color-card-bg;
-    border-radius: $border-radius * 2;
-    box-shadow: $box-shadow;
-    padding: 24px;
     display: flex;
     flex-direction: column;
     gap: 18px;
   }
 
-  // mapa zůstává při posouvání formuláře na očích
   .route-editor-side {
+    @include card(22px);
     position: sticky;
-    top: 20px;
-
-    h2 { margin: 0; font-family: $font-family-header; font-size: 1.2rem; }
+    top: 16px;
+    h2 { margin: 0; font-size: 1.2rem; }
   }
 
   .route-field {
     display: flex;
     flex-direction: column;
     gap: 6px;
-
-    > span {
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-
-    input[type="text"],
-    textarea {
-      padding: 10px 12px;
-      border: 1px solid $color-border;
-      border-radius: $border-radius;
-      background: $color-background;
-      color: $color-text-dark;
-      font-family: $font-family-primary;
-      font-size: 0.95rem;
-
-      &:focus { outline: none; border-color: $color-accent-strong; }
-    }
-
-    textarea { resize: vertical; }
+    > span { font-weight: 600; font-size: 0.85rem; color: $color-text-secondary; }
+    textarea { resize: vertical; min-height: 80px; }
   }
 
-  .route-hint {
-    margin: 0;
-    color: $color-text-dark-muted;
-    font-size: 0.9rem;
-  }
+  .route-hint { margin: 0; color: $color-text-secondary; font-size: 0.9rem; }
 
   .route-stops {
     list-style: none;
-    margin: 0;
-    padding: 0;
     display: flex;
     flex-direction: column;
     gap: 10px;
+    margin: 0;
+    padding: 0;
   }
 
   .route-stop {
@@ -122,44 +56,41 @@
     align-items: flex-start;
     gap: 12px;
     padding: 12px;
-    border: 1px solid $color-border;
     border-radius: $border-radius;
+    background: $color-card-muted;
+    animation: fade-in-up 0.35s $ease-out both;
   }
 
   .route-stop-number {
-    flex-shrink: 0;
+    display: grid;
+    place-items: center;
     width: 28px;
     height: 28px;
+    flex-shrink: 0;
     border-radius: 50%;
     background: $color-accent-strong;
-    color: #ffffff;
-    font-weight: 700;
+    color: $color-navy;
     font-size: 0.85rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    font-weight: 800;
   }
 
   .route-stop-body {
-    flex: 1;
-    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 6px;
+    flex: 1;
+    min-width: 0;
   }
 
   .route-stop-title {
     display: flex;
     align-items: center;
     gap: 8px;
-
-    img { height: 20px; width: auto; border-radius: 2px; }
+    font-weight: 600;
+    img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
   }
 
-  .route-stop-dates-label {
-    font-size: 0.75rem;
-    color: $color-text-dark-muted;
-  }
+  .route-stop-dates-label { font-size: 0.75rem; color: $color-text-secondary; }
 
   .route-stop-actions {
     display: flex;
@@ -167,15 +98,18 @@
     gap: 4px;
 
     button {
-      display: flex;
-      padding: 6px;
-      border: 1px solid $color-border;
-      border-radius: 6px;
-      background: transparent;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: $color-card-bg;
       color: $color-text-dark;
+      box-shadow: $box-shadow-light;
       cursor: pointer;
 
-      &:hover:not(:disabled) { border-color: $color-accent-strong; color: $color-accent-strong; }
+      &:hover:not(:disabled) { color: $color-accent-text; }
       &:disabled { opacity: 0.3; cursor: default; }
     }
   }
@@ -188,43 +122,14 @@
     gap: 10px;
   }
 
-  .route-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border-radius: $border-radius;
-    border: 1px solid $color-border;
-    background: transparent;
-    color: $color-text-dark;
-    font-family: $font-family-primary;
-    font-weight: 600;
-    cursor: pointer;
-
-    &:hover:not(:disabled) { border-color: $color-accent-strong; }
-    &:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    &.primary {
-      background: $color-accent-strong;
-      border-color: $color-accent-strong;
-      color: #ffffff;
-    }
-
-    &.danger {
-      background: $color-error;
-      border-color: $color-error;
-      color: #ffffff;
-    }
-  }
-
-  .route-distance { margin: 0; }
+  .route-distance { margin: 0; color: $color-text-secondary; }
 
   .route-complete {
     display: flex;
     flex-direction: column;
     gap: 10px;
     padding-top: 14px;
-    border-top: 1px solid $color-border;
+    border-top: 1px solid $color-separator;
   }
 
   .route-completed-note {
@@ -232,21 +137,14 @@
     align-items: center;
     gap: 8px;
     margin: 0;
-    color: #10b981;
+    color: $color-success;
     font-weight: 600;
   }
 }
 
-@media screen and (max-width: 900px) {
+@media (max-width: 900px) {
   .route-editor-page {
     .route-editor-layout { grid-template-columns: 1fr; }
     .route-editor-side { position: static; }
-  }
-}
-
-@media screen and (max-width: 710px) {
-  .route-editor-page {
-    .route-editor-header { padding: 16px; h1 { font-size: 1.5rem; } }
-    .route-editor-layout { padding: 16px; }
   }
 }

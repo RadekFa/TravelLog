@@ -7,8 +7,9 @@ const TravelGoalSetting = () => {
   const { t } = useLanguage();
 
   return (
-    <div className="travel-goal-setting">
-      <h2 className="h2-travelGoalSet">{t('settings.goal_title')}</h2>
+    <section className="settings-group">
+      <h2 className="settings-group-title">{t('settings.goal_title')}</h2>
+      <div className="travel-goal-setting card">
       <p className="subtitle">{t('settings.goal_subtitle')}</p>
 
       <div className="slider-grid">
@@ -28,7 +29,8 @@ const TravelGoalSetting = () => {
         />
         <p className="goal-value">{settings.travelGoal}</p>
       </div>
-    </div>
+      </div>
+    </section>
   );
 };
 

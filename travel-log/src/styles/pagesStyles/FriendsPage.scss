@@ -2,212 +2,100 @@
 
 .friends-page {
   min-height: 100vh;
-  padding-bottom: 110px;
-  background-color: $color-background;
-  color: $color-text-dark;
-  font-family: $font-family-primary;
+  background: $color-background;
+}
 
-  .friends-header {
-    background-color: $color-dark-primary;
-    color: #ffffff;
-    padding: 24px 40px;
-    box-shadow: $box-shadow;
+.friends-layout { max-width: 860px; }
 
-    h1 {
-      margin: 0;
-      font-family: $font-family-header;
-      font-size: 2.2rem;
-      font-weight: 600;
-      letter-spacing: $letter-spacing-header;
-    }
-
-    p {
-      margin: 6px 0 0;
-      color: rgba(255, 255, 255, 0.7);
-    }
-  }
-
-  .friends-content {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 24px 40px;
-  }
-
-  .friends-tabs {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 20px;
-    overflow-x: auto;
-    border-bottom: 1px solid $color-border;
-
-    button {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border: none;
-      border-bottom: 3px solid transparent;
-      background: transparent;
-      color: $color-text-dark-muted;
-      font-family: $font-family-primary;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-
-      &:hover { color: $color-text-dark; }
-
-      &.active {
-        color: $color-accent-strong;
-        border-bottom-color: $color-accent-strong;
-      }
-    }
-  }
+.friends-tabs {
+  margin-bottom: 20px;
 
   .tab-badge {
-    min-width: 20px;
-    height: 20px;
-    padding: 0 6px;
-    box-sizing: border-box;
-    border-radius: 10px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
     background: $color-error;
     color: #ffffff;
-    font-size: 0.75rem;
-    line-height: 20px;
-    text-align: center;
-  }
-
-  .friends-section-title {
-    margin: 20px 0 10px;
-    font-family: $font-family-header;
-    font-size: 1.2rem;
-
-    &:first-child { margin-top: 0; }
-  }
-
-  .friends-empty {
-    color: $color-text-dark-muted;
-    font-style: italic;
-
-    &.error { color: $color-error; font-style: normal; }
-  }
-
-  .friends-search {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
-    margin-bottom: 16px;
-    border: 2px solid $color-accent-strong;
-    border-radius: $border-radius;
-    background: $color-card-bg;
-    box-shadow: $box-shadow;
-
-    input {
-      flex: 1;
-      border: none;
-      outline: none;
-      background: transparent;
-      color: $color-text-dark;
-      font-family: $font-family-primary;
-      font-size: 1rem;
-    }
-  }
-
-  .person-list,
-  .feed-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .person-row,
-  .feed-item {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 16px;
-    background: $color-card-bg;
-    border-radius: $border-radius;
-    box-shadow: $box-shadow;
-  }
-
-  .person-row {
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-
-  .person-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    color: inherit;
-    text-decoration: none;
-
-    &:hover strong { color: $color-accent-strong; }
-  }
-
-  .person-names {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-
-    strong {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: color 0.2s ease;
-    }
-
-    span {
-      font-size: 0.85rem;
-      color: $color-text-dark-muted;
-    }
-  }
-
-  .feed-text {
-    flex: 1;
-    min-width: 0;
-
-    p { margin: 0; line-height: 1.4; }
-  }
-
-  .feed-user {
-    color: $color-text-dark;
+    font-size: 0.7rem;
     font-weight: 700;
-    text-decoration: none;
-
-    &:hover { color: $color-accent-strong; }
-  }
-
-  .feed-date {
-    font-size: 0.8rem;
-    color: $color-text-dark-muted;
-  }
-
-  .feed-flag {
-    height: 28px;
-    width: auto;
-    border-radius: 3px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  }
-
-  .feed-achievement-icon {
-    width: 36px;
-    height: 36px;
-    color: $color-accent-strong;
-
-    svg { width: 100%; height: 100%; }
+    line-height: 18px;
   }
 }
 
-@media screen and (max-width: 710px) {
-  .friends-page {
-    .friends-header { padding: 18px 16px; h1 { font-size: 1.7rem; } }
-    .friends-content { padding: 16px; }
-  }
+.friends-panel {
+  text-align: left;
+
+  h2, h3 { font-size: 1rem; margin: 18px 0 10px; }
+}
+
+.friends-empty {
+  padding: 30px 10px;
+  text-align: center;
+  color: $color-text-secondary;
+  &.error { color: $color-error; }
+}
+
+.friends-search { margin-bottom: 16px; }
+
+// seznam lidí a aktivity ve stylu iOS
+.person-list,
+.feed-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  border-radius: $border-radius-lg;
+  background: $color-card-bg;
+  box-shadow: $box-shadow;
+}
+
+.person-row,
+.feed-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+
+  & + & { border-top: 1px solid $color-separator; }
+}
+
+.person-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+  color: $color-text-dark;
+  text-decoration: none;
+}
+
+.person-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  strong { font-weight: 600; }
+  span { font-size: 0.85rem; color: $color-text-secondary; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.feed-text {
+  flex: 1;
+  min-width: 0;
+  p { margin: 0; line-height: 1.4; }
+  .feed-user { font-weight: 700; color: $color-text-dark; text-decoration: none; }
+  .feed-date { font-size: 0.8rem; color: $color-text-secondary; }
+}
+
+.feed-flag {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: $box-shadow-light;
+}
+
+.feed-achievement-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  svg { width: 100%; height: 100%; }
 }

@@ -126,7 +126,11 @@ const es = {
     delete: "Eliminar",
     avatar_alt: "Foto de perfil",
     editor_alt: "Editor de fotos",
-    user_fallback: "Usuario"
+    user_fallback: "Usuario",
+    trips_count_one: "{count} viaje",
+    trips_count_few: "{count} viajes",
+    trips_count_many: "{count} viajes",
+    trips_count_other: "{count} viajes"
   },
   user_stats: {
     countries_visited: "Países Visitados",
@@ -219,7 +223,32 @@ const es = {
     link_privacy: "Política de privacidad",
     link_cookies: "Configuración de cookies",
     link_support: "Centro de soporte",
-    copyright: "© 2026 TravelLog. Todos los derechos reservados. Hecho con ♥ por exploradores."
+    copyright: "© 2026 TravelLog. Todos los derechos reservados. Hecho con ♥ por exploradores.",
+    log_in: "Iniciar sesión",
+    cta_start: "Empieza gratis",
+    hero_badge: "Tu diario de viajes",
+    float_new_country: "País nuevo",
+    float_level: "Nivel 7 · Explorador",
+    scroll_hint: "Desplazar hacia abajo",
+    map_title: "Mira cómo tu mundo se llena de color",
+    map_subtitle: "Cada viaje que registras colorea un país en el mapa. Las estadísticas se calculan solas.",
+    counter_countries: "países visitados",
+    counter_continents: "continentes",
+    counter_km: "recorridos",
+    bento_map_title: "Mapa interactivo",
+    bento_map_desc: "Toca un país y abre sus detalles: fotos, datos, hora local y tus visitas.",
+    bento_weather_title: "El tiempo en directo",
+    bento_weather_desc: "El tiempo actual y la previsión en la capital de cada país.",
+    bento_achievements_title: "Logros y niveles",
+    bento_achievements_desc: "Gana puntos, desbloquea insignias raras y sube de nivel.",
+    bento_social_title: "Amigos y clasificación",
+    bento_social_desc: "Sigue los viajes de tus amigos y compárate con ellos.",
+    bento_routes_title: "Planificación de rutas",
+    bento_routes_desc: "Planifica un viaje por varios países y regístralo con un toque al volver.",
+    bento_journal_title: "Fotos y notas",
+    bento_journal_desc: "Guarda recuerdos de cada viaje: fotos con descripción y tus propias notas.",
+    auth_title: "¿Listo para salir?",
+    auth_subtitle: "Crea una cuenta en segundos o inicia sesión y sigue donde lo dejaste."
   },
   auth: {
     welcome_back: "Bienvenido de nuevo",
@@ -256,7 +285,8 @@ const es = {
     v_passwords_match: "Las contraseñas deben coincidir.",
     v_too_short: "Demasiado corto.",
     v_birth_date: "La fecha de nacimiento es obligatoria.",
-    err_username_taken: "Este nombre de usuario ya está en uso."
+    err_username_taken: "Este nombre de usuario ya está en uso.",
+    err_blocked: "Tu cuenta está bloqueada. Ponte en contacto con el soporte."
   },
   admin: {
     title: "Administración",
@@ -295,7 +325,7 @@ const es = {
     chart_trips_sub: "Viajes de todos los usuarios por año de llegada",
     showing_count: "Mostrando {count} miembros registrados",
     cannot_change_own_role: "No puedes cambiar tu propio rol",
-    no_users: "No se encontraron usuarios.",
+    no_users: "Ningún usuario coincide con la búsqueda.",
     tab_overview: "Resumen",
     tab_users: "Usuarios",
     tab_moderation: "Moderación",
@@ -340,7 +370,46 @@ const es = {
     top_travelers_one: "{count} viajero",
     top_travelers_few: "{count} viajeros",
     top_travelers_many: "{count} viajeros",
-    top_travelers_other: "{count} viajeros"
+    top_travelers_other: "{count} viajeros",
+    eyebrow: "Gestión del sistema",
+    tab_logins: "Inicios de sesión",
+    activity_chart_title: "Actividad de los últimos 30 días",
+    activity_chart_hint: "Resumen diario",
+    series_activeUsers: "Usuarios conectados",
+    series_newTrips: "Viajes nuevos",
+    series_registrations: "Registros",
+    stat_logins: "Usuarios activos",
+    stat_logins_sub: "Iniciaron sesión en los últimos 7 días",
+    stat_active_trips: "{count} viajeros registraron un viaje en 30 días",
+    stat_failed_logins: "Inicios fallidos",
+    stat_failed_logins_sub: "En los últimos 7 días",
+    stat_blocked: "Cuentas bloqueadas",
+    stat_blocked_sub: "No pueden iniciar sesión",
+    filter_all: "Todos",
+    filter_blocked: "Bloqueados",
+    filter_admins: "Administradores",
+    status_blocked: "Bloqueado",
+    never: "nunca",
+    joined: "Registro: {date}",
+    last_login: "Último acceso: {date}",
+    col_trips: "viajes",
+    show_logins: "Historial de inicios de sesión",
+    block: "Bloquear",
+    unblock: "Desbloquear",
+    block_confirm: "¿Bloquear la cuenta?",
+    cannot_block_admin: "Primero quita el rol de administrador",
+    alert_blocked: "La cuenta {name} está bloqueada.",
+    alert_unblocked: "La cuenta {name} vuelve a estar activa.",
+    logins_all: "Todos",
+    logins_failed: "Fallidos",
+    logins_hint: "Intentos de inicio de sesión en cuentas existentes de los últimos 180 días.",
+    logins_empty: "Todavía no hay registros.",
+    outcome_SUCCESS: "Éxito",
+    outcome_WRONG_PASSWORD: "Contraseña incorrecta",
+    outcome_BLOCKED: "Bloqueado",
+    action_BLOCK_USER: "Bloqueo de usuario",
+    action_UNBLOCK_USER: "Desbloqueo de usuario",
+    records_count: "Registros: {count}"
   },
   trip_detail: {
     loading: "Cargando viaje…",
@@ -413,7 +482,8 @@ const es = {
     search_hint: "Escribe al menos 2 caracteres.",
     no_results: "No se encontraron viajeros.",
     feed_trip: "añadió un viaje a {country}",
-    feed_achievement: "consiguió el logro {achievement}"
+    feed_achievement: "consiguió el logro {achievement}",
+    tab_leaderboard: "Clasificación"
   },
   profile_view: {
     back: "Atrás",
@@ -550,6 +620,59 @@ const es = {
   calendar: {
     previous: "Mes anterior",
     next: "Mes siguiente"
+  },
+  gamification: {
+    level: "Nivel {level}",
+    xp_total: "{xp} XP",
+    xp_to_next: "Faltan {xp} XP para el nivel {level}",
+    breakdown_title: "Cómo ganas puntos",
+    per_item: "{xp} XP cada uno",
+    source_countries: "Países visitados",
+    source_continents: "Continentes",
+    source_trips: "Viajes registrados",
+    source_achievements: "Logros obtenidos",
+    source_photos: "Fotos de viajes (máx. 100)",
+    rank_newcomer: "Novato",
+    rank_tourist: "Turista",
+    rank_traveler: "Viajero",
+    rank_explorer: "Explorador",
+    rank_adventurer: "Aventurero",
+    rank_globetrotter: "Trotamundos",
+    rank_legend: "Leyenda",
+    leaderboard_title: "Clasificación de amigos",
+    leaderboard_hint: "Puntos por países, continentes, viajes, logros y fotos.",
+    leaderboard_empty: "Añade amigos y compara tus viajes.",
+    you: "Tú",
+    countries_one: "{count} país",
+    countries_few: "{count} países",
+    countries_many: "{count} países",
+    countries_other: "{count} países"
+  },
+  year_review: {
+    title: "{year} de viajes",
+    subtitle: "Tus viajes de este año en cifras.",
+    empty: "Aún no hay viajes este año. ¿Planeamos uno?",
+    trips: "Viajes",
+    new_countries: "Países nuevos",
+    days: "Días de viaje",
+    longest: "Viaje más largo",
+    longest_in: "Más largo: {country}"
+  },
+  achievements_ui: {
+    filter_all: "Todos",
+    filter_unlocked: "Obtenidos",
+    filter_locked: "Pendientes",
+    category_all: "Todas",
+    category_explorer: "Exploración",
+    category_regions: "Regiones",
+    category_journeys: "Viajes",
+    category_community: "Comunidad",
+    rarity_common: "Común",
+    rarity_rare: "Raro",
+    rarity_epic: "Épico",
+    rarity_legendary: "Legendario",
+    holders: "Lo tiene el {percent} % de los viajeros",
+    unlocked: "Obtenido"
   },
   continents: {
     EU: "Europa",
@@ -1377,6 +1500,50 @@ const es = {
     master_of_the_world: {
       title: "Maestro del Mundo",
       description: "Has visitado todos los continentes habitados."
+    },
+    frequent_flyer: {
+      title: "Viajero frecuente",
+      description: "Registra 10 viajes."
+    },
+    road_warrior: {
+      title: "Siempre de viaje",
+      description: "Registra 25 viajes."
+    },
+    shutterbug: {
+      title: "Fotógrafo",
+      description: "Sube 10 fotos a tus viajes."
+    },
+    photo_archivist: {
+      title: "Guardián de recuerdos",
+      description: "Sube 50 fotos a tus viajes."
+    },
+    long_stay: {
+      title: "Estancia larga",
+      description: "Pasa al menos 14 días en un viaje."
+    },
+    nomad: {
+      title: "Nómada",
+      description: "Pasa al menos 30 días en un viaje."
+    },
+    regular_guest: {
+      title: "Huésped habitual",
+      description: "Visita el mismo país tres veces."
+    },
+    planner: {
+      title: "Planificador",
+      description: "Completa tu primera ruta planificada."
+    },
+    master_planner: {
+      title: "Maestro de itinerarios",
+      description: "Completa 5 rutas planificadas."
+    },
+    social_traveler: {
+      title: "Viajero social",
+      description: "Añade a tu primer amigo."
+    },
+    travel_crew: {
+      title: "Pandilla viajera",
+      description: "Ten al menos 5 amigos."
     }
   }
 };

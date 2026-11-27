@@ -1,114 +1,124 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Lock } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
+import { useTrips } from "../context/TripContext";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
+import { categoryOf, gamificationApi, rarityOf, type Achievement, type AchievementCategory } from "../services/gamificationApi";
 import '../styles/componentsStyles/Achievements.scss';
-import { API_URL } from '../config/api';
 
-interface Achievement {
-  code: string;
-  type: string;
-  unlocked: boolean;
-  requirementValue: number;
-  currentValue: number;
-  earnedAt: string | null;
-}
+type Filter = 'all' | 'unlocked' | 'locked';
+const CATEGORIES: AchievementCategory[] = ['explorer', 'regions', 'journeys', 'community'];
+const COLLAPSED_COUNT = 8;
+
+// řazení: získané od nejnovějšího, rozpracované podle pokroku
+const byProgress = (a: Achievement, b: Achievement) => {
+  if (a.unlocked !== b.unlocked) return a.unlocked ? -1 : 1;
+  if (a.unlocked) return (b.earnedAt ?? '').localeCompare(a.earnedAt ?? '');
+  return b.currentValue / b.requirementValue - a.currentValue / a.requirementValue;
+};
 
 const Achievements = () => {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [category, setCategory] = useState<AchievementCategory | 'all'>('all');
   const [isExpanded, setIsExpanded] = useState(false);
   const { token } = useAuth();
-  const { t } = useLanguage();
+  const { trips } = useTrips();
+  const { t, lang } = useLanguage();
 
+  // úspěchy se po změně cest načtou znovu (mohly přibýt nebo ubýt)
   useEffect(() => {
-    if (!token) return;
+    let ignore = false;
+    gamificationApi.achievements(token)
+      .then((data) => { if (!ignore) setAchievements(data); })
+      .catch((err) => console.error("Error fetching achievements:", err));
+    return () => { ignore = true; };
+  }, [token, trips]);
 
-    fetch(`${API_URL}/api/achievements`, {
-      headers: {
-        "Authorization": `Bearer ${token}`,
-        "Content-Type": "application/json"
-      }
-    })
-      .then(res => {
-        if (!res.ok) throw new Error("Network response was not ok");
-        return res.json();
-      })
-      .then((data: Achievement[]) => {
-        // ŘAZENÍ: Nejprve zamknuté podle nejvyššího pokroku, pak splněné
-        const sorted = [...data].sort((a, b) => {
-          if (a.unlocked !== b.unlocked) {
-            return a.unlocked ? 1 : -1;
-          }
+  const unlockedCount = achievements.filter((a) => a.unlocked).length;
+  const visible = useMemo(() => achievements
+    .filter((a) => filter === 'all' || (filter === 'unlocked') === a.unlocked)
+    .filter((a) => category === 'all' || categoryOf(a.type) === category)
+    .sort(byProgress), [achievements, filter, category]);
+  const shown = isExpanded ? visible : visible.slice(0, COLLAPSED_COUNT);
 
-          if (!a.unlocked) {
-            const progressA = a.currentValue / a.requirementValue;
-            const progressB = b.currentValue / b.requirementValue;
-            return progressB - progressA;
-          }
-
-          return 0;
-        });
-        setAchievements(sorted);
-      })
-      .catch(err => console.error("Error fetching achievements:", err));
-  }, [token]);
+  const filters: { key: Filter; label: string }[] = [
+    { key: 'all', label: t('achievements_ui.filter_all') },
+    { key: 'unlocked', label: t('achievements_ui.filter_unlocked') },
+    { key: 'locked', label: t('achievements_ui.filter_locked') },
+  ];
 
   return (
-    <div className="achievements-section">
-      <div className="section-header">
+    <section className="achievements-section">
+      <div className="section-title">
         <h2>{t('profile.achievements')}</h2>
+        <span className="achievements-count">{unlockedCount} / {achievements.length}</span>
       </div>
 
-      <div className={`achievements-grid ${isExpanded ? "expanded" : "collapsed"}`}>
-        {achievements.map((a) => {
+      <div className="achievements-overall" role="progressbar" aria-valuemin={0} aria-valuemax={achievements.length} aria-valuenow={unlockedCount}>
+        <span style={{ width: `${achievements.length ? (unlockedCount / achievements.length) * 100 : 0}%` }} />
+      </div>
+
+      <div className="achievements-filters">
+        <div className="segmented" role="tablist">
+          {filters.map((f) => (
+            <button key={f.key} type="button" role="tab" aria-selected={filter === f.key}
+                    className={filter === f.key ? 'active' : ''} onClick={() => setFilter(f.key)}>{f.label}</button>
+          ))}
+        </div>
+        <div className="achievement-categories">
+          {(['all', ...CATEGORIES] as const).map((c) => (
+            <button key={c} type="button" className={`chip${category === c ? ' chip-accent' : ''}`} onClick={() => setCategory(c)}>
+              {t(`achievements_ui.category_${c}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="achievements-grid">
+        {shown.map((a) => {
           const progressPercent = Math.min((a.currentValue / a.requirementValue) * 100, 100);
-
-          // Texty i ikona se dohledávají podle kódu achievementu
-          const displayTitle = t(`achievements.${a.code}.title`);
-          const displayDescription = t(`achievements.${a.code}.description`);
-
+          const rarity = rarityOf(a.holdersPercent);
           return (
-            <div key={a.code} className={`achievement-card ${a.unlocked ? "unlocked" : "locked"}`}>
-
-              <div
-                className="icon-container"
-                dangerouslySetInnerHTML={{ __html: achievementIcons[a.code] ?? fallbackAchievementIcon }}
-              />
+            <article key={a.code} className={`achievement-card card ${a.unlocked ? "unlocked" : "locked"} rarity-${rarity}`}>
+              <div className="achievement-medal">
+                <div className="icon-container" dangerouslySetInnerHTML={{ __html: achievementIcons[a.code] ?? fallbackAchievementIcon }} />
+                {!a.unlocked && <span className="medal-lock"><Lock size={12} strokeWidth={3} /></span>}
+              </div>
 
               <div className="info">
-                <h3>{displayTitle}</h3>
-                <p title={displayDescription}>
-                  {displayDescription}
-                </p>
-
-                {!a.unlocked && (
-                  <div className="progress-wrapper">
-                    <div className="progress-bar">
-                      <div className="fill" style={{ width: `${progressPercent}%` }}></div>
-                    </div>
-                    <span className="progress-num">
-                      {a.currentValue} / {a.requirementValue}
-                    </span>
-                  </div>
-                )}
+                <h3>{t(`achievements.${a.code}.title`)}</h3>
+                <p>{t(`achievements.${a.code}.description`)}</p>
               </div>
-            </div>
+
+              {a.unlocked ? (
+                <div className="achievement-meta">
+                  <span className={`rarity-chip rarity-${rarity}`}>{t(`achievements_ui.rarity_${rarity}`)}</span>
+                  <span>{a.earnedAt
+                    ? new Date(a.earnedAt).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' })
+                    : t('achievements_ui.unlocked')}</span>
+                </div>
+              ) : (
+                <div className="progress-wrapper">
+                  <div className="progress-bar"><div className="fill" style={{ width: `${progressPercent}%` }} /></div>
+                  <span className="progress-num">{Math.min(a.currentValue, a.requirementValue)} / {a.requirementValue}</span>
+                </div>
+              )}
+              <span className="holders">{t('achievements_ui.holders', { percent: a.holdersPercent.toLocaleString(lang) })}</span>
+            </article>
           );
         })}
       </div>
 
-      <div className="footer-action">
-        {achievements.length > 0 && (
-          <button className="view-more-btn" onClick={() => setIsExpanded(!isExpanded)}>
-            {/* OPRAVA: Specifické klíče pro texty tlačítek u achievementů */}
-            {isExpanded
-              ? t('profile.show_less_achievements')
-              : t('profile.view_all_achievements')
-            }
+      {visible.length > COLLAPSED_COUNT && (
+        <div className="footer-action">
+          <button className="btn btn-secondary" onClick={() => setIsExpanded(!isExpanded)}>
+            {isExpanded ? t('profile.show_less_achievements') : t('profile.view_all_achievements')}
           </button>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </section>
   );
 };
 

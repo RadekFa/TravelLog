@@ -1,29 +1,32 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { useNavigate, useSearchParams } from 'react-router-dom';
 
-import AdminUserManagement from '../components/AdminUserManagement';
+import BottomMenu from '../components/BottomMenu';
+import PageHeader from '../components/PageHeader';
 import AdminStats from '../components/AdminStats';
-import AdminChart, { type YearStats } from '../components/AdminChart';
+import AdminActivityChart from '../components/AdminActivityChart';
 import AdminTopCountries from '../components/AdminTopCountries';
+import AdminUsers from '../components/AdminUsers';
+import AdminLogins from '../components/AdminLogins';
 import AdminModeration from '../components/AdminModeration';
 import AdminActivityLog from '../components/AdminActivityLog';
-import { adminApi, type AdminOverview } from '../services/adminApi';
+import { adminApi, type AdminOverview, type DailyActivity } from '../services/adminApi';
 
 import '../styles/pagesStyles/AdminPage.scss';
 import '../styles/componentsStyles/AdminPanels.scss';
-import { API_URL } from '../config/api';
 
-const TABS = ['overview', 'users', 'moderation', 'activity'] as const;
+const TABS = ['overview', 'users', 'logins', 'moderation', 'activity'] as const;
 type Tab = typeof TABS[number];
 
+// administrace: přehled provozu, správa uživatelů, historie přihlášení, moderace a záznam akcí
 const AdminPage = () => {
     const [overview, setOverview] = useState<AdminOverview | null>(null);
-    const [chartData, setChartData] = useState<YearStats[]>([]);
-    const { token, logout, user: currentUser } = useAuth();
+    const [activity, setActivity] = useState<DailyActivity[]>([]);
+    const [loginUser, setLoginUser] = useState<{ id: number; username: string } | null>(null);
+    const { token } = useAuth();
     const { t } = useLanguage();
-    const navigate = useNavigate();
     // aktivní záložka je v URL, aby přežila obnovení stránky
     const [searchParams, setSearchParams] = useSearchParams();
     const requested = searchParams.get('tab');
@@ -36,86 +39,55 @@ const AdminPage = () => {
         adminApi.overview(token)
             .then(data => { if (!ignore) setOverview(data); })
             .catch(error => console.error("Error fetching admin overview:", error));
-
-        fetch(`${API_URL}/api/users/stats/summary`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        })
-            .then(res => res.ok ? res.json() : null)
-            .then(resData => {
-                if (ignore || !resData) return;
-                setChartData(resData.history);
-            })
-            .catch(error => console.error("Error fetching admin stats:", error));
+        adminApi.activity(token, 30)
+            .then(data => { if (!ignore) setActivity(data); })
+            .catch(error => console.error("Error fetching admin activity:", error));
 
         return () => { ignore = true; };
     }, [token, tab]);
 
-    const handleSignOut = () => {
-        logout();
-        navigate("/");
+    const showLogins = (user: { id: number; username: string }) => {
+        setLoginUser(user);
+        setSearchParams({ tab: 'logins' });
     };
 
     return (
         <div className="admin-page">
-            <header className="admin-page-header">
-                <div className="header-left">
-                    <h1>{t('admin.title')}</h1>
-                    <p>{t('admin.subtitle')}</p>
-                </div>
-                <div className="header-right">
-                    <button className="admin-logout-btn" onClick={handleSignOut}>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                            <polyline points="16 17 21 12 16 7"></polyline>
-                            <line x1="21" y1="12" x2="9" y2="12"></line>
-                        </svg>
-                        <span>{t('admin.logout')}</span>
-                    </button>
-                </div>
-            </header>
+            <div className="page">
+                <PageHeader eyebrow={t('admin.eyebrow')} title={t('admin.title')} subtitle={t('admin.subtitle')} />
 
-            <main className="admin-main-content">
-                <div className="admin-container-stack">
-                    <nav className="admin-tabs" role="tablist">
-                        {TABS.map((name) => (
-                            <button
-                                key={name}
-                                role="tab"
-                                aria-selected={tab === name}
-                                className={tab === name ? 'active' : ''}
-                                onClick={() => setSearchParams({ tab: name })}
-                            >
-                                {t(`admin.tab_${name}`)}
-                            </button>
-                        ))}
-                    </nav>
+                <nav className="segmented admin-tabs" role="tablist">
+                    {TABS.map((name) => (
+                        <button
+                            key={name}
+                            role="tab"
+                            aria-selected={tab === name}
+                            className={tab === name ? 'active' : ''}
+                            onClick={() => setSearchParams({ tab: name })}
+                        >
+                            {t(`admin.tab_${name}`)}
+                        </button>
+                    ))}
+                </nav>
 
+                <div className="admin-content fade-in-up" key={tab}>
                     {tab === 'overview' && (
                         <>
-                            {/* Statistiky všech modulů */}
-                            <section className="stats-section">
-                                <AdminStats overview={overview} />
-                            </section>
-
-                            {/* Grafy vývoje a nejnavštěvovanější státy */}
-                            <section className="admin-overview-grid">
-                                <AdminChart data={chartData} />
+                            <AdminStats overview={overview} />
+                            <div className="admin-overview-grid">
+                                <AdminActivityChart data={activity} />
                                 <AdminTopCountries countries={overview?.topCountries ?? []} />
-                            </section>
+                            </div>
                         </>
                     )}
-
-                    {tab === 'users' && (
-                        <section className="management-section">
-                            <AdminUserManagement token={token} currentUser={currentUser} />
-                        </section>
-                    )}
-
+                    {tab === 'users' && <AdminUsers onShowLogins={showLogins} />}
+                    {tab === 'logins' && <AdminLogins user={loginUser} onClearUser={() => setLoginUser(null)} />}
                     {tab === 'moderation' && <AdminModeration />}
-
                     {tab === 'activity' && <AdminActivityLog />}
                 </div>
-            </main>
+            </div>
+
+            <BottomMenu />
         </div>
     );
 };

@@ -1,0 +1,110 @@
+@use '../variables.scss' as *;
+
+.leaderboard {
+  text-align: left;
+
+  .leaderboard-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 18px;
+    font-size: 0.9rem;
+    color: $color-text-secondary;
+  }
+}
+
+// stupně vítězů pro první tři místa
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 22px;
+
+  .podium-place {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 140px;
+    color: $color-text-dark;
+    text-decoration: none;
+    animation: fade-in-up 0.6s $ease-out both;
+
+    img { box-shadow: 0 0 0 3px $color-card-bg, $box-shadow; }
+    strong { font-size: 0.95rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    > span { font-size: 0.8rem; color: $color-text-secondary; }
+  }
+
+  .podium-crown { position: absolute; top: -26px; color: #ffb800; filter: drop-shadow(0 2px 6px rgba(255, 184, 0, 0.5)); }
+
+  .podium-step {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    margin-top: 6px;
+    border-radius: 16px 16px 6px 6px;
+    color: #ffffff;
+    font-size: 1.6rem;
+    font-weight: 900;
+  }
+
+  .place-1 { animation-delay: 0.1s; .podium-step { height: 110px; background: linear-gradient(180deg, #ffd60a, #ff9f0a); } }
+  .place-2 { animation-delay: 0.2s; .podium-step { height: 80px; background: linear-gradient(180deg, #c7d0da, #8e9aa8); } }
+  .place-3 { animation-delay: 0.3s; .podium-step { height: 60px; background: linear-gradient(180deg, #f0a96b, #c46f2c); } }
+}
+
+.leaderboard-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+
+  li a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    color: $color-text-dark;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+    &:hover { background: color-mix(in srgb, $color-text-dark 3%, transparent); }
+  }
+
+  li.me a { background: $color-accent-soft; }
+  li + li a { border-top: 1px solid $color-separator; }
+
+  .leaderboard-rank { width: 24px; font-weight: 800; color: $color-text-secondary; text-align: center; }
+
+  .leaderboard-name {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    strong { font-weight: 600; }
+    span { font-size: 0.8rem; color: $color-text-secondary; }
+  }
+
+  .leaderboard-xp {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    width: 110px;
+    strong { font-size: 0.95rem; }
+  }
+
+  .leaderboard-bar {
+    width: 100%;
+    height: 5px;
+    border-radius: 3px;
+    background: $slider-background;
+    overflow: hidden;
+    span { display: block; height: 100%; border-radius: 3px; background: $color-accent-strong; }
+  }
+}
+
+@media (max-width: 560px) {
+  .podium .podium-place { width: 100px; }
+  .leaderboard-list .leaderboard-xp { width: 70px; }
+}

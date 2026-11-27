@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Camera, CalendarDays, Globe, ImagePlus, Pencil, X } from "lucide-react";
+import { Camera, CalendarDays, ChevronLeft, Globe, ImagePlus, Pencil } from "lucide-react";
 import BottomMenu from "../components/BottomMenu";
 import AddTripModal from "../components/AddTripModal";
 import PhotoLightbox from "../components/PhotoLightbox";
@@ -87,55 +87,59 @@ const TripDetail: React.FC = () => {
 
   return (
     <div className="trip-detail-page">
-      <header className="header-trip-detail">
-        <div className="header-left">
-          <img className="nav-flag" src={countryFlag(trip.country.isoCode)} alt={t('detail_page.flag')} />
-          <div className="header-title-container">
-            <h1>{countryName}</h1>
-            <p className="nav-subtitle">{t(`continents.${trip.country.continent}`)}</p>
+      <div className="page">
+      <section className="trip-hero fade-in-up">
+        {trip.photos[0]
+          ? <img className="trip-hero-image" src={`${API_URL}${trip.photos[0].url}`} alt="" />
+          : (
+            <picture>
+              <source srcSet={countryImage(trip.country.isoCode, 'avif')} type="image/avif" />
+              <source srcSet={countryImage(trip.country.isoCode, 'webp')} type="image/webp" />
+              <img className="trip-hero-image" src={countryImage(trip.country.isoCode, 'jpg')} alt="" />
+            </picture>
+          )}
+        <div className="trip-hero-shade" />
+
+        <div className="trip-hero-top">
+          <button className="icon-btn icon-btn-glass" onClick={() => navigate('/profile')} aria-label={t('trip_detail.back')}>
+            <ChevronLeft size={22} />
+          </button>
+          <div className="trip-actions">
+            <button className="btn btn-sm trip-glass-button" onClick={() => navigate(`/country/${trip.country.isoCode}`)}>
+              <Globe size={16} /> {t('trip_detail.country_detail')}
+            </button>
+            <button className="btn btn-sm btn-primary" onClick={() => setIsEditing(true)}>
+              <Pencil size={16} /> {t('trip_detail.edit_trip')}
+            </button>
           </div>
         </div>
-        <button className="back-button" onClick={() => navigate('/profile')} aria-label={t('trip_detail.back')}>
-          <X size={24} />
-        </button>
-      </header>
 
-      <main className="trip-detail-layout">
-        <section className="trip-card trip-summary">
-          <picture className="trip-summary-image">
-            <source srcSet={countryImage(trip.country.isoCode, 'avif')} type="image/avif" />
-            <source srcSet={countryImage(trip.country.isoCode, 'webp')} type="image/webp" />
-            <img src={countryImage(trip.country.isoCode, 'jpg')} alt={countryName} />
-          </picture>
-
-          <div className="trip-summary-info">
+        <div className="trip-hero-bottom">
+          <img className="nav-flag" src={countryFlag(trip.country.isoCode)} alt={t('detail_page.flag')} />
+          <div>
+            <p className="trip-hero-eyebrow">{t(`continents.${trip.country.continent}`)}</p>
+            <h1>{countryName}</h1>
             <p className="trip-dates">
-              <CalendarDays size={18} />
+              <CalendarDays size={16} />
               {formatDate(trip.arrivalDate)} – {formatDate(trip.departureDate)}
             </p>
             <div className="trip-badges">
-              <span className="trip-badge">{plural('trip_detail.days', days)}</span>
-              <span className="trip-badge"><Camera size={14} /> {plural('trip_detail.photos', trip.photos.length)}</span>
-            </div>
-            <div className="trip-actions">
-              <button className="trip-button primary" onClick={() => setIsEditing(true)}>
-                <Pencil size={16} /> {t('trip_detail.edit_trip')}
-              </button>
-              <button className="trip-button" onClick={() => navigate(`/country/${trip.country.isoCode}`)}>
-                <Globe size={16} /> {t('trip_detail.country_detail')}
-              </button>
+              <span className="chip chip-glass">{plural('trip_detail.days', days)}</span>
+              <span className="chip chip-glass"><Camera size={14} /> {plural('trip_detail.photos', trip.photos.length)}</span>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="trip-card trip-note">
+      <main className="trip-detail-layout">
+        <section className="card trip-section trip-note">
           <h2>{t('trip_detail.note_title')}</h2>
           {trip.note
             ? <p className="trip-note-text">{trip.note}</p>
             : <p className="trip-empty">{t('trip_detail.no_note')}</p>}
         </section>
 
-        <section className="trip-card trip-photos">
+        <section className="card trip-section trip-photos">
           <div className="trip-photos-header">
             <h2>{t('trip_detail.photos_title')}</h2>
             <span className="trip-photos-count">{trip.photos.length} / {MAX_PHOTOS_PER_TRIP}</span>
@@ -176,6 +180,7 @@ const TripDetail: React.FC = () => {
           )}
         </section>
       </main>
+      </div>
 
       {lightboxIndex !== null && trip.photos[lightboxIndex] && (
         <PhotoLightbox

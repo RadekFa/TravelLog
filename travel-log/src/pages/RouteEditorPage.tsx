@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowDown, ArrowUp, CheckCircle2, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CheckCircle2, Trash2 } from "lucide-react";
+import PageHeader from "../components/PageHeader";
 import BottomMenu from "../components/BottomMenu";
 import CountryPicker from "../components/CountryPicker";
 import DateRangeInput from "../components/DateRangeInput";
@@ -168,18 +169,15 @@ const RouteEditorPage: React.FC = () => {
 
   return (
     <div className="route-editor-page">
-      <header className="route-editor-header">
-        <h1>{isNew ? t('routes.editor_new_title') : t('routes.editor_edit_title')}</h1>
-        <button className="route-editor-back" onClick={() => navigate('/routes')} aria-label={t('routes.back')}>
-          <X size={22} />
-        </button>
-      </header>
+      <div className="page">
+      <PageHeader title={isNew ? t('routes.editor_new_title') : t('routes.editor_edit_title')} back="/routes" />
 
       <main className="route-editor-layout">
-        <form className="route-editor-form" onSubmit={save}>
+        <form className="route-editor-form card" onSubmit={save}>
           <label className="route-field">
             <span>{t('routes.name_label')}</span>
             <input
+              className="input"
               type="text"
               value={name}
               maxLength={100}
@@ -197,6 +195,7 @@ const RouteEditorPage: React.FC = () => {
           <label className="route-field">
             <span>{t('routes.note_label')}</span>
             <textarea
+              className="input"
               value={note}
               rows={3}
               maxLength={NOTE_MAX_LENGTH}
@@ -238,17 +237,17 @@ const RouteEditorPage: React.FC = () => {
           </div>
 
           <div className="route-editor-buttons">
-            <button type="submit" className="route-button primary" disabled={!canSave}>
+            <button type="submit" className="btn btn-primary" disabled={!canSave}>
               {busy ? t('routes.saving') : t('routes.save')}
             </button>
             {!isNew && (confirmDelete ? (
               <span className="route-delete-confirm">
                 {t('routes.delete_confirm')}
-                <button type="button" className="route-button danger" onClick={remove} disabled={busy}>{t('routes.yes')}</button>
-                <button type="button" className="route-button" onClick={() => setConfirmDelete(false)}>{t('routes.no')}</button>
+                <button type="button" className="btn btn-danger-solid btn-sm" onClick={remove} disabled={busy}>{t('routes.yes')}</button>
+                <button type="button" className="btn btn-ghost" onClick={() => setConfirmDelete(false)}>{t('routes.no')}</button>
               </span>
             ) : (
-              <button type="button" className="route-button" onClick={() => setConfirmDelete(true)}>
+              <button type="button" className="btn btn-ghost" onClick={() => setConfirmDelete(true)}>
                 <Trash2 size={16} /> {t('routes.delete')}
               </button>
             ))}
@@ -274,7 +273,7 @@ const RouteEditorPage: React.FC = () => {
               ) : (
                 <>
                   <p className="route-hint">{t(blocker ?? 'routes.complete_hint')}</p>
-                  <button type="button" className="route-button primary" onClick={complete} disabled={blocker !== null || busy}>
+                  <button type="button" className="btn btn-primary" onClick={complete} disabled={blocker !== null || busy}>
                     <CheckCircle2 size={16} /> {t('routes.complete')}
                   </button>
                 </>
@@ -283,6 +282,7 @@ const RouteEditorPage: React.FC = () => {
           )}
         </aside>
       </main>
+      </div>
 
       <BottomMenu />
     </div>

@@ -70,7 +70,11 @@ const cs = {
     delete: "Smazat",
     avatar_alt: "Profilová fotka",
     editor_alt: "Editor fotky",
-    user_fallback: "Uživatel"
+    user_fallback: "Uživatel",
+    trips_count_one: "{count} cesta",
+    trips_count_few: "{count} cesty",
+    trips_count_many: "{count} cesty",
+    trips_count_other: "{count} cest"
   },
   progress_bar: {
     goal_title: "Cestovatelský cíl",
@@ -219,7 +223,32 @@ const cs = {
     link_privacy: "Ochrana osobních údajů",
     link_cookies: "Nastavení cookies",
     link_support: "Centrum podpory",
-    copyright: "© 2026 TravelLog. Všechna práva vyhrazena. Vytvořeno s ♥ cestovateli."
+    copyright: "© 2026 TravelLog. Všechna práva vyhrazena. Vytvořeno s ♥ cestovateli.",
+    log_in: "Přihlásit se",
+    cta_start: "Začít zdarma",
+    hero_badge: "Tvůj cestovatelský deník",
+    float_new_country: "Nová země",
+    float_level: "Úroveň 7 · Objevitel",
+    scroll_hint: "Posunout dolů",
+    map_title: "Sleduj, jak se tvůj svět barví",
+    map_subtitle: "Každá zaznamenaná cesta obarví stát na mapě. Statistiky se počítají samy.",
+    counter_countries: "navštívených států",
+    counter_continents: "kontinentů",
+    counter_km: "na cestách",
+    bento_map_title: "Interaktivní mapa",
+    bento_map_desc: "Klepni na stát a otevři jeho detail – fotky, údaje, místní čas a tvoje návštěvy.",
+    bento_weather_title: "Počasí v reálném čase",
+    bento_weather_desc: "Aktuální počasí a předpověď v hlavním městě každého státu.",
+    bento_achievements_title: "Úspěchy a úrovně",
+    bento_achievements_desc: "Sbírej body, odemykej vzácné odznaky a stoupej v úrovních.",
+    bento_social_title: "Přátelé a žebříček",
+    bento_social_desc: "Sleduj cesty přátel a porovnej se s nimi v žebříčku.",
+    bento_routes_title: "Plánování tras",
+    bento_routes_desc: "Naplánuj si cestu přes více států a po návratu ji jedním klepnutím zapiš.",
+    bento_journal_title: "Fotky a poznámky",
+    bento_journal_desc: "Ke každé cestě si ulož vzpomínky – fotky s popisky i vlastní poznámky.",
+    auth_title: "Připraven(a) vyrazit?",
+    auth_subtitle: "Založ si účet během pár vteřin, nebo se přihlas a pokračuj tam, kde jsi skončil(a)."
   },
   auth: {
     welcome_back: "Vítej zpět",
@@ -256,7 +285,8 @@ const cs = {
     v_passwords_match: "Hesla se musí shodovat.",
     v_too_short: "Příliš krátké.",
     v_birth_date: "Datum narození je povinné.",
-    err_username_taken: "Toto uživatelské jméno už je obsazené."
+    err_username_taken: "Toto uživatelské jméno už je obsazené.",
+    err_blocked: "Tvůj účet je zablokovaný. Obrať se prosím na podporu."
   },
   admin: {
     title: "Administrace",
@@ -295,7 +325,7 @@ const cs = {
     chart_trips_sub: "Cesty všech uživatelů podle roku příjezdu",
     showing_count: "Zobrazeno registrovaných uživatelů: {count}",
     cannot_change_own_role: "Vlastní roli nelze změnit",
-    no_users: "Žádní odpovídající uživatelé.",
+    no_users: "Žádný uživatel neodpovídá hledání.",
     tab_overview: "Přehled",
     tab_users: "Uživatelé",
     tab_moderation: "Moderace",
@@ -340,7 +370,46 @@ const cs = {
     top_travelers_one: "{count} cestovatel",
     top_travelers_few: "{count} cestovatelé",
     top_travelers_many: "{count} cestovatele",
-    top_travelers_other: "{count} cestovatelů"
+    top_travelers_other: "{count} cestovatelů",
+    eyebrow: "Správa systému",
+    tab_logins: "Přihlášení",
+    activity_chart_title: "Aktivita za 30 dní",
+    activity_chart_hint: "Denní souhrn",
+    series_activeUsers: "Přihlášení uživatelé",
+    series_newTrips: "Nové cesty",
+    series_registrations: "Registrace",
+    stat_logins: "Aktivní uživatelé",
+    stat_logins_sub: "Přihlásili se za posledních 7 dní",
+    stat_active_trips: "{count} cestovatelů zapsalo cestu za 30 dní",
+    stat_failed_logins: "Neúspěšná přihlášení",
+    stat_failed_logins_sub: "Za posledních 7 dní",
+    stat_blocked: "Zablokované účty",
+    stat_blocked_sub: "Nemohou se přihlásit",
+    filter_all: "Všichni",
+    filter_blocked: "Zablokovaní",
+    filter_admins: "Administrátoři",
+    status_blocked: "Zablokován",
+    never: "nikdy",
+    joined: "Registrace: {date}",
+    last_login: "Přihlášení: {date}",
+    col_trips: "cest",
+    show_logins: "Historie přihlášení",
+    block: "Zablokovat",
+    unblock: "Odblokovat",
+    block_confirm: "Zablokovat účet?",
+    cannot_block_admin: "Administrátora nejdřív odeber z role",
+    alert_blocked: "Účet {name} je zablokovaný.",
+    alert_unblocked: "Účet {name} je znovu aktivní.",
+    logins_all: "Všechna",
+    logins_failed: "Neúspěšná",
+    logins_hint: "Pokusy o přihlášení k existujícím účtům za posledních 180 dní.",
+    logins_empty: "Zatím žádné záznamy.",
+    outcome_SUCCESS: "Úspěch",
+    outcome_WRONG_PASSWORD: "Špatné heslo",
+    outcome_BLOCKED: "Zablokováno",
+    action_BLOCK_USER: "Zablokování uživatele",
+    action_UNBLOCK_USER: "Odblokování uživatele",
+    records_count: "Záznamů: {count}"
   },
   trip_detail: {
     loading: "Načítám cestu…",
@@ -413,7 +482,8 @@ const cs = {
     search_hint: "Napiš alespoň 2 znaky.",
     no_results: "Žádný cestovatel nenalezen.",
     feed_trip: "přidal(a) cestu: {country}",
-    feed_achievement: "získal(a) úspěch {achievement}"
+    feed_achievement: "získal(a) úspěch {achievement}",
+    tab_leaderboard: "Žebříček"
   },
   profile_view: {
     back: "Zpět",
@@ -550,6 +620,59 @@ const cs = {
   calendar: {
     previous: "Předchozí měsíc",
     next: "Další měsíc"
+  },
+  gamification: {
+    level: "Úroveň {level}",
+    xp_total: "{xp} XP",
+    xp_to_next: "Ještě {xp} XP do úrovně {level}",
+    breakdown_title: "Jak sbíráš body",
+    per_item: "{xp} XP za každou",
+    source_countries: "Navštívené státy",
+    source_continents: "Kontinenty",
+    source_trips: "Zaznamenané cesty",
+    source_achievements: "Získané úspěchy",
+    source_photos: "Fotky z cest (max. 100)",
+    rank_newcomer: "Nováček",
+    rank_tourist: "Turista",
+    rank_traveler: "Cestovatel",
+    rank_explorer: "Objevitel",
+    rank_adventurer: "Dobrodruh",
+    rank_globetrotter: "Světoběžník",
+    rank_legend: "Legenda",
+    leaderboard_title: "Žebříček přátel",
+    leaderboard_hint: "Body za státy, kontinenty, cesty, úspěchy a fotky.",
+    leaderboard_empty: "Přidej si přátele a porovnej se s nimi.",
+    you: "Ty",
+    countries_one: "{count} stát",
+    countries_few: "{count} státy",
+    countries_many: "{count} státu",
+    countries_other: "{count} států"
+  },
+  year_review: {
+    title: "Rok {year} na cestách",
+    subtitle: "Tvoje letošní cestování v číslech.",
+    empty: "Letos zatím žádná cesta – co takhle nějakou naplánovat?",
+    trips: "Cest",
+    new_countries: "Nových států",
+    days: "Dní na cestách",
+    longest: "Nejdelší cesta",
+    longest_in: "Nejdelší: {country}"
+  },
+  achievements_ui: {
+    filter_all: "Vše",
+    filter_unlocked: "Získané",
+    filter_locked: "Zbývající",
+    category_all: "Všechny",
+    category_explorer: "Objevování",
+    category_regions: "Regiony",
+    category_journeys: "Cesty",
+    category_community: "Komunita",
+    rarity_common: "Běžný",
+    rarity_rare: "Vzácný",
+    rarity_epic: "Epický",
+    rarity_legendary: "Legendární",
+    holders: "Má {percent} % cestovatelů",
+    unlocked: "Získáno"
   },
   continents: {
     EU: "Evropa",
@@ -1377,6 +1500,50 @@ const cs = {
     master_of_the_world: {
       title: "Pán světa",
       description: "Máš za sebou všechny obydlené kontinenty."
+    },
+    frequent_flyer: {
+      title: "Častý letec",
+      description: "Zaznamenej 10 cest."
+    },
+    road_warrior: {
+      title: "Věčně na cestě",
+      description: "Zaznamenej 25 cest."
+    },
+    shutterbug: {
+      title: "Fotograf",
+      description: "Nahraj ke svým cestám 10 fotek."
+    },
+    photo_archivist: {
+      title: "Strážce vzpomínek",
+      description: "Nahraj ke svým cestám 50 fotek."
+    },
+    long_stay: {
+      title: "Dlouhý pobyt",
+      description: "Stráv na jedné cestě alespoň 14 dní."
+    },
+    nomad: {
+      title: "Nomád",
+      description: "Stráv na jedné cestě alespoň 30 dní."
+    },
+    regular_guest: {
+      title: "Stálý host",
+      description: "Navštiv stejný stát třikrát."
+    },
+    planner: {
+      title: "Plánovač",
+      description: "Dokonči svou první naplánovanou trasu."
+    },
+    master_planner: {
+      title: "Mistr itinerářů",
+      description: "Dokonči 5 naplánovaných tras."
+    },
+    social_traveler: {
+      title: "Společenský typ",
+      description: "Přidej si prvního přítele."
+    },
+    travel_crew: {
+      title: "Cestovatelská parta",
+      description: "Měj alespoň 5 přátel."
     }
   }
 };

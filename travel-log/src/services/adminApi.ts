@@ -18,10 +18,47 @@ export interface AdminOverview {
   routes: number;
   completedRoutes: number;
   friendships: number;
+  blockedUsers: number;
+  activeLoginsLast7Days: number;
+  failedLoginsLast7Days: number;
   topCountries: { isoCode: string; trips: number; travelers: number }[];
 }
 
 interface Owner { id: number; username: string }
+
+export type UserStatusFilter = 'all' | 'blocked' | 'admins';
+
+// uživatel v administraci (e-mail vidí jen administrátor)
+export interface AdminUserRow {
+  id: number;
+  username: string;
+  fullName: string | null;
+  email: string;
+  role: string;
+  createdAt: string;
+  blockedAt: string | null;
+  lastLoginAt: string | null;
+  countries: number;
+  trips: number;
+}
+
+export type LoginOutcome = 'SUCCESS' | 'WRONG_PASSWORD' | 'BLOCKED';
+
+export interface LoginEntry {
+  id: number;
+  user: Owner;
+  outcome: LoginOutcome;
+  ipAddress: string | null;
+  userAgent: string | null;
+  createdAt: string;
+}
+
+export interface DailyActivity {
+  date: string;
+  activeUsers: number;
+  newTrips: number;
+  registrations: number;
+}
 
 export interface ModerationPhoto {
   id: number;
@@ -98,6 +135,16 @@ export const adminApi = {
   notes: (token: string | null, page: number) => request<PageResponse<ModerationNote>>(token, `admin/notes?page=${page}`),
   clearNote: (token: string | null, tripId: number) => request<void>(token, `admin/notes/${tripId}`, { method: 'DELETE' }),
   actions: (token: string | null, page: number) => request<PageResponse<AdminActionEntry>>(token, `admin/actions?page=${page}`),
+  activity: (token: string | null, days = 30) => request<DailyActivity[]>(token, `admin/activity?days=${days}`),
+  users: (token: string | null, query: string, status: UserStatusFilter, page: number) =>
+    request<PageResponse<AdminUserRow>>(token, `admin/users?query=${encodeURIComponent(query)}&status=${status}&page=${page}&size=20`),
+  block: (token: string | null, id: number) => request<void>(token, `admin/users/${id}/block`, { method: 'POST' }),
+  unblock: (token: string | null, id: number) => request<void>(token, `admin/users/${id}/block`, { method: 'DELETE' }),
+  changeRole: (token: string | null, id: number, role: string) =>
+    request<unknown>(token, `users/${id}/role`, { method: 'PUT', body: JSON.stringify({ role }) }),
+  deleteUser: (token: string | null, id: number) => request<unknown>(token, `users/${id}`, { method: 'DELETE' }),
+  logins: (token: string | null, page: number, userId?: number | null, failedOnly = false) =>
+    request<PageResponse<LoginEntry>>(token, `admin/logins?page=${page}&size=20${userId ? `&userId=${userId}` : ''}${failedOnly ? '&failed=true' : ''}`),
 };
 
 export const accountApi = {

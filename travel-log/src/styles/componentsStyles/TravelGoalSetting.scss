@@ -1,122 +1,53 @@
 @use '../variables.scss' as *;
-@use "sass:color";
 
 .travel-goal-setting {
-  width: 95vw;
-  background: $color-card-bg;
-  box-shadow: $box-shadow;
-  border-radius: $border-radius;
-  margin: 0px auto;
+  padding: 16px 18px !important;
 
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: auto auto auto;
-  row-gap: 10px;
+  .subtitle { margin: 0 0 12px; color: $color-text-secondary; font-size: 0.9rem; }
 
-  .h2-travelGoalSet {
-    font-family: $font-family-header;
-    font-size: $base-font-size * $golden-ratio;
-    color: $color-text-dark;
-    text-shadow: $box-shadow;
-    margin: 0;
-    padding-top: 20px;
-    margin-left: 20px;
-    text-align: left;
-  }
-
-  .subtitle {
-    font-family: $font-family-primary;
-    font-size: $base-font-size;
-    color: $color-text-dark;
-    opacity: 0.8;
-    margin: 0;
-    margin-left: 20px;
-    text-align: left;
-  }
-
-  
   .slider-grid {
-    display: grid;
-    grid-template-columns: 1fr 80px;
+    display: flex;
     align-items: center;
+    gap: 16px;
   }
 
   .goal-value {
-    font-family: $font-family-header;
-    font-size: $base-font-size * $golden-ratio;
-    font-weight: 600;
-    color: $color-text-dark;
-    text-shadow: $box-shadow;
-    text-align: right;
-    margin-right: 20px;
-  }
-}
-
-.target-setter {
-  -webkit-appearance: none;
-  appearance: none;
-  width: calc(100% - 40px);
-  margin-left: 20px;
-  height: 6px;
-  border-radius: $border-radius;
-  outline: none;
-  cursor: pointer;
-  transition: 0.2s ease;
-
-  background: linear-gradient(
-    to right,
-    $color-accent-strong 0%,
-    $color-accent-strong calc((var(--value) - var(--min)) / (var(--max) - var(--min)) * 100%),
-    $color-border calc((var(--value) - var(--min)) / (var(--max) - var(--min)) * 100%),
-    $color-border 100%
-  );
-
-  accent-color: $color-accent-strong;
-
-  &::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 20px;
-    height: 20px;
-    background: $color-accent-strong;
-    border-radius: 50%;
-    box-shadow: $box-shadow;
-    transition: 0.2s ease;
-  }
-
-  &::-webkit-slider-thumb:hover {
-    background: color.scale($color-accent-strong, $lightness: -5%);
-  }
-
-  &::-webkit-slider-thumb:active {
-    background: color.scale($color-accent-strong, $lightness: -10%);
-    transform: scale(0.95);
-  }
-
-  &::-moz-range-track {
-    height: 6px;
-    background: $color-border;
+    min-width: 56px;
+    margin: 0;
+    padding: 6px 10px;
     border-radius: $border-radius;
+    background: $color-accent-soft;
+    color: $color-accent-text;
+    font-size: 1.2rem;
+    font-weight: 800;
+    text-align: center;
   }
 
-  &::-moz-range-progress {
-    background-color: $color-accent-strong;
+  // posuvník s vyplněnou částí podle hodnoty (CSS proměnné nastavuje komponenta)
+  .target-setter {
+    --ratio: calc((var(--value) - var(--min)) / (var(--max) - var(--min)));
+    flex: 1;
     height: 6px;
-    border-radius: $border-radius;
-  }
+    border-radius: 3px;
+    appearance: none;
+    background: linear-gradient(90deg, $color-accent-strong calc(var(--ratio) * 100%), $slider-background 0);
+    cursor: pointer;
 
-  &::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    background: $color-accent-strong;
-    border-radius: 50%;
-    box-shadow: $box-shadow;
-    border: none;
-    transition: 0.2s ease;
-  }
-}
-
-@media screen and (max-width: 710px){
-  .travel-goal-setting{
-    width: 90vw;
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    }
+    &::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    }
   }
 }

@@ -1,246 +1,163 @@
 @use '../variables.scss' as *;
 
-.user-profile-status {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: $color-background;
-  color: $color-text-dark;
-  font-family: $font-family-primary;
-}
-
 .user-profile-page {
   min-height: 100vh;
-  padding-bottom: 110px;
-  background-color: $color-background;
-  color: $color-text-dark;
-  font-family: $font-family-primary;
+  background: $color-background;
+}
 
-  .user-profile-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
-    padding: 24px 40px;
-    background-color: $color-dark-primary;
-    color: #ffffff;
-    box-shadow: $box-shadow;
+.user-profile-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 28px;
+  padding: 28px 28px 28px 84px;
+  overflow: hidden;
+  border-radius: $border-radius-xl;
+  background: $hero-gradient;
+  box-shadow: $box-shadow;
+  color: #ffffff;
+  text-align: left;
+  isolation: isolate;
 
-    h1 {
-      margin: 0;
-      font-family: $font-family-header;
-      font-size: 2rem;
-      font-weight: 600;
-      letter-spacing: $letter-spacing-header;
-    }
-
-    p { margin: 2px 0 0; }
-
-    .friend-action-status,
-    .friend-action:not(.primary):not(.danger) { color: #ffffff; }
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 320px;
+    height: 320px;
+    right: -100px;
+    top: -150px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(43, 195, 255, 0.45), transparent 70%);
   }
 
-  .user-profile-identity {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
+  .user-profile-back { position: absolute; top: 16px; left: 16px; }
 
-  .user-profile-avatar { border: 3px solid rgba(255, 255, 255, 0.3); }
+  .user-profile-identity { display: flex; align-items: center; gap: 20px; min-width: 0; }
+  .user-profile-avatar { border: 3px solid rgba(255, 255, 255, 0.85); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
 
-  .user-profile-fullname { color: rgba(255, 255, 255, 0.8); }
+  h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; }
+  .user-profile-fullname { margin: 2px 0 0; opacity: 0.85; }
+  .user-profile-since { margin: 6px 0 0; font-size: 0.85rem; opacity: 0.65; }
+}
 
-  .user-profile-since {
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 0.85rem;
-  }
+.user-profile-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 18px;
+}
 
-  .user-profile-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+.user-profile-card {
+  text-align: left;
+  h2 { margin: 0 0 14px; font-size: 1.15rem; }
+}
 
-  .user-profile-back {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: $border-radius;
-    color: #ffffff;
-    padding: 8px;
-    cursor: pointer;
-    display: flex;
+.user-profile-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 40px 20px !important;
+  text-align: center !important;
+  color: $color-text-secondary;
+  h2 { margin: 6px 0 0; color: $color-text-dark; }
+  p { margin: 0; max-width: 46ch; }
+}
 
-    &:hover { background: rgba(255, 255, 255, 0.2); }
-  }
+.user-profile-stats { display: flex; gap: 8px; margin-bottom: 12px; }
 
-  .user-profile-content {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 24px 40px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
+.stat-pill {
+  padding: 6px 12px;
+  border-radius: $border-radius-pill;
+  background: $color-accent-soft;
+  color: $color-accent-text;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
 
-  .user-profile-card {
-    background: $color-card-bg;
-    border-radius: $border-radius * 2;
-    box-shadow: $box-shadow;
-    padding: 24px;
+.user-profile-achievements {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
 
-    h2 {
-      margin: 0 0 14px;
-      font-family: $font-family-header;
-      font-size: 1.3rem;
-    }
-  }
-
-  .user-profile-locked {
-    text-align: center;
-    color: $color-text-dark-muted;
-
-    h2 { color: $color-text-dark; margin-top: 10px; }
-    p { margin: 0; }
-  }
-
-  .user-profile-stats {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  .stat-pill {
-    padding: 6px 12px;
-    border-radius: 50px;
-    background: color-mix(in srgb, $color-accent-strong 15%, transparent);
-    font-weight: 600;
-    font-size: 0.85rem;
-  }
-
-  .user-profile-empty {
-    margin: 0;
-    color: $color-text-dark-muted;
-    font-style: italic;
-  }
-
-  .user-profile-achievements {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 12px;
-
-    li {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      padding: 12px;
-      border-radius: $border-radius;
-      background: color-mix(in srgb, $color-accent-strong 8%, transparent);
-      text-align: center;
-
-      strong { font-size: 0.85rem; }
-      span { font-size: 0.75rem; color: $color-text-dark-muted; }
-    }
-
-    .achievement-icon {
-      width: 40px;
-      height: 40px;
-      color: $color-accent-strong;
-
-      svg { width: 100%; height: 100%; }
-    }
-  }
-
-  .user-profile-trips {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  li {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-  }
-
-  .profile-trip-card {
-    padding: 14px;
-    border: 1px solid $color-border;
-    border-radius: $border-radius;
-
-    h3 { margin: 0; font-size: 1.05rem; }
-  }
-
-  .trip-card-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .trip-card-flag {
-    height: 32px;
-    width: auto;
-    border-radius: 3px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  }
-
-  .trip-card-dates {
-    display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 0.8rem;
-    color: $color-text-dark-muted;
+    padding: 14px 10px;
+    border-radius: $border-radius;
+    background: $color-card-muted;
+    text-align: center;
   }
 
-  .trip-card-note {
-    margin: 10px 0 0;
-    white-space: pre-wrap;
-    line-height: 1.5;
-  }
+  .achievement-icon { width: 54px; height: 54px; svg { width: 100%; height: 100%; } }
+  strong { font-size: 0.85rem; }
+  span:not(.achievement-icon) { font-size: 0.75rem; color: $color-text-secondary; }
+}
+
+.user-profile-trips {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+
+.profile-trip-card {
+  padding: 14px 16px;
+  border-radius: $border-radius;
+  background: $color-card-muted;
+
+  .trip-card-header { display: flex; align-items: center; gap: 12px; }
+  .trip-card-flag { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; box-shadow: $box-shadow-light; }
+  h3 { margin: 0; font-size: 1rem; }
+  .trip-card-dates { display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; color: $color-text-secondary; }
+  .trip-card-note { margin: 10px 0 0; white-space: pre-line; line-height: 1.5; }
 
   .trip-card-photos {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-    margin-top: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
   }
 
   .trip-card-thumb {
     position: relative;
     aspect-ratio: 1;
     padding: 0;
-    border: none;
-    border-radius: 6px;
     overflow: hidden;
+    border: none;
+    border-radius: 12px;
     cursor: pointer;
+    img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s $ease-out; }
+    &:hover img { transform: scale(1.06); }
+  }
 
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .more-photos {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(0, 0, 0, 0.55);
-      color: #ffffff;
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
+  .more-photos {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(4, 21, 33, 0.55);
+    color: #ffffff;
+    font-weight: 700;
   }
 }
 
-@media screen and (max-width: 710px) {
-  .user-profile-page {
-    .user-profile-header { padding: 18px 16px; h1 { font-size: 1.5rem; } }
-    .user-profile-content { padding: 16px; }
-    .trip-card-photos { grid-template-columns: repeat(3, 1fr); }
+.user-profile-empty { margin: 0; color: $color-text-secondary; }
+
+@media (max-width: 640px) {
+  .user-profile-header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 70px 20px 22px;
   }
 }

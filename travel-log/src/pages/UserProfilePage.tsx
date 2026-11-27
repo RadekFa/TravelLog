@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { CalendarDays, Lock, X } from "lucide-react";
+import { CalendarDays, ChevronLeft, Lock } from "lucide-react";
 import BottomMenu from "../components/BottomMenu";
 import PersonAvatar from "../components/PersonAvatar";
 import FriendActionButton from "../components/FriendActionButton";
@@ -84,9 +84,13 @@ const UserProfilePage: React.FC = () => {
 
   return (
     <div className="user-profile-page">
-      <header className="user-profile-header">
+      <div className="page">
+      <header className="user-profile-header fade-in-up">
+        <button className="icon-btn icon-btn-glass user-profile-back" onClick={() => navigate(-1)} aria-label={t('profile_view.back')}>
+          <ChevronLeft size={22} />
+        </button>
         <div className="user-profile-identity">
-          <PersonAvatar person={person} size={72} className="user-profile-avatar" />
+          <PersonAvatar person={person} size={96} className="user-profile-avatar" />
           <div>
             <h1>{person.username}</h1>
             {person.fullName && <p className="user-profile-fullname">{person.fullName}</p>}
@@ -97,15 +101,12 @@ const UserProfilePage: React.FC = () => {
         </div>
         <div className="user-profile-actions">
           <FriendActionButton person={person} onChange={updatePerson} allowRemove />
-          <button className="user-profile-back" onClick={() => navigate(-1)} aria-label={t('profile_view.back')}>
-            <X size={22} />
-          </button>
         </div>
       </header>
 
       <main className="user-profile-content">
         {!profile.visible ? (
-          <section className="user-profile-card user-profile-locked">
+          <section className="card user-profile-card user-profile-locked">
             <Lock size={36} />
             {person.relation === "FRIEND" ? (
               <>
@@ -121,7 +122,7 @@ const UserProfilePage: React.FC = () => {
           </section>
         ) : (
           <>
-            <section className="user-profile-card user-profile-overview">
+            <section className="card user-profile-card user-profile-overview">
               <div className="user-profile-stats">
                 <span className="stat-pill">{plural('profile_view.countries', countryCodes.size)}</span>
                 <span className="stat-pill">{plural('profile_view.continents', continents.size)}</span>
@@ -129,7 +130,7 @@ const UserProfilePage: React.FC = () => {
               <SimpleWorldMap visitedCodes={countryCodes} />
             </section>
 
-            <section className="user-profile-card">
+            <section className="card user-profile-card">
               <h2>{t('profile_view.achievements_title')}</h2>
               {profile.achievements && profile.achievements.length > 0 ? (
                 <ul className="user-profile-achievements">
@@ -149,7 +150,7 @@ const UserProfilePage: React.FC = () => {
               )}
             </section>
 
-            <section className="user-profile-card">
+            <section className="card user-profile-card">
               <h2>{t('profile_view.trips_title')}</h2>
               {trips.length > 0 ? (
                 <ul className="user-profile-trips">
@@ -164,6 +165,7 @@ const UserProfilePage: React.FC = () => {
           </>
         )}
       </main>
+      </div>
 
       {lightbox && (
         <PhotoLightbox

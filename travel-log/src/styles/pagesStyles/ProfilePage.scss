@@ -1,255 +1,276 @@
 @use '../variables.scss' as *;
 
 .profile-page {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    background-color: $color-background; 
-    font-family: $font-family-primary; // Nastavení výchozího fontu pro stránku
+  min-height: 100vh;
+  background: $color-background;
 }
 
-header {
+// --- úvodní karta s fotkou, úrovní a body ------------------------------------------
+.profile-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr minmax(240px, 320px);
+  align-items: center;
+  gap: 24px;
+  margin-top: 28px;
+  padding: 28px 84px 28px 28px; // vpravo místo pro tlačítko nastavení
+  overflow: hidden;
+  border-radius: $border-radius-xl;
+  background: $hero-gradient;
+  box-shadow: $box-shadow;
+  color: #ffffff;
+  text-align: left;
+  isolation: isolate;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+  }
+  &::before { width: 340px; height: 340px; right: -120px; top: -160px; background: radial-gradient(circle, rgba(43, 195, 255, 0.45), transparent 70%); }
+  &::after { width: 260px; height: 260px; left: -80px; bottom: -150px; background: radial-gradient(circle, rgba(191, 90, 242, 0.3), transparent 70%); }
+
+  .profile-settings { position: absolute; top: 16px; right: 16px; }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .profile-username { margin: 2px 0 10px; opacity: 0.7; }
+}
+
+.avatar-wrapper {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+
+  .avatar {
     width: 100%;
-    background: $color-dark-primary;
-    border-bottom: 1px solid $color-border;
-    padding-bottom: 120px; 
-    text-align: center; 
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
 
-    .avatar-wrapper {
-        position: relative;
-        width: 110px;
-        height: 110px;
-        margin: 20px auto 10px;
-        cursor: pointer;
-        border-radius: 50%;
-        border: 3px solid $color-accent-strong;
-        box-shadow: $box-shadow;
-        overflow: hidden;
+  .avatar-overlay {
+    position: absolute;
+    inset: 3px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(4, 21, 33, 0.45);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
 
-        .avatar {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
+  &:hover .avatar-overlay,
+  &:focus-visible .avatar-overlay { opacity: 1; }
 
-        .avatar-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: color-mix(in srgb, #000 55%, transparent);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transition: opacity 0.2s ease;
-            color: $color-white;
-
-            svg {
-                width: 28px;
-                height: 28px;
-            }
-        }
-
-        &:hover .avatar-overlay {
-            opacity: 1;
-        }
-    }
-
-    h2 {
-        font-family: $font-family-header;
-        font-size: $base-font-size * $golden-ratio;
-        letter-spacing: $letter-spacing-header;
-        margin-top: 10px;
-        margin-bottom: 5px;
-        color: $color-text-light;
-        text-align: center;
-        margin-left: 0;
-        margin-right: 0;
-    }
-
-    p {
-        font-family: $font-family-primary;
-        font-size: $base-font-size;
-        margin: 0;
-        color: color-mix(in srgb, $color-text-light 80%, transparent);
-    }
+  // číslo úrovně v rohu fotky
+  .avatar-level {
+    position: absolute;
+    right: -2px;
+    bottom: 2px;
+    display: grid;
+    place-items: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 6px;
+    border-radius: 18px;
+    border: 3px solid #06456b;
+    background: linear-gradient(135deg, #ffd60a, #ff9f0a);
+    color: $color-navy;
+    font-weight: 900;
+    font-size: 0.95rem;
+  }
 }
 
-// omezeno na profil, jinak by po jeho načtení měnilo <main> všech stránek
-.profile-page main {
+.profile-xp {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: $border-radius-lg;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  .profile-xp-row {
     display: flex;
-    flex-direction: column;
-    gap: 30px; 
-    padding-bottom: 120px;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    strong { font-size: 1.1rem; }
+    span { font-size: 0.85rem; opacity: 0.8; }
+  }
 
-    .travel-stats {
-        margin-top: -60px; 
-        z-index: 10;
-        margin-left: auto;
-        margin-right: auto;
-    }
-}
-
-/* INSTAGRAM STYLE MODÁLNÍ OKNA (PŘIZPŮSOBENO PRO DARK MODE) */
-.instagram-modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: color-mix(in srgb, #000 65%, transparent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    padding: 20px;
-}
-
-/* Okno s volbami (Nahrát / Smazat) */
-.instagram-menu-content {
-    background: $color-card-bg;
-    border-radius: $border-radius; // Sjednocení poloměru
-    width: 100%;
-    max-width: 340px;
+  .profile-xp-bar {
+    height: 10px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.14);
     overflow: hidden;
-    box-shadow: $box-shadow;
-    text-align: center;
-    font-family: $font-family-primary;
 
-    .menu-header {
-        padding: 24px 16px;
-        border-bottom: 1px solid $color-border;
-        h3 {
-            margin: 0;
-            font-family: $font-family-header;
-            font-size: $base-font-size * 1.125;
-            letter-spacing: $letter-spacing-header;
-            color: $color-text-dark;
-        }
+    span {
+      display: block;
+      height: 100%;
+      border-radius: 5px;
+      background: linear-gradient(90deg, $color-accent-strong, #64e1ff);
+      box-shadow: 0 0 12px rgba(43, 195, 255, 0.7);
+      transition: width 1.2s $ease-out;
     }
+  }
 
-    .menu-action {
-        width: 100%;
-        padding: 14px 16px;
-        background: none;
-        border: none;
-        border-bottom: 1px solid $color-border;
-        font-family: $font-family-primary;
-        font-size: $base-font-size * 0.875; // Běžný text trochu zmenšený (14px)
-        font-weight: 700;
-        cursor: pointer;
-        transition: background 0.15s;
-        color: $color-text-dark; 
-
-        &:hover {
-            background-color: $timecapsule-bg; 
-        }
-
-        &.blue { color: $color-accent-strong; }
-        &.red { color: $color-error; }
-        &.cancel {
-            font-weight: 400;
-            border-bottom: none;
-        }
-    }
+  .profile-xp-next { font-size: 0.8rem; opacity: 0.75; }
 }
 
-/* Okno pro úpravu měřítka (Zoomu) */
+.profile-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+
+// --- výběr a ořez profilové fotky ---------------------------------------------------
+.instagram-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 14, 23, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: overlay-in 0.2s ease both;
+}
+
+.instagram-menu-content,
 .instagram-crop-content {
-    background: $color-card-bg;
-    border-radius: $border-radius; // Sjednocení poloměru
+  width: min(380px, 100%);
+  overflow: hidden;
+  border-radius: $border-radius-xl;
+  background: $color-background-elevated;
+  color: $color-text-dark;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  animation: sheet-in 0.35s $ease-out both;
+}
+
+.instagram-menu-content {
+  .menu-header {
+    padding: 22px 20px 14px;
+    text-align: center;
+    h3 { margin: 0; font-size: 1.1rem; }
+  }
+
+  .menu-action {
+    display: block;
     width: 100%;
-    max-width: 380px;
-    padding: 20px;
-    box-shadow: $box-shadow;
+    padding: 15px;
+    border: none;
+    border-top: 1px solid $color-separator;
+    background: transparent;
+    color: $color-text-dark;
+    font: 600 1rem $font-family-primary;
+    cursor: pointer;
+
+    &:hover { background: color-mix(in srgb, $color-text-dark 4%, transparent); }
+    &.blue { color: $color-accent-text; }
+    &.red { color: $color-error; }
+    &.cancel { font-weight: 500; }
+  }
+}
+
+.instagram-crop-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+
+  h3 { margin: 0; font-size: 1.15rem; }
+
+  .crop-preview-container {
+    display: grid;
+    place-items: center;
+    width: 260px;
+    height: 260px;
+    border-radius: $border-radius-lg;
+    background: $color-card-muted;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .circular-mask {
+    width: 220px;
+    height: 220px;
+    overflow: hidden;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px $color-accent-strong;
+  }
+
+  .image-to-crop {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: auto;
+  }
+
+  .zoom-slider-wrapper {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    font-family: $font-family-primary;
+    gap: 12px;
+    width: 100%;
+    color: $color-text-secondary;
+  }
 
-    h3 {
-        margin-top: 0;
-        margin-bottom: 16px;
-        font-family: $font-family-header;
-        font-size: $base-font-size * 1.125;
-        letter-spacing: $letter-spacing-header;
-        color: $color-text-dark;
+  .zoom-slider { flex: 1; accent-color: $color-accent-strong; }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+
+    button {
+      flex: 1;
+      min-height: 46px;
+      border: none;
+      border-radius: $border-radius-pill;
+      font: 600 0.95rem $font-family-primary;
+      cursor: pointer;
+
+      &.btn-secondary { background: $color-card-muted; color: $color-text-dark; }
+      &.btn-primary { background: $color-accent-strong; color: $color-navy; }
     }
+  }
+}
 
-    .crop-preview-container {
-        width: 240px;
-        height: 240px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 16px;
-        user-select: none;
+@media (max-width: 900px) {
+  .profile-hero {
+    grid-template-columns: auto 1fr;
+    .profile-xp { grid-column: 1 / -1; }
+  }
+  .profile-columns { grid-template-columns: 1fr; }
+}
 
-        .circular-mask {
-            width: 220px;
-            height: 220px;
-            border-radius: 50%;
-            overflow: hidden;
-            border: 2px solid $color-border;
-            position: relative;
-            background: $color-background;
-
-            .image-to-crop {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                transition: transform 0.02s ease-out;
-                transform-origin: center center;
-            }
-        }
-    }
-
-    .zoom-slider-wrapper {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        width: 100%;
-        max-width: 280px;
-        margin-bottom: 24px;
-        color: $color-text-dark;
-
-        .zoom-slider {
-            flex: 1;
-            accent-color: $color-accent-strong;
-            cursor: pointer;
-        }
-    }
-
-    .modal-actions {
-        display: flex;
-        gap: 12px;
-        width: 100%;
-        justify-content: flex-end;
-
-        button {
-            padding: 8px 16px;
-            border-radius: $border-radius; // Sjednocení poloměru
-            font-family: $font-family-primary;
-            font-size: $base-font-size * 0.875;
-            letter-spacing: $letter-spacing-button;
-            font-weight: 600;
-            cursor: pointer;
-            border: none;
-
-            &.btn-secondary {
-                background: $cancel-button;
-                color: $color-text-dark;
-                &:hover { background: $color-border; }
-            }
-
-            &.btn-primary {
-                background: $color-accent-strong;
-                color: $color-white;
-                &:hover { background: color-mix(in srgb, $color-accent-strong 90%, black); }
-            }
-        }
-    }
+@media (max-width: 560px) {
+  .profile-hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding: 64px 18px 24px;
+    margin-top: 16px;
+    .profile-xp { width: 100%; text-align: left; }
+  }
 }

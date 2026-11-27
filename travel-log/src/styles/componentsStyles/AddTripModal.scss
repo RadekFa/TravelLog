@@ -172,12 +172,6 @@
   background: $color-background;
 }
 
-@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
-
-@keyframes sheet-in {
-  from { opacity: 0; transform: translateY(40px) scale(0.98); }
-  to { opacity: 1; transform: none; }
-}
 
 // na telefonu vyjíždí panel zespodu přes celou šířku
 @media (max-width: 640px) {

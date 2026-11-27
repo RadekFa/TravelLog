@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
+import PageHeader from "../components/PageHeader";
+import Leaderboard from "../components/Leaderboard";
 import BottomMenu from "../components/BottomMenu";
 import PersonAvatar from "../components/PersonAvatar";
 import FriendActionButton from "../components/FriendActionButton";
@@ -12,7 +14,7 @@ import { countryFlag } from "../utils/countryAssets";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import "../styles/pagesStyles/FriendsPage.scss";
 
-const TABS = ["activity", "friends", "requests", "find"] as const;
+const TABS = ["activity", "leaderboard", "friends", "requests", "find"] as const;
 type Tab = typeof TABS[number];
 
 // stav načítání dat jedné záložky
@@ -163,9 +165,10 @@ const FindTab: React.FC = () => {
 
   return (
     <>
-      <label className="friends-search">
+      <label className="search-field friends-search">
         <Search size={18} />
         <input
+          className="input"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -196,13 +199,10 @@ const FriendsPage: React.FC = () => {
 
   return (
     <div className="friends-page">
-      <header className="friends-header">
-        <h1>{t('social.title')}</h1>
-        <p>{t('social.subtitle')}</p>
-      </header>
+      <div className="page friends-layout">
+        <PageHeader title={t('social.title')} subtitle={t('social.subtitle')} />
 
-      <main className="friends-content">
-        <nav className="friends-tabs" role="tablist">
+        <nav className="segmented friends-tabs" role="tablist">
           {TABS.map((name) => (
             <button
               key={name}
@@ -217,13 +217,14 @@ const FriendsPage: React.FC = () => {
           ))}
         </nav>
 
-        <section className="friends-panel" role="tabpanel">
+        <section className="friends-panel fade-in-up" role="tabpanel" key={tab}>
           {tab === "activity" && <ActivityTab />}
+          {tab === "leaderboard" && <Leaderboard />}
           {tab === "friends" && <FriendsTab />}
           {tab === "requests" && <RequestsTab />}
           {tab === "find" && <FindTab />}
         </section>
-      </main>
+      </div>
 
       <BottomMenu />
     </div>

@@ -1,4 +1,6 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { Camera, Settings, Sparkles } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext"; // Import lokalizace
@@ -6,14 +8,29 @@ import BottomMenu from '../components/BottomMenu';
 import UserStats from '../components/UserStats';
 import Achievements from '../components/Achievements';
 import ProfileCountries from '../components/ProfileCountries';
+import XpBreakdown from '../components/XpBreakdown';
+import YearInReview from '../components/YearInReview';
+import { useTrips } from "../context/TripContext";
+import { gamificationApi, type Level } from "../services/gamificationApi";
 import { API_URL } from "../config/api";
 import { initialsAvatar } from "../utils/avatar";
 import "../styles/pagesStyles/ProfilePage.scss";
 
 const ProfilePage = () => {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const { settings, uploadProfilePicture, removeProfilePicture } = useSettings();
-  const { t } = useLanguage(); // Využití lokalizačního překladu
+  const { t, lang } = useLanguage();
+  const { trips } = useTrips();
+  const [level, setLevel] = useState<Level | null>(null);
+
+  // úroveň se přepočítá po každé změně cest (body za státy, cesty a úspěchy)
+  useEffect(() => {
+    let ignore = false;
+    gamificationApi.level(token)
+      .then((data) => { if (!ignore) setLevel(data); })
+      .catch((error) => console.error("Level load failed:", error));
+    return () => { ignore = true; };
+  }, [token, trips]);
 
   // Stavy pro ovládání modálních oken a souborů
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -140,36 +157,63 @@ const ProfilePage = () => {
     };
   };
 
+  const xpInLevel = level ? level.xp - level.levelStartXp : 0;
+  const xpForLevel = level ? level.nextLevelXp - level.levelStartXp : 1;
+
   return (
     <div className="profile-page">
-      <header>
-        <div className="avatar-wrapper" onClick={handleAvatarClick}>
-          <img src={avatarUrl} alt={t('profile.avatar_alt')} className="avatar" />
-          <div className="avatar-overlay">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-              <circle cx="12" cy="13" r="4"></circle>
-            </svg>
+      <div className="page">
+        <section className="profile-hero fade-in-up">
+          <Link to="/settings" className="icon-btn icon-btn-glass profile-settings" aria-label={t('settings.title')}>
+            <Settings size={20} />
+          </Link>
+
+          <button type="button" className="avatar-wrapper" onClick={handleAvatarClick} aria-label={t('profile.change_title')}>
+            <img src={avatarUrl} alt={t('profile.avatar_alt')} className="avatar" />
+            <span className="avatar-overlay"><Camera size={22} /></span>
+            {level && <span className="avatar-level" aria-label={t('gamification.level', { level: level.level })}>{level.level}</span>}
+          </button>
+
+          <input
+            type="file"
+            accept="image/png, image/jpeg, image/webp"
+            ref={fileInputRef}
+            style={{ display: 'none' }}
+            onChange={handleFileChange}
+          />
+
+          <div className="profile-identity">
+            <h1>{user.fullName || user.username}</h1>
+            <p className="profile-username">@{user.username}</p>
+            {level && <span className="chip chip-glass profile-rank"><Sparkles size={13} /> {t(`gamification.rank_${level.rank}`)}</span>}
           </div>
+
+          {level && (
+            <div className="profile-xp">
+              <div className="profile-xp-row">
+                <strong>{t('gamification.level', { level: level.level })}</strong>
+                <span>{t('gamification.xp_total', { xp: level.xp.toLocaleString(lang) })}</span>
+              </div>
+              <div className="profile-xp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={xpForLevel} aria-valuenow={xpInLevel}>
+                <span style={{ width: `${Math.min(100, (xpInLevel / xpForLevel) * 100)}%` }} />
+              </div>
+              <span className="profile-xp-next">
+                {t('gamification.xp_to_next', { xp: (level.nextLevelXp - level.xp).toLocaleString(lang), level: level.level + 1 })}
+              </span>
+            </div>
+          )}
+        </section>
+
+        <UserStats />
+
+        <div className="profile-columns">
+          {level && <XpBreakdown level={level} />}
+          <YearInReview />
         </div>
 
-        <input
-          type="file"
-          accept="image/png, image/jpeg, image/webp"
-          ref={fileInputRef}
-          style={{ display: 'none' }}
-          onChange={handleFileChange}
-        />
-
-        <h2>{user.fullName || user.username}</h2>
-        <p className="email">@{user.username}</p>
-      </header>
-
-      <main>
-        <UserStats />
         <Achievements />
         <ProfileCountries />
-      </main>
+      </div>
 
       <BottomMenu />
 

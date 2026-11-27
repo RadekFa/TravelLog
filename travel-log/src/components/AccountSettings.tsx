@@ -87,30 +87,31 @@ const AccountSettings: React.FC = () => {
     && profile.birthDate === (account.birthDate ?? "");
 
   return (
-    <section className="account-settings">
-      <h2>{t('account.title')}</h2>
+    <section className="settings-group">
+      <h2 className="settings-group-title">{t('account.title')}</h2>
+      <div className="account-settings card">
 
       <form className="account-form" onSubmit={saveProfile}>
         <label>
           <span>{t('account.email_label')}</span>
-          <input type="email" value={account.email} disabled />
+          <input className="input" type="email" value={account.email} disabled />
         </label>
         <label>
           <span>{t('account.full_name')}</span>
-          <input type="text" value={profile.fullName} maxLength={100} required
+          <input className="input" type="text" value={profile.fullName} maxLength={100} required
                  onChange={(e) => setProfile({ ...profile, fullName: e.target.value })} />
         </label>
         <label>
           <span>{t('account.username')}</span>
-          <input type="text" value={profile.username} minLength={3} maxLength={20} required
+          <input className="input" type="text" value={profile.username} minLength={3} maxLength={20} required
                  onChange={(e) => setProfile({ ...profile, username: e.target.value })} />
         </label>
         <label>
           <span>{t('account.birth_date')}</span>
-          <input type="date" value={profile.birthDate} max={new Date().toISOString().slice(0, 10)}
+          <input className="input" type="date" value={profile.birthDate} max={new Date().toISOString().slice(0, 10)}
                  onChange={(e) => setProfile({ ...profile, birthDate: e.target.value })} />
         </label>
-        <button type="submit" className="account-button primary" disabled={busy || profileUnchanged}>{t('account.save')}</button>
+        <button type="submit" className="btn btn-primary account-button" disabled={busy || profileUnchanged}>{t('account.save')}</button>
       </form>
 
       <hr />
@@ -119,13 +120,13 @@ const AccountSettings: React.FC = () => {
         <h3>{t('account.password_title')}</h3>
         <label>
           <span>{t('account.current_password')}</span>
-          <input type="password" autoComplete="current-password" value={passwords.current} required
+          <input className="input" type="password" autoComplete="current-password" value={passwords.current} required
                  onChange={(e) => setPasswords({ ...passwords, current: e.target.value })} />
         </label>
         <div className="account-field">
           <label>
             <span>{t('account.new_password')}</span>
-            <input type="password" autoComplete="new-password" value={passwords.next} required aria-describedby="new-password-hint"
+            <input className="input" type="password" autoComplete="new-password" value={passwords.next} required aria-describedby="new-password-hint"
                    onChange={(e) => setPasswords({ ...passwords, next: e.target.value })} />
           </label>
           {/* nápověda mimo label, aby nebyla součástí názvu pole pro čtečky obrazovky */}
@@ -133,10 +134,10 @@ const AccountSettings: React.FC = () => {
         </div>
         <label>
           <span>{t('account.confirm_password')}</span>
-          <input type="password" autoComplete="new-password" value={passwords.confirm} required
+          <input className="input" type="password" autoComplete="new-password" value={passwords.confirm} required
                  onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })} />
         </label>
-        <button type="submit" className="account-button primary" disabled={busy}>{t('account.change_password')}</button>
+        <button type="submit" className="btn btn-primary account-button" disabled={busy}>{t('account.change_password')}</button>
       </form>
 
       {account.role !== 'ROLE_ADMIN' && (
@@ -147,15 +148,16 @@ const AccountSettings: React.FC = () => {
             <p>{t('account.delete_warning')}</p>
             <label>
               <span>{t('account.delete_password_label')}</span>
-              <input type="password" autoComplete="current-password" value={deletePassword} required
+              <input className="input" type="password" autoComplete="current-password" value={deletePassword} required
                      onChange={(e) => setDeletePassword(e.target.value)} />
             </label>
-            <button type="submit" className="account-button danger" disabled={busy || deletePassword === ""}>
+            <button type="submit" className="btn btn-danger-solid account-button" disabled={busy || deletePassword === ""}>
               {t('account.delete_button')}
             </button>
           </form>
         </>
       )}
+      </div>
     </section>
   );
 };

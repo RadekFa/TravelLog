@@ -1,97 +1,80 @@
 @use "../variables.scss" as *;
 
-// Kontejner celého auth modulu
+// karta přihlášení a registrace: vlevo formulář, vpravo fotka
 .auth-container {
   display: flex;
-  max-width: 1000px;
-  width: 95%;
+  width: 100%;
   min-height: 600px;
-  background: white;
-  border-radius: 30px; 
   overflow: hidden;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-  margin: 2rem auto;
+  border-radius: $border-radius-xl;
+  background: $color-card-bg;
+  box-shadow: 0 30px 80px rgba(4, 41, 64, 0.18);
 
-  // Levá strana s formulářem
   .auth-left {
     flex: 1;
-    padding: 60px; // Zvětšen padding pro vzdušnější look
     display: flex;
     flex-direction: column;
     justify-content: center;
+    padding: 52px;
 
     .auth-header {
-      text-align: left; // Změna na levé zarovnání
-      margin-bottom: 30px;
+      margin-bottom: 26px;
+      text-align: left;
 
-      h2 {
-        font-size: 2rem;
-        color: $color-accent-strong;
-        margin-bottom: 8px;
-        font-weight: 700;
-      }
-
-      p {
-        color: #64748b;
-        font-size: 1rem;
-      }
+      h2 { margin: 0 0 6px; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; color: $color-text-dark; }
+      p { margin: 0; color: $color-text-secondary; font-size: 1rem; }
     }
 
-    // Přepínací tlačítka
+    // přepínač přihlášení a registrace
     .auth-toggle {
       display: flex;
-      background: #f1f5f9;
-      padding: 5px;
-      border-radius: 15px;
-      margin-bottom: 30px;
-      width: 100%; // Roztáhne toggle na šířku formuláře
+      width: 100%;
+      margin-bottom: 26px;
+      padding: 4px;
+      border-radius: $border-radius-pill;
+      background: color-mix(in srgb, $color-text-dark 6%, transparent);
 
       button {
         flex: 1;
-        padding: 12px;
+        padding: 11px;
         border: none;
-        border-radius: 12px;
+        border-radius: $border-radius-pill;
         background: transparent;
-        color: #64748b;
-        font-weight: 600;
+        color: $color-text-secondary;
+        font: 600 0.95rem $font-family-primary;
         cursor: pointer;
-        transition: 0.3s;
+        transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 
-        &.active {
-          background: white;
-          color: $color-accent-strong;
-          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-        }
+        &.active { background: $color-card-bg; color: $color-text-dark; box-shadow: $box-shadow-light; }
       }
     }
   }
 
-  // Pravá strana s obrázkem
   .auth-right {
-    flex: 1.2;
-    background: url('/sea.webp') center/cover;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    padding: 40px;
     position: relative;
+    flex: 1.1;
+    background: url('/sea.webp') center / cover;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(4, 41, 64, 0.1), rgba(4, 41, 64, 0.55));
+    }
   }
 
   @media (max-width: 850px) {
     flex-direction: column;
-    width: 90%;
     .auth-right { display: none; }
-    .auth-left { padding: 40px 30px; }
+    .auth-left { padding: 34px 24px; }
   }
 }
 
-// Styly formuláře
 .auth-form {
   .form-body {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
   }
 
   .input-group {
@@ -100,32 +83,24 @@
     gap: 6px;
     text-align: left;
 
-    label {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #334155;
-      padding-left: 2px;
-    }
+    label { padding-left: 2px; font-size: 0.85rem; font-weight: 600; color: $color-text-secondary; }
 
-    input, .auth-select {
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1.5px solid #e2e8f0;
-      font-size: 1rem;
-      transition: 0.3s;
+    input,
+    .auth-select {
+      min-height: 48px;
+      padding: 12px 16px;
+      border: 1px solid transparent;
+      border-radius: $border-radius;
+      background: color-mix(in srgb, $color-text-dark 5%, transparent);
+      color: $color-text-dark;
+      font: 400 1rem $font-family-primary;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 
-      &:focus {
-        outline: none;
-        border-color: $color-accent-strong;
-        box-shadow: 0 0 0 4px rgba($color-accent-strong, 0.1);
-      }
+      &:focus { outline: none; border-color: $color-accent-strong; box-shadow: 0 0 0 4px $color-accent-soft; background: $color-card-bg; }
 
-      // NOVÉ: Vizuální indikace chyby
       &.input-error {
-        border-color: #ef4444;
-        &:focus {
-          box-shadow: 0 0 0 4px rgba(#ef4444, 0.1);
-        }
+        border-color: $color-error;
+        &:focus { box-shadow: 0 0 0 4px color-mix(in srgb, $color-error 15%, transparent); }
       }
     }
 
@@ -134,48 +109,41 @@
       grid-template-columns: 1fr 1.5fr 1fr;
       gap: 10px;
     }
-    
-    .error-text {
-      color: #ef4444;
-      font-size: 0.8rem;
-      margin-top: 4px;
-      padding-left: 2px;
-    }
+
+    .error-text { margin-top: 2px; padding-left: 2px; color: $color-error; font-size: 0.8rem; }
   }
 
   .submit-btn {
     width: 100%;
-    padding: 16px;
-    margin-top: 10px;
-    border-radius: 12px;
+    min-height: 52px;
+    margin-top: 8px;
     border: none;
+    border-radius: $border-radius-pill;
     background: $color-accent-strong;
-    color: white;
-    font-weight: 700;
-    font-size: 1rem;
+    color: $color-navy;
+    font: 700 1rem $font-family-primary;
     cursor: pointer;
-    transition: 0.3s;
+    transition: transform 0.2s $ease-out, filter 0.2s ease;
 
-    &:hover:not(:disabled) {
-      filter: brightness(1.1);
-      transform: translateY(-1px);
-    }
+    &:hover:not(:disabled) { filter: brightness(1.06); }
+    &:active:not(:disabled) { transform: scale(0.98); }
+    &:disabled { opacity: 0.6; cursor: progress; }
   }
 
   .footer-text {
-    text-align: left; // Zarovnání "Don't have an account" vlevo
-    margin-top: 25px;
-    font-size: 0.9rem;
-    color: #64748b;
+    margin-top: 22px;
     padding-left: 2px;
+    color: $color-text-secondary;
+    font-size: 0.9rem;
+    text-align: left;
 
     button {
-      background: none;
+      padding: 0 5px;
       border: none;
-      color: $color-accent-strong;
+      background: none;
+      color: $color-accent-text;
       font-weight: 700;
       cursor: pointer;
-      padding: 0 5px;
       &:hover { text-decoration: underline; }
     }
   }

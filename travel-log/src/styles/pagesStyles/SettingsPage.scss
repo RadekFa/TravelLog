@@ -1,88 +1,38 @@
 @use '../variables.scss' as *;
 
 .settings-page {
-  h1 {
-    text-align: left;
-    margin-top: 0;
-    padding-top: 20px;
-    padding-left: 2.5vw;
-    font-family: $font-family-header;
-    
-    // ZMĚNA: Použita světlá proměnná pro text na tmavém headeru
-    color: $color-text-light; 
-    
-    font-size: $base-font-size * $golden-ratio * $golden-ratio;
-    letter-spacing: $letter-spacing-header; 
-    font-weight: 600;
-    background-color: var(--color-dark-primary); // Dynamické podbarvení hlavičky
-    padding-bottom: 20px;
-  }
+  min-height: 100vh;
+  background: $color-background;
 }
 
-// omezeno na stránku nastavení, jinak by po jejím načtení měnilo <main> všech stránek
-.settings-page main {
-  // 👑 KLÍČOVÁ OPRAVA: Vytvoříme flex sloupec a definujeme pevný rozestup mezi sekcemi
-  display: flex;
-  flex-direction: column;
-  gap: 20px; 
+.settings-layout { max-width: 760px; }
 
-  padding-bottom: 120px;
-  margin: 0 auto;
-  max-width: 100%;
+// skupina nastavení ve stylu iOS: malý nadpis nad kartou
+.settings-group {
+  margin-bottom: 26px;
+  text-align: left;
 
-  .sign-out-button {
-    width: 95vw;
-    background: var(--color-card-bg); // ZMĚNA: Reaguje na Dark Mode
-    box-shadow: $box-shadow;
-    border-radius: $border-radius;
-    margin: 0 auto;
-    cursor: pointer;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 15px 0;
-    transition: 0.2s all ease;
-
-    &:hover {
-      background-color: $color-text-dark-bg-75; // Bezpečný hover z variables.scss
-    }
-
-    &:active {
-      background-color: $color-text-dark-bg-55; // Bezpečný active z variables.scss
-    }
-
-    .sign-out-box {
-      display: flex;
-      flex-direction: row;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-
-      p {
-        font-family: $font-family-primary;
-        font-size: $base-font-size;
-        font-weight: 500;
-        color: $color-error;
-        text-shadow: $box-shadow;
-        margin: 0;
-      }
-      svg {
-        color: $color-error;
-      }
-    }
+  .settings-group-title {
+    margin: 0 0 8px 16px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $color-text-secondary;
   }
+
+  .card { padding: 4px 0; }
 }
 
-@media screen and (max-width: 710px) {
-  .settings-page {
-    h1 {
-      padding-left: 5vw;
-      font-size: $base-font-size * $golden-ratio;
-    }
-  }
-  main {
-    .sign-out-button {
-      width: 90vw;
-    }
-  }
+// barevná ikona řádku nastavení
+.pref-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  color: #ffffff;
 }
+
+.sign-out-button { margin-top: 6px; }

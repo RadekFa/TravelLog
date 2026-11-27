@@ -1,300 +1,104 @@
 @use '../variables.scss' as *;
 
 .profile-countries-section {
-  width: 95vw;
-  margin: 0px auto;
-  padding-bottom: 20px;
+  text-align: left;
 
-  .section-header h2 {
-    font-family: $font-family-header;
-    color: $color-text-dark;
-    font-size: $base-font-size * $golden-ratio;
-    margin-bottom: 10px;
-    text-align: left;
-    margin-left: 0;
-    margin-top: 0px;
+  .trips-count { font-weight: 600; color: $color-text-secondary; }
+  .footer-action { display: flex; justify-content: center; margin-top: 16px; }
+}
+
+// seznam ve stylu iOS: řádky oddělené tenkou čarou uvnitř jedné karty
+.trip-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+
+  li + li .trip-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 72px;
+    right: 0;
+    border-top: 1px solid $color-separator;
+  }
+}
+
+.trip-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px 12px 20px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover { background: color-mix(in srgb, $color-text-dark 3%, transparent); }
+  &:focus-visible { outline: none; background: $color-accent-soft; }
+
+  .country-flag {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: $box-shadow-light;
   }
 
-  .countries-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 20px;
-    padding: 10px 5px;
-    width: 100%;
-    box-sizing: border-box;
-    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
-
-    &.collapsed {
-      /* OPRAVA: Zvýšení max-height na 250px, aby se bezpečně vešly 2 řádky karet (2x 90px + 20px gap).
-         Tím pádem první řádek nikdy nebude seříznutý maskou. */
-      max-height: 250px;
-
-      /* OPRAVA: Gradient začne blednout až dole, kde je (nebo by měla být) druhá řada. */
-      mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
-      -webkit-mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
-    }
-
-    &.expanded {
-      max-height: 4000px;
-      mask-image: none;
-      -webkit-mask-image: none;
-    }
-  }
-
-  /*
-   OPRAVA: Odstranění "uříznutí", pokud je položek málo.
-   Pokud se nevykreslí tlačítko "View all" (protože trips.length <= gridColumns),
-   React komponenta mu nedá třídu "collapsed", ale rovnou ho nechá plně zobrazené.
-   Ale pro jistotu přidáme třídu .no-mask, pokud bys to chtěl řešit čistě přes CSS.
-  */
-  &.has-few-items .countries-grid.collapsed {
-      mask-image: none;
-      -webkit-mask-image: none;
-  }
-
-  // karta cesty otevírá její detail
-  .country-card.clickable {
-    cursor: pointer;
-    transition: box-shadow 0.2s ease;
-
-    &:hover { box-shadow: $shadow-hover; }
-    &:focus-visible { outline: 3px solid $color-accent-strong; }
-  }
-
-  .country-card {
-    width: 100% !important;
-    max-width: 100% !important;
-    height: 90px !important;
-    background: $color-card-bg;
-    border-radius: $border-radius;
-    box-shadow: $box-shadow;
-    padding: 12px 20px;
+  .trip-row-text {
     display: flex;
-    position: relative;
-    box-sizing: border-box;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+
+    strong { font-size: 1rem; font-weight: 600; }
+    > span { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.85rem; color: $color-text-secondary; }
+  }
+
+  .photo-count-badge { display: inline-flex; align-items: center; gap: 3px; }
+
+  .card-actions-block {
+    display: flex;
     align-items: center;
-    justify-content: space-between;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    border: 1px solid rgba(0, 0, 0, 0.03);
-
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
-    }
-
-    .card-main-info {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 15px;
-      height: 100%;
-      flex: 1;
-      overflow: hidden;
-
-      .country-flag {
-        width: 42px;
-        height: 26px;
-        object-fit: cover;
-        border-radius: 3px;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-        flex-shrink: 0;
-      }
-
-      .text-details {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        overflow: hidden;
-
-        h3 {
-          font-family: $font-family-header;
-          font-size: 1.05rem;
-          color: $color-text-dark;
-          margin: 0;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          width: 100%;
-        }
-
-        .continent-badge {
-          font-family: $font-family-primary;
-          font-size: 0.75rem;
-          color: #888;
-          display: inline-flex;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .photo-count-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 3px;
-          color: $color-accent-strong;
-          font-weight: 600;
-        }
-      }
-    }
-
-    .card-right-group {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 20px;
-      height: 100%;
-      flex-shrink: 0;
-
-      .card-timeline {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 6px;
-        height: 100%;
-
-        .timeline-capsule {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          font-family: $font-family-primary;
-          font-size: 0.7rem;
-          color: $color-text-dark ;
-          background: $timecapsule-bg;
-          border: 1px solid $timecapsule-bg;
-          padding: 3px 10px;
-          border-radius: 20px;
-
-          .plane-icon {
-            width: 12px;
-            height: 12px;
-            color: $color-accent-strong;
-          }
-        }
-      }
-
-      .card-actions-block {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        justify-content: center;
-        height: 100%;
-
-        .delete-popover-container {
-          position: relative;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        .action-btn {
-          background: none;
-          border: none;
-          cursor: pointer;
-          color: #c5c5c5;
-          display: flex;
-          align-items: center;
-          padding: 2px;
-          transition: color 0.15s ease;
-
-          svg { width: 16px; height: 16px; }
-          &.edit:hover { color: $color-accent-strong; }
-          &.delete:hover, &.delete.active { color: #ff4d4d; }
-        }
-
-        .inline-delete-popover {
-          position: absolute;
-          bottom: 130%;
-          left: 50%;
-          transform: translateX(-50%);
-          background: #2b2b2b;
-          color: #fff;
-          padding: 6px 10px;
-          border-radius: 6px;
-          z-index: 100;
-          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-          animation: popoverFadeIn 0.12s ease-out;
-
-          p {
-            margin: 0 0 4px 0;
-            font-family: $font-family-primary;
-            font-size: 0.7rem;
-            font-weight: bold;
-            text-align: center;
-            white-space: nowrap;
-          }
-
-          .popover-btns {
-            display: flex;
-            gap: 6px;
-
-            button {
-              border: none;
-              padding: 2px 6px;
-              border-radius: 3px;
-              font-size: 0.65rem;
-              font-weight: bold;
-              cursor: pointer;
-              font-family: $font-family-primary;
-              &:hover { opacity: 0.9; }
-              &.btn-yes { background: #ff4d4d; color: #fff; }
-              &.btn-no { background: #444; color: #ccc; }
-            }
-          }
-
-          .popover-arrow {
-            position: absolute;
-            top: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 5px solid transparent;
-            border-right: 5px solid transparent;
-            border-top: 5px solid #2b2b2b;
-          }
-        }
-      }
-    }
+    gap: 4px;
   }
 
-  .footer-action {
+  .action-btn {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: $color-text-secondary;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+
+    &:hover { background: $color-accent-soft; color: $color-accent-text; }
+    &.delete:hover { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
+    &:focus-visible { opacity: 1; outline: 2px solid $color-accent-strong; }
+  }
+
+  &:hover .action-btn { opacity: 1; }
+
+  .inline-delete {
     display: flex;
-    justify-content: flex-end;
-    margin-top: 25px;
-
-    .view-more-btn {
-      background: none;
-      border: none;
-      color: $color-accent-strong;
-      font-weight: bold;
-      font-family: $font-family-primary;
-      cursor: pointer;
-      font-size: 0.85rem;
-      &:hover { text-decoration: underline; }
-    }
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
   }
+
+  .trip-row-chevron { color: $color-text-secondary; opacity: 0.5; flex-shrink: 0; }
 }
 
-@media screen and (max-width: 1150px) {
-  .profile-countries-section .countries-grid {
-    grid-template-columns: repeat(2, 1fr) !important;
-  }
+// na dotykových zařízeních bez najetí myší jsou akce vidět vždy
+@media (hover: none) {
+  .trip-row .action-btn { opacity: 1; }
 }
 
-@media screen and (max-width: 850px) {
-  .profile-countries-section .countries-grid {
-    grid-template-columns: 1fr !important;
-  }
-}
-
-@media screen and (max-width: 710px) {
-  .profile-countries-section {
-    width: 90vw;
-    padding-bottom: 20px;
-  }
-}
-
-@keyframes popoverFadeIn {
-  from { opacity: 0; transform: translateX(-50%) translateY(2px); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (max-width: 560px) {
+  .trip-row .inline-delete span { display: none; }
 }

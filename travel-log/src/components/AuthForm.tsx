@@ -168,6 +168,11 @@ const AuthForm: React.FC<AuthFormProps> = ({ isLogin, toggleAuth }) => {
         helpers.setSubmitting(false);
 
         // 2. Obsluha HTTP chyb podle statusu
+        // zablokovaný účet dostane vlastní hlášku (backend ji vrací až po ověření hesla)
+        if (response.status === 403 && responseText.toLowerCase().includes("blocked")) {
+            showAlert(t('auth.err_blocked'), 'error');
+            return;
+        }
         if (response.status === 401 || response.status === 403) {
             showAlert(t('auth.err_invalid_credentials'), 'error');
             return;

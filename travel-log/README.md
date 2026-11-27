@@ -36,7 +36,9 @@ npm run lint
 * `src/pages` – stránky aplikace (mapa, seznam a detail zemí, detail cesty, plánované trasy a jejich editor, profil, přátelé, profil jiného cestovatele, nastavení, administrace)
 * `src/components` – znovupoužitelné komponenty
 * `src/context` – sdílený stav (přihlášení, nastavení, cesty, jazyk, přátelé, notifikace)
-* `src/services/socialApi.ts`, `src/services/routesApi.ts` – volání API sociálního modulu a plánovaných tras
+* `src/services/socialApi.ts`, `src/services/routesApi.ts`, `src/services/gamificationApi.ts`, `src/services/adminApi.ts` – volání API sociálního modulu, plánovaných tras, gamifikace a administrace
+* `src/services/weatherApi.ts` – počasí v hlavním městě z Open-Meteo (bez API klíče, výsledek se 15 minut drží v paměti); `src/data/capitalLocations.ts` obsahuje souřadnice a časové pásmo hlavních měst (vygenerováno z Open-Meteo Geocoding)
+* `src/styles/variables.scss` a `src/styles/design.scss` – designové tokeny (barvy pro světlý i tmavý režim, zaoblení, stíny, „liquid glass“) a společné prvky (`PageHeader`, karty, tlačítka, segmentový přepínač)
 * `src/data/locales` – překlady (`cs`, `en`, `es`, `de`). Všechny texty rozhraní jsou v nich, žádný text se nepíše přímo do komponent. Referenční data z backendu se překládají podle kódů: ISO kód státu (`cz`), kód kontinentu (`EU`), kód měny (`CZK`) a kód achievementu (`first_step`). Test `locales.test.ts` hlídá, že všechny jazyky mají stejné klíče.
 * `src/utils/language.ts` – podporované jazyky a výchozí jazyk nepřihlášeného návštěvníka (dřívější volba, jinak jazyk prohlížeče)
 * `src/data/achievementIcons.ts` – SVG ikony achievementů podle jejich kódu

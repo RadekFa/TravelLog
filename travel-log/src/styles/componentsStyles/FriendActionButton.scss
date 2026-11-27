@@ -12,7 +12,7 @@
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
-  border-radius: $border-radius;
+  border-radius: $border-radius-pill;
   border: 1px solid $color-border;
   background: transparent;
   color: $color-text-dark;
@@ -29,7 +29,7 @@
   &.primary {
     background: $color-accent-strong;
     border-color: $color-accent-strong;
-    color: #ffffff;
+    color: $color-navy;
 
     &:hover:not(:disabled) { filter: brightness(0.92); }
   }

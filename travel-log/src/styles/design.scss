@@ -264,6 +264,16 @@
   .input { padding-left: 42px; border-radius: $border-radius-pill; }
 }
 
+// barvy ikon po vzoru systémového nastavení
+.tint-blue { background: #0a84ff; }
+.tint-green { background: #30d158; }
+.tint-purple { background: #bf5af2; }
+.tint-red { background: #ff453a; }
+.tint-orange { background: #ff9f0a; }
+.tint-yellow { background: #e6b800; }
+.tint-indigo { background: #5e5ce6; }
+.tint-teal { background: #00b3c7; }
+
 // --- prázdný stav -------------------------------------------------------------
 .empty-state {
   display: flex;
@@ -306,6 +316,14 @@
 
 @keyframes fade-in-up {
   from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+// vysouvací panely a dialogy
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(40px) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
 

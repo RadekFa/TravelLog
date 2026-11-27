@@ -1,309 +1,364 @@
-import React, { useState, useEffect, Suspense } from 'react'; // PŘIDÁN Suspense
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, useInView, useReducedMotion, useScroll, useTransform, animate } from 'framer-motion';
+import { ComposableMap, Geographies, Geography } from 'react-simple-maps';
+import {
+  ArrowDown, Camera, CloudSun, Compass, Mail, Map as MapIcon, MapPin, Phone, Route, Sparkles, Star, StarHalf, Trophy, Users,
+} from 'lucide-react';
+import { FaFacebook, FaInstagram, FaYoutube, FaXTwitter } from 'react-icons/fa6';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageSelect from '../components/LanguageSelect';
-// ODSTRANĚN KLASICKÝ IMPORT: import AuthForm from '../components/AuthForm';
-import { motion } from 'framer-motion';
+import WeatherIcon from '../components/WeatherIcon';
+import { countryFlag } from '../utils/countryAssets';
+import { achievementIcons } from '../data/achievementIcons';
 import '../styles/pagesStyles/WelcomeScreen.scss';
-import { Map, BarChart3, BookOpen, MapPin, Mail, Phone, Star, StarHalf } from 'lucide-react';
-import { FaFacebook, FaInstagram, FaYoutube, FaXTwitter } from 'react-icons/fa6';
 
-// PŘIDÁNO: Líné načítání formuláře (vyčlení Formik a Yup ze startovacího balíčku)
+// formulář se načte až při potřebě (Formik a Yup nejsou ve startovacím balíčku)
 const AuthForm = React.lazy(() => import('../components/AuthForm'));
+
+// státy, které se v ukázce mapy postupně rozsvítí (typická cestovatelská historie)
+const SHOWCASE_COUNTRIES = ['cz', 'de', 'at', 'it', 'fr', 'es', 'pt', 'hr', 'gr', 'gb', 'no', 'is', 'us', 'ca', 'mx', 'br', 'ar', 'pe',
+  'ma', 'eg', 'za', 'ke', 'tr', 'ae', 'in', 'th', 'vn', 'jp', 'kr', 'id', 'au', 'nz'];
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const } },
+};
+
+// číslo, které se po zobrazení plynule napočítá
+const CountUp: React.FC<{ to: number; suffix?: string; lang: string }> = ({ to, suffix = '', lang }) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!inView || !node) return;
+    if (reduce) {
+      node.textContent = `${to.toLocaleString(lang)}${suffix}`;
+      return;
+    }
+    const controls = animate(0, to, {
+      duration: 1.8,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (value) => { node.textContent = `${Math.round(value).toLocaleString(lang)}${suffix}`; },
+    });
+    return () => controls.stop();
+  }, [inView, to, suffix, lang, reduce]);
+
+  return <span ref={ref}>0{suffix}</span>;
+};
+
+// mapa, na které se po zobrazení postupně obarvují navštívené státy
+const AnimatedWorldMap: React.FC = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.3 });
+  const reduce = useReducedMotion();
+  const [lit, setLit] = useState(0);
+  const visibleCount = reduce && inView ? SHOWCASE_COUNTRIES.length : lit;
+
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const timer = setInterval(() => {
+      setLit((count) => {
+        if (count >= SHOWCASE_COUNTRIES.length) {
+          clearInterval(timer);
+          return count;
+        }
+        return count + 1;
+      });
+    }, 110);
+    return () => clearInterval(timer);
+  }, [inView, reduce]);
+
+  const visited = new Set(SHOWCASE_COUNTRIES.slice(0, visibleCount));
+
+  return (
+    <div className="welcome-map" ref={ref}>
+      <ComposableMap viewBox="70 80 740 400" projectionConfig={{ scale: 160 }}>
+        <Geographies geography="/world.geo.json">
+          {({ geographies }) => geographies.map((geo) => {
+            const on = visited.has(geo.properties.iso);
+            const style = { fill: on ? '#2bc3ff' : 'rgba(255,255,255,0.12)', stroke: 'rgba(4,41,64,0.6)', strokeWidth: 0.6, outline: 'none',
+              transition: 'fill 0.6s ease' };
+            return <Geography key={geo.rsmKey} geography={geo} style={{ default: style, hover: style, pressed: style }} />;
+          })}
+        </Geographies>
+      </ComposableMap>
+    </div>
+  );
+};
 
 const WelcomeScreen: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [isLogin, setIsLogin] = useState(true);
+  const reduce = useReducedMotion();
+
+  // jemné přiblížení a ztmavení videa při posouvání stránky
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const videoScale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.15]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, reduce ? 1 : 0]);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/map');
-    }
+    if (isAuthenticated) navigate('/map');
   }, [isAuthenticated, navigate]);
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const openAuth = (login: boolean) => {
+    setIsLogin(login);
+    document.getElementById('auth-section')?.scrollIntoView({ behavior: 'smooth' });
   };
+
+  const heroWords = t('welcome.hero_title').split(' ');
+
+  const bento = [
+    { key: 'map', icon: MapIcon, tint: 'blue', wide: true },
+    { key: 'weather', icon: CloudSun, tint: 'teal' },
+    { key: 'achievements', icon: Trophy, tint: 'orange' },
+    { key: 'social', icon: Users, tint: 'purple' },
+    { key: 'routes', icon: Route, tint: 'green' },
+    { key: 'journal', icon: Camera, tint: 'red', wide: true },
+  ];
+
+  const steps = [
+    { title: t('welcome.step1_title'), desc: t('welcome.step1_desc') },
+    { title: t('welcome.step2_title'), desc: t('welcome.step2_desc') },
+    { title: t('welcome.step3_title'), desc: t('welcome.step3_desc') },
+  ];
+
+  const reviews = [
+    { name: "Alex Miller", role: t('welcome.review1_role'), img: "/profPicMan2.webp", stars: 5, text: t('welcome.review1_text') },
+    { name: "Sarah Jenkins", role: t('welcome.review2_role'), img: "/profPicWom.webp", stars: 4.5, text: t('welcome.review2_text') },
+    { name: "James Wilson", role: t('welcome.review3_role'), img: "/profPicMan.webp", stars: 5, text: t('welcome.review3_text') },
+  ];
 
   return (
     <div className="welcome-page-container">
-
-      {/* --- NAVBAR --- */}
-      <nav className="welcome-navbar">
-        <div className="nav-left" onClick={scrollToTop}>
-          <img src="/logo.png" alt="TravelLog" className="nav-logo-img" />
-          <h1 className="nav-title">Travel Log</h1>
-        </div>
-
+      {/* plovoucí skleněná navigace */}
+      <motion.nav className="welcome-navbar" initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
+        <button type="button" className="nav-left" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          <img src="/logo.png" alt="" className="nav-logo-img" />
+          <span className="nav-title">Travel Log</span>
+        </button>
         <div className="nav-right">
           <LanguageSelect className="nav-language-select" aria-label={t('welcome.language_label')} />
-          <button
-            className="get-started-btn"
-            onClick={() => {
-              setIsLogin(false);
-              document.getElementById('auth-section')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-          >
-            {t('welcome.get_started')}
-          </button>
+          <button className="btn btn-ghost btn-sm nav-login" onClick={() => openAuth(true)}>{t('welcome.log_in')}</button>
+          <button className="btn btn-primary btn-sm" onClick={() => openAuth(false)}>{t('welcome.get_started')}</button>
         </div>
-      </nav>
+      </motion.nav>
 
-      {/* --- HERO SECTION S VIDEEM --- */}
-      <header className="hero-section">
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          poster="/video-placeholder.webp"
-          className="background-video"
+      {/* úvodní video s nadpisem */}
+      <header className="hero-section" ref={heroRef}>
+        <motion.div className="hero-media" style={{ scale: videoScale }}>
+          <video autoPlay muted loop playsInline poster="/video-placeholder.webp" className="background-video">
+            <source src="/WelcomeVideo.webm" type="video/webm" />
+            {t('welcome.video_unsupported')}
+          </video>
+        </motion.div>
+        <div className="hero-shade" />
 
-        >
-          <source src="/WelcomeVideo.webm" type="video/webm" />
-          {t('welcome.video_unsupported')}
-        </video>
-
-        <div className="hero-content">
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            {t('welcome.hero_title')}
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          >
+        <motion.div className="hero-content" style={{ opacity: heroOpacity }}>
+          <motion.span className="hero-badge" variants={fadeUp} initial="hidden" animate="visible">
+            <Sparkles size={14} /> {t('welcome.hero_badge')}
+          </motion.span>
+          <h1 className="hero-title" aria-label={t('welcome.hero_title')}>
+            {heroWords.map((word, index) => (
+              <motion.span key={index} aria-hidden="true" className="hero-word"
+                           initial={{ opacity: 0, y: 40, filter: 'blur(8px)' }}
+                           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                           transition={{ duration: 0.8, delay: 0.15 + index * 0.08, ease: [0.22, 1, 0.36, 1] }}>
+                {word}&nbsp;
+              </motion.span>
+            ))}
+          </h1>
+          <motion.p className="hero-subtitle" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.8, delay: 0.7 }}>
             {t('welcome.hero_subtitle')}
           </motion.p>
+          <motion.div className="hero-actions" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.8, delay: 0.9 }}>
+            <button className="btn btn-primary btn-lg" onClick={() => openAuth(false)}>{t('welcome.cta_start')}</button>
+            <button className="btn btn-lg hero-secondary" onClick={() => openAuth(true)}>{t('welcome.log_in')}</button>
+          </motion.div>
+        </motion.div>
+
+        {/* plovoucí ukázky z aplikace */}
+        <div className="hero-floaters" aria-hidden="true">
+          <motion.div className="floater floater-country" initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.2, duration: 0.8 }}>
+            <motion.div animate={reduce ? undefined : { y: [0, -10, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}>
+              <img src={countryFlag('jp')} alt="" />
+              <span><strong>{t('welcome.float_new_country')}</strong>{t('countries.jp')}</span>
+            </motion.div>
+          </motion.div>
+          <motion.div className="floater floater-level" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.4, duration: 0.8 }}>
+            <motion.div animate={reduce ? undefined : { y: [0, 12, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}>
+              <span className="floater-level-badge">7</span>
+              <span><strong>{t('welcome.float_level')}</strong>+250 XP</span>
+            </motion.div>
+          </motion.div>
+          <motion.div className="floater floater-weather" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.6, duration: 0.8 }}>
+            <motion.div animate={reduce ? undefined : { y: [0, -8, 0] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}>
+              <WeatherIcon condition="partly" size={34} />
+              <span><strong>24°</strong>{t('capitals.pt')}</span>
+            </motion.div>
+          </motion.div>
         </div>
+
+        <motion.button type="button" className="scroll-hint" aria-label={t('welcome.scroll_hint')}
+                       onClick={() => document.getElementById('welcome-map-section')?.scrollIntoView({ behavior: 'smooth' })}
+                       animate={reduce ? undefined : { y: [0, 8, 0] }} transition={{ duration: 2, repeat: Infinity }}>
+          <ArrowDown size={20} />
+        </motion.button>
       </header>
 
       <main>
-        {/* --- HOW IT WORKS --- */}
-        <section className="how-it-works-section-white">
-          <div className="inner-container">
-            <motion.div
-              className="section-header-dark"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6 }}
-            >
-              <h2 className="section-title">{t('welcome.how_title')}</h2>
-              <p className="section-subtitle-dark">{t('welcome.how_subtitle')}</p>
-            </motion.div>
-
-            <div className="how-content-wrapper">
-              <div className="steps-list">
-                {[
-                  { title: t('welcome.step1_title'), desc: t('welcome.step1_desc') },
-                  { title: t('welcome.step2_title'), desc: t('welcome.step2_desc') },
-                  { title: t('welcome.step3_title'), desc: t('welcome.step3_desc') }
-                ].map((step, index) => (
-                  <motion.div
-                    key={index}
-                    className="feature-step-card"
-                    initial={{ opacity: 0, x: -40 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.5, delay: index * 0.15 }}
-                  >
-                    <div className="card-accent" />
-                    <div className="step-text">
-                      <h3>{step.title}</h3>
-                      <p>{step.desc}</p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-
-              <motion.div
-                className="mac-preview"
-                initial={{ opacity: 0, x: 40 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.7, delay: 0.2 }}
-              >
-                <img src="/mac2.webp" alt={t('welcome.preview_alt')} />
-              </motion.div>
-            </div>
+        {/* animovaná mapa s počítadly */}
+        <section className="welcome-map-section" id="welcome-map-section">
+          <motion.div className="welcome-section-header light" variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }}>
+            <h2>{t('welcome.map_title')}</h2>
+            <p>{t('welcome.map_subtitle')}</p>
+          </motion.div>
+          <AnimatedWorldMap />
+          <div className="welcome-counters">
+            <div><strong><CountUp to={SHOWCASE_COUNTRIES.length} lang={lang} /></strong><span>{t('welcome.counter_countries')}</span></div>
+            <div><strong><CountUp to={6} lang={lang} /></strong><span>{t('welcome.counter_continents')}</span></div>
+            <div><strong><CountUp to={148200} suffix=" km" lang={lang} /></strong><span>{t('welcome.counter_km')}</span></div>
           </div>
         </section>
 
-        {/* --- FEATURES SEKCE --- */}
-        <section className="features-section">
-          <div className="features-container">
-            <motion.div
-              className="section-header"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6 }}
-            >
-              <h2 className="section-title">{t('welcome.features_title')}</h2>
-              <p className="section-subtitle">{t('welcome.features_subtitle')}</p>
-            </motion.div>
-
-            <div className="features-grid">
-              {[
-                { icon: <Map size={32} />, title: t('welcome.feature1_title'), desc: t('welcome.feature1_desc') },
-                { icon: <BarChart3 size={32} />, title: t('welcome.feature2_title'), desc: t('welcome.feature2_desc') },
-                { icon: <BookOpen size={32} />, title: t('welcome.feature3_title'), desc: t('welcome.feature3_desc') }
-              ].map((feature, index) => (
-                <motion.div
-                  key={index}
-                  className="feature-card"
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.5, delay: index * 0.15 }}
-                >
-                  <div className="icon-box">
-                    {feature.icon}
+        {/* funkce aplikace v mřížce */}
+        <section className="welcome-section">
+          <motion.div className="welcome-section-header" variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }}>
+            <h2>{t('welcome.features_title')}</h2>
+            <p>{t('welcome.features_subtitle')}</p>
+          </motion.div>
+          <div className="bento-grid">
+            {bento.map(({ key, icon: Icon, tint, wide }, index) => (
+              <motion.article key={key} className={`bento-card${wide ? ' wide' : ''} bento-${key}`}
+                              initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }}
+                              viewport={{ once: true, amount: 0.25 }}
+                              transition={{ duration: 0.6, delay: (index % 3) * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                              whileHover={reduce ? undefined : { y: -6 }}>
+                <span className={`bento-icon tint-${tint}`}><Icon size={22} /></span>
+                <h3>{t(`welcome.bento_${key}_title`)}</h3>
+                <p>{t(`welcome.bento_${key}_desc`)}</p>
+                {key === 'achievements' && (
+                  <div className="bento-medals" aria-hidden="true">
+                    {['first_step', 'globetrotter', 'master_of_europe', 'shutterbug'].map((code) => (
+                      <span key={code} dangerouslySetInnerHTML={{ __html: achievementIcons[code] }} />
+                    ))}
                   </div>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.desc}</p>
+                )}
+                {key === 'weather' && (
+                  <div className="bento-weather-chip" aria-hidden="true">
+                    <WeatherIcon condition="clear" size={40} /><strong>27°</strong><span>{t('capitals.gr')}</span>
+                  </div>
+                )}
+                {key === 'map' && (
+                  <div className="bento-flags" aria-hidden="true">
+                    {SHOWCASE_COUNTRIES.slice(0, 9).map((code) => <img key={code} src={countryFlag(code)} alt="" />)}
+                  </div>
+                )}
+              </motion.article>
+            ))}
+          </div>
+        </section>
+
+        {/* jak to funguje */}
+        <section className="welcome-section how-section">
+          <div className="how-content-wrapper">
+            <div className="steps-list">
+              <motion.div className="welcome-section-header left" variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }}>
+                <h2>{t('welcome.how_title')}</h2>
+                <p>{t('welcome.how_subtitle')}</p>
+              </motion.div>
+              {steps.map((step, index) => (
+                <motion.div key={index} className="feature-step-card"
+                            initial={{ opacity: 0, x: -40 }} whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.6, delay: index * 0.15 }}>
+                  <span className="step-number">{index + 1}</span>
+                  <div className="step-text">
+                    <h3>{step.title}</h3>
+                    <p>{step.desc}</p>
+                  </div>
                 </motion.div>
               ))}
             </div>
+            <motion.div className="mac-preview" initial={{ opacity: 0, scale: 0.92, rotate: -2 }}
+                        whileInView={{ opacity: 1, scale: 1, rotate: 0 }} viewport={{ once: true, amount: 0.3 }}
+                        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
+              <img src="/mac2.webp" alt={t('welcome.preview_alt')} />
+            </motion.div>
           </div>
         </section>
 
-        {/* --- AUTH SEKCE --- */}
-        <motion.div
-          className="auth-section"
-          id="auth-section"
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="auth-wrapper">
-            {/* PŘIDÁNO: Suspense obaluje líně načítaný formulář */}
-            <Suspense fallback={<div style={{ height: '400px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{t('welcome.loading_form')}</div>}>
-              <AuthForm
-                isLogin={isLogin}
-                toggleAuth={() => setIsLogin(!isLogin)}
-              />
+        {/* přihlášení a registrace */}
+        <section className="auth-section" id="auth-section">
+          <motion.div className="welcome-section-header" variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }}>
+            <h2>{t('welcome.auth_title')}</h2>
+            <p>{t('welcome.auth_subtitle')}</p>
+          </motion.div>
+          <motion.div className="auth-wrapper" initial={{ opacity: 0, y: 40, scale: 0.97 }} whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                      viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
+            <Suspense fallback={<div className="auth-loading">{t('welcome.loading_form')}</div>}>
+              <AuthForm isLogin={isLogin} toggleAuth={() => setIsLogin(!isLogin)} />
             </Suspense>
-          </div>
-        </motion.div>
+          </motion.div>
+        </section>
 
-        {/* Reviews */}
-        <section className="reviews-stats-section-clean">
-          <div className="inner-container split-layout">
-
-            <div className="left-content">
-              <motion.div
-                className="section-header-accent"
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.6 }}
-              >
-                <h2 className="section-title-accent">{t('welcome.stories_title_line1')} <br />{t('welcome.stories_title_line2')}</h2>
-                <p className="section-subtitle-accent">
-                  {t('welcome.stories_subtitle')}
-                </p>
-              </motion.div>
-
-              <div className="stats-cards-vertical">
-                {[
-                  { val: "12k", desc: t('welcome.stat1_desc') },
-                  { val: t('welcome.stat2_value'), desc: t('welcome.stat2_desc') },
-                  { val: "190+", desc: t('welcome.stat3_desc') }
-                ].map((stat, index) => (
-                  <motion.div
-                    key={index}
-                    className="stat-card"
-                    initial={{ opacity: 0, x: -30 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.5, delay: index * 0.15 }}
-                  >
-                    <div className="card-accent" />
-                    <div className="stat-content">
-                      <div className="stat-value">{stat.val}</div>
-                      <div className="stat-desc">{stat.desc}</div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-
-            <div className="right-content">
-              <div className="reviews-stack">
-                {[
-                  { name: "Alex Miller", role: t('welcome.review1_role'), img: "/profPicMan2.webp", stars: 5, text: t('welcome.review1_text') },
-                  { name: "Sarah Jenkins", role: t('welcome.review2_role'), img: "/profPicWom.webp", stars: 4.5, text: t('welcome.review2_text') },
-                  { name: "James Wilson", role: t('welcome.review3_role'), img: "/profPicMan.webp", stars: 5, text: t('welcome.review3_text') }
-                ].map((rev, index) => (
-                  <motion.div
-                    key={index}
-                    className="review-card"
-                    initial={{ opacity: 0, x: 30 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.5, delay: index * 0.15 }}
-                  >
-                    <p className="review-text">"{rev.text}"</p>
-                    <div className="card-footer">
-                      <div className="author-info">
-                        <img src={rev.img} alt={rev.name} className="author-photo" />
-                        <div className="author-text">
-                          <span className="author-name">{rev.name}</span>
-                          <span className="author-role">{rev.role}</span>
-                        </div>
-                      </div>
-                      <div className="stars-row">
-                        {[...Array(Math.floor(rev.stars))].map((_, i) => (
-                          <Star key={i} size={13} fill="#ffc107" color="#ffc107" />
-                        ))}
-                        {rev.stars % 1 !== 0 && <StarHalf size={13} fill="#ffc107" color="#ffc107" />}
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-
+        {/* recenze */}
+        <section className="welcome-section reviews-section">
+          <motion.div className="welcome-section-header" variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }}>
+            <h2>{t('welcome.stories_title_line1')} {t('welcome.stories_title_line2')}</h2>
+            <p>{t('welcome.stories_subtitle')}</p>
+          </motion.div>
+          <div className="reviews-grid">
+            {reviews.map((rev, index) => (
+              <motion.figure key={rev.name} className="review-card"
+                             initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
+                             viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.6, delay: index * 0.12 }}>
+                <div className="stars-row">
+                  {[...Array(Math.floor(rev.stars))].map((_, i) => <Star key={i} size={15} fill="#ffc107" color="#ffc107" />)}
+                  {rev.stars % 1 !== 0 && <StarHalf size={15} fill="#ffc107" color="#ffc107" />}
+                </div>
+                <blockquote>„{rev.text}“</blockquote>
+                <figcaption>
+                  <img src={rev.img} alt="" className="author-photo" />
+                  <span><strong>{rev.name}</strong>{rev.role}</span>
+                </figcaption>
+              </motion.figure>
+            ))}
           </div>
         </section>
       </main>
 
       <footer className="welcome-footer">
         <div className="footer-container">
-
           <div className="footer-column brand-info">
             <div className="footer-logo">
-              <img src="/logo.png" alt="TravelLog" />
-              <h3>TRAVEL LOG</h3>
+              <img src="/logo.png" alt="" />
+              <h3>Travel Log</h3>
             </div>
             <p>{t('welcome.footer_tagline')}</p>
             <div className="social-icons">
-              <a href="#" aria-label={t('welcome.social_facebook')}><FaFacebook size={20} /></a>
-              <a href="#" aria-label={t('welcome.social_instagram')}><FaInstagram size={20} /></a>
-              <a href="#" aria-label={t('welcome.social_x')}><FaXTwitter size={20} /></a>
-              <a href="#" aria-label={t('welcome.social_youtube')}><FaYoutube size={20} /></a>
+              <a href="#" aria-label={t('welcome.social_facebook')}><FaFacebook size={18} /></a>
+              <a href="#" aria-label={t('welcome.social_instagram')}><FaInstagram size={18} /></a>
+              <a href="#" aria-label={t('welcome.social_x')}><FaXTwitter size={18} /></a>
+              <a href="#" aria-label={t('welcome.social_youtube')}><FaYoutube size={18} /></a>
             </div>
           </div>
-
           <div className="footer-column">
             <h4>{t('welcome.office_title')}</h4>
             <ul className="contact-list">
-              <li><MapPin size={18} /> 123 Explorer Blvd, Prague, Czechia</li>
-              <li><Mail size={18} /> hello@travellog.com</li>
-              <li><Phone size={18} /> +420 123 456 789</li>
+              <li><MapPin size={16} /> 123 Explorer Blvd, Prague, Czechia</li>
+              <li><Mail size={16} /> hello@travellog.com</li>
+              <li><Phone size={16} /> +420 123 456 789</li>
             </ul>
           </div>
-
           <div className="footer-column">
             <h4>{t('welcome.legal_title')}</h4>
             <ul className="footer-links">
@@ -313,11 +368,9 @@ const WelcomeScreen: React.FC = () => {
               <li><a href="#">{t('welcome.link_support')}</a></li>
             </ul>
           </div>
-
         </div>
-
         <div className="footer-bottom">
-          <p>{t('welcome.copyright')}</p>
+          <Compass size={14} /> <p>{t('welcome.copyright')}</p>
         </div>
       </footer>
     </div>
