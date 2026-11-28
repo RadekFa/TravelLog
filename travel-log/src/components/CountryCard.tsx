@@ -4,6 +4,7 @@ import { Check, MapPin, Users } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { countryFlag, countryImage } from "../utils/countryAssets";
 import { formatCompact } from "../utils/format";
+import WishButton from "./WishButton";
 import '../styles/componentsStyles/CountryCard.scss';
 
 interface CountryCardProps {
@@ -31,7 +32,7 @@ const CountryCard: React.FC<CountryCardProps> = ({ isoCode, population, visited 
       <div className="country-card-top">
         {visited
           ? <span className="chip chip-glass visited-chip"><Check size={13} strokeWidth={3} /> {t('explore_page.visited')}</span>
-          : <span />}
+          : <WishButton isoCode={isoCode} variant="glass" compact />}
         <img src={countryFlag(isoCode)} alt="" className="flag-icon" />
       </div>
 

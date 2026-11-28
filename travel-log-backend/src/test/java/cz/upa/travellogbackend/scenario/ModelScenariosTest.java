@@ -122,6 +122,45 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-10 Seznam přání: přidání států, splněný sen po cestě, úspěchy a body")
+    void ms10_wishlist() {
+        Traveler iva = register("iva");
+        String today = LocalDate.now().toString();
+        String nextWeek = LocalDate.now().plusDays(7).toString();
+
+        // pět států na seznamu odemkne úspěch Snílek; opakované přidání nic nezdvojí
+        for (String code : List.of("jp", "pe", "is", "nz", "ca")) {
+            assertEquals(200, api.put("/api/wishlist/" + code, iva.token(), Map.of()).status());
+        }
+        ApiClient.Response again = api.put("/api/wishlist/JP", iva.token(), Map.of());
+        assertEquals(5, again.json().get("items").size());
+        assertTrue(isUnlocked(api.get("/api/achievements", iva.token()).json(), "dreamer"));
+        assertEquals(404, api.put("/api/wishlist/xx", iva.token(), Map.of()).status());
+
+        // cesta do Japonska po přidání na seznam splní sen
+        ApiClient.Response trip = addTrip(iva, "jp", today, nextWeek, "Splněný sen");
+        assertTrue(containsCode(trip.json().get("newlyUnlocked"), "code", "dream_come_true"));
+        JsonNode items = api.get("/api/wishlist", iva.token()).json();
+        for (JsonNode item : items) {
+            boolean japan = "jp".equals(item.get("countryCode").asString());
+            assertEquals(japan, !item.get("fulfilledOn").isNull(), "only Japan is fulfilled: " + item);
+        }
+        JsonNode level = api.get("/api/gamification/level", iva.token()).json();
+        assertEquals(1, level.get("breakdown").get("dreams").asLong());
+
+        // cesta do státu ze seznamu s příjezdem před přidáním sen nesplní
+        addTrip(iva, "pe", "2020-01-01", "2020-01-10", null);
+        assertEquals(1, api.get("/api/gamification/level", iva.token()).json().get("breakdown").get("dreams").asLong());
+
+        // odebráním státu ze seznamu klesne pod pět a Snílek se odebere
+        ApiClient.Response removed = api.delete("/api/wishlist/ca", iva.token());
+        assertEquals(200, removed.status());
+        assertEquals(4, removed.json().size());
+        assertFalse(isUnlocked(api.get("/api/achievements", iva.token()).json(), "dreamer"));
+        assertEquals(401, api.get("/api/wishlist", null).status());
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");

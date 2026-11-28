@@ -38,6 +38,8 @@
     background: linear-gradient(180deg, rgba(4, 21, 33, 0.35) 0%, rgba(4, 21, 33, 0) 30%, rgba(4, 21, 33, 0.2) 55%, rgba(4, 21, 33, 0.85) 100%);
   }
 
+  .country-hero-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
   .country-hero-top {
     position: absolute;
     top: 18px;

@@ -13,6 +13,7 @@ import TripCard from '../components/TripCard';
 import { useTrips } from '../context/TripContext';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
+import { useWishlist } from '../context/WishlistContext';
 import { useLanguage } from '../context/LanguageContext';
 import { API_URL } from '../config/api';
 import { tripDays } from '../utils/format';
@@ -40,7 +41,9 @@ const MainPage: React.FC = () => {
     }, [token, t]);
 
     const visitedCountries = trips.map(trip => trip.country);
-    const uniqueVisitedCount = new Set(visitedCountries.map(c => c.isoCode)).size;
+    const visitedIsoCodes = new Set(visitedCountries.map(c => c.isoCode));
+    const uniqueVisitedCount = visitedIsoCodes.size;
+    const { items: wishItems } = useWishlist();
     const continentCount = new Set(visitedCountries.map(c => c.continent)).size;
     const daysTravelled = trips.reduce((sum, trip) => sum + tripDays(trip.arrivalDate, trip.departureDate), 0);
 
@@ -88,7 +91,8 @@ const MainPage: React.FC = () => {
                             <span>{t('main_page.map_hint')}</span>
                         </div>
                         <SimpleWorldMap expandable />
-                        <MapLegendChips visitedCount={uniqueVisitedCount} hasHome={!!settings.homeCountry} />
+                        <MapLegendChips visitedCount={uniqueVisitedCount} hasHome={!!settings.homeCountry}
+                                        wishCount={wishItems.filter((item) => !visitedIsoCodes.has(item.countryCode)).length} />
                     </section>
 
                     <div className="home-side">

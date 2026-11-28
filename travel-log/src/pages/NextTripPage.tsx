@@ -9,6 +9,8 @@ import DartIcon from '../components/DartIcon';
 import { useAuth } from '../context/AuthContext';
 import { useTrips } from '../context/TripContext';
 import { useSettings } from '../context/SettingsContext';
+import { useWishlist } from '../context/WishlistContext';
+import WishButton from '../components/WishButton';
 import { useLanguage } from '../context/LanguageContext';
 import { WORLD_MAP_URL } from '../config/mapStyles';
 import { countryCentroids } from '../data/countryCentroids';
@@ -121,6 +123,8 @@ const NextTripPage: React.FC = () => {
   const [countries, setCountries] = useState<Country[]>([]);
   const [continent, setContinent] = useState('all');
   const [onlyNew, setOnlyNew] = useState(true);
+  const [onlyWishlist, setOnlyWishlist] = useState(false);
+  const { codes: wishCodes } = useWishlist();
   const [phase, setPhase] = useState<Phase>('idle');
   const [flash, setFlash] = useState<string | null>(null);
   const [target, setTarget] = useState<Country | null>(null);
@@ -141,6 +145,7 @@ const NextTripPage: React.FC = () => {
   const pool = countries.filter((c) =>
     (continent === 'all' || c.continent === continent)
     && (!onlyNew || !visited.has(c.isoCode))
+    && (!onlyWishlist || wishCodes.has(c.isoCode))
     && c.isoCode !== settings.homeCountry
     && countryCentroids[c.isoCode]);
 
@@ -181,6 +186,7 @@ const NextTripPage: React.FC = () => {
     if (target && iso === target.isoCode && phase === 'landed') return 'var(--map-country-visited)';
     if (iso === flash) return '#8fe0ff';
     if (iso === home) return 'var(--map-country-home)';
+    if (wishCodes.has(iso) && !visited.has(iso)) return 'url(#next-wish-pattern)';
     return 'var(--map-country-default)';
   };
 
@@ -208,10 +214,25 @@ const NextTripPage: React.FC = () => {
               <span className="slider" />
             </span>
           </label>
+          <label className="next-trip-toggle">
+            <span>{t('next_trip.only_wishlist', { count: wishCodes.size })}</span>
+            <span className="switch">
+              <input type="checkbox" checked={onlyWishlist} onChange={() => setOnlyWishlist(!onlyWishlist)}
+                     disabled={busy || wishCodes.size === 0} />
+              <span className="slider" />
+            </span>
+          </label>
         </div>
 
         <section className={`card next-trip-board phase-${phase}`}>
           <ComposableMap viewBox="70 80 740 400" projectionConfig={{ scale: 160 }}>
+            {/* státy ze seznamu přání jsou šrafované stejně jako na hlavní mapě */}
+            <defs>
+              <pattern id="next-wish-pattern" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)">
+                <rect width="3" height="3" fill="var(--map-country-default)" />
+                <rect width="1.3" height="3" fill="var(--map-country-visited)" />
+              </pattern>
+            </defs>
             <DartBoard target={target} phase={phase} reduceMotion={!!reduceMotion}>
               <Geographies geography={WORLD_MAP_URL}>
                 {({ geographies }) => geographies.map((geo) => {
@@ -260,6 +281,7 @@ const NextTripPage: React.FC = () => {
                   {visited.has(target.isoCode) && <li><Compass size={15} /> {t('next_trip.already_visited')}</li>}
                 </ul>
                 <div className="next-trip-buttons">
+                  <WishButton isoCode={target.isoCode} />
                   <Link to={`/country/${target.isoCode}`} className="btn btn-secondary">{t('next_trip.open_detail')}</Link>
                   <Link to={`/routes/new?country=${target.isoCode}`} className="btn btn-primary"><RouteIcon size={17} /> {t('next_trip.plan_route')}</Link>
                   <button type="button" className="btn btn-ghost" onClick={() => { setPhase('idle'); setTarget(null); }}>

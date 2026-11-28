@@ -9,11 +9,12 @@ import CountryCard from "../components/CountryCard";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTrips } from "../context/TripContext";
+import { useWishlist } from "../context/WishlistContext";
 import { API_URL } from '../config/api';
 import "../styles/pagesStyles/CountryList.scss";
 
 const CONTINENTS = ['EU', 'AS', 'AF', 'NA', 'SA', 'OC'];
-type VisitFilter = 'all' | 'visited' | 'unvisited';
+type VisitFilter = 'all' | 'visited' | 'unvisited' | 'wishlist';
 
 // vyhledávání bez ohledu na diakritiku a velikost písmen ("cesko" najde "Česko")
 const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -22,6 +23,7 @@ const CountryList: React.FC = () => {
   const { t, plural } = useLanguage();
   const { token } = useAuth();
   const { trips } = useTrips();
+  const { codes: wishCodes } = useWishlist();
   const [searchTerm, setSearchTerm] = useState("");
   const [continent, setContinent] = useState<string>('all');
   const [visitFilter, setVisitFilter] = useState<VisitFilter>('all');
@@ -53,6 +55,7 @@ const CountryList: React.FC = () => {
     if (continent !== 'all' && c.continent !== continent) return false;
     if (visitFilter === 'visited' && !visitedCodes.has(c.isoCode)) return false;
     if (visitFilter === 'unvisited' && visitedCodes.has(c.isoCode)) return false;
+    if (visitFilter === 'wishlist' && !wishCodes.has(c.isoCode)) return false;
     return query === '' || normalize(t(`countries.${c.isoCode}`)).includes(query) || normalize(t(`capitals.${c.isoCode}`)).includes(query);
   });
 
@@ -64,6 +67,7 @@ const CountryList: React.FC = () => {
     { key: 'all', label: t('explore_page.filter_all') },
     { key: 'visited', label: t('explore_page.filter_visited') },
     { key: 'unvisited', label: t('explore_page.filter_unvisited') },
+    { key: 'wishlist', label: t('explore_page.filter_wishlist', { count: wishCodes.size }) },
   ];
 
   return (

@@ -16,7 +16,8 @@ gamifikace: zkušenostní body (XP) a úrovně odvozené z dat uživatele, žeb�
 body se nikam neukládají, vždy se spočítají z aktuálních cest, úspěchů a fotek
 - 100 XP za každý navštívený stát, 250 XP za kontinent, 25 XP za cestu, 75 XP za úspěch,
   5 XP za fotku (započítá se nejvýše 100 fotek, aby body nešlo nafouknout nahráváním),
-  10 XP za zápisek v deníku (nejvýše 200 zápisků) a 20 XP za každé různé město z deníku
+  10 XP za zápisek v deníku (nejvýše 200 zápisků), 20 XP za každé různé město z deníku
+  a 50 XP za každý splněný sen ze seznamu přání
 - na úroveň L je potřeba celkem 50 * L * (L - 1) bodů, každá další úroveň je tedy o 100 XP dražší
 */
 @Service
@@ -31,6 +32,7 @@ public class GamificationService {
     static final int XP_ENTRY = 10;
     static final int MAX_COUNTED_ENTRIES = 200;
     static final int XP_CITY = 20;
+    static final int XP_DREAM = 50;
 
     // cestovatelské tituly podle úrovně (klíč = první úroveň, od které titul platí)
     private static final NavigableMap<Integer, String> RANKS = new TreeMap<>(Map.of(
@@ -41,18 +43,20 @@ public class GamificationService {
     private final UserAchievementRepository achievementRepository;
     private final TripPhotoRepository photoRepository;
     private final TripEntryRepository entryRepository;
+    private final WishlistRepository wishlistRepository;
     private final FriendshipRepository friendshipRepository;
     private final PeopleMapper people;
 
     public GamificationService(UserRepository userRepository, UserVisitedCountryRepository visitRepository,
                                UserAchievementRepository achievementRepository, TripPhotoRepository photoRepository,
-                               TripEntryRepository entryRepository, FriendshipRepository friendshipRepository,
-                               PeopleMapper people) {
+                               TripEntryRepository entryRepository, WishlistRepository wishlistRepository,
+                               FriendshipRepository friendshipRepository, PeopleMapper people) {
         this.userRepository = userRepository;
         this.visitRepository = visitRepository;
         this.achievementRepository = achievementRepository;
         this.photoRepository = photoRepository;
         this.entryRepository = entryRepository;
+        this.wishlistRepository = wishlistRepository;
         this.friendshipRepository = friendshipRepository;
         this.people = people;
     }
@@ -60,7 +64,7 @@ public class GamificationService {
     public static long xpFor(GamificationDtos.Breakdown b) {
         return b.countries() * XP_COUNTRY + b.continents() * XP_CONTINENT + b.trips() * XP_TRIP
                 + b.achievements() * XP_ACHIEVEMENT + Math.min(b.photos(), MAX_COUNTED_PHOTOS) * XP_PHOTO
-                + Math.min(b.entries(), MAX_COUNTED_ENTRIES) * XP_ENTRY + b.cities() * XP_CITY;
+                + Math.min(b.entries(), MAX_COUNTED_ENTRIES) * XP_ENTRY + b.cities() * XP_CITY + b.dreams() * XP_DREAM;
     }
 
     // celkové body potřebné na danou úroveň
@@ -129,13 +133,14 @@ public class GamificationService {
         Map<Long, Long> photos = toCounts(photoRepository.countByUserIds(userIds));
         Map<Long, Long> entries = toCounts(entryRepository.countByUserIds(userIds));
         Map<Long, Long> cities = toCounts(entryRepository.countCitiesByUserIds(userIds));
+        Map<Long, Long> dreams = toCounts(wishlistRepository.countFulfilledByUserIds(userIds));
 
         Map<Long, GamificationDtos.Breakdown> result = new HashMap<>();
         for (Long id : userIds) {
             long[] t = trips.getOrDefault(id, new long[3]);
             result.put(id, new GamificationDtos.Breakdown(t[0], t[1], t[2],
                     achievements.getOrDefault(id, 0L), photos.getOrDefault(id, 0L),
-                    entries.getOrDefault(id, 0L), cities.getOrDefault(id, 0L)));
+                    entries.getOrDefault(id, 0L), cities.getOrDefault(id, 0L), dreams.getOrDefault(id, 0L)));
         }
         return result;
     }

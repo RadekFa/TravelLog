@@ -7,6 +7,7 @@ import { useLanguage } from "../context/LanguageContext"; // Import lokalizace
 import BottomMenu from '../components/BottomMenu';
 import UserStats from '../components/UserStats';
 import Achievements from '../components/Achievements';
+import Wishlist from "../components/Wishlist";
 import ProfileCountries from '../components/ProfileCountries';
 import XpBreakdown from '../components/XpBreakdown';
 import YearInReview from '../components/YearInReview';
@@ -212,6 +213,7 @@ const ProfilePage = () => {
           <YearInReview />
         </div>
 
+        <Wishlist />
         <Achievements />
         <ProfileCountries />
       </div>

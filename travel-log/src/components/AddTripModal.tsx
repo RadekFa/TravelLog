@@ -8,6 +8,7 @@ import { celebrate } from "../utils/celebrations";
 import { prepareImageForUpload, UnsupportedImageError } from "../utils/image";
 import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
+import { useWishlist } from "../context/WishlistContext";
 import RangeCalendar, { type DateRange } from "./RangeCalendar";
 import { countryFlag, countryImage } from "../utils/countryAssets";
 import { toIsoDate } from "../utils/date";
@@ -37,6 +38,7 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId, initialCou
   const { addTrip, updateTrip, uploadPhotos, trips } = useTrips();
   const { showAlert } = useAlertToast();
   const { showAchievement } = useAchievementToast();
+  const { items: wishItems } = useWishlist();
 
   // modal se připojuje až při otevření, výchozí hodnoty se proto nastaví přímo z upravované cesty
   const tripToEdit = editTripId ? trips.find(trip => trip.id === editTripId) : undefined;
@@ -130,7 +132,9 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId, initialCou
 
       celebrate({
         country: t(`countries.${countryCode}`),
-        label: t('add_trip.stamp_label'),
+        // cesta do státu ze seznamu přání (s příjezdem po přidání na seznam) splní sen
+        label: wishItems.some((w) => w.countryCode === countryCode && !w.fulfilled && toIsoDate(range.start!) >= w.createdAt.slice(0, 10))
+          ? t('wishlist.dream_stamp') : t('add_trip.stamp_label'),
         date: range.start!.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }),
       });
       unlocked.forEach((achievement) => showAchievement({

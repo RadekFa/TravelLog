@@ -7,6 +7,7 @@ import '../styles/componentsStyles/SimpleWorldMap.scss';
 import { getGeographyStyle, WORLD_MAP_URL } from '../config/mapStyles';
 import { useTrips } from '../context/TripContext';
 import { useSettings } from '../context/SettingsContext';
+import { useWishlist } from '../context/WishlistContext';
 import { useLanguage } from '../context/LanguageContext';
 import { translationsData } from '../data/translations';
 import { countryCentroids } from '../data/countryCentroids';
@@ -41,6 +42,7 @@ interface Props {
 const SimpleWorldMap: React.FC<Props> = ({ visitedCodes: otherVisited, expandable = false, fullscreen = false }) => {
     const { trips } = useTrips();
     const { settings } = useSettings();
+    const { codes: wishCodes } = useWishlist();
     const { t } = useLanguage();
     const navigate = useNavigate();
     const [position, setPosition] = useState(START);
@@ -51,6 +53,8 @@ const SimpleWorldMap: React.FC<Props> = ({ visitedCodes: otherVisited, expandabl
     const visitedCodes = otherVisited ?? new Set(trips.map(trip => trip.country.isoCode));
     // domov se ukazuje jen na vlastní mapě
     const home = otherVisited ? null : settings.homeCountry;
+    // seznam přání se také ukazuje jen na vlastní mapě (šrafovaně)
+    const wished = otherVisited ? new Set<string>() : wishCodes;
 
     const zoomBy = (factor: number) =>
         setPosition((p) => ({ ...p, zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, p.zoom * factor)) }));
@@ -58,7 +62,7 @@ const SimpleWorldMap: React.FC<Props> = ({ visitedCodes: otherVisited, expandabl
     const openDetail = (iso: string) => navigate(`/country/${iso}`);
 
     const styleFor = (iso: string | null, clickable: boolean) => {
-        const base = getGeographyStyle(iso !== null && visitedCodes.has(iso), iso !== null && iso === home);
+        const base = getGeographyStyle(iso !== null && visitedCodes.has(iso), iso !== null && iso === home, iso !== null && wished.has(iso));
         // hranice zůstávají při přiblížení stejně tenké
         const strokeWidth = 1 / position.zoom;
         if (!clickable) {
@@ -87,6 +91,12 @@ const SimpleWorldMap: React.FC<Props> = ({ visitedCodes: otherVisited, expandabl
     return (
         <div className={`simple-map-wrapper${fullscreen ? ' fullscreen' : ''}`}>
             <ComposableMap viewBox="70 80 740 400" projectionConfig={{ scale: 160 }}>
+                <defs>
+                    <pattern id="map-wish-pattern" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(45)">
+                        <rect width="3" height="3" fill="var(--map-country-default)" />
+                        <rect width="1.3" height="3" fill="var(--map-country-visited)" />
+                    </pattern>
+                </defs>
                 <ZoomableGroup center={position.coordinates} zoom={position.zoom} minZoom={MIN_ZOOM} maxZoom={MAX_ZOOM}
                                onMoveEnd={(next: { coordinates: [number, number]; zoom: number }) => setPosition(next)}
                                filterZoomEvent={filterZoomEvent}>
@@ -118,7 +128,7 @@ const SimpleWorldMap: React.FC<Props> = ({ visitedCodes: otherVisited, expandabl
 
                     {MICROSTATES.filter((iso) => countryCentroids[iso]).map((iso) => {
                         const [lat, lon] = countryCentroids[iso];
-                        const state = iso === home ? 'home' : visitedCodes.has(iso) ? 'visited' : 'default';
+                        const state = iso === home ? 'home' : visitedCodes.has(iso) ? 'visited' : wished.has(iso) ? 'wish' : 'default';
                         return (
                             <Marker key={iso} coordinates={[lon, lat]} onClick={() => openDetail(iso)}>
                                 <circle r={dotRadius} className={`map-dot map-dot-${state}`} strokeWidth={0.8 / position.zoom}>
@@ -152,13 +162,14 @@ const SimpleWorldMap: React.FC<Props> = ({ visitedCodes: otherVisited, expandabl
                 )}
             </div>
 
-            {expanded && <MapFullscreen onClose={() => setExpanded(false)} visitedCount={visitedCodes.size} hasHome={!!home} />}
+            {expanded && <MapFullscreen onClose={() => setExpanded(false)} visitedCount={visitedCodes.size} hasHome={!!home}
+                                        wishCount={[...wished].filter((code) => !visitedCodes.has(code)).length} />}
         </div>
     );
 };
 
 // mapa přes celou obrazovku s legendou
-const MapFullscreen: React.FC<{ onClose: () => void; visitedCount: number; hasHome: boolean }> = ({ onClose, visitedCount, hasHome }) => {
+const MapFullscreen: React.FC<{ onClose: () => void; visitedCount: number; hasHome: boolean; wishCount: number }> = ({ onClose, visitedCount, hasHome, wishCount }) => {
     const { t } = useLanguage();
 
     useEffect(() => {
@@ -177,7 +188,7 @@ const MapFullscreen: React.FC<{ onClose: () => void; visitedCount: number; hasHo
             <header className="map-fullscreen-header">
                 <div>
                     <h2>{t('main_page.map_title')}</h2>
-                    <MapLegendChips visitedCount={visitedCount} hasHome={hasHome} />
+                    <MapLegendChips visitedCount={visitedCount} hasHome={hasHome} wishCount={wishCount} />
                 </div>
                 <button type="button" className="icon-btn" onClick={onClose} aria-label={t('map.close')}><X size={20} /></button>
             </header>
@@ -188,12 +199,13 @@ const MapFullscreen: React.FC<{ onClose: () => void; visitedCount: number; hasHo
 };
 
 // legenda barev mapy
-export const MapLegendChips: React.FC<{ visitedCount: number; hasHome: boolean }> = ({ visitedCount, hasHome }) => {
+export const MapLegendChips: React.FC<{ visitedCount: number; hasHome: boolean; wishCount?: number }> = ({ visitedCount, hasHome, wishCount = 0 }) => {
     const { t, plural } = useLanguage();
     return (
         <div className="map-legend-chips">
             <span><i className="swatch visited" /> {plural('map.visited_count', visitedCount)}</span>
             {hasHome && <span><i className="swatch home" /> {t('home.on_map')}</span>}
+            {wishCount > 0 && <span><i className="swatch wish" /> {plural('wishlist.map_count', wishCount)}</span>}
             <span><i className="swatch default" /> {t('map.not_visited')}</span>
         </div>
     );

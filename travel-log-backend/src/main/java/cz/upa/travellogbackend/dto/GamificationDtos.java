@@ -10,7 +10,7 @@ public final class GamificationDtos {
 
     // z čeho se skládají body uživatele
     public record Breakdown(long countries, long continents, long trips, long achievements, long photos,
-                            long entries, long cities) {}
+                            long entries, long cities, long dreams) {}
 
     // úroveň: celkové body, číslo úrovně a hranice bodů aktuální a další úrovně
     public record Level(long xp, int level, long levelStartXp, long nextLevelXp, String rank, Breakdown breakdown) {}

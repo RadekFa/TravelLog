@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
 import {
-  ChevronLeft, Clock, House, Coins, Earth, Landmark, Languages, Maximize2, MapPin, Plus, Users, Grid3x3, Check,
+  ChevronLeft, Clock, Sparkles, House, Coins, Earth, Landmark, Languages, Maximize2, MapPin, Plus, Users, Grid3x3, Check,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -13,6 +13,8 @@ import TripCard from "../components/TripCard";
 import WeatherCard from "../components/WeatherCard";
 import CountryLocationMap from "../components/CountryLocationMap";
 import AddTripModal from "../components/AddTripModal";
+import WishButton from "../components/WishButton";
+import { useWishlist } from "../context/WishlistContext";
 import { countryFlag, countryImage } from "../utils/countryAssets";
 import { countryCentroids } from "../data/countryCentroids";
 import { capitalLocations } from "../data/capitalLocations";
@@ -58,6 +60,7 @@ const CountryDetail = () => {
   const { token } = useAuth();
   const { trips } = useTrips();
   const { settings } = useSettings();
+  const { items: wishItems } = useWishlist();
 
   // načtená data si pamatují kód státu; při přechodu na jiný stát se do načtení ukáže kostra stránky
   const [data, setData] = useState<{ code: string; country: Country | null; all: Country[]; error: string | null } | null>(null);
@@ -182,9 +185,12 @@ const CountryDetail = () => {
                     aria-label={t('detail_page.back_to_list')}>
               <ChevronLeft size={22} />
             </button>
-            <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
-              <Plus size={18} strokeWidth={2.5} /> {t('main_page.add_trip')}
-            </button>
+            <div className="country-hero-actions">
+              <WishButton isoCode={iso} variant="glass" />
+              <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
+                <Plus size={18} strokeWidth={2.5} /> {t('main_page.add_trip')}
+              </button>
+            </div>
           </div>
 
           <div className="country-hero-bottom">
@@ -196,6 +202,9 @@ const CountryDetail = () => {
                 <span><MapPin size={15} /> {capital}</span>
                 {iso === settings.homeCountry && <span className="chip chip-glass"><House size={13} /> {t('home.your_home')}</span>}
                 {homeDistance !== null && <span className="country-hero-distance"><House size={15} /> {t('home.distance', { km: homeDistance.toLocaleString(lang) })}</span>}
+                {wishItems.some((w) => w.countryCode === iso && w.fulfilled) && (
+                  <span className="chip chip-glass"><Sparkles size={13} /> {t('wishlist.dream_come_true')}</span>
+                )}
                 {visits.length > 0
                   ? <span className="chip chip-glass visited-chip"><Check size={13} strokeWidth={3} /> {plural('detail_page.visited_times', visits.length)}</span>
                   : <span className="chip chip-glass">{t('detail_page.not_visited')}</span>}

@@ -227,3 +227,11 @@ INSERT IGNORE INTO trip_entries (id, visit_id, entry_date, title, text, mood, pl
   (9006, 136, '2026-05-12', NULL, 'Central Park na kole a večer muzikál na Broadwayi.', 'HAPPY', 'New York', 40.714270, -74.005970, '2026-05-12 23:00:00'),
   (9007, 136, '2026-05-13', 'Výlet do Bostonu', 'Freedom Trail a humří rolka v přístavu.', 'HAPPY', 'Boston', 42.358430, -71.059770, '2026-05-13 22:00:00'),
   (9008, 136, '2026-05-15', 'Poslední den', 'Brooklynský most za východu slunce, pak hurá na letiště.', 'TIRED', 'New York', 40.714270, -74.005970, '2026-05-15 12:00:00');
+
+-- Ukázkový seznam přání účtu test_test: USA byly na seznamu před cestou v květnu 2026 (splněný sen).
+INSERT IGNORE INTO wishlist_items (id, user_id, country_code, created_at) VALUES
+  (9001, 31, 'us', '2026-01-15 20:00:00'),
+  (9002, 31, 'jp', '2026-02-02 21:10:00'),
+  (9003, 31, 'is', '2026-03-08 19:30:00'),
+  (9004, 31, 'pe', '2026-06-20 18:45:00'),
+  (9005, 31, 'nz', '2026-09-01 22:00:00');

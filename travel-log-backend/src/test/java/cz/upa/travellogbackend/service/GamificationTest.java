@@ -36,7 +36,7 @@ class GamificationTest {
 
     @Test
     void xp_CombinesAllActivitiesAndCapsPhotos() {
-        var breakdown = new GamificationDtos.Breakdown(5, 4, 6, 3, 500, 0, 0);
+        var breakdown = new GamificationDtos.Breakdown(5, 4, 6, 3, 500, 0, 0, 0);
         // 5*100 + 4*250 + 6*25 + 3*75 + 100*5 (fotek se započítá nejvýše 100)
         assertEquals(500 + 1000 + 150 + 225 + 500, GamificationService.xpFor(breakdown));
     }
@@ -44,7 +44,7 @@ class GamificationTest {
     @Test
     void xp_DiaryEntriesAreCappedCitiesAreNot() {
         // 250 zápisků se započítá jen do 200 (po 10 XP), každé město 20 XP
-        assertEquals(2000 + 30 * 20, GamificationService.xpFor(new GamificationDtos.Breakdown(0, 0, 0, 0, 0, 250, 30)));
+        assertEquals(2000 + 30 * 20, GamificationService.xpFor(new GamificationDtos.Breakdown(0, 0, 0, 0, 0, 250, 30, 0)));
     }
 
     private static TripEntry entry(String date, String place) {
@@ -69,10 +69,40 @@ class GamificationTest {
         UserVisitedCountry dayTrip = trip(spain, "2025-06-01", "2025-06-01");
         dayTrip.addEntry(entry("2025-06-01", null));
 
-        var progress = new AchievementService.Progress(List.of(complete, partial, dayTrip), 0, 0, 0);
+        var progress = new AchievementService.Progress(List.of(complete, partial, dayTrip), 0, 0, 0, List.of());
         assertEquals(7, AchievementService.calculateProgress(achievement(AchievementType.DIARY_ENTRIES, 1), progress));
         assertEquals(1, AchievementService.calculateProgress(achievement(AchievementType.DIARY_COMPLETE_TRIPS, 1), progress));
         assertEquals(4, AchievementService.calculateProgress(achievement(AchievementType.CITIES_VISITED, 5), progress));
+    }
+
+    private static WishlistItem wish(Country country, String addedOn) {
+        WishlistItem item = new WishlistItem(new User(), country);
+        item.setCreatedAt(LocalDate.parse(addedOn).atTime(18, 30));
+        return item;
+    }
+
+    @Test
+    void achievementProgress_DreamsCountOnlyTripsAfterWish() {
+        Country japan = country("jp", Continent.AS);
+        Country peru = country("pe", Continent.SA);
+        Country iceland = country("is", Continent.EU);
+        // Japonsko: cesta před přidáním na seznam sen nesplní, pozdější ano (i v den přidání)
+        UserVisitedCountry oldJapan = trip(japan, "2024-04-01", "2024-04-10");
+        UserVisitedCountry newJapan = trip(japan, "2026-03-15", "2026-03-25");
+        // Peru: cesta jen před přáním; Island: bez cesty
+        UserVisitedCountry oldPeru = trip(peru, "2025-01-01", "2025-01-12");
+        List<WishlistItem> wishlist = List.of(wish(japan, "2026-03-15"), wish(peru, "2025-06-01"), wish(iceland, "2025-06-01"));
+
+        var progress = new AchievementService.Progress(List.of(oldJapan, newJapan, oldPeru), 0, 0, 0, wishlist);
+        assertEquals(3, AchievementService.calculateProgress(achievement(AchievementType.WISHLIST_SIZE, 5), progress));
+        assertEquals(1, AchievementService.calculateProgress(achievement(AchievementType.DREAMS_FULFILLED, 1), progress));
+        assertEquals(LocalDate.parse("2026-03-15"), WishlistService.fulfilledOn(wishlist.get(0), List.of(oldJapan, newJapan)));
+        assertNull(WishlistService.fulfilledOn(wishlist.get(1), List.of(oldPeru)));
+    }
+
+    @Test
+    void xp_FulfilledDreamsAreWorthFifty() {
+        assertEquals(3 * 50, GamificationService.xpFor(new GamificationDtos.Breakdown(0, 0, 0, 0, 0, 0, 0, 3)));
     }
 
     @Test
@@ -97,7 +127,7 @@ class GamificationTest {
 
     @Test
     void levelOf_ReturnsBoundsOfCurrentLevel() {
-        var level = GamificationService.levelOf(new GamificationDtos.Breakdown(1, 1, 1, 1, 0, 0, 0));
+        var level = GamificationService.levelOf(new GamificationDtos.Breakdown(1, 1, 1, 1, 0, 0, 0, 0));
         assertEquals(450, level.xp());
         assertEquals(3, level.level());
         assertEquals(300, level.levelStartXp());
@@ -112,7 +142,7 @@ class GamificationTest {
                 trip(france, "2024-05-01", "2024-05-03"),
                 trip(france, "2025-07-01", "2025-07-20"),
                 trip(japan, "2025-10-01", "2025-10-05"),
-                trip(france, "2026-01-01", "2026-01-01")), 12, 2, 4);
+                trip(france, "2026-01-01", "2026-01-01")), 12, 2, 4, List.of());
 
         assertEquals(4, AchievementService.calculateProgress(achievement(AchievementType.TRIPS_TOTAL, 10), progress));
         assertEquals(12, AchievementService.calculateProgress(achievement(AchievementType.PHOTOS_UPLOADED, 10), progress));

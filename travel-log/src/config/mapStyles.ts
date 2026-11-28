@@ -7,12 +7,13 @@ export const mapColors = {
     default: 'var(--map-country-default)',   // Nenavštívená země
     visited: 'var(--map-country-visited)',   // Navštívená země
     home: 'var(--map-country-home)',         // Domovská země
+    wish: 'url(#map-wish-pattern)',          // Stát ze seznamu přání (šrafování, vzor definuje SimpleWorldMap)
     stroke: 'var(--map-country-stroke)',    // Hranice zemí
 };
 
 // Funkce zůstává vizuálně stejná, ale díky var() bude dynamická hned od startu
-export const getGeographyStyle = (isVisited: boolean, isHome = false) => {
-  const baseFill = isHome ? mapColors.home : isVisited ? mapColors.visited : mapColors.default;
+export const getGeographyStyle = (isVisited: boolean, isHome = false, isWished = false) => {
+  const baseFill = isHome ? mapColors.home : isVisited ? mapColors.visited : isWished ? mapColors.wish : mapColors.default;
 
   return {
     default: {

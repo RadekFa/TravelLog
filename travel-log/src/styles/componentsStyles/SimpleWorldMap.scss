@@ -27,6 +27,7 @@
   .map-dot-default { fill: color-mix(in srgb, var(--color-text-secondary) 55%, transparent); }
   .map-dot-visited { fill: var(--map-country-visited); }
   .map-dot-home { fill: var(--map-country-home); }
+  .map-dot-wish { fill: color-mix(in srgb, var(--map-country-visited) 45%, var(--map-country-default)); }
 
   // špendlík domova
   .map-home-pin {
@@ -110,5 +111,6 @@
     &.visited { background: var(--map-country-visited); }
     &.home { background: var(--map-country-home); }
     &.default { background: var(--map-country-default); }
+    &.wish { background: repeating-linear-gradient(45deg, var(--map-country-visited) 0 2px, var(--map-country-default) 2px 4px); }
   }
 }

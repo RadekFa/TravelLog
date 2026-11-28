@@ -9,6 +9,7 @@ import './styles/Main.scss';
 import ScrollToTop from './components/ScrollToTop';
 import { AlertToastProvider } from './context/AlertToastContext';
 import { FriendsProvider } from './context/FriendsContext';
+import { WishlistProvider } from './context/WishlistContext';
 
 const WelcomeScreen = lazy(() => import('./pages/WelcomeScreen'));
 const MainPage = lazy(() => import('./pages/MainPage'));
@@ -107,7 +108,9 @@ const App: React.FC = () => {
               <AchievementToastProvider>
                 <AlertToastProvider>
                   <FriendsProvider>
-                    <AppContent />
+                    <WishlistProvider>
+                      <AppContent />
+                    </WishlistProvider>
                   </FriendsProvider>
                 </AlertToastProvider>
               </AchievementToastProvider>

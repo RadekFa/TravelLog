@@ -146,7 +146,8 @@ const en = {
     results_one: "{count} country",
     results_few: "{count} countries",
     results_many: "{count} countries",
-    results_other: "{count} countries"
+    results_other: "{count} countries",
+    filter_wishlist: "Wishlist ({count})"
   },
   detail_page: {
     loading: "Loading detail...",
@@ -650,7 +651,7 @@ const en = {
     rank_globetrotter: "Globetrotter",
     rank_legend: "Legend",
     leaderboard_title: "Friends leaderboard",
-    leaderboard_hint: "Points for countries, continents, trips, achievements, photos and the diary.",
+    leaderboard_hint: "Points for countries, continents, trips, achievements, photos, the diary and fulfilled dreams.",
     leaderboard_empty: "Add friends and compare your travels.",
     you: "You",
     countries_one: "{count} country",
@@ -658,7 +659,8 @@ const en = {
     countries_many: "{count} countries",
     countries_other: "{count} countries",
     source_entries: "Diary entries (up to 200)",
-    source_cities: "Cities from the diary"
+    source_cities: "Cities from the diary",
+    source_dreams: "Fulfilled dreams"
   },
   year_review: {
     title: "{year} in travel",
@@ -741,7 +743,8 @@ const en = {
     open_detail: "Country details",
     plan_route: "Plan a route",
     already_visited: "You have been here",
-    history: "Previous throws:"
+    history: "Previous throws:",
+    only_wishlist: "Only from wishlist ({count})"
   },
   trip_diary: {
     title: "Trip diary",
@@ -802,6 +805,31 @@ const en = {
     NEUTRAL: "Calm",
     TIRED: "Tired",
     BAD: "Not great"
+  },
+  wishlist: {
+    title: "Wishlist",
+    add: "Want to visit",
+    on_list: "On your wishlist",
+    fulfilled_of: "{done} of {total} fulfilled",
+    empty_title: "Where are you drawn to?",
+    empty_text: "Add countries with the heart in Explore, on a country page or after throwing a dart. Every fulfilled dream earns {xp} XP.",
+    browse: "Browse countries",
+    next_milestone_one: "{count} more fulfilled dream to the next achievement.",
+    next_milestone_few: "{count} more fulfilled dreams to the next achievement.",
+    next_milestone_many: "{count} more fulfilled dreams to the next achievement.",
+    next_milestone_other: "{count} more fulfilled dreams to the next achievement.",
+    all_milestones: "You have every dream achievement – keep dreaming!",
+    xp_per_dream: "+{xp} XP per fulfilled dream",
+    fulfilled_on: "Fulfilled {date}",
+    added_on: "Added {date}",
+    stamp: "Fulfilled",
+    remove: "Remove from wishlist: {country}",
+    map_count_one: "{count} country on your wishlist",
+    map_count_few: "{count} countries on your wishlist",
+    map_count_many: "{count} countries on your wishlist",
+    map_count_other: "{count} countries on your wishlist",
+    dream_come_true: "Dream come true",
+    dream_stamp: "Dream come true"
   },
   continents: {
     EU: "Europe",
@@ -1701,6 +1729,18 @@ const en = {
     urban_explorer: {
       title: "Urban explorer",
       description: "Add 20 different cities to your diary."
+    },
+    dreamer: {
+      title: "Dreamer",
+      description: "Have 5 countries on your wishlist."
+    },
+    dream_come_true: {
+      title: "Dream come true",
+      description: "Visit a country from your wishlist."
+    },
+    wish_master: {
+      title: "Wish master",
+      description: "Fulfil 5 dreams from your wishlist."
     }
   }
 };

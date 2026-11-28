@@ -146,7 +146,8 @@ const cs = {
     results_one: "{count} stát",
     results_few: "{count} státy",
     results_many: "{count} státu",
-    results_other: "{count} států"
+    results_other: "{count} států",
+    filter_wishlist: "Seznam přání ({count})"
   },
   detail_page: {
     loading: "Načítám detail...",
@@ -650,7 +651,7 @@ const cs = {
     rank_globetrotter: "Světoběžník",
     rank_legend: "Legenda",
     leaderboard_title: "Žebříček přátel",
-    leaderboard_hint: "Body za státy, kontinenty, cesty, úspěchy, fotky a deník.",
+    leaderboard_hint: "Body za státy, kontinenty, cesty, úspěchy, fotky, deník a splněné sny.",
     leaderboard_empty: "Přidej si přátele a porovnej se s nimi.",
     you: "Ty",
     countries_one: "{count} stát",
@@ -658,7 +659,8 @@ const cs = {
     countries_many: "{count} státu",
     countries_other: "{count} států",
     source_entries: "Zápisky v deníku (max. 200)",
-    source_cities: "Města z deníku"
+    source_cities: "Města z deníku",
+    source_dreams: "Splněné sny"
   },
   year_review: {
     title: "Rok {year} na cestách",
@@ -741,7 +743,8 @@ const cs = {
     open_detail: "Detail státu",
     plan_route: "Naplánovat trasu",
     already_visited: "Tady už jsi byl(a)",
-    history: "Předchozí hody:"
+    history: "Předchozí hody:",
+    only_wishlist: "Jen ze seznamu přání ({count})"
   },
   trip_diary: {
     title: "Deník cesty",
@@ -802,6 +805,31 @@ const cs = {
     NEUTRAL: "Klidná",
     TIRED: "Unavená",
     BAD: "Nic moc"
+  },
+  wishlist: {
+    title: "Seznam přání",
+    add: "Chci navštívit",
+    on_list: "Na seznamu přání",
+    fulfilled_of: "Splněno {done} z {total}",
+    empty_title: "Kam tě to táhne?",
+    empty_text: "Přidávej si státy srdíčkem v Objevovat, v detailu státu nebo po hodu šipkou. Za každý splněný sen dostaneš {xp} XP.",
+    browse: "Procházet státy",
+    next_milestone_one: "Ještě {count} splněný sen do dalšího úspěchu.",
+    next_milestone_few: "Ještě {count} splněné sny do dalšího úspěchu.",
+    next_milestone_many: "Ještě {count} splněného snu do dalšího úspěchu.",
+    next_milestone_other: "Ještě {count} splněných snů do dalšího úspěchu.",
+    all_milestones: "Všechny úspěchy za splněné sny máš – sni dál!",
+    xp_per_dream: "+{xp} XP za splněný sen",
+    fulfilled_on: "Splněno {date}",
+    added_on: "Přidáno {date}",
+    stamp: "Splněno",
+    remove: "Odebrat ze seznamu přání: {country}",
+    map_count_one: "{count} stát na seznamu přání",
+    map_count_few: "{count} státy na seznamu přání",
+    map_count_many: "{count} státu na seznamu přání",
+    map_count_other: "{count} států na seznamu přání",
+    dream_come_true: "Splněný sen",
+    dream_stamp: "Splněný sen"
   },
   continents: {
     EU: "Evropa",
@@ -1701,6 +1729,18 @@ const cs = {
     urban_explorer: {
       title: "Objevitel velkoměst",
       description: "Zapiš do deníku 20 různých měst."
+    },
+    dreamer: {
+      title: "Snílek",
+      description: "Měj na seznamu přání 5 států."
+    },
+    dream_come_true: {
+      title: "Splněný sen",
+      description: "Navštiv stát, který jsi měl na seznamu přání."
+    },
+    wish_master: {
+      title: "Plnitel snů",
+      description: "Splň 5 snů ze seznamu přání."
     }
   }
 };
