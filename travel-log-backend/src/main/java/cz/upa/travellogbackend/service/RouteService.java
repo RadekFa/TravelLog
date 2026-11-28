@@ -23,7 +23,8 @@ import java.util.List;
 /*
 servisní vrstva pro plánování budoucích tras
 trasa patří jednomu uživateli a nikdo jiný ji nevidí ani nemění
-dokončení trasy převede každou zastávku na skutečnou cestu a synchronizuje úspěchy
+převod trasy vytvoří z každé zastávky cestu s odkazem na trasu: proběhlé zastávky jako běžné cesty,
+budoucí jako naplánované cesty s odpočtem (do statistik se započítají, až začnou); pak synchronizuje úspěchy
 */
 @Service
 public class RouteService {
@@ -88,7 +89,7 @@ public class RouteService {
         routeRepository.delete(findOwnedRoute(email, routeId));
     }
 
-    // převede zastávky na skutečné cesty; všechny zastávky musí mít data příjezdu a odjezdu
+    // převede zastávky na cesty; všechny zastávky musí mít data příjezdu a odjezdu
     @Transactional
     public RouteDto.Completion completeRoute(String email, Long routeId) {
         PlannedRoute route = findOwnedRoute(email, routeId);
@@ -98,25 +99,25 @@ public class RouteService {
         if (!route.getStops().stream().allMatch(RouteStop::hasDates)) {
             throw new IllegalArgumentException("All stops need arrival and departure dates");
         }
-        // jako cestu lze zaznamenat jen to, co už začalo
+        // zastávky v budoucnu se stanou naplánovanými cestami
         LocalDate today = LocalDate.now(clock);
-        if (route.getStops().stream().anyMatch(s -> s.getArrivalDate().isAfter(today))) {
-            throw new IllegalArgumentException("Stops planned in the future cannot be recorded as trips yet");
-        }
-
+        int planned = 0;
         for (RouteStop stop : route.getStops()) {
             UserVisitedCountry visit = new UserVisitedCountry();
             visit.setUser(route.getUser());
             visit.setCountry(stop.getCountry());
             visit.setArrivalDate(stop.getArrivalDate());
             visit.setDepartureDate(stop.getDepartureDate());
+            visit.setRoute(route);
             visitRepository.save(visit);
+            if (stop.getArrivalDate().isAfter(today)) planned++;
         }
         route.markCompleted();
+        visitRepository.flush();
         List<AchievementDto> newlyUnlocked = achievementService.syncAchievements(route.getUser());
-        logger.info("Route {} completed: {} trips created, {} achievements unlocked",
-                route.getId(), route.getStops().size(), newlyUnlocked.size());
-        return new RouteDto.Completion(toDto(route), route.getStops().size(), newlyUnlocked);
+        logger.info("Route {} converted: {} trips created ({} planned), {} achievements unlocked",
+                route.getId(), route.getStops().size(), planned, newlyUnlocked.size());
+        return new RouteDto.Completion(toDto(route), route.getStops().size(), planned, newlyUnlocked);
     }
 
     private void apply(PlannedRoute route, RouteRequest request) {
@@ -133,8 +134,11 @@ public class RouteService {
         List<RouteDto.Stop> stops = route.getStops().stream()
                 .map(s -> new RouteDto.Stop(s.getId(), s.getPosition(), s.getCountry(), s.getArrivalDate(), s.getDepartureDate()))
                 .toList();
+        List<RouteDto.Trip> trips = route.getId() == null ? List.of() : visitRepository.findByRouteIdOrderByArrivalDateAsc(route.getId()).stream()
+                .map(v -> new RouteDto.Trip(v.getId(), v.getCountry().getIsoCode(), v.getArrivalDate(), v.getDepartureDate()))
+                .toList();
         return new RouteDto(route.getId(), route.getName(), route.getPlannedStart(), route.getPlannedEnd(),
-                route.getNote(), route.getCreatedAt(), route.getCompletedAt(), stops);
+                route.getNote(), route.getCreatedAt(), route.getCompletedAt(), stops, trips);
     }
 
     private PlannedRoute findOwnedRoute(String email, Long routeId) {

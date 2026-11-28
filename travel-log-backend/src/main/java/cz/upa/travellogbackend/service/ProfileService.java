@@ -78,7 +78,7 @@ public class ProfileService {
 
         var trips = visitRepository.findByUserId(owner.getId()).stream()
                 .sorted(Comparator.comparing(v -> v.getArrivalDate(), Comparator.reverseOrder()))
-                .map(visitMapper::toDto)
+                .map(visitMapper::toPublicDto)
                 .toList();
         var achievements = userAchievementRepository.findByUserId(owner.getId()).stream()
                 .sorted(Comparator.comparing(ua -> ua.getEarnedAt(), Comparator.reverseOrder()))

@@ -20,6 +20,9 @@ umožňuje vyhledání všech záznamů o cestách pro konkrétní id uživatele
 public interface UserVisitedCountryRepository extends JpaRepository<UserVisitedCountry, Long> {
     List<UserVisitedCountry> findByUserId(Long userId);
 
+    // cesty vzniklé převodem dané trasy
+    List<UserVisitedCountry> findByRouteIdOrderByArrivalDateAsc(Long routeId);
+
     // nejnavštěvovanější státy: [ISO kód, počet cest, počet různých cestovatelů]
     @Query("SELECT v.country.isoCode, COUNT(v), COUNT(DISTINCT v.user.id) FROM UserVisitedCountry v " +
            "GROUP BY v.country.isoCode ORDER BY COUNT(v) DESC, v.country.isoCode")

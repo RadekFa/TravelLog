@@ -570,7 +570,20 @@ const cs = {
     trips_added_other: "Trasa zaznamenána: přidáno {count} cest.",
     complete_failed: "Trasu se nepodařilo zaznamenat.",
     map_title: "Mapa trasy",
-    total_distance: "Vzdušná vzdálenost"
+    total_distance: "Vzdušná vzdálenost",
+    complete_need_stops: "Přidej do trasy aspoň jednu zastávku.",
+    schedule: "Naplánovat cesty",
+    schedule_hint: "Zastávky se přidají jako naplánované cesty s odpočtem. Do statistik a úspěchů se započítají, až začnou.",
+    trips_scheduled_one: "Trasa naplánována: přidána {count} cesta s odpočtem.",
+    trips_scheduled_few: "Trasa naplánována: přidány {count} cesty s odpočtem.",
+    trips_scheduled_many: "Trasa naplánována: přidáno {count} cesty s odpočtem.",
+    trips_scheduled_other: "Trasa naplánována: přidáno {count} cest s odpočtem.",
+    scheduled_note: "Naplánováno – cesty čekají na odjezd, odpočet najdeš na hlavní stránce.",
+    ongoing_note: "Trasa právě probíhá – nezapomeň si psát deník.",
+    trip_done: "Proběhlo",
+    status_scheduled: "Naplánovaná",
+    status_ongoing: "Právě probíhá",
+    converted_hint: "Změny trasy se do vytvořených cest nepropíší – termín nebo poznámky cesty uprav v jejím detailu."
   },
   account: {
     title: "Účet",
@@ -861,7 +874,8 @@ const cs = {
     forecast_later_few: "Předpověď počasí v hlavním městě se tu objeví za {count} dny.",
     forecast_later_many: "Předpověď počasí v hlavním městě se tu objeví za {count} dne.",
     forecast_later_other: "Předpověď počasí v hlavním městě se tu objeví za {count} dní.",
-    diary_later: "Deník se otevře v den příjezdu. Stát, body a úspěchy se započítají, až cesta začne."
+    diary_later: "Deník se otevře v den příjezdu. Stát, body a úspěchy se započítají, až cesta začne.",
+    route_label: "trasa {name}"
   },
   continents: {
     EU: "Evropa",

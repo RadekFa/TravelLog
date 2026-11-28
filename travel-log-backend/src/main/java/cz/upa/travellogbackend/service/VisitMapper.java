@@ -22,7 +22,17 @@ public class VisitMapper {
         this.signer = signer;
     }
 
+    // cesta pro jejího vlastníka (včetně odkazu na soukromou trasu)
     public VisitDto toDto(UserVisitedCountry visit) {
+        return toDto(visit, true);
+    }
+
+    // cesta pro ostatní (profil přítele): bez odkazu na trasu
+    public VisitDto toPublicDto(UserVisitedCountry visit) {
+        return toDto(visit, false);
+    }
+
+    private VisitDto toDto(UserVisitedCountry visit, boolean withRoute) {
         List<VisitDto.Photo> photos = visit.getPhotos().stream()
                 .map(p -> new VisitDto.Photo(p.getId(), signer.signedUrl(p.getFilePath()), p.getCaption(), p.getCreatedAt(),
                         p.getEntry() == null ? null : p.getEntry().getId()))
@@ -32,6 +42,8 @@ public class VisitMapper {
                         e.getPlaceName(), e.getLatitude(), e.getLongitude()))
                 .toList();
         return new VisitDto(visit.getId(), visit.getCountry(), visit.getArrivalDate(), visit.getDepartureDate(),
-                visit.getNote(), visit.getTransportMode(), photos, entries);
+                visit.getNote(), visit.getTransportMode(), photos, entries,
+                withRoute && visit.getRoute() != null ? visit.getRoute().getId() : null,
+                withRoute && visit.getRoute() != null ? visit.getRoute().getName() : null);
     }
 }

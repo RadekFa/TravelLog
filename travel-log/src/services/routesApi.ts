@@ -19,6 +19,15 @@ export interface PlannedRoute {
   createdAt: string;
   completedAt: string | null;
   stops: RouteStop[];
+  // cesty vzniklé převodem trasy (naplánované i proběhlé)
+  trips: RouteTrip[];
+}
+
+export interface RouteTrip {
+  id: number;
+  countryCode: string;
+  arrivalDate: string;
+  departureDate: string;
 }
 
 // data trasy z editoru (data ve formátu YYYY-MM-DD, zastávky v pořadí trasy)
@@ -33,6 +42,7 @@ export interface RouteInput {
 export interface RouteCompletion {
   route: PlannedRoute;
   createdTrips: number;
+  plannedTrips: number;
   newlyUnlocked: UnlockedAchievement[];
 }
 

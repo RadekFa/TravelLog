@@ -40,6 +40,12 @@ public class UserVisitedCountry {
     @Column(columnDefinition = "text")
     private String note;
 
+    // trasa, ze které cesta vznikla převodem zastávek (nepovinné)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "route_id")
+    @JsonIgnore
+    private PlannedRoute route;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "transport_mode")
     private TransportMode transportMode; // způsob dopravy (nepovinný)
@@ -78,6 +84,8 @@ public class UserVisitedCountry {
     public void setNote(String note) { this.note = note; }
     public TransportMode getTransportMode() { return transportMode; }
     public void setTransportMode(TransportMode transportMode) { this.transportMode = transportMode; }
+    public PlannedRoute getRoute() { return route; }
+    public void setRoute(PlannedRoute route) { this.route = route; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public List<TripPhoto> getPhotos() { return photos; }
     public List<TripEntry> getEntries() { return entries; }

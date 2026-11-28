@@ -141,6 +141,48 @@
     margin: 0;
     color: $color-success;
     font-weight: 600;
+
+    &.status-scheduled, &.status-ongoing { color: $color-accent-text; }
+  }
+
+  // cesty vzniklé z trasy se stavem (odpočet / probíhá / proběhlo)
+  .route-trips {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: $color-card-muted;
+      color: $color-text-dark;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+
+      &:hover { background: $color-accent-soft; }
+      img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+      > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+      strong { font-size: 0.92rem; }
+      small { font-size: 0.75rem; color: $color-text-secondary; }
+    }
+  }
+
+  .route-trip-state {
+    flex-shrink: 0;
+    padding: 3px 9px;
+    border-radius: $border-radius-pill;
+    background: $color-card-bg;
+    color: $color-text-secondary;
+    font-size: 0.72rem;
+    font-weight: 800;
+
+    &.planned, &.ongoing { background: linear-gradient(135deg, $azure-400, $azure-500); color: $navy-800; }
   }
 }
 

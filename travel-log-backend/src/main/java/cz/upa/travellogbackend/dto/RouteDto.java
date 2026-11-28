@@ -17,10 +17,14 @@ public record RouteDto(
         String note,
         LocalDateTime createdAt,
         LocalDateTime completedAt,
-        List<Stop> stops
+        List<Stop> stops,
+        // cesty, které z trasy vznikly převodem (naplánované i proběhlé)
+        List<Trip> trips
 ) {
     public record Stop(Long id, int position, Country country, LocalDate arrivalDate, LocalDate departureDate) {}
 
-    // výsledek dokončení trasy: trasa, počet vytvořených cest a nově získané úspěchy
-    public record Completion(RouteDto route, int createdTrips, List<AchievementDto> newlyUnlocked) {}
+    public record Trip(Long id, String countryCode, LocalDate arrivalDate, LocalDate departureDate) {}
+
+    // výsledek převodu trasy: trasa, počet vytvořených cest (z toho naplánovaných) a nově získané úspěchy
+    public record Completion(RouteDto route, int createdTrips, int plannedTrips, List<AchievementDto> newlyUnlocked) {}
 }

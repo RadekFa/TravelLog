@@ -61,6 +61,7 @@
     font-size: 0.75rem;
     font-weight: 700;
     &.planned { background: $color-accent-soft; color: $color-accent-text; }
+    &.scheduled { background: linear-gradient(135deg, $azure-400, $azure-500); color: $navy-800; }
     &.completed { background: $color-navy; color: #ffffff; }
   }
 

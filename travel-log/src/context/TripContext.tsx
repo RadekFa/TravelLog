@@ -57,6 +57,9 @@ export interface Trip {
   transportMode: TransportMode | null;
   photos: TripPhoto[];
   entries: TripEntry[];
+  // trasa, ze které cesta vznikla převodem zastávek
+  routeId?: number | null;
+  routeName?: string | null;
 }
 
 // data cesty z formuláře (data ve formátu YYYY-MM-DD)

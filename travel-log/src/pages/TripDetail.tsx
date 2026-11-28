@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { Camera, CalendarClock, CalendarDays, ChevronLeft, Globe, ImagePlus, NotebookPen, Pencil } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Camera, CalendarClock, CalendarDays, ChevronLeft, Globe, ImagePlus, NotebookPen, Pencil, Route as RouteIcon } from "lucide-react";
 import BottomMenu from "../components/BottomMenu";
 import AddTripModal from "../components/AddTripModal";
 import PhotoLightbox from "../components/PhotoLightbox";
@@ -138,6 +138,9 @@ const TripDetail: React.FC = () => {
                 ? <span className="chip chip-glass"><CalendarClock size={14} /> {plural('planned.chip_in_days', daysBetween(todayIso(), trip.arrivalDate))}</span>
                 : <span className="chip chip-glass"><NotebookPen size={14} /> {t('trip_diary.hero_progress', { described: diary.described, days: diary.days })}</span>}
               {status === 'ongoing' && <span className="chip chip-glass">{t('planned.ongoing_chip')}</span>}
+              {trip.routeId && trip.routeName && (
+                <Link to={`/routes/${trip.routeId}`} className="chip chip-glass trip-route-chip"><RouteIcon size={14} /> {trip.routeName}</Link>
+              )}
               {TransportIcon && trip.transportMode && (
                 <span className="chip chip-glass"><TransportIcon size={14} /> {t(`transport.${trip.transportMode}`)}</span>
               )}

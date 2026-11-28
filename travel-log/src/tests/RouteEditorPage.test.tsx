@@ -27,6 +27,7 @@ const route = (overrides: Partial<PlannedRoute> = {}): PlannedRoute => ({
   id: 5, name: 'Balkán', plannedStart: null, plannedEnd: null, note: null,
   createdAt: '2026-11-01T10:00:00', completedAt: null,
   stops: [stop(0, 'hr', '2026-08-01', '2026-08-05'), stop(1, 'ba', '2026-08-05', '2026-08-09')],
+  trips: [],
   ...overrides,
 });
 
@@ -79,11 +80,25 @@ describe("Editor plánované trasy", () => {
     expect(screen.getByRole('button', { name: /Označit jako procestovanou/ })).toBeDisabled();
   });
 
-  test("budoucí trasu zatím nelze zaznamenat", async () => {
+  test("budoucí trasu jde naplánovat jako cesty s odpočtem", async () => {
     apiMock.get.mockResolvedValue(route({ stops: [stop(0, 'hr', '2099-07-01', '2099-07-06')] }));
     renderAt('/routes/5');
 
-    expect(await screen.findByText(/až začnou všechny její zastávky/)).toBeInTheDocument();
+    expect(await screen.findByText(/přidají jako naplánované cesty s odpočtem/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Naplánovat cesty/ })).toBeEnabled();
+  });
+
+  test("naplánovaná trasa ukáže své cesty s odpočtem a odkazem na detail", async () => {
+    apiMock.get.mockResolvedValue(route({
+      completedAt: '2026-11-20T18:00:00',
+      stops: [stop(0, 'hr', '2099-07-01', '2099-07-06')],
+      trips: [{ id: 42, countryCode: 'hr', arrivalDate: '2099-07-01', departureDate: '2099-07-06' }],
+    }));
+    renderAt('/routes/5');
+
+    expect(await screen.findByText(/cesty čekají na odjezd/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Chorvatsko/ })).toHaveAttribute('href', '/trips/42');
+    expect(screen.getByText(/^za \d+ dní$/)).toBeInTheDocument();
   });
 
   test("procestovaná trasa ukáže datum zaznamenání místo tlačítka", async () => {

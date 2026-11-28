@@ -19,6 +19,17 @@ export const startedTrips = <T extends Dated>(trips: T[], today = todayIso()): T
 export const plannedTrips = <T extends Dated>(trips: T[], today = todayIso()): T[] =>
   trips.filter((trip) => trip.arrivalDate > today).sort((a, b) => a.arrivalDate.localeCompare(b.arrivalDate));
 
+// stav trasy podle cest, které z ní vznikly: koncept (nepřevedená), naplánovaná, probíhající, procestovaná
+export type RouteStatus = 'draft' | 'scheduled' | 'ongoing' | 'travelled';
+
+export const routeStatus = (trips: Dated[], today = todayIso()): RouteStatus => {
+  if (trips.length === 0) return 'draft';
+  const statuses = trips.map((trip) => tripStatus(trip, today));
+  if (statuses.every((s) => s === 'planned')) return 'scheduled';
+  if (statuses.every((s) => s === 'past')) return 'travelled';
+  return 'ongoing';
+};
+
 const DAY_MS = 86_400_000;
 
 // počet celých dní mezi dvěma daty YYYY-MM-DD (kladný, pokud je "to" později)

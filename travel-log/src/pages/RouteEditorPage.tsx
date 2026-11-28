@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { translationsData } from "../data/translations";
-import { ArrowDown, ArrowUp, CheckCircle2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarClock, CheckCircle2, Trash2 } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import ConfirmPopover from "../components/ConfirmPopover";
 import BottomMenu from "../components/BottomMenu";
@@ -13,7 +13,9 @@ import { useLanguage } from "../context/LanguageContext";
 import { useTrips } from "../context/TripContext";
 import { useAlertToast } from "../context/AlertToastContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
-import { routesApi, type PlannedRoute, type RouteInput } from "../services/routesApi";
+import { routesApi, type PlannedRoute, type RouteInput, type RouteTrip } from "../services/routesApi";
+import { daysBetween, routeStatus, todayIso, tripStatus } from "../utils/tripStatus";
+import { formatDateRange } from "../utils/format";
 import { countryFlag } from "../utils/countryAssets";
 import { routeDistanceKm } from "../utils/geo";
 import { fromIsoDate, toIsoDate } from "../utils/date";
@@ -33,12 +35,11 @@ interface StopDraft {
   range: DateRange;
 }
 
-// proč nelze trasu zatím zaznamenat jako cesty (null = lze)
+// proč nelze trasu zatím převést na cesty (null = lze); budoucí zastávky se stanou naplánovanými cestami
 const completionBlocker = (stops: StopDraft[], dirty: boolean): string | null => {
   if (dirty) return 'routes.complete_unsaved';
+  if (stops.length === 0) return 'routes.complete_need_stops';
   if (stops.some((s) => !s.range.start || !s.range.end)) return 'routes.complete_need_dates';
-  const today = new Date();
-  if (stops.some((s) => s.range.start! > today)) return 'routes.complete_future';
   return null;
 };
 
@@ -60,6 +61,7 @@ const RouteEditorPage: React.FC = () => {
   const [loaded, setLoaded] = useState(isNew);
   const [notFound, setNotFound] = useState(false);
   const [completedAt, setCompletedAt] = useState<string | null>(null);
+  const [routeTrips, setRouteTrips] = useState<RouteTrip[]>([]);
   const [name, setName] = useState("");
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
   const [note, setNote] = useState("");
@@ -81,6 +83,7 @@ const RouteEditorPage: React.FC = () => {
       range: { start: fromIsoDate(stop.arrivalDate), end: fromIsoDate(stop.departureDate) },
     })));
     setCompletedAt(route.completedAt);
+    setRouteTrips(route.trips ?? []);
     setDirty(false);
   }, []);
 
@@ -157,7 +160,9 @@ const RouteEditorPage: React.FC = () => {
       const result = await routesApi.complete(token, Number(id));
       fill(result.route);
       await reloadTrips();
-      showAlert(plural('routes.trips_added', result.createdTrips), 'success');
+      showAlert(result.plannedTrips > 0
+        ? plural('routes.trips_scheduled', result.createdTrips)
+        : plural('routes.trips_added', result.createdTrips), 'success');
       result.newlyUnlocked.forEach((achievement) => showAchievement({
         code: achievement.code,
         title: t(`achievements.${achievement.code}.title`),
@@ -173,6 +178,10 @@ const RouteEditorPage: React.FC = () => {
 
   const codes = stops.map((stop) => stop.countryCode);
   const blocker = completionBlocker(stops, dirty);
+  const today = todayIso();
+  // trasa s budoucí zastávkou se převede na naplánované cesty s odpočtem
+  const hasFuture = stops.some((s) => s.range.start && toIsoDate(s.range.start) > today);
+  const status = routeStatus(routeTrips, today);
   const canSave = name.trim() !== "" && stops.length > 0 && !busy;
 
   return (
@@ -274,15 +283,42 @@ const RouteEditorPage: React.FC = () => {
           {!isNew && (
             <section className="route-complete">
               {completedAt ? (
-                <p className="route-completed-note">
-                  <CheckCircle2 size={18} />
-                  {t('routes.completed_note', { date: new Date(completedAt).toLocaleDateString(lang) })}
-                </p>
+                <>
+                  <p className={`route-completed-note status-${status}`}>
+                    {status === 'travelled' ? <CheckCircle2 size={18} /> : <CalendarClock size={18} />}
+                    {status === 'scheduled' ? t('routes.scheduled_note')
+                      : status === 'ongoing' ? t('routes.ongoing_note')
+                      : t('routes.completed_note', { date: new Date(completedAt).toLocaleDateString(lang) })}
+                  </p>
+                  {routeTrips.length > 0 && (
+                    <ul className="route-trips">
+                      {routeTrips.map((trip) => {
+                        const tripState = tripStatus(trip, today);
+                        return (
+                          <li key={trip.id}>
+                            <Link to={`/trips/${trip.id}`}>
+                              <img src={countryFlag(trip.countryCode)} alt="" />
+                              <span>
+                                <strong>{t(`countries.${trip.countryCode}`)}</strong>
+                                <small>{formatDateRange(trip.arrivalDate, trip.departureDate, lang)}</small>
+                              </span>
+                              <span className={`route-trip-state ${tripState}`}>
+                                {tripState === 'planned' ? plural('planned.chip_in_days', daysBetween(today, trip.arrivalDate))
+                                  : tripState === 'ongoing' ? t('planned.ongoing_chip') : t('routes.trip_done')}
+                              </span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                  <p className="route-hint">{t('routes.converted_hint')}</p>
+                </>
               ) : (
                 <>
-                  <p className="route-hint">{t(blocker ?? 'routes.complete_hint')}</p>
+                  <p className="route-hint">{t(blocker ?? (hasFuture ? 'routes.schedule_hint' : 'routes.complete_hint'))}</p>
                   <button type="button" className="btn btn-primary" onClick={complete} disabled={blocker !== null || busy}>
-                    <CheckCircle2 size={16} /> {t('routes.complete')}
+                    {hasFuture ? <><CalendarClock size={16} /> {t('routes.schedule')}</> : <><CheckCircle2 size={16} /> {t('routes.complete')}</>}
                   </button>
                 </>
               )}

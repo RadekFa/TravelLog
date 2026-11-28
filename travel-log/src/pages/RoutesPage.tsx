@@ -8,6 +8,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { routesApi, type PlannedRoute } from "../services/routesApi";
 import { countryFlag, countryImage } from "../utils/countryAssets";
 import { routeDistanceKm } from "../utils/geo";
+import { daysBetween, plannedTrips, routeStatus, todayIso } from "../utils/tripStatus";
 import "../styles/pagesStyles/RoutesPage.scss";
 
 // přehled plánovaných tras přihlášeného uživatele
@@ -56,6 +57,11 @@ const RoutesPage: React.FC = () => {
           <ul className="routes-list">
             {routes.map((route) => {
               const codes = route.stops.map((stop) => stop.country.isoCode);
+              const status = routeStatus(route.trips ?? []);
+              const firstPlanned = plannedTrips(route.trips ?? [])[0];
+              const statusLabel = status === 'draft' ? t('routes.status_planned')
+                : status === 'scheduled' ? `${t('routes.status_scheduled')} · ${plural('planned.chip_in_days', daysBetween(todayIso(), firstPlanned.arrivalDate))}`
+                : status === 'ongoing' ? t('routes.status_ongoing') : t('routes.status_completed');
               return (
                 <li key={route.id}>
                   <Link to={`/routes/${route.id}`} className="route-card">
@@ -66,8 +72,8 @@ const RoutesPage: React.FC = () => {
                     )}
                     <div className="route-card-top">
                       <h2>{route.name}</h2>
-                      <span className={`route-status ${route.completedAt ? "completed" : "planned"}`}>
-                        {route.completedAt ? t('routes.status_completed') : t('routes.status_planned')}
+                      <span className={`route-status ${status === 'travelled' ? 'completed' : status === 'draft' ? 'planned' : 'scheduled'}`}>
+                        {statusLabel}
                       </span>
                     </div>
 

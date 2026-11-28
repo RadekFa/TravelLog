@@ -59,6 +59,8 @@
   50% { transform: translate(3px, -2px) rotate(-6deg); }
 }
 
+.trip-countdown-route { color: #ffffff; opacity: 0.85; text-transform: none; letter-spacing: 0; font-weight: 700; }
+
 .trip-countdown-body { flex: 1 1 280px; min-width: 0; }
 
 .trip-countdown-dates { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.9rem; opacity: 0.88; }

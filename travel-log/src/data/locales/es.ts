@@ -570,7 +570,20 @@ const es = {
     trips_added_other: "Ruta registrada: {count} viajes añadidos.",
     complete_failed: "No se pudo registrar la ruta.",
     map_title: "Mapa de la ruta",
-    total_distance: "Distancia en línea recta"
+    total_distance: "Distancia en línea recta",
+    complete_need_stops: "Añade al menos una parada a la ruta.",
+    schedule: "Planificar viajes",
+    schedule_hint: "Las paradas se añadirán como viajes planificados con cuenta atrás. Contarán en estadísticas y logros cuando empiecen.",
+    trips_scheduled_one: "Ruta planificada: se añadió {count} viaje con cuenta atrás.",
+    trips_scheduled_few: "Ruta planificada: se añadieron {count} viajes con cuenta atrás.",
+    trips_scheduled_many: "Ruta planificada: se añadieron {count} viajes con cuenta atrás.",
+    trips_scheduled_other: "Ruta planificada: se añadieron {count} viajes con cuenta atrás.",
+    scheduled_note: "Planificada: los viajes esperan la salida, la cuenta atrás está en la página de inicio.",
+    ongoing_note: "La ruta está en curso: no olvides tu diario.",
+    trip_done: "Hecho",
+    status_scheduled: "Planificada",
+    status_ongoing: "En curso",
+    converted_hint: "Los cambios en la ruta no se copian a los viajes creados: edita las fechas o notas en la página del viaje."
   },
   account: {
     title: "Cuenta",
@@ -861,7 +874,8 @@ const es = {
     forecast_later_few: "El pronóstico del tiempo de la capital aparecerá aquí en {count} días.",
     forecast_later_many: "El pronóstico del tiempo de la capital aparecerá aquí en {count} días.",
     forecast_later_other: "El pronóstico del tiempo de la capital aparecerá aquí en {count} días.",
-    diary_later: "El diario se abre el día de llegada. El país, los puntos y los logros cuentan cuando empieza el viaje."
+    diary_later: "El diario se abre el día de llegada. El país, los puntos y los logros cuentan cuando empieza el viaje.",
+    route_label: "ruta {name}"
   },
   continents: {
     EU: "Europa",

@@ -62,6 +62,7 @@ const TripCountdown: React.FC<{ trip: Trip }> = ({ trip }) => {
       <div className="trip-countdown-body">
         <p className="trip-countdown-eyebrow">
           {status === 'planned' ? <><Plane size={14} /> {t('planned.next_trip')}</> : <><Sparkles size={14} /> {t('planned.ongoing_now')}</>}
+          {trip.routeName && <span className="trip-countdown-route">· {t('planned.route_label', { name: trip.routeName })}</span>}
         </p>
         <h2>
           <img src={countryFlag(iso)} alt="" />

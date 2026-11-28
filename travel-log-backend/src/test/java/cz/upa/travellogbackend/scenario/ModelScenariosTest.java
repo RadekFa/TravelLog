@@ -254,7 +254,26 @@ class ModelScenariosTest extends ScenarioTestBase {
         long futureId = api.post("/api/routes", tom.token(), Map.of(
                 "name", "Budoucnost", "note", "",
                 "stops", List.of(Map.of("countryCode", "jp", "arrivalDate", nextYear, "departureDate", nextYear)))).json().get("id").asLong();
-        assertEquals(400, api.post("/api/routes/" + futureId + "/complete", tom.token(), "{}").status());
+        // budoucí trasa se převede na naplánované cesty s odkazem na trasu; do statistik zatím nepatří
+        long xpBefore = api.get("/api/gamification/level", tom.token()).json().get("xp").asLong();
+        ApiClient.Response scheduled = api.post("/api/routes/" + futureId + "/complete", tom.token(), "{}");
+        assertEquals(200, scheduled.status(), scheduled.body());
+        assertEquals(1, scheduled.json().get("plannedTrips").asInt());
+        assertEquals(1, scheduled.json().get("route").get("trips").size());
+        assertEquals(xpBefore, api.get("/api/gamification/level", tom.token()).json().get("xp").asLong());
+        JsonNode japan = null;
+        for (JsonNode trip : api.get("/api/visits/my-visits", tom.token()).json()) {
+            if ("jp".equals(trip.get("country").get("isoCode").asString())) japan = trip;
+        }
+        assertNotNull(japan);
+        assertEquals("Budoucnost", japan.get("routeName").asString());
+        assertEquals(futureId, japan.get("routeId").asLong());
+
+        // smazáním trasy cesta zůstane, jen bez odkazu
+        assertEquals(204, api.delete("/api/routes/" + futureId, tom.token()).status());
+        for (JsonNode trip : api.get("/api/visits/my-visits", tom.token()).json()) {
+            if ("jp".equals(trip.get("country").get("isoCode").asString())) assertTrue(trip.get("routeId").isNull());
+        }
 
         // trasy jsou soukromé
         Traveler other = register("jiny");

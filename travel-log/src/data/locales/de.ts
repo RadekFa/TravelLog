@@ -570,7 +570,20 @@ const de = {
     trips_added_other: "Route erfasst: {count} Reisen hinzugefügt.",
     complete_failed: "Die Route konnte nicht erfasst werden.",
     map_title: "Routenkarte",
-    total_distance: "Luftlinie"
+    total_distance: "Luftlinie",
+    complete_need_stops: "Füge der Route mindestens einen Halt hinzu.",
+    schedule: "Reisen planen",
+    schedule_hint: "Die Halte werden als geplante Reisen mit Countdown hinzugefügt. Sie zählen für Statistiken und Erfolge, sobald sie beginnen.",
+    trips_scheduled_one: "Route geplant: {count} Reise mit Countdown hinzugefügt.",
+    trips_scheduled_few: "Route geplant: {count} Reisen mit Countdown hinzugefügt.",
+    trips_scheduled_many: "Route geplant: {count} Reisen mit Countdown hinzugefügt.",
+    trips_scheduled_other: "Route geplant: {count} Reisen mit Countdown hinzugefügt.",
+    scheduled_note: "Geplant – die Reisen warten auf die Abreise, den Countdown findest du auf der Startseite.",
+    ongoing_note: "Die Route läuft gerade – vergiss dein Tagebuch nicht.",
+    trip_done: "Erledigt",
+    status_scheduled: "Geplant",
+    status_ongoing: "Läuft gerade",
+    converted_hint: "Änderungen der Route werden nicht in die erstellten Reisen übernommen – bearbeite Daten oder Notizen auf der Reiseseite."
   },
   account: {
     title: "Konto",
@@ -861,7 +874,8 @@ const de = {
     forecast_later_few: "Die Wettervorhersage für die Hauptstadt erscheint hier in {count} Tagen.",
     forecast_later_many: "Die Wettervorhersage für die Hauptstadt erscheint hier in {count} Tagen.",
     forecast_later_other: "Die Wettervorhersage für die Hauptstadt erscheint hier in {count} Tagen.",
-    diary_later: "Das Tagebuch öffnet sich am Ankunftstag. Land, Punkte und Erfolge zählen, sobald die Reise beginnt."
+    diary_later: "Das Tagebuch öffnet sich am Ankunftstag. Land, Punkte und Erfolge zählen, sobald die Reise beginnt.",
+    route_label: "Route {name}"
   },
   continents: {
     EU: "Europa",

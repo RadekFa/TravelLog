@@ -149,7 +149,7 @@ public class AchievementService {
         return new Progress(
                 visitedCountryRepository.findByUserId(userId).stream().filter(t -> !t.getArrivalDate().isAfter(today)).toList(),
                 photoRepository.countByVisitUserId(userId),
-                routeRepository.countByUserIdAndCompletedAtIsNotNull(userId),
+                routeRepository.countTravelledRoutes(userId, today),
                 friendshipRepository.countOfUser(userId, FriendshipStatus.ACCEPTED),
                 wishlistRepository.findByUserIdOrderByCreatedAtDesc(userId));
     }

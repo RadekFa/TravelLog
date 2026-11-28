@@ -89,6 +89,7 @@
 
   .trip-dates { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-weight: 500; opacity: 0.92; }
   .trip-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .trip-route-chip { text-decoration: none; transition: background-color 0.2s ease; &:hover { background: rgba(255, 255, 255, 0.3); } }
 }
 
 @keyframes hero-zoom {

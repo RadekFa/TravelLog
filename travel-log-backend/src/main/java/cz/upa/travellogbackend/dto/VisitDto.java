@@ -21,7 +21,10 @@ public record VisitDto(
         String note,
         TransportMode transportMode,
         List<Photo> photos,
-        List<Entry> entries
+        List<Entry> entries,
+        // trasa, ze které cesta vznikla (jen pro vlastníka – trasy jsou soukromé)
+        Long routeId,
+        String routeName
 ) {
     // entryId: zápisek deníku, ke kterému fotka patří (null = jen v galerii cesty)
     public record Photo(Long id, String url, String caption, LocalDateTime createdAt, Long entryId) {}

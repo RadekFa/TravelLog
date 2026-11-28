@@ -95,10 +95,18 @@ class RouteServiceTest {
     }
 
     @Test
-    void completeRoute_ShouldRejectStopsInTheFuture() {
-        route(stop("hr", "2027-07-01", "2027-07-06"));
-        assertThrows(IllegalArgumentException.class, () -> routeService.completeRoute("owner@example.com", 1L));
-        verify(visitRepository, never()).save(any());
+    void completeRoute_FutureStopsBecomePlannedTripsLinkedToRoute() {
+        PlannedRoute route = route(stop("hr", "2026-11-20", "2026-11-28"), stop("me", "2027-07-01", "2027-07-06"));
+
+        RouteDto.Completion result = routeService.completeRoute("owner@example.com", 1L);
+
+        ArgumentCaptor<UserVisitedCountry> visits = ArgumentCaptor.forClass(UserVisitedCountry.class);
+        verify(visitRepository, times(2)).save(visits.capture());
+        // obě cesty odkazují na trasu; zastávka v budoucnu je naplánovaná cesta
+        assertTrue(visits.getAllValues().stream().allMatch(v -> v.getRoute() == route));
+        assertEquals(2, result.createdTrips());
+        assertEquals(1, result.plannedTrips());
+        assertTrue(route.isCompleted());
     }
 
     @Test

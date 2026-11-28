@@ -570,7 +570,20 @@ const en = {
     trips_added_other: "Route recorded: {count} trips added.",
     complete_failed: "The route could not be recorded.",
     map_title: "Route map",
-    total_distance: "Distance as the crow flies"
+    total_distance: "Distance as the crow flies",
+    complete_need_stops: "Add at least one stop to the route.",
+    schedule: "Schedule trips",
+    schedule_hint: "Stops will be added as planned trips with a countdown. They count towards stats and achievements once they start.",
+    trips_scheduled_one: "Route scheduled: {count} trip with a countdown added.",
+    trips_scheduled_few: "Route scheduled: {count} trips with a countdown added.",
+    trips_scheduled_many: "Route scheduled: {count} trips with a countdown added.",
+    trips_scheduled_other: "Route scheduled: {count} trips with a countdown added.",
+    scheduled_note: "Scheduled – the trips are waiting for departure, you'll find the countdown on the home page.",
+    ongoing_note: "The route is under way – don't forget your diary.",
+    trip_done: "Done",
+    status_scheduled: "Scheduled",
+    status_ongoing: "Under way",
+    converted_hint: "Route changes are not copied to the created trips – edit a trip's dates or notes on its page."
   },
   account: {
     title: "Account",
@@ -861,7 +874,8 @@ const en = {
     forecast_later_few: "The weather forecast for the capital will appear here in {count} days.",
     forecast_later_many: "The weather forecast for the capital will appear here in {count} days.",
     forecast_later_other: "The weather forecast for the capital will appear here in {count} days.",
-    diary_later: "The diary opens on the day you arrive. The country, points and achievements count once the trip starts."
+    diary_later: "The diary opens on the day you arrive. The country, points and achievements count once the trip starts.",
+    route_label: "route {name}"
   },
   continents: {
     EU: "Europe",
