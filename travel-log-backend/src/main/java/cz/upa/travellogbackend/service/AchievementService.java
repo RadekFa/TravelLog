@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 
 /*
 servisní vrstva pro výpočet a správu cestovatelských úspěchů
-pokrok k jednotlivým úspěchům se počítá z aktuálních dat uživatele (cesty, fotky, trasy, přátelé)
+pokrok k jednotlivým úspěchům se počítá z aktuálních dat uživatele (cesty, deník, fotky, trasy, přátelé)
 tabulka user_achievements uchovává okamžik získání a synchronizuje se po každé změně těchto dat
 vzácnost úspěchu je podíl uživatelů, kteří ho získali
 */
@@ -45,6 +45,9 @@ public class AchievementService {
         this.userRepository = userRepository;
     }
 
+    // cesta se počítá jako popsaná den po dni, jen pokud trvala alespoň tolik dní
+    static final int MIN_DIARY_TRIP_DAYS = 3;
+
     // souhrn dat uživatele, ze kterého se počítá pokrok ke všem úspěchům
     record Progress(List<UserVisitedCountry> trips, long photos, long completedRoutes, long friends) {
 
@@ -65,6 +68,28 @@ public class AchievementService {
             return trips.stream()
                     .collect(Collectors.groupingBy(t -> t.getCountry().getIsoCode(), Collectors.counting()))
                     .values().stream().mapToInt(Long::intValue).max().orElse(0);
+        }
+
+        int diaryEntries() {
+            return trips.stream().mapToInt(t -> t.getEntries().size()).sum();
+        }
+
+        // cesty (alespoň MIN_DIARY_TRIP_DAYS dní), které mají zápisek pro každý den
+        int completeDiaryTrips() {
+            return (int) trips.stream().filter(t -> {
+                long days = ChronoUnit.DAYS.between(t.getArrivalDate(), t.getDepartureDate()) + 1;
+                long described = t.getEntries().stream().map(TripEntry::getEntryDate).distinct().count();
+                return days >= MIN_DIARY_TRIP_DAYS && described >= days;
+            }).count();
+        }
+
+        // různá města z deníku; stejný název v jiném státě je jiné město
+        int citiesVisited() {
+            return (int) trips.stream()
+                    .flatMap(t -> t.getEntries().stream()
+                            .filter(e -> e.getPlaceName() != null)
+                            .map(e -> t.getCountry().getIsoCode() + ":" + e.getPlaceName().toLowerCase(Locale.ROOT)))
+                    .distinct().count();
         }
     }
 
@@ -131,6 +156,9 @@ public class AchievementService {
             case REPEAT_VISITS -> progress.mostVisitsToOneCountry();
             case ROUTES_COMPLETED -> (int) progress.completedRoutes();
             case FRIENDS -> (int) progress.friends();
+            case DIARY_ENTRIES -> progress.diaryEntries();
+            case DIARY_COMPLETE_TRIPS -> progress.completeDiaryTrips();
+            case CITIES_VISITED -> progress.citiesVisited();
         };
     }
 

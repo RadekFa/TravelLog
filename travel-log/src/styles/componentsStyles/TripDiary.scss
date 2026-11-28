@@ -1,0 +1,555 @@
+@use '../variables.scss' as *;
+
+// --- deník cesty v detailu cesty -----------------------------------------------
+.trip-diary {
+  position: relative;
+  margin-top: 18px;
+  text-align: left;
+
+  .fact-icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; }
+}
+
+.diary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  h2 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
+}
+
+.diary-heading { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+.diary-status {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: $color-text-secondary;
+  &.complete { color: $color-accent-text; font-weight: 700; }
+}
+
+.diary-header-side { position: relative; flex-shrink: 0; }
+
+// kruh pokroku: kolik dní cesty už má zápisek
+.diary-ring {
+  position: relative;
+  width: 84px;
+  height: 84px;
+
+  > svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  > svg circle { fill: none; stroke-width: 7; }
+  .diary-ring-track { stroke: $color-card-muted; }
+  .diary-ring-fill {
+    stroke: $azure-500;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.9s $ease-out;
+  }
+
+  .diary-ring-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+
+    strong { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; }
+    small { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: $color-text-secondary; }
+  }
+
+  // dokončený deník: pečeť s leskem
+  &.complete {
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, $azure-300, $azure-500 70%);
+    box-shadow: 0 8px 24px rgba(43, 195, 255, 0.4);
+    color: $navy-800;
+    overflow: hidden;
+    animation: seal-pop 0.6s $ease-spring both;
+
+    .diary-ring-track { stroke: rgba(255, 255, 255, 0.35); }
+    .diary-ring-fill { stroke: #ffffff; }
+    .diary-ring-content small { color: $navy-800; }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.65) 50%, transparent 60%);
+      animation: seal-shine 3.2s ease-in-out 0.6s infinite;
+    }
+  }
+}
+
+@keyframes seal-pop {
+  0% { transform: scale(0.6) rotate(-12deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes seal-shine {
+  0% { transform: translateX(-60%); }
+  45%, 100% { transform: translateX(60%); }
+}
+
+// body, které uživatel právě získal
+.xp-pop {
+  position: absolute;
+  top: -6px;
+  right: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: $border-radius-pill;
+  background: linear-gradient(135deg, $azure-400, $azure-500);
+  color: $navy-800;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(43, 195, 255, 0.45);
+  transform: translateX(50%);
+  animation: xp-float 2.4s $ease-out both;
+  pointer-events: none;
+
+  small { display: inline-flex; align-items: center; gap: 3px; font-size: 0.68rem; font-weight: 700; }
+}
+
+@keyframes xp-float {
+  0% { opacity: 0; transform: translate(50%, 10px) scale(0.6); }
+  15% { opacity: 1; transform: translate(50%, -6px) scale(1.08); }
+  25% { transform: translate(50%, -10px) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(50%, -46px); }
+}
+
+.diary-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+
+.diary-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+
+// pruh dní cesty: vyplněné dny svítí, prázdné vybízejí k doplnění
+.diary-days {
+  display: flex;
+  gap: 8px;
+  margin: 0 -4px 16px;
+  padding: 4px 4px 10px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+
+  li { flex-shrink: 0; scroll-snap-align: start; animation: fade-in-up 0.45s $ease-out backwards; }
+}
+
+.diary-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 54px;
+  padding: 8px 0 7px;
+  border: 1.5px dashed $color-border;
+  border-radius: 16px;
+  background: transparent;
+  color: $color-text-secondary;
+  font-family: $font-family-primary;
+  cursor: pointer;
+  transition: transform 0.2s $ease-out, background-color 0.2s ease, border-color 0.2s ease;
+
+  .diary-day-weekday { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  strong { font-size: 1.15rem; font-weight: 800; color: $color-text-dark; }
+  .diary-day-icon { display: grid; place-items: center; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; background: $color-card-muted; }
+
+  &:hover { transform: translateY(-2px); border-color: $color-accent-strong; color: $color-accent-text; }
+  &:focus-visible { outline: 3px solid $color-accent-soft; outline-offset: 2px; }
+
+  &.filled {
+    border: 1.5px solid transparent;
+    background: linear-gradient(160deg, $azure-300, $azure-500);
+    color: $navy-800;
+    box-shadow: 0 6px 14px rgba(43, 195, 255, 0.3);
+    strong { color: $navy-800; }
+    .diary-day-icon { background: rgba(255, 255, 255, 0.55); }
+  }
+}
+
+// mapa měst z deníku
+.diary-map {
+  margin-bottom: 18px;
+  overflow: hidden;
+  border-radius: $border-radius-lg;
+  background: $color-card-muted;
+
+  svg { display: block; width: 100%; height: auto; }
+}
+
+.diary-route-shadow { fill: none; stroke: rgba(255, 255, 255, 0.7); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+
+.diary-route-line {
+  fill: none;
+  stroke: var(--map-country-home);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: route-march 1.2s linear infinite;
+}
+
+@keyframes route-march {
+  to { stroke-dashoffset: -14; }
+}
+
+.diary-pin {
+  cursor: pointer;
+  animation: pin-drop 0.5s $ease-spring backwards;
+  outline: none;
+
+  .diary-pin-halo { fill: var(--map-country-home); opacity: 0.18; transition: opacity 0.2s ease; transform-box: fill-box; transform-origin: center; }
+  .diary-pin-dot { fill: var(--map-country-home); stroke: var(--map-country-stroke); stroke-width: 2.5; }
+  .diary-pin-number { fill: var(--map-country-stroke); font: 800 11px $font-family-primary; pointer-events: none; }
+  .diary-pin-label {
+    fill: $color-text-dark;
+    font: 700 13px $font-family-primary;
+    paint-order: stroke;
+    stroke: var(--map-country-stroke);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  &:hover .diary-pin-halo, &:focus-visible .diary-pin-halo, &.active .diary-pin-halo { opacity: 0.45; }
+  &.active .diary-pin-halo { animation: pin-pulse 1.4s ease-out infinite; }
+}
+
+@keyframes pin-drop {
+  from { opacity: 0; transform: translateY(-18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pin-pulse {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+// prázdný deník
+.diary-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 26px 16px 10px;
+  text-align: center;
+
+  h3 { margin: 6px 0 0; font-size: 1.1rem; }
+  p { max-width: 440px; margin: 0 0 10px; color: $color-text-secondary; line-height: 1.5; }
+}
+
+.diary-empty-art {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, $azure-300, $azure-500);
+  color: $navy-800;
+  box-shadow: 0 12px 28px rgba(43, 195, 255, 0.35);
+  transform: rotate(-6deg);
+  animation: empty-float 4s ease-in-out infinite;
+}
+
+@keyframes empty-float {
+  0%, 100% { transform: rotate(-6deg) translateY(0); }
+  50% { transform: rotate(-2deg) translateY(-6px); }
+}
+
+// časová osa zápisků po dnech
+.diary-timeline {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: 15px;
+    border-left: 2px dashed color-mix(in srgb, $color-accent-strong 40%, transparent);
+  }
+}
+
+.diary-timeline-day {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-radius: $border-radius-lg;
+  transition: background-color 0.4s ease;
+
+  &.highlight .diary-day-content { animation: diary-flash 1.6s ease; }
+  &.empty { padding-bottom: 8px; align-items: center; }
+}
+
+.diary-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: $color-card-bg;
+  box-shadow: inset 0 0 0 2px $color-border;
+
+  &.filled {
+    background: linear-gradient(135deg, $azure-400, $azure-500);
+    box-shadow: 0 4px 12px rgba(43, 195, 255, 0.35);
+    color: $navy-800;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+}
+
+.diary-missing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1.5px dashed $color-border;
+  border-radius: 14px;
+  background: transparent;
+  color: $color-text-secondary;
+  font: 600 0.85rem $font-family-primary;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+
+  .diary-missing-add { display: inline-flex; align-items: center; gap: 4px; color: $color-accent-text; }
+  &:hover { border-color: $color-accent-strong; background: color-mix(in srgb, $color-accent-strong 6%, transparent); }
+}
+
+.diary-day-content { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; border-radius: $border-radius-lg; }
+
+.diary-day-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 5px 0 0;
+
+  strong { font-size: 1rem; }
+  span { font-size: 0.85rem; color: $color-text-secondary; }
+}
+
+.diary-entry {
+  padding: 14px 16px;
+  border-radius: $border-radius-lg;
+  background: $color-card-muted;
+  transition: box-shadow 0.3s ease;
+
+  &.highlight { animation: diary-flash 1.6s ease; }
+
+  header { display: flex; align-items: flex-start; gap: 10px; }
+  h3 { margin: 0; font-size: 1.02rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+}
+
+@keyframes diary-flash {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  20%, 60% { box-shadow: 0 0 0 3px $color-accent-strong; }
+}
+
+.diary-entry-title { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1; min-width: 0; }
+
+.diary-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 6px;
+  border: none;
+  border-radius: $border-radius-pill;
+  background: $color-accent-soft;
+  color: $color-accent-text;
+  font: 700 0.78rem $font-family-primary;
+  cursor: pointer;
+
+  &:disabled { cursor: default; }
+  .diary-place-order {
+    display: grid;
+    place-items: center;
+    min-width: 16px;
+    height: 16px;
+    margin-left: 2px;
+    border-radius: 50%;
+    background: var(--map-country-home);
+    color: var(--map-country-stroke);
+    font-size: 0.65rem;
+  }
+}
+
+.diary-mood {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 11px;
+
+  &.mood-amazing { background: linear-gradient(135deg, $azure-300, $azure-500); color: $navy-800; }
+  &.mood-happy { background: $azure-200; color: $navy-800; }
+  &.mood-neutral { background: $color-accent-soft; color: $color-accent-text; }
+  &.mood-tired { background: linear-gradient(135deg, $azure-600, $navy-600); color: #ffffff; }
+  &.mood-bad { background: linear-gradient(135deg, $navy-700, $navy-800); color: #ffffff; }
+}
+
+.diary-entry-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+
+  .icon-btn { width: 32px; height: 32px; box-shadow: none; background: transparent; color: $color-text-secondary; }
+  .icon-btn:hover { background: $color-card-bg; color: $color-accent-text; }
+  .diary-delete:hover, .diary-delete.active { color: $color-error; }
+}
+
+.diary-entry-text { margin: 10px 0 0; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+
+.diary-entry-photos {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  overflow-x: auto;
+
+  button {
+    width: 92px;
+    height: 92px;
+    flex-shrink: 0;
+    padding: 0;
+    overflow: hidden;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s $ease-out; }
+  button:hover img { transform: scale(1.07); }
+}
+
+// --- formulář zápisku ----------------------------------------------------------
+.diary-sheet {
+  .mood-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .diary-title-input { margin-bottom: 10px; font-weight: 700; }
+  select.input { cursor: pointer; }
+}
+
+.place-search { position: relative; z-index: 6; }
+
+.place-spinner { animation: spin 0.9s linear infinite; color: $color-text-secondary; }
+.place-located { color: $color-accent-text; }
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.place-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: $border-radius;
+  background: $color-card-bg;
+  box-shadow: $box-shadow;
+  animation: fade-in-up 0.2s $ease-out both;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: $color-text-dark;
+    font: 500 0.92rem $font-family-primary;
+    text-align: left;
+    cursor: pointer;
+
+    svg { flex-shrink: 0; color: $color-accent-text; }
+    span { display: flex; flex-direction: column; }
+    small { font-size: 0.78rem; color: $color-text-secondary; }
+    &:hover, &:focus-visible { background: $color-accent-soft; outline: none; }
+  }
+}
+
+.diary-photo-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+
+.diary-photo-option {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 12px;
+  background: $color-card-muted;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.2s ease, transform 0.2s $ease-out, box-shadow 0.2s ease;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+  &:hover { opacity: 1; }
+  &.selected { opacity: 1; box-shadow: 0 0 0 3px $color-accent-strong; transform: scale(0.96); }
+
+  .diary-photo-check {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: $color-accent-strong;
+    color: $navy-800;
+  }
+
+  // fotka už patří k jinému zápisku
+  .diary-photo-elsewhere {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--map-country-home);
+    box-shadow: 0 0 0 2px #ffffff;
+  }
+}
+
+@media (max-width: 600px) {
+  .diary-header { align-items: flex-start; }
+  .diary-ring { width: 72px; height: 72px; }
+  .diary-toolbar .btn { width: 100%; }
+  .diary-sheet .mood-options { gap: 4px; }
+  .diary-sheet .mood-options .choice-icon { width: 44px; height: 44px; }
+  .diary-entry { padding: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diary-route-line, .diary-empty-art, .diary-ring.complete::after, .diary-pin.active .diary-pin-halo { animation: none; }
+}

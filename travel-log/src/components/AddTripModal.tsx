@@ -141,7 +141,8 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId, initialCou
       onClose();
     } catch (err) {
       console.error("Save trip error:", err);
-      setError(t('add_trip.err_server'));
+      const outsideDiary = err instanceof Error && err.message.includes('diary entries outside');
+      setError(t(outsideDiary ? 'add_trip.err_diary_dates' : 'add_trip.err_server'));
     } finally {
       setSaving(false);
     }

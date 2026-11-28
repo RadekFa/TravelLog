@@ -215,3 +215,15 @@ INSERT IGNORE INTO route_stops (id, route_id, position, country_code, arrival_da
   (9007, 9003, 0, 'no', '2026-08-01', '2026-08-05'),
   (9008, 9003, 1, 'se', '2026-08-05', '2026-08-09'),
   (9009, 9003, 2, 'fi', '2026-08-09', '2026-08-12');
+
+-- Ukázkový deník účtu test_test: Německo je popsané den po dni, v USA jeden den chybí.
+-- INSERT IGNORE přeskočí zápisky, pokud uživatel cestu mezitím smazal.
+INSERT IGNORE INTO trip_entries (id, visit_id, entry_date, title, text, mood, place_name, latitude, longitude, created_at) VALUES
+  (9001, 121, '2026-05-04', 'Příjezd do Berlína', 'Braniborská brána večer, procházka podél Sprévy a první currywurst.', 'AMAZING', 'Berlín', 52.524370, 13.410530, '2026-05-04 22:00:00'),
+  (9002, 121, '2026-05-05', 'Zámky v Postupimi', 'Sanssouci a zahrady – celý den pěšky, nohy bolí, ale stálo to za to.', 'TIRED', 'Postupim', 52.398860, 13.065660, '2026-05-05 21:30:00'),
+  (9003, 121, '2026-05-06', 'Florencie na Labi', 'Frauenkirche, Zwinger a večerní výhled z terasy Brühl.', 'HAPPY', 'Drážďany', 51.050890, 13.737890, '2026-05-06 22:15:00'),
+  (9004, 121, '2026-05-07', 'Lipsko a cesta domů', 'Káva na Marktu, Bachův kostel sv. Tomáše a vlak zpátky.', 'NEUTRAL', 'Lipsko', 51.339620, 12.371290, '2026-05-07 20:00:00'),
+  (9005, 136, '2026-05-11', 'New York!', 'Times Square v noci je přesně tak přeplněný, jak se říká.', 'AMAZING', 'New York', 40.714270, -74.005970, '2026-05-11 23:30:00'),
+  (9006, 136, '2026-05-12', NULL, 'Central Park na kole a večer muzikál na Broadwayi.', 'HAPPY', 'New York', 40.714270, -74.005970, '2026-05-12 23:00:00'),
+  (9007, 136, '2026-05-13', 'Výlet do Bostonu', 'Freedom Trail a humří rolka v přístavu.', 'HAPPY', 'Boston', 42.358430, -71.059770, '2026-05-13 22:00:00'),
+  (9008, 136, '2026-05-15', 'Poslední den', 'Brooklynský most za východu slunce, pak hurá na letiště.', 'TIRED', 'New York', 40.714270, -74.005970, '2026-05-15 12:00:00');

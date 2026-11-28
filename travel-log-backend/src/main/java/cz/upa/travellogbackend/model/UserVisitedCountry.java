@@ -11,7 +11,7 @@ import java.util.List;
 /*
 entita představující konkrétní záznam o navštívené zemi uživatelem (cestu)
 propojuje uživatelský účet s konkrétním státem z číselníku zemí
-uchovává časové rozmezí cesty, textovou poznámku a připojené fotografie
+uchovává časové rozmezí cesty, textovou poznámku, připojené fotografie a zápisky deníku
 slouží jako podklad pro výpočet cestovatelských statistik a úspěchů
 */
 @Entity
@@ -55,6 +55,13 @@ public class UserVisitedCountry {
     @JsonIgnore
     private List<TripPhoto> photos = new ArrayList<>();
 
+    // zápisky deníku chronologicky; smazání cesty smaže i deník
+    @OneToMany(mappedBy = "visit", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("entryDate ASC, id ASC")
+    @BatchSize(size = 50)
+    @JsonIgnore
+    private List<TripEntry> entries = new ArrayList<>();
+
     public UserVisitedCountry() {}
 
     public Long getId() { return id; }
@@ -73,9 +80,15 @@ public class UserVisitedCountry {
     public void setTransportMode(TransportMode transportMode) { this.transportMode = transportMode; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public List<TripPhoto> getPhotos() { return photos; }
+    public List<TripEntry> getEntries() { return entries; }
 
     public void addPhoto(TripPhoto photo) {
         photo.setVisit(this);
         photos.add(photo);
+    }
+
+    public void addEntry(TripEntry entry) {
+        entry.setVisit(this);
+        entries.add(entry);
     }
 }

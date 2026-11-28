@@ -129,6 +129,12 @@ public class VisitService {
     }
 
     private void apply(UserVisitedCountry visit, VisitRequest request) {
+        // zápisky deníku musí zůstat v termínu cesty
+        boolean entryOutside = visit.getEntries().stream().anyMatch(e ->
+                e.getEntryDate().isBefore(request.getArrivalDate()) || e.getEntryDate().isAfter(request.getDepartureDate()));
+        if (entryOutside) {
+            throw new IllegalArgumentException("Trip has diary entries outside the new dates");
+        }
         visit.setCountry(findCountry(request.getCountryCode()));
         visit.setArrivalDate(request.getArrivalDate());
         visit.setDepartureDate(request.getDepartureDate());
@@ -149,7 +155,8 @@ public class VisitService {
                 .orElseThrow(() -> new NotFoundException("User not found"));
     }
 
-    private UserVisitedCountry findOwnedVisit(String email, Long visitId) {
+    // cesta přihlášeného uživatele (používá i DiaryService)
+    UserVisitedCountry findOwnedVisit(String email, Long visitId) {
         UserVisitedCountry visit = visitRepository.findById(visitId)
                 .orElseThrow(() -> new NotFoundException("Visit not found"));
         if (!visit.getUser().getEmail().equals(email)) {

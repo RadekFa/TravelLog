@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 entita fotografie připojené k cestě
 samotný soubor je v úložišti na disku, entita uchovává jeho relativní cestu a metadata
 popisek je volitelný a uživatel ho může dodatečně upravit
+fotku lze připojit k zápisku v deníku cesty
 */
 @Entity
 @Table(name = "trip_photos")
@@ -31,6 +32,11 @@ public class TripPhoto {
 
     private String caption;
 
+    // zápisek deníku, ke kterému fotka patří (nepovinné; fotka zůstává v galerii cesty)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "entry_id")
+    private TripEntry entry;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -47,5 +53,7 @@ public class TripPhoto {
     public void setSizeBytes(long sizeBytes) { this.sizeBytes = sizeBytes; }
     public String getCaption() { return caption; }
     public void setCaption(String caption) { this.caption = caption; }
+    public TripEntry getEntry() { return entry; }
+    public void setEntry(TripEntry entry) { this.entry = entry; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

@@ -122,7 +122,8 @@ const en = {
     existing_photos: "This trip already has {count} photos. You can add more in the trip detail too.",
     photos_failed: "The trip is saved, but the photos could not be uploaded.",
     photos_skipped: "The trip is saved, but some files were not images.",
-    stamp_label: "Visited"
+    stamp_label: "Visited",
+    err_diary_dates: "The diary has entries outside the new dates. Edit or delete them first, then change the dates."
   },
   explore_page: {
     title: "Explore the world",
@@ -649,13 +650,15 @@ const en = {
     rank_globetrotter: "Globetrotter",
     rank_legend: "Legend",
     leaderboard_title: "Friends leaderboard",
-    leaderboard_hint: "Points for countries, continents, trips, achievements and photos.",
+    leaderboard_hint: "Points for countries, continents, trips, achievements, photos and the diary.",
     leaderboard_empty: "Add friends and compare your travels.",
     you: "You",
     countries_one: "{count} country",
     countries_few: "{count} countries",
     countries_many: "{count} countries",
-    countries_other: "{count} countries"
+    countries_other: "{count} countries",
+    source_entries: "Diary entries (up to 200)",
+    source_cities: "Cities from the diary"
   },
   year_review: {
     title: "{year} in travel",
@@ -681,7 +684,8 @@ const en = {
     rarity_epic: "Epic",
     rarity_legendary: "Legendary",
     holders: "{percent} % of travellers have it",
-    unlocked: "Earned"
+    unlocked: "Earned",
+    category_diary: "Diary"
   },
   home: {
     settings_title: "Home",
@@ -738,6 +742,66 @@ const en = {
     plan_route: "Plan a route",
     already_visited: "You have been here",
     history: "Previous throws:"
+  },
+  trip_diary: {
+    title: "Trip diary",
+    status_complete_achievement: "Your diary is complete – every day has an entry!",
+    status_complete: "Your diary is complete.",
+    status_remaining_one: "Describe {count} more day to complete your diary.",
+    status_remaining_few: "Describe {count} more days to complete your diary.",
+    status_remaining_many: "Describe {count} more days to complete your diary.",
+    status_remaining_other: "Describe {count} more days to complete your diary.",
+    status_short: "Write down what you experienced – day by day.",
+    ring_complete: "done",
+    ring_days: "days",
+    new_city: "new city",
+    entries_one: "{count} entry",
+    entries_few: "{count} entries",
+    entries_many: "{count} entries",
+    entries_other: "{count} entries",
+    cities_one: "{count} city",
+    cities_few: "{count} cities",
+    cities_many: "{count} cities",
+    cities_other: "{count} cities",
+    xp_earned: "+{xp} XP from the diary",
+    new_entry: "New entry",
+    days_label: "Trip days",
+    day: "Day {day}",
+    add_for_day: "Add an entry",
+    empty_title: "Your diary is empty so far",
+    empty_text: "Write down your experiences day by day and add the city and photos. Every entry earns {entryXp} XP, every new city {cityXp} XP, and describing all days unlocks an achievement.",
+    first_entry: "Write the first entry",
+    edit_entry: "Edit entry",
+    delete_entry: "Delete entry",
+    delete_confirm: "Delete this entry? Photos stay in the gallery.",
+    complete_stamp: "Diary complete",
+    hero_progress: "Diary {described}/{days}",
+    new_title: "New entry",
+    edit_title: "Edit entry",
+    day_label: "Day",
+    mood_label: "Mood",
+    place_label: "Place",
+    place_placeholder: "City or place – {country}",
+    place_located: "The place is on the map",
+    place_on_map: "The place will appear on the trip map.",
+    place_hint: "Pick a place from the list to show it on the map. A new city earns bonus points.",
+    text_label: "Entry",
+    title_placeholder: "Title of the day (optional)",
+    text_placeholder: "What did you experience today? Where did you eat, what surprised you…",
+    photos_label: "Photos for this entry",
+    photo_elsewhere: "This photo belongs to another entry – selecting it moves it here.",
+    no_trip_photos: "This trip has no photos yet. Upload them in the gallery below and attach them here.",
+    save: "Save entry",
+    add: "Add to diary",
+    err_empty: "Write a title or text for the entry.",
+    err_save: "The entry could not be saved."
+  },
+  moods: {
+    AMAZING: "Amazing",
+    HAPPY: "Good",
+    NEUTRAL: "Calm",
+    TIRED: "Tired",
+    BAD: "Not great"
   },
   continents: {
     EU: "Europe",
@@ -1609,6 +1673,34 @@ const en = {
     travel_crew: {
       title: "Travel Crew",
       description: "Have at least 5 friends."
+    },
+    first_page: {
+      title: "First page",
+      description: "Write your first trip diary entry."
+    },
+    storyteller: {
+      title: "Storyteller",
+      description: "Your diary already has 10 entries."
+    },
+    chronicler: {
+      title: "Chronicler",
+      description: "50 entries – your travels have their own chronicle."
+    },
+    day_by_day: {
+      title: "Day by day",
+      description: "Describe every day of a trip lasting at least 3 days."
+    },
+    memory_keeper: {
+      title: "Memory keeper",
+      description: "Complete the diary of 5 trips."
+    },
+    city_hopper: {
+      title: "City hopper",
+      description: "Add 5 different cities to your diary."
+    },
+    urban_explorer: {
+      title: "Urban explorer",
+      description: "Add 20 different cities to your diary."
     }
   }
 };

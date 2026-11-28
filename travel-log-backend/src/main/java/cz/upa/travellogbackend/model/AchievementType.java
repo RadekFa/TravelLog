@@ -7,6 +7,7 @@ počet zemí navštívených na zadaných kontinentech (achievement.targetContin
 počet různých navštívených kontinentů
 počet zaznamenaných cest, nahraných fotek, dokončených plánovaných tras a přátel
 délka nejdelší cesty ve dnech a nejvyšší počet návštěv jednoho státu
+počet zápisků v deníku, počet cest popsaných den po dni a počet různých měst v deníku
 */
 public enum AchievementType {
     TOTAL_COUNTRIES,
@@ -17,5 +18,8 @@ public enum AchievementType {
     LONGEST_TRIP_DAYS,
     REPEAT_VISITS,
     ROUTES_COMPLETED,
-    FRIENDS
+    FRIENDS,
+    DIARY_ENTRIES,
+    DIARY_COMPLETE_TRIPS,
+    CITIES_VISITED
 }

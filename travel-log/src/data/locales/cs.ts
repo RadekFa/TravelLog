@@ -122,7 +122,8 @@ const cs = {
     existing_photos: "Cesta už má fotek: {count}. Další můžeš přidat i v detailu cesty.",
     photos_failed: "Cesta je uložená, ale fotky se nepodařilo nahrát.",
     photos_skipped: "Cesta je uložená, některé soubory ale nebyly obrázky.",
-    stamp_label: "Navštíveno"
+    stamp_label: "Navštíveno",
+    err_diary_dates: "V deníku jsou zápisky mimo nový termín. Uprav nebo smaž je a pak termín změň."
   },
   explore_page: {
     title: "Objevuj svět",
@@ -649,13 +650,15 @@ const cs = {
     rank_globetrotter: "Světoběžník",
     rank_legend: "Legenda",
     leaderboard_title: "Žebříček přátel",
-    leaderboard_hint: "Body za státy, kontinenty, cesty, úspěchy a fotky.",
+    leaderboard_hint: "Body za státy, kontinenty, cesty, úspěchy, fotky a deník.",
     leaderboard_empty: "Přidej si přátele a porovnej se s nimi.",
     you: "Ty",
     countries_one: "{count} stát",
     countries_few: "{count} státy",
     countries_many: "{count} státu",
-    countries_other: "{count} států"
+    countries_other: "{count} států",
+    source_entries: "Zápisky v deníku (max. 200)",
+    source_cities: "Města z deníku"
   },
   year_review: {
     title: "Rok {year} na cestách",
@@ -681,7 +684,8 @@ const cs = {
     rarity_epic: "Epický",
     rarity_legendary: "Legendární",
     holders: "Má {percent} % cestovatelů",
-    unlocked: "Získáno"
+    unlocked: "Získáno",
+    category_diary: "Deník"
   },
   home: {
     settings_title: "Domov",
@@ -738,6 +742,66 @@ const cs = {
     plan_route: "Naplánovat trasu",
     already_visited: "Tady už jsi byl(a)",
     history: "Předchozí hody:"
+  },
+  trip_diary: {
+    title: "Deník cesty",
+    status_complete_achievement: "Deník je kompletní – každý den má svůj zápisek!",
+    status_complete: "Deník je kompletní.",
+    status_remaining_one: "Popiš ještě {count} den a deník bude kompletní.",
+    status_remaining_few: "Popiš ještě {count} dny a deník bude kompletní.",
+    status_remaining_many: "Popiš ještě {count} dne a deník bude kompletní.",
+    status_remaining_other: "Popiš ještě {count} dní a deník bude kompletní.",
+    status_short: "Zapiš si, co jsi zažil – den po dni.",
+    ring_complete: "hotovo",
+    ring_days: "dní",
+    new_city: "nové město",
+    entries_one: "{count} zápisek",
+    entries_few: "{count} zápisky",
+    entries_many: "{count} zápisku",
+    entries_other: "{count} zápisků",
+    cities_one: "{count} město",
+    cities_few: "{count} města",
+    cities_many: "{count} města",
+    cities_other: "{count} měst",
+    xp_earned: "+{xp} XP z deníku",
+    new_entry: "Nový zápisek",
+    days_label: "Dny cesty",
+    day: "Den {day}",
+    add_for_day: "Doplnit zápisek",
+    empty_title: "Deník je zatím prázdný",
+    empty_text: "Zapisuj si zážitky po dnech, přidej k nim město a fotky. Za každý zápisek dostaneš {entryXp} XP, za každé nové město {cityXp} XP a popsáním všech dní odemkneš úspěch.",
+    first_entry: "Napsat první zápisek",
+    edit_entry: "Upravit zápisek",
+    delete_entry: "Smazat zápisek",
+    delete_confirm: "Smazat tento zápisek? Fotky zůstanou v galerii.",
+    complete_stamp: "Deník kompletní",
+    hero_progress: "Deník {described}/{days}",
+    new_title: "Nový zápisek",
+    edit_title: "Upravit zápisek",
+    day_label: "Den",
+    mood_label: "Nálada",
+    place_label: "Místo",
+    place_placeholder: "Město nebo místo – {country}",
+    place_located: "Místo je na mapě",
+    place_on_map: "Místo se zobrazí na mapě cesty.",
+    place_hint: "Vyber místo z nabídky, aby se ukázalo na mapě. Za nové město získáš body navíc.",
+    text_label: "Zápisek",
+    title_placeholder: "Nadpis dne (nepovinný)",
+    text_placeholder: "Co jsi dnes zažil? Kde jsi jedl, co tě překvapilo…",
+    photos_label: "Fotky k zápisku",
+    photo_elsewhere: "Fotka už patří k jinému zápisku – výběrem ji přesuneš sem.",
+    no_trip_photos: "Cesta zatím nemá fotky. Nahraj je v galerii níže a pak je sem připojíš.",
+    save: "Uložit zápisek",
+    add: "Přidat do deníku",
+    err_empty: "Napiš nadpis nebo text zápisku.",
+    err_save: "Zápisek se nepodařilo uložit."
+  },
+  moods: {
+    AMAZING: "Skvělá",
+    HAPPY: "Dobrá",
+    NEUTRAL: "Klidná",
+    TIRED: "Unavená",
+    BAD: "Nic moc"
   },
   continents: {
     EU: "Evropa",
@@ -1609,6 +1673,34 @@ const cs = {
     travel_crew: {
       title: "Cestovatelská parta",
       description: "Měj alespoň 5 přátel."
+    },
+    first_page: {
+      title: "První stránka",
+      description: "Napiš svůj první zápisek do deníku cesty."
+    },
+    storyteller: {
+      title: "Vypravěč",
+      description: "Tvůj deník má už 10 zápisků."
+    },
+    chronicler: {
+      title: "Kronikář",
+      description: "50 zápisků – tvoje cesty mají vlastní kroniku."
+    },
+    day_by_day: {
+      title: "Den po dni",
+      description: "Popiš v deníku každý den cesty dlouhé alespoň 3 dny."
+    },
+    memory_keeper: {
+      title: "Strážce vzpomínek",
+      description: "Kompletně popiš deník u 5 cest."
+    },
+    city_hopper: {
+      title: "Městský tulák",
+      description: "Zapiš do deníku 5 různých měst."
+    },
+    urban_explorer: {
+      title: "Objevitel velkoměst",
+      description: "Zapiš do deníku 20 různých měst."
     }
   }
 };

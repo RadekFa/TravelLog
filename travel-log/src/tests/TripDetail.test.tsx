@@ -12,6 +12,9 @@ const tripsMock = vi.hoisted(() => ({
   uploadPhotos: vi.fn(),
   updatePhotoCaption: vi.fn(),
   deletePhoto: vi.fn(),
+  addEntry: vi.fn(),
+  updateEntry: vi.fn(),
+  deleteEntry: vi.fn(),
 }));
 
 vi.mock('../context/SettingsContext', () => ({
@@ -19,6 +22,12 @@ vi.mock('../context/SettingsContext', () => ({
 }));
 vi.mock('../context/TripContext', () => ({
   useTrips: () => tripsMock
+}));
+vi.mock('../components/DiaryMap', () => ({
+  default: ({ stops }: { stops: { name: string }[] }) => <div data-testid="diary-map">{stops.map((s) => s.name).join(', ')}</div>
+}));
+vi.mock('../context/AchievementToastContext', () => ({
+  useAchievementToast: () => ({ showAchievement: vi.fn() })
 }));
 vi.mock('../context/FriendsContext', () => ({
   useFriends: () => ({ incomingRequests: 0, refreshIncoming: vi.fn() })
@@ -35,9 +44,10 @@ const trip = (overrides: Partial<Trip> = {}): Trip => ({
   transportMode: null,
   note: 'Paříž a Versailles.',
   photos: [
-    { id: 1, url: '/api/files/users/1/trips/5/a.jpg?expires=1&sig=x', caption: 'Eiffelova věž', createdAt: '2025-06-08T10:00:00' },
-    { id: 2, url: '/api/files/users/1/trips/5/b.jpg?expires=1&sig=y', caption: null, createdAt: '2025-06-08T10:01:00' },
+    { id: 1, url: '/api/files/users/1/trips/5/a.jpg?expires=1&sig=x', caption: 'Eiffelova věž', createdAt: '2025-06-08T10:00:00', entryId: null },
+    { id: 2, url: '/api/files/users/1/trips/5/b.jpg?expires=1&sig=y', caption: null, createdAt: '2025-06-08T10:01:00', entryId: null },
   ],
+  entries: [],
   ...overrides,
 });
 
@@ -73,6 +83,40 @@ describe("Detail cesty", () => {
     renderAt('/trips/5');
     expect(screen.getByText(/Zatím bez poznámek/)).toBeInTheDocument();
     expect(screen.getByText('Zatím žádné fotky.')).toBeInTheDocument();
+  });
+
+  test("prázdný deník nabídne první zápisek a body za něj", () => {
+    renderAt('/trips/5');
+    expect(screen.getByRole('heading', { name: 'Deník cesty' })).toBeInTheDocument();
+    expect(screen.getByText('Deník 0/7')).toBeInTheDocument();
+    expect(screen.getByText(/Popiš ještě 7 dní/)).toBeInTheDocument();
+    expect(screen.getByText(/Za každý zápisek dostaneš 10 XP/)).toBeInTheDocument();
+  });
+
+  test("deník ukáže zápisky po dnech, chybějící dny a pokrok", () => {
+    tripsMock.trips = [trip({
+      departureDate: '2025-06-03',
+      photos: [{ id: 1, url: '/a.jpg', caption: 'Louvre', createdAt: '2025-06-08T10:00:00', entryId: 11 }],
+      entries: [
+        { id: 11, entryDate: '2025-06-01', title: 'Příjezd do Paříže', text: 'Večer u Eiffelovky.', mood: 'AMAZING',
+          placeName: 'Paříž', latitude: 48.85, longitude: 2.35 },
+        { id: 12, entryDate: '2025-06-03', title: null, text: 'Versailles', mood: null, placeName: null, latitude: null, longitude: null },
+      ],
+    })];
+    renderAt('/trips/5');
+    expect(screen.getByText('Deník 2/3')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Příjezd do Paříže' })).toBeInTheDocument();
+    expect(screen.getByText('Večer u Eiffelovky.')).toBeInTheDocument();
+    expect(screen.getByText('2 zápisky')).toBeInTheDocument();
+    expect(screen.getByText('1 město')).toBeInTheDocument();
+    expect(screen.getByTestId('diary-map')).toHaveTextContent('Paříž');
+    // body z deníku: 2 zápisky po 10 XP a 1 město za 20 XP
+    expect(screen.getByText('+40 XP z deníku')).toBeInTheDocument();
+    // druhý den chybí – lze ho doplnit
+    expect(screen.getAllByText('Doplnit zápisek').length).toBeGreaterThan(0);
+    // fotka zápisku se otevře ve zvětšeném zobrazení
+    fireEvent.click(screen.getAllByAltText('Louvre')[0]);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   test("u neexistující cesty zobrazí hlášku", () => {

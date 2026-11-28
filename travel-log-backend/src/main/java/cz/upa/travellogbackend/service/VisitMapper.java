@@ -11,6 +11,7 @@ import java.util.List;
 převod cesty na DTO pro API
 fotky dostanou podepsané odkazy; volající odpovídá za to, že má čtenář k cestě přístup
 (vlastník, nebo uživatel, kterému to dovoluje nastavení soukromí)
+deník se zobrazuje stejně jako poznámka cesty, tedy podle nastavení soukromí profilu
 */
 @Component
 public class VisitMapper {
@@ -23,9 +24,14 @@ public class VisitMapper {
 
     public VisitDto toDto(UserVisitedCountry visit) {
         List<VisitDto.Photo> photos = visit.getPhotos().stream()
-                .map(p -> new VisitDto.Photo(p.getId(), signer.signedUrl(p.getFilePath()), p.getCaption(), p.getCreatedAt()))
+                .map(p -> new VisitDto.Photo(p.getId(), signer.signedUrl(p.getFilePath()), p.getCaption(), p.getCreatedAt(),
+                        p.getEntry() == null ? null : p.getEntry().getId()))
+                .toList();
+        List<VisitDto.Entry> entries = visit.getEntries().stream()
+                .map(e -> new VisitDto.Entry(e.getId(), e.getEntryDate(), e.getTitle(), e.getText(), e.getMood(),
+                        e.getPlaceName(), e.getLatitude(), e.getLongitude()))
                 .toList();
         return new VisitDto(visit.getId(), visit.getCountry(), visit.getArrivalDate(), visit.getDepartureDate(),
-                visit.getNote(), visit.getTransportMode(), photos);
+                visit.getNote(), visit.getTransportMode(), photos, entries);
     }
 }

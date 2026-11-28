@@ -55,8 +55,8 @@ describe("Profil jiného cestovatele", () => {
       registrationYear: 2019,
       achievements: [{ code: 'first_step', earnedAt: '2025-06-08T21:00:00' }],
       trips: [
-        { id: 1, country: { isoCode: 'fr', continent: 'EU' }, arrivalDate: '2025-06-01', departureDate: '2025-06-07', note: 'Paříž!', transportMode: null, photos: [] },
-        { id: 2, country: { isoCode: 'jp', continent: 'AS' }, arrivalDate: '2024-04-01', departureDate: '2024-04-14', note: null, transportMode: null, photos: [] },
+        { id: 1, country: { isoCode: 'fr', continent: 'EU' }, arrivalDate: '2025-06-01', departureDate: '2025-06-07', note: 'Paříž!', transportMode: null, photos: [], entries: [] },
+        { id: 2, country: { isoCode: 'jp', continent: 'AS' }, arrivalDate: '2024-04-01', departureDate: '2024-04-14', note: null, transportMode: null, photos: [], entries: [] },
       ],
     });
 

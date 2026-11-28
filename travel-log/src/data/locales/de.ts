@@ -122,7 +122,8 @@ const de = {
     existing_photos: "Diese Reise hat schon {count} Fotos. Weitere kannst du auch im Reisedetail hinzufügen.",
     photos_failed: "Die Reise ist gespeichert, die Fotos konnten aber nicht hochgeladen werden.",
     photos_skipped: "Die Reise ist gespeichert, einige Dateien waren aber keine Bilder.",
-    stamp_label: "Besucht"
+    stamp_label: "Besucht",
+    err_diary_dates: "Im Tagebuch gibt es Einträge außerhalb des neuen Zeitraums. Bearbeite oder lösche sie zuerst und ändere dann die Daten."
   },
   explore_page: {
     title: "Entdecke die Welt",
@@ -649,13 +650,15 @@ const de = {
     rank_globetrotter: "Weltenbummler:in",
     rank_legend: "Legende",
     leaderboard_title: "Bestenliste der Freunde",
-    leaderboard_hint: "Punkte für Länder, Kontinente, Reisen, Erfolge und Fotos.",
+    leaderboard_hint: "Punkte für Länder, Kontinente, Reisen, Erfolge, Fotos und das Tagebuch.",
     leaderboard_empty: "Füge Freunde hinzu und vergleiche eure Reisen.",
     you: "Du",
     countries_one: "{count} Land",
     countries_few: "{count} Länder",
     countries_many: "{count} Länder",
-    countries_other: "{count} Länder"
+    countries_other: "{count} Länder",
+    source_entries: "Tagebucheinträge (max. 200)",
+    source_cities: "Städte aus dem Tagebuch"
   },
   year_review: {
     title: "{year} auf Reisen",
@@ -681,7 +684,8 @@ const de = {
     rarity_epic: "Episch",
     rarity_legendary: "Legendär",
     holders: "{percent} % der Reisenden haben ihn",
-    unlocked: "Erreicht"
+    unlocked: "Erreicht",
+    category_diary: "Tagebuch"
   },
   home: {
     settings_title: "Zuhause",
@@ -738,6 +742,66 @@ const de = {
     plan_route: "Route planen",
     already_visited: "Hier warst du schon",
     history: "Vorherige Würfe:"
+  },
+  trip_diary: {
+    title: "Reisetagebuch",
+    status_complete_achievement: "Dein Tagebuch ist vollständig – jeder Tag hat einen Eintrag!",
+    status_complete: "Dein Tagebuch ist vollständig.",
+    status_remaining_one: "Beschreibe noch {count} Tag, dann ist dein Tagebuch vollständig.",
+    status_remaining_few: "Beschreibe noch {count} Tage, dann ist dein Tagebuch vollständig.",
+    status_remaining_many: "Beschreibe noch {count} Tage, dann ist dein Tagebuch vollständig.",
+    status_remaining_other: "Beschreibe noch {count} Tage, dann ist dein Tagebuch vollständig.",
+    status_short: "Halte fest, was du erlebt hast – Tag für Tag.",
+    ring_complete: "fertig",
+    ring_days: "Tage",
+    new_city: "neue Stadt",
+    entries_one: "{count} Eintrag",
+    entries_few: "{count} Einträge",
+    entries_many: "{count} Einträge",
+    entries_other: "{count} Einträge",
+    cities_one: "{count} Stadt",
+    cities_few: "{count} Städte",
+    cities_many: "{count} Städte",
+    cities_other: "{count} Städte",
+    xp_earned: "+{xp} XP aus dem Tagebuch",
+    new_entry: "Neuer Eintrag",
+    days_label: "Reisetage",
+    day: "Tag {day}",
+    add_for_day: "Eintrag ergänzen",
+    empty_title: "Dein Tagebuch ist noch leer",
+    empty_text: "Halte deine Erlebnisse Tag für Tag fest und füge Stadt und Fotos hinzu. Jeder Eintrag bringt {entryXp} XP, jede neue Stadt {cityXp} XP, und wenn du alle Tage beschreibst, schaltest du einen Erfolg frei.",
+    first_entry: "Ersten Eintrag schreiben",
+    edit_entry: "Eintrag bearbeiten",
+    delete_entry: "Eintrag löschen",
+    delete_confirm: "Diesen Eintrag löschen? Die Fotos bleiben in der Galerie.",
+    complete_stamp: "Tagebuch vollständig",
+    hero_progress: "Tagebuch {described}/{days}",
+    new_title: "Neuer Eintrag",
+    edit_title: "Eintrag bearbeiten",
+    day_label: "Tag",
+    mood_label: "Stimmung",
+    place_label: "Ort",
+    place_placeholder: "Stadt oder Ort – {country}",
+    place_located: "Der Ort ist auf der Karte",
+    place_on_map: "Der Ort erscheint auf der Reisekarte.",
+    place_hint: "Wähle einen Ort aus der Liste, damit er auf der Karte erscheint. Eine neue Stadt bringt Extrapunkte.",
+    text_label: "Eintrag",
+    title_placeholder: "Titel des Tages (optional)",
+    text_placeholder: "Was hast du heute erlebt? Wo hast du gegessen, was hat dich überrascht…",
+    photos_label: "Fotos zum Eintrag",
+    photo_elsewhere: "Das Foto gehört zu einem anderen Eintrag – mit der Auswahl verschiebst du es hierher.",
+    no_trip_photos: "Die Reise hat noch keine Fotos. Lade sie unten in der Galerie hoch und füge sie dann hier hinzu.",
+    save: "Eintrag speichern",
+    add: "Zum Tagebuch hinzufügen",
+    err_empty: "Schreibe einen Titel oder Text für den Eintrag.",
+    err_save: "Der Eintrag konnte nicht gespeichert werden."
+  },
+  moods: {
+    AMAZING: "Großartig",
+    HAPPY: "Gut",
+    NEUTRAL: "Ruhig",
+    TIRED: "Müde",
+    BAD: "Nicht so toll"
   },
   continents: {
     EU: "Europa",
@@ -1609,6 +1673,34 @@ const de = {
     travel_crew: {
       title: "Reisetruppe",
       description: "Habe mindestens 5 Freunde."
+    },
+    first_page: {
+      title: "Erste Seite",
+      description: "Schreibe deinen ersten Eintrag ins Reisetagebuch."
+    },
+    storyteller: {
+      title: "Erzähler",
+      description: "Dein Tagebuch hat schon 10 Einträge."
+    },
+    chronicler: {
+      title: "Chronist",
+      description: "50 Einträge – deine Reisen haben ihre eigene Chronik."
+    },
+    day_by_day: {
+      title: "Tag für Tag",
+      description: "Beschreibe jeden Tag einer Reise von mindestens 3 Tagen."
+    },
+    memory_keeper: {
+      title: "Hüter der Erinnerungen",
+      description: "Vervollständige das Tagebuch von 5 Reisen."
+    },
+    city_hopper: {
+      title: "Städtehüpfer",
+      description: "Trage 5 verschiedene Städte ins Tagebuch ein."
+    },
+    urban_explorer: {
+      title: "Großstadtentdecker",
+      description: "Trage 20 verschiedene Städte ins Tagebuch ein."
     }
   }
 };

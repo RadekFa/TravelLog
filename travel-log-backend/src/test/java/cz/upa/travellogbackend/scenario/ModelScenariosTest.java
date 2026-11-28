@@ -68,6 +68,60 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-09 Deník cesty: zápisky po dnech s místem a fotkou, úspěchy a body za deník")
+    void ms09_tripDiary() {
+        Traveler marek = register("marek");
+        Traveler stranger = register("cizi");
+        long tripId = addTrip(marek, "pt", "2025-04-01", "2025-04-03", null).json().get("visit").get("id").asLong();
+        long photoId = api.upload("/api/visits/" + tripId + "/photos", marek.token(), "files", "tram.jpg", "image/jpeg", JPEG)
+                .json().get("photos").get(0).get("id").asLong();
+        String entries = "/api/visits/" + tripId + "/entries";
+
+        ApiClient.Response first = api.post(entries, marek.token(), Map.of("entryDate", "2025-04-01", "title", "Lisabon",
+                "text", "Tramvaj 28 a pastéis de nata", "mood", "AMAZING", "placeName", "Lisabon",
+                "latitude", 38.7223, "longitude", -9.1393, "photoIds", List.of(photoId)));
+        assertEquals(200, first.status(), first.body());
+        assertTrue(containsCode(first.json().get("newlyUnlocked"), "code", "first_page"));
+        JsonNode entry = first.json().get("visit").get("entries").get(0);
+        assertEquals("Lisabon", entry.get("placeName").asString());
+        assertEquals(entry.get("id").asLong(), first.json().get("visit").get("photos").get(0).get("entryId").asLong());
+
+        // datum mimo termín cesty, prázdný zápisek a neúplné souřadnice se odmítnou
+        assertEquals(400, api.post(entries, marek.token(), Map.of("entryDate", "2025-04-05", "text", "Po cestě")).status());
+        assertEquals(400, api.post(entries, marek.token(), Map.of("entryDate", "2025-04-02", "title", " ")).status());
+        assertEquals(400, api.post(entries, marek.token(), Map.of("entryDate", "2025-04-02", "text", "Sintra", "latitude", 38.8)).status());
+        // cizí fotku ani cizí cestu připojit nelze
+        assertEquals(404, api.post(entries, marek.token(), Map.of("entryDate", "2025-04-02", "text", "x", "photoIds", List.of(999999))).status());
+        int foreign = api.post(entries, stranger.token(), Map.of("entryDate", "2025-04-02", "text", "Cizí zápisek")).status();
+        assertTrue(foreign == 403 || foreign == 404, "foreign entry must be refused, was " + foreign);
+
+        api.post(entries, marek.token(), Map.of("entryDate", "2025-04-02", "text", "Palác Pena", "placeName", "Sintra",
+                "latitude", 38.7876, "longitude", -9.3905));
+        // stejné město jinak napsané se nepočítá dvakrát; třetí den dokončí deník celé cesty
+        ApiClient.Response third = api.post(entries, marek.token(), Map.of("entryDate", "2025-04-03", "mood", "TIRED",
+                "text", "Zpátky v Lisabonu", "placeName", "lisabon", "latitude", 38.7223, "longitude", -9.1393));
+        assertEquals(200, third.status(), third.body());
+        assertTrue(containsCode(third.json().get("newlyUnlocked"), "code", "day_by_day"));
+
+        JsonNode level = api.get("/api/gamification/level", marek.token()).json();
+        assertEquals(3, level.get("breakdown").get("entries").asLong());
+        assertEquals(2, level.get("breakdown").get("cities").asLong());
+        // stát 100 + kontinent 250 + cesta 25 + fotka 5 + 3 zápisky 30 + 2 města 40 + 3 úspěchy 225
+        assertEquals(675, level.get("xp").asLong());
+
+        // zkrácení cesty by vyřadilo zápisek z termínu, proto se odmítne
+        assertEquals(400, api.put("/api/visits/" + tripId, marek.token(),
+                Map.of("countryCode", "pt", "arrivalDate", "2025-04-02", "departureDate", "2025-04-03", "note", "")).status());
+
+        // smazáním zápisku fotka zůstane v galerii a deník přestane být kompletní
+        ApiClient.Response deleted = api.delete(entries + "/" + entry.get("id").asLong(), marek.token());
+        assertEquals(200, deleted.status(), deleted.body());
+        assertEquals(2, deleted.json().get("entries").size());
+        assertTrue(deleted.json().get("photos").get(0).get("entryId").isNull());
+        assertFalse(isUnlocked(api.get("/api/achievements", marek.token()).json(), "day_by_day"));
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");

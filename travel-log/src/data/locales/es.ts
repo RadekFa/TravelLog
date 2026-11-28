@@ -89,7 +89,8 @@ const es = {
     existing_photos: "Este viaje ya tiene {count} fotos. También puedes añadir más en el detalle del viaje.",
     photos_failed: "El viaje está guardado, pero no se pudieron subir las fotos.",
     photos_skipped: "El viaje está guardado, pero algunos archivos no eran imágenes.",
-    stamp_label: "Visitado"
+    stamp_label: "Visitado",
+    err_diary_dates: "El diario tiene entradas fuera de las nuevas fechas. Edítalas o elimínalas y luego cambia las fechas."
   },
   explore_page: {
     title: "Explora el mundo",
@@ -649,13 +650,15 @@ const es = {
     rank_globetrotter: "Trotamundos",
     rank_legend: "Leyenda",
     leaderboard_title: "Clasificación de amigos",
-    leaderboard_hint: "Puntos por países, continentes, viajes, logros y fotos.",
+    leaderboard_hint: "Puntos por países, continentes, viajes, logros, fotos y el diario.",
     leaderboard_empty: "Añade amigos y compara tus viajes.",
     you: "Tú",
     countries_one: "{count} país",
     countries_few: "{count} países",
     countries_many: "{count} países",
-    countries_other: "{count} países"
+    countries_other: "{count} países",
+    source_entries: "Entradas del diario (máx. 200)",
+    source_cities: "Ciudades del diario"
   },
   year_review: {
     title: "{year} de viajes",
@@ -681,7 +684,8 @@ const es = {
     rarity_epic: "Épico",
     rarity_legendary: "Legendario",
     holders: "Lo tiene el {percent} % de los viajeros",
-    unlocked: "Obtenido"
+    unlocked: "Obtenido",
+    category_diary: "Diario"
   },
   home: {
     settings_title: "Hogar",
@@ -738,6 +742,66 @@ const es = {
     plan_route: "Planificar ruta",
     already_visited: "Ya has estado aquí",
     history: "Lanzamientos anteriores:"
+  },
+  trip_diary: {
+    title: "Diario del viaje",
+    status_complete_achievement: "¡Tu diario está completo: cada día tiene su entrada!",
+    status_complete: "Tu diario está completo.",
+    status_remaining_one: "Describe {count} día más para completar el diario.",
+    status_remaining_few: "Describe {count} días más para completar el diario.",
+    status_remaining_many: "Describe {count} días más para completar el diario.",
+    status_remaining_other: "Describe {count} días más para completar el diario.",
+    status_short: "Escribe lo que viviste, día a día.",
+    ring_complete: "listo",
+    ring_days: "días",
+    new_city: "ciudad nueva",
+    entries_one: "{count} entrada",
+    entries_few: "{count} entradas",
+    entries_many: "{count} entradas",
+    entries_other: "{count} entradas",
+    cities_one: "{count} ciudad",
+    cities_few: "{count} ciudades",
+    cities_many: "{count} ciudades",
+    cities_other: "{count} ciudades",
+    xp_earned: "+{xp} XP del diario",
+    new_entry: "Nueva entrada",
+    days_label: "Días del viaje",
+    day: "Día {day}",
+    add_for_day: "Añadir entrada",
+    empty_title: "Tu diario aún está vacío",
+    empty_text: "Escribe tus experiencias día a día y añade la ciudad y fotos. Cada entrada da {entryXp} XP, cada ciudad nueva {cityXp} XP y describir todos los días desbloquea un logro.",
+    first_entry: "Escribir la primera entrada",
+    edit_entry: "Editar entrada",
+    delete_entry: "Eliminar entrada",
+    delete_confirm: "¿Eliminar esta entrada? Las fotos se quedan en la galería.",
+    complete_stamp: "Diario completo",
+    hero_progress: "Diario {described}/{days}",
+    new_title: "Nueva entrada",
+    edit_title: "Editar entrada",
+    day_label: "Día",
+    mood_label: "Ánimo",
+    place_label: "Lugar",
+    place_placeholder: "Ciudad o lugar – {country}",
+    place_located: "El lugar está en el mapa",
+    place_on_map: "El lugar aparecerá en el mapa del viaje.",
+    place_hint: "Elige un lugar de la lista para mostrarlo en el mapa. Una ciudad nueva da puntos extra.",
+    text_label: "Entrada",
+    title_placeholder: "Título del día (opcional)",
+    text_placeholder: "¿Qué viviste hoy? Dónde comiste, qué te sorprendió…",
+    photos_label: "Fotos de la entrada",
+    photo_elsewhere: "La foto pertenece a otra entrada; al seleccionarla la mueves aquí.",
+    no_trip_photos: "El viaje aún no tiene fotos. Súbelas en la galería de abajo y luego añádelas aquí.",
+    save: "Guardar entrada",
+    add: "Añadir al diario",
+    err_empty: "Escribe un título o un texto para la entrada.",
+    err_save: "No se pudo guardar la entrada."
+  },
+  moods: {
+    AMAZING: "Genial",
+    HAPPY: "Bien",
+    NEUTRAL: "Tranquilo",
+    TIRED: "Cansado",
+    BAD: "Regular"
   },
   continents: {
     EU: "Europa",
@@ -1609,6 +1673,34 @@ const es = {
     travel_crew: {
       title: "Pandilla viajera",
       description: "Ten al menos 5 amigos."
+    },
+    first_page: {
+      title: "Primera página",
+      description: "Escribe tu primera entrada en el diario de viaje."
+    },
+    storyteller: {
+      title: "Narrador",
+      description: "Tu diario ya tiene 10 entradas."
+    },
+    chronicler: {
+      title: "Cronista",
+      description: "50 entradas: tus viajes tienen su propia crónica."
+    },
+    day_by_day: {
+      title: "Día a día",
+      description: "Describe cada día de un viaje de al menos 3 días."
+    },
+    memory_keeper: {
+      title: "Guardián de recuerdos",
+      description: "Completa el diario de 5 viajes."
+    },
+    city_hopper: {
+      title: "Saltaciudades",
+      description: "Añade 5 ciudades distintas a tu diario."
+    },
+    urban_explorer: {
+      title: "Explorador urbano",
+      description: "Añade 20 ciudades distintas a tu diario."
     }
   }
 };

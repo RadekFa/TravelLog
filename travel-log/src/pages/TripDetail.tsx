@@ -1,15 +1,17 @@
 import React, { useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Camera, CalendarDays, ChevronLeft, Globe, ImagePlus, Pencil } from "lucide-react";
+import { Camera, CalendarDays, ChevronLeft, Globe, ImagePlus, NotebookPen, Pencil } from "lucide-react";
 import BottomMenu from "../components/BottomMenu";
 import AddTripModal from "../components/AddTripModal";
 import PhotoLightbox from "../components/PhotoLightbox";
+import TripDiary from "../components/TripDiary";
 import { useTrips } from "../context/TripContext";
 import { useLanguage } from "../context/LanguageContext";
 import { transportIcons } from "../data/transport";
 import { countryFlag, countryImage } from "../utils/countryAssets";
 import { prepareImageForUpload, UnsupportedImageError } from "../utils/image";
 import { API_URL } from "../config/api";
+import { diaryProgress } from "../utils/diary";
 import "../styles/pagesStyles/TripDetail.scss";
 
 // stejný limit hlídá backend (app.storage.max-photos-per-trip)
@@ -40,6 +42,7 @@ const TripDetail: React.FC = () => {
   // délka cesty včetně dne příjezdu i odjezdu
   const TransportIcon = trip.transportMode ? transportIcons[trip.transportMode] : null;
   const days = Math.round((new Date(trip.departureDate).getTime() - new Date(trip.arrivalDate).getTime()) / DAY_MS) + 1;
+  const diary = diaryProgress(trip);
 
   const handleFiles = async (fileList: FileList | null) => {
     const files = Array.from(fileList ?? []);
@@ -128,6 +131,7 @@ const TripDetail: React.FC = () => {
             <div className="trip-badges">
               <span className="chip chip-glass">{plural('trip_detail.days', days)}</span>
               <span className="chip chip-glass"><Camera size={14} /> {plural('trip_detail.photos', trip.photos.length)}</span>
+              <span className="chip chip-glass"><NotebookPen size={14} /> {t('trip_diary.hero_progress', { described: diary.described, days: diary.days })}</span>
               {TransportIcon && trip.transportMode && (
                 <span className="chip chip-glass"><TransportIcon size={14} /> {t(`transport.${trip.transportMode}`)}</span>
               )}
@@ -135,6 +139,11 @@ const TripDetail: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <TripDiary trip={trip} onOpenPhoto={(photoId) => {
+        const index = trip.photos.findIndex((p) => p.id === photoId);
+        if (index >= 0) setLightboxIndex(index);
+      }} />
 
       <main className="trip-detail-layout">
         <section className="card trip-section trip-note">

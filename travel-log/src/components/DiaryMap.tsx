@@ -1,0 +1,132 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ComposableMap, Geographies, Geography, Line, Marker } from 'react-simple-maps';
+import { WORLD_MAP_URL } from '../config/mapStyles';
+import { countryCentroids } from '../data/countryCentroids';
+import { mapScaleFor } from '../utils/geo';
+import type { DiaryStop } from '../utils/diary';
+
+interface Props {
+  isoCode: string;
+  areaKm2?: number;
+  stops: DiaryStop[];
+  activeOrder?: number | null;
+  onSelect?: (stop: DiaryStop) => void;
+}
+
+const WIDTH = 800;
+const HEIGHT = 380;
+const toRad = (deg: number) => (deg * Math.PI) / 180;
+const mercatorY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + toRad(lat) / 2));
+
+// výřez mapy: celý stát, a pokud jsou města blízko sebe, přiblížení na ně (nejvýš 4× víc než stát)
+const viewport = (isoCode: string, areaKm2: number | undefined, stops: DiaryStop[]) => {
+  const [cLat, cLon] = countryCentroids[isoCode] ?? [stops[0]?.lat ?? 0, stops[0]?.lon ?? 0];
+  const countryScale = mapScaleFor(areaKm2 ?? 100_000, cLat);
+  if (stops.length < 2) return { center: [cLon, cLat] as [number, number], scale: countryScale };
+
+  const lats = stops.map((s) => s.lat);
+  const lons = stops.map((s) => s.lon);
+  const lonSpan = toRad(Math.max(...lons) - Math.min(...lons));
+  const ySpan = mercatorY(Math.max(...lats)) - mercatorY(Math.min(...lats));
+  // města zaberou nejvýš 60 % šířky i výšky mapy
+  const fit = Math.min(lonSpan > 0 ? (WIDTH * 0.6) / lonSpan : Infinity, ySpan > 0 ? (HEIGHT * 0.6) / ySpan : Infinity);
+  return {
+    center: [(Math.max(...lons) + Math.min(...lons)) / 2, (Math.max(...lats) + Math.min(...lats)) / 2] as [number, number],
+    scale: Math.min(fit, countryScale * 4),
+  };
+};
+
+// místo na mapě: jeden špendlík i při opakované návštěvě (např. návrat do výchozího města)
+interface Place {
+  name: string;
+  lat: number;
+  lon: number;
+  stops: DiaryStop[];
+}
+
+const groupPlaces = (stops: DiaryStop[]): Place[] => {
+  const places = new Map<string, Place>();
+  for (const stop of stops) {
+    const key = stop.name.trim().toLocaleLowerCase();
+    const place = places.get(key) ?? { name: stop.name, lat: stop.lat, lon: stop.lon, stops: [] };
+    place.stops.push(stop);
+    places.set(key, place);
+  }
+  return [...places.values()];
+};
+
+// na úzké obrazovce se mapa zmenší, proto se špendlíky a popisky úměrně zvětší (až 2,2×)
+const usePinScale = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      if (width > 0) setScale(Math.min(2.2, Math.max(1, (WIDTH * 0.75) / width)));
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, scale] as const;
+};
+
+// mapa cesty z deníku: očíslovaná města v pořadí návštěvy spojená trasou
+const DiaryMap: React.FC<Props> = ({ isoCode, areaKm2, stops, activeOrder, onSelect }) => {
+  const [wrapperRef, pinScale] = usePinScale();
+  const { center, scale } = useMemo(() => viewport(isoCode, areaKm2, stops), [isoCode, areaKm2, stops]);
+  const places = useMemo(() => groupPlaces(stops), [stops]);
+  const path = stops.map((s) => [s.lon, s.lat] as [number, number]);
+
+  return (
+    <div className="diary-map" ref={wrapperRef}>
+      <ComposableMap width={WIDTH} height={HEIGHT} projection="geoMercator" projectionConfig={{ center, scale }}>
+        <Geographies geography={WORLD_MAP_URL}>
+          {({ geographies }) => geographies.map((geo) => {
+            const current = geo.properties.iso === isoCode;
+            const style = {
+              fill: current ? 'var(--map-country-visited)' : 'var(--map-country-default)',
+              stroke: 'var(--map-country-stroke)',
+              strokeWidth: current ? 1 : 0.6,
+              outline: 'none',
+            };
+            return <Geography key={geo.rsmKey} geography={geo} style={{ default: style, hover: style, pressed: style }} />;
+          })}
+        </Geographies>
+
+        {path.length > 1 && (
+          <>
+            <Line coordinates={path} className="diary-route-shadow" />
+            <Line coordinates={path} className="diary-route-line" />
+          </>
+        )}
+
+        {places.map((place, index) => {
+          const first = place.stops[0];
+          const numbers = place.stops.map((s) => s.order).join('·');
+          // širší špendlík pro více čísel; popisky se střídají nad a pod, aby se blízká města nepřekrývala
+          const radius = 11 + Math.max(0, numbers.length - 1) * 3;
+          const below = index % 2 === 1;
+          return (
+            <Marker key={place.name} coordinates={[place.lon, place.lat]}>
+              <g transform={`scale(${pinScale})`}>
+              <g className={`diary-pin${place.stops.some((s) => s.order === activeOrder) ? ' active' : ''}`}
+                 style={{ animationDelay: `${first.order * 0.12}s` }}
+                 onClick={() => onSelect?.(first)} role="button" tabIndex={0} aria-label={place.name}
+                 onKeyDown={(e) => { if (e.key === 'Enter') onSelect?.(first); }}>
+                <rect x={-radius - 3} y={-14} width={(radius + 3) * 2} height={28} rx={14} className="diary-pin-halo" />
+                <rect x={-radius} y={-11} width={radius * 2} height={22} rx={11} className="diary-pin-dot" />
+                <text className="diary-pin-number" textAnchor="middle" dy="0.35em">{numbers}</text>
+                <text className="diary-pin-label" textAnchor="middle" y={below ? 30 : -20}>{place.name}</text>
+              </g>
+              </g>
+            </Marker>
+          );
+        })}
+      </ComposableMap>
+    </div>
+  );
+};
+
+export default DiaryMap;

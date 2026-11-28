@@ -1,7 +1,7 @@
 import React from 'react';
-import { Camera, Earth, Flag, Plane, Trophy, type LucideIcon } from 'lucide-react';
+import { Building2, Camera, Earth, Flag, NotebookPen, Plane, Trophy, type LucideIcon } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { XP_RULES, type Level, type LevelBreakdown } from '../services/gamificationApi';
+import { XP_CAPS, XP_RULES, type Level, type LevelBreakdown } from '../services/gamificationApi';
 import '../styles/componentsStyles/XpBreakdown.scss';
 
 const ROWS: { key: keyof LevelBreakdown; icon: LucideIcon; tint: string }[] = [
@@ -10,10 +10,9 @@ const ROWS: { key: keyof LevelBreakdown; icon: LucideIcon; tint: string }[] = [
   { key: 'trips', icon: Plane, tint: 'navy' },
   { key: 'achievements', icon: Trophy, tint: 'azure' },
   { key: 'photos', icon: Camera, tint: 'ocean' },
+  { key: 'entries', icon: NotebookPen, tint: 'navy' },
+  { key: 'cities', icon: Building2, tint: 'soft' },
 ];
-
-// MAX_COUNTED_PHOTOS na backendu
-const MAX_COUNTED_PHOTOS = 100;
 
 // z čeho se skládají zkušenostní body – uživatel vidí, čím může postoupit na další úroveň
 const XpBreakdown: React.FC<{ level: Level }> = ({ level }) => {
@@ -28,7 +27,7 @@ const XpBreakdown: React.FC<{ level: Level }> = ({ level }) => {
       <ul>
         {ROWS.map(({ key, icon: Icon, tint }) => {
           const count = level.breakdown[key];
-          const counted = key === 'photos' ? Math.min(count, MAX_COUNTED_PHOTOS) : count;
+          const counted = Math.min(count, XP_CAPS[key] ?? Infinity);
           return (
             <li key={key}>
               <span className={`fact-icon tone-${tint}`}><Icon size={16} /></span>

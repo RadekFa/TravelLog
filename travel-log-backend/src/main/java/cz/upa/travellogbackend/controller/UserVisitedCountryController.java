@@ -1,8 +1,10 @@
 package cz.upa.travellogbackend.controller;
 
+import cz.upa.travellogbackend.dto.EntryRequest;
 import cz.upa.travellogbackend.dto.PhotoCaptionRequest;
 import cz.upa.travellogbackend.dto.VisitDto;
 import cz.upa.travellogbackend.dto.VisitRequest;
+import cz.upa.travellogbackend.service.DiaryService;
 import cz.upa.travellogbackend.service.VisitService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -23,9 +25,11 @@ public class UserVisitedCountryController {
 
     private static final Logger logger = LoggerFactory.getLogger(UserVisitedCountryController.class);
     private final VisitService visitService;
+    private final DiaryService diaryService;
 
-    public UserVisitedCountryController(VisitService visitService) {
+    public UserVisitedCountryController(VisitService visitService, DiaryService diaryService) {
         this.visitService = visitService;
+        this.diaryService = diaryService;
     }
 
     @GetMapping("/my-visits")
@@ -72,5 +76,24 @@ public class UserVisitedCountryController {
     public VisitDto deletePhoto(@PathVariable Long id, @PathVariable Long photoId, Authentication authentication) {
         logger.info("User {} is deleting photo ID {} from visit ID {}.", authentication.getName(), photoId, id);
         return visitService.deletePhoto(authentication.getName(), id, photoId);
+    }
+
+    // zápisky deníku cesty; odpovědí je celá cesta (u uložení i nově získané úspěchy)
+    @PostMapping("/{id}/entries")
+    public VisitService.VisitResult addEntry(@PathVariable Long id, @Valid @RequestBody EntryRequest request, Authentication authentication) {
+        logger.info("User {} is adding a diary entry to visit ID {}.", authentication.getName(), id);
+        return diaryService.addEntry(authentication.getName(), id, request);
+    }
+
+    @PutMapping("/{id}/entries/{entryId}")
+    public VisitService.VisitResult updateEntry(@PathVariable Long id, @PathVariable Long entryId,
+                                                @Valid @RequestBody EntryRequest request, Authentication authentication) {
+        return diaryService.updateEntry(authentication.getName(), id, entryId, request);
+    }
+
+    @DeleteMapping("/{id}/entries/{entryId}")
+    public VisitDto deleteEntry(@PathVariable Long id, @PathVariable Long entryId, Authentication authentication) {
+        logger.info("User {} is deleting diary entry ID {} from visit ID {}.", authentication.getName(), entryId, id);
+        return diaryService.deleteEntry(authentication.getName(), id, entryId);
     }
 }

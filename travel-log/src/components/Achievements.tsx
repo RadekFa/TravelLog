@@ -8,7 +8,7 @@ import { categoryOf, gamificationApi, rarityOf, type Achievement, type Achieveme
 import '../styles/componentsStyles/Achievements.scss';
 
 type Filter = 'all' | 'unlocked' | 'locked';
-const CATEGORIES: AchievementCategory[] = ['explorer', 'regions', 'journeys', 'community'];
+const CATEGORIES: AchievementCategory[] = ['explorer', 'regions', 'journeys', 'diary', 'community'];
 const COLLAPSED_COUNT = 8;
 
 // řazení: získané od nejnovějšího, rozpracované podle pokroku

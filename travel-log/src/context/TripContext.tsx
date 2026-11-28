@@ -2,6 +2,7 @@ import React, { createContext, useState, useContext, useEffect, useCallback } fr
 import type { ReactNode } from 'react';
 import { useAuth } from './AuthContext';
 import { API_URL } from '../config/api';
+import type { Mood } from '../data/moods';
 
 // fotka cesty; url je podepsaný odkaz s omezenou platností (relativní k API_URL)
 export interface TripPhoto {
@@ -9,6 +10,34 @@ export interface TripPhoto {
   url: string;
   caption: string | null;
   createdAt: string;
+  // zápisek deníku, ke kterému fotka patří (null = jen v galerii cesty)
+  entryId: number | null;
+}
+
+export type { Mood };
+
+// zápisek v deníku cesty; místo (obvykle město) má souřadnice pro mapu cesty
+export interface TripEntry {
+  id: number;
+  entryDate: string;
+  title: string | null;
+  text: string | null;
+  mood: Mood | null;
+  placeName: string | null;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+// data zápisku z formuláře deníku
+export interface EntryInput {
+  entryDate: string;
+  title: string;
+  text: string;
+  mood: Mood | null;
+  placeName: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  photoIds: number[];
 }
 
 // způsob dopravy na cestu (kódy stejné jako TransportMode na backendu)
@@ -20,12 +49,14 @@ export interface Trip {
   country: {
     isoCode: string;
     continent: string;
+    areaKm2?: number;
   };
   arrivalDate: string;
   departureDate: string;
   note: string | null;
   transportMode: TransportMode | null;
   photos: TripPhoto[];
+  entries: TripEntry[];
 }
 
 // data cesty z formuláře (data ve formátu YYYY-MM-DD)
@@ -62,6 +93,10 @@ interface TripContextType {
   uploadPhotos: (tripId: number, files: Blob[]) => Promise<void>;
   updatePhotoCaption: (tripId: number, photoId: number, caption: string) => Promise<void>;
   deletePhoto: (tripId: number, photoId: number) => Promise<void>;
+  // deník cesty: uložení vrací úspěchy nově odemčené touto změnou
+  addEntry: (tripId: number, input: EntryInput) => Promise<UnlockedAchievement[]>;
+  updateEntry: (tripId: number, entryId: number, input: EntryInput) => Promise<UnlockedAchievement[]>;
+  deleteEntry: (tripId: number, entryId: number) => Promise<void>;
   // znovu načte cesty ze serveru (např. po dokončení plánované trasy)
   reload: () => Promise<void>;
   loading: boolean;
@@ -151,7 +186,8 @@ export const TripProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const tripRequest = async (path: string, init: RequestInit) => {
+  // odpovědí je celá cesta (u zápisků deníku obalená spolu s nově získanými úspěchy)
+  const tripRequest = async (path: string, init: RequestInit): Promise<UnlockedAchievement[]> => {
     const response = await fetch(`${API_URL}/api/visits/${path}`, {
       ...init,
       headers: { "Authorization": `Bearer ${token}`, ...init.headers }
@@ -159,27 +195,47 @@ export const TripProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (!response.ok) {
       throw new Error(await errorMessage(response));
     }
-    replaceTrip(await response.json());
+    const data = await response.json();
+    if (data.visit) {
+      replaceTrip(data.visit);
+      return data.newlyUnlocked || [];
+    }
+    replaceTrip(data);
+    return [];
   };
 
-  const uploadPhotos = (tripId: number, files: Blob[]) => {
+  const uploadPhotos = async (tripId: number, files: Blob[]) => {
     const form = new FormData();
     files.forEach((file, index) => form.append("files", file, `photo-${index}.jpg`));
-    return tripRequest(`${tripId}/photos`, { method: "POST", body: form });
+    await tripRequest(`${tripId}/photos`, { method: "POST", body: form });
   };
 
-  const updatePhotoCaption = (tripId: number, photoId: number, caption: string) =>
-    tripRequest(`${tripId}/photos/${photoId}`, {
+  const updatePhotoCaption = async (tripId: number, photoId: number, caption: string) => {
+    await tripRequest(`${tripId}/photos/${photoId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ caption })
     });
+  };
 
-  const deletePhoto = (tripId: number, photoId: number) =>
-    tripRequest(`${tripId}/photos/${photoId}`, { method: "DELETE" });
+  const deletePhoto = async (tripId: number, photoId: number) => {
+    await tripRequest(`${tripId}/photos/${photoId}`, { method: "DELETE" });
+  };
+
+  const jsonBody = (method: 'POST' | 'PUT', body: unknown): RequestInit =>
+    ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+  const addEntry = (tripId: number, input: EntryInput) => tripRequest(`${tripId}/entries`, jsonBody('POST', input));
+
+  const updateEntry = (tripId: number, entryId: number, input: EntryInput) =>
+    tripRequest(`${tripId}/entries/${entryId}`, jsonBody('PUT', input));
+
+  const deleteEntry = async (tripId: number, entryId: number) => {
+    await tripRequest(`${tripId}/entries/${entryId}`, { method: "DELETE" });
+  };
 
   return (
-    <TripContext.Provider value={{ trips, addTrip, updateTrip, deleteTrip, uploadPhotos, updatePhotoCaption, deletePhoto, reload: fetchVisits, loading }}>
+    <TripContext.Provider value={{ trips, addTrip, updateTrip, deleteTrip, uploadPhotos, updatePhotoCaption, deletePhoto, addEntry, updateEntry, deleteEntry, reload: fetchVisits, loading }}>
       {children}
     </TripContext.Provider>
   );

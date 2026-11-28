@@ -1,14 +1,16 @@
 package cz.upa.travellogbackend.dto;
 
 import cz.upa.travellogbackend.model.Country;
+import cz.upa.travellogbackend.model.EntryMood;
 import cz.upa.travellogbackend.model.TransportMode;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- objekt pro přenos dat o cestě včetně poznámky a fotografií
+ objekt pro přenos dat o cestě včetně poznámky, fotografií a zápisků deníku
  fotografie nesou podepsaný odkaz s omezenou platností, ne cestu k souboru na disku
  */
 public record VisitDto(
@@ -18,7 +20,12 @@ public record VisitDto(
         LocalDate departureDate,
         String note,
         TransportMode transportMode,
-        List<Photo> photos
+        List<Photo> photos,
+        List<Entry> entries
 ) {
-    public record Photo(Long id, String url, String caption, LocalDateTime createdAt) {}
+    // entryId: zápisek deníku, ke kterému fotka patří (null = jen v galerii cesty)
+    public record Photo(Long id, String url, String caption, LocalDateTime createdAt, Long entryId) {}
+
+    public record Entry(Long id, LocalDate entryDate, String title, String text, EntryMood mood,
+                        String placeName, BigDecimal latitude, BigDecimal longitude) {}
 }

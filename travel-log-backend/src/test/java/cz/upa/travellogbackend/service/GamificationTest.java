@@ -36,9 +36,43 @@ class GamificationTest {
 
     @Test
     void xp_CombinesAllActivitiesAndCapsPhotos() {
-        var breakdown = new GamificationDtos.Breakdown(5, 4, 6, 3, 500);
+        var breakdown = new GamificationDtos.Breakdown(5, 4, 6, 3, 500, 0, 0);
         // 5*100 + 4*250 + 6*25 + 3*75 + 100*5 (fotek se započítá nejvýše 100)
         assertEquals(500 + 1000 + 150 + 225 + 500, GamificationService.xpFor(breakdown));
+    }
+
+    @Test
+    void xp_DiaryEntriesAreCappedCitiesAreNot() {
+        // 250 zápisků se započítá jen do 200 (po 10 XP), každé město 20 XP
+        assertEquals(2000 + 30 * 20, GamificationService.xpFor(new GamificationDtos.Breakdown(0, 0, 0, 0, 0, 250, 30)));
+    }
+
+    private static TripEntry entry(String date, String place) {
+        TripEntry entry = new TripEntry();
+        entry.setEntryDate(LocalDate.parse(date));
+        entry.setPlaceName(place);
+        return entry;
+    }
+
+    @Test
+    void achievementProgress_Diary() {
+        Country portugal = country("pt", Continent.EU);
+        Country spain = country("es", Continent.EU);
+        // tři dny, tři popsané dny (dva zápisky v jeden den) → kompletní deník
+        UserVisitedCountry complete = trip(portugal, "2025-04-01", "2025-04-03");
+        List.of(entry("2025-04-01", "Lisabon"), entry("2025-04-02", "Sintra"), entry("2025-04-02", null),
+                entry("2025-04-03", "LISABON")).forEach(complete::addEntry);
+        // chybí jeden den → nekompletní; stejný název ve Španělsku je jiné město
+        UserVisitedCountry partial = trip(spain, "2025-05-01", "2025-05-03");
+        List.of(entry("2025-05-01", "Lisabon"), entry("2025-05-03", "Madrid")).forEach(partial::addEntry);
+        // jednodenní výlet se do kompletních deníků nepočítá
+        UserVisitedCountry dayTrip = trip(spain, "2025-06-01", "2025-06-01");
+        dayTrip.addEntry(entry("2025-06-01", null));
+
+        var progress = new AchievementService.Progress(List.of(complete, partial, dayTrip), 0, 0, 0);
+        assertEquals(7, AchievementService.calculateProgress(achievement(AchievementType.DIARY_ENTRIES, 1), progress));
+        assertEquals(1, AchievementService.calculateProgress(achievement(AchievementType.DIARY_COMPLETE_TRIPS, 1), progress));
+        assertEquals(4, AchievementService.calculateProgress(achievement(AchievementType.CITIES_VISITED, 5), progress));
     }
 
     @Test
@@ -63,7 +97,7 @@ class GamificationTest {
 
     @Test
     void levelOf_ReturnsBoundsOfCurrentLevel() {
-        var level = GamificationService.levelOf(new GamificationDtos.Breakdown(1, 1, 1, 1, 0));
+        var level = GamificationService.levelOf(new GamificationDtos.Breakdown(1, 1, 1, 1, 0, 0, 0));
         assertEquals(450, level.xp());
         assertEquals(3, level.level());
         assertEquals(300, level.levelStartXp());
