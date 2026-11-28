@@ -898,6 +898,43 @@ const de = {
     delete_comment: "Kommentar löschen",
     failed: "Das hat nicht geklappt, versuch es noch einmal."
   },
+  budget: {
+    title: "Budget",
+    set_budget: "Budget festlegen",
+    edit_budget: "Budget bearbeiten",
+    budget_placeholder: "Geplanter Betrag (leer = kein Budget)",
+    planned: "Geplantes Budget",
+    currency: "Währung",
+    save: "Speichern",
+    spent: "Ausgegeben",
+    per_day: "{amount} pro Tag",
+    left: "Noch {amount} übrig",
+    over: "Um {amount} überschritten",
+    meter_label: "{spent} von {budget} Budget ausgegeben",
+    of_budget: "{percent} % des Budgets von {budget}",
+    missing_rates: "Einige Ausgaben konnten nicht umgerechnet werden (Kurs fehlt: {currencies}).",
+    by_category: "Ausgaben nach Kategorie",
+    category: "Kategorie",
+    amount: "Betrag",
+    amount_placeholder: "Betrag",
+    note: "Notiz",
+    note_placeholder: "Wofür (optional)",
+    add: "Ausgabe hinzufügen",
+    delete_expense: "Ausgabe löschen",
+    empty: "Noch keine Ausgaben. Notiere, wofür du Geld ausgegeben hast – die Umrechnung übernehmen wir.",
+    expenses_count_one: "{count} Ausgabe",
+    expenses_count_few: "{count} Ausgaben",
+    expenses_count_many: "{count} Ausgaben",
+    expenses_count_other: "{count} Ausgaben",
+    err_amount: "Gib einen positiven Betrag ein.",
+    err_save: "Die Ausgabe konnte nicht gespeichert werden.",
+    category_TRANSPORT: "Transport",
+    category_ACCOMMODATION: "Unterkunft",
+    category_FOOD: "Essen",
+    category_ACTIVITIES: "Erlebnisse",
+    category_SHOPPING: "Einkäufe",
+    category_OTHER: "Sonstiges"
+  },
   continents: {
     EU: "Europa",
     AS: "Asien",
@@ -1816,6 +1853,14 @@ const de = {
     good_friend: {
       title: "Guter Freund",
       description: "Schreibe 10 Kommentare zu Reisen anderer."
+    },
+    bookkeeper: {
+      title: "Buchhalter",
+      description: "Erfasse 20 Reiseausgaben."
+    },
+    budget_tracker: {
+      title: "Alles im Griff",
+      description: "Führe Ausgaben für 5 Reisen."
     }
   }
 };

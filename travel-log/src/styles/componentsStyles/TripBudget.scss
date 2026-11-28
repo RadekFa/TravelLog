@@ -1,0 +1,249 @@
+@use '../variables.scss' as *;
+
+.trip-budget {
+  margin-top: 18px;
+  text-align: left;
+}
+
+.budget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  h2 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
+}
+
+.budget-heading { display: flex; align-items: center; gap: 12px; }
+
+.budget-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, $navy-700, $navy-800);
+  color: #ffffff;
+}
+
+.budget-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+
+  .input:first-child { flex: 1 1 160px; }
+}
+
+// hlavní číslo: celková útrata
+.budget-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+
+  > div:first-child { display: flex; flex-direction: column; }
+}
+
+.budget-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: $color-text-secondary; }
+.budget-total { font-size: clamp(2.2rem, 5vw, 3rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.budget-sub { font-size: 0.9rem; color: $color-text-secondary; }
+
+// stav vůči rozpočtu: vždy ikona a text, nejen barva
+.budget-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: $border-radius-pill;
+  font-size: 0.85rem;
+  font-weight: 700;
+
+  &.state-ok, &.state-near { background: $color-accent-soft; color: $color-accent-text; }
+  &.state-over { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
+}
+
+// ukazatel útraty vůči rozpočtu (stejný odstín pro dráhu i výplň)
+.budget-meter { margin-top: 12px; }
+
+.budget-meter-track {
+  height: 12px;
+  overflow: hidden;
+  border-radius: $border-radius-pill;
+  background: color-mix(in srgb, $azure-500 16%, transparent);
+}
+
+.budget-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: $border-radius-pill;
+  background: $azure-500;
+  transition: width 0.8s $ease-out;
+
+  &.state-over { background: $color-error; }
+}
+
+.budget-meter-caption { display: block; margin-top: 6px; font-size: 0.8rem; color: $color-text-secondary; }
+
+.budget-note { margin: 10px 0 0; font-size: 0.82rem; color: $color-text-secondary; }
+
+// útraty podle kategorií: seřazené vodorovné pruhy, tenké, se zaobleným koncem
+.budget-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(110px, 160px) 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 2px 0;
+    border-radius: 8px;
+    outline: none;
+
+    &:hover .budget-tooltip, &:focus-visible .budget-tooltip { opacity: 1; transform: translate(-50%, -4px); }
+    &:focus-visible { box-shadow: 0 0 0 3px $color-accent-soft; }
+  }
+}
+
+.budget-cat-name { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; color: $color-text-dark; svg { color: $color-text-secondary; } }
+
+.budget-cat-bar {
+  height: 10px;
+  border-radius: 0 4px 4px 0;
+
+  span {
+    display: block;
+    height: 100%;
+    min-width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: $azure-500;
+    transition: width 0.6s $ease-out;
+  }
+}
+
+.budget-cat-value { font-size: 0.88rem; font-weight: 700; font-variant-numeric: tabular-nums; color: $color-text-dark; }
+
+.budget-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: $navy-800;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+// formulář nového výdaje
+.budget-form {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: $border-radius-lg;
+  background: $color-card-muted;
+}
+
+.budget-category-picker {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+
+  .choice-icon { width: 44px; height: 44px; border-radius: 14px; background: $color-card-bg; }
+}
+
+.budget-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .budget-amount { flex: 0 1 140px; }
+  .budget-currency { flex: 0 0 96px; }
+  .budget-note-input { flex: 1 1 180px; }
+  .input { background: $color-card-bg; }
+}
+
+.budget-error { margin: 8px 0 0; color: $color-error; font-weight: 600; font-size: 0.88rem; }
+
+.budget-expenses {
+  display: flex;
+  flex-direction: column;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 2px;
+    & + li { border-top: 1px solid $color-separator; }
+  }
+}
+
+.budget-expense-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: $color-accent-soft;
+  color: $color-accent-text;
+}
+
+.budget-expense-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+
+  strong { font-size: 0.92rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  small { font-size: 0.75rem; color: $color-text-secondary; }
+}
+
+.budget-expense-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+
+  strong { font-size: 0.92rem; }
+  small { font-size: 0.75rem; color: $color-text-secondary; }
+}
+
+.budget-expense-delete {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: $color-text-secondary;
+  cursor: pointer;
+
+  &:hover { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
+}
+
+.budget-empty, .budget-count { margin: 14px 0 0; font-size: 0.88rem; color: $color-text-secondary; }
+
+@media (max-width: 600px) {
+  .budget-category-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .budget-categories li { grid-template-columns: 1fr auto; }
+  .budget-categories .budget-cat-bar { grid-column: 1 / -1; grid-row: 2; }
+}

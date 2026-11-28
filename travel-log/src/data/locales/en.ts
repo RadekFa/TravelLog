@@ -898,6 +898,43 @@ const en = {
     delete_comment: "Delete comment",
     failed: "Something went wrong, please try again."
   },
+  budget: {
+    title: "Budget",
+    set_budget: "Set budget",
+    edit_budget: "Edit budget",
+    budget_placeholder: "Planned amount (empty = no budget)",
+    planned: "Planned budget",
+    currency: "Currency",
+    save: "Save",
+    spent: "Spent",
+    per_day: "{amount} per day",
+    left: "{amount} left",
+    over: "Over by {amount}",
+    meter_label: "Spent {spent} of the {budget} budget",
+    of_budget: "{percent} % of the {budget} budget",
+    missing_rates: "Some expenses could not be converted (missing rate: {currencies}).",
+    by_category: "Spending by category",
+    category: "Category",
+    amount: "Amount",
+    amount_placeholder: "Amount",
+    note: "Note",
+    note_placeholder: "What for (optional)",
+    add: "Add expense",
+    delete_expense: "Delete expense",
+    empty: "No expenses yet. Note what you spent – we'll handle the currency conversion.",
+    expenses_count_one: "{count} expense",
+    expenses_count_few: "{count} expenses",
+    expenses_count_many: "{count} expenses",
+    expenses_count_other: "{count} expenses",
+    err_amount: "Enter a positive amount.",
+    err_save: "The expense could not be saved.",
+    category_TRANSPORT: "Transport",
+    category_ACCOMMODATION: "Accommodation",
+    category_FOOD: "Food",
+    category_ACTIVITIES: "Activities",
+    category_SHOPPING: "Shopping",
+    category_OTHER: "Other"
+  },
   continents: {
     EU: "Europe",
     AS: "Asia",
@@ -1816,6 +1853,14 @@ const en = {
     good_friend: {
       title: "Good friend",
       description: "Write 10 comments on other travellers' trips."
+    },
+    bookkeeper: {
+      title: "Bookkeeper",
+      description: "Record 20 travel expenses."
+    },
+    budget_tracker: {
+      title: "In control",
+      description: "Track expenses on 5 trips."
     }
   }
 };

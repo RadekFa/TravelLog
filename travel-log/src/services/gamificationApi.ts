@@ -65,6 +65,8 @@ export const categoryOf = (type: string): AchievementCategory => {
     case 'DIARY_ENTRIES':
     case 'DIARY_COMPLETE_TRIPS':
     case 'CITIES_VISITED': return 'diary';
+    case 'EXPENSES_RECORDED':
+    case 'EXPENSE_TRIPS':
     case 'WISHLIST_SIZE':
     case 'DREAMS_FULFILLED': return 'journeys';
     case 'PHOTOS_UPLOADED':

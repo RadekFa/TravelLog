@@ -898,6 +898,43 @@ const cs = {
     delete_comment: "Smazat komentář",
     failed: "Akce se nepodařila, zkus to znovu."
   },
+  budget: {
+    title: "Rozpočet",
+    set_budget: "Nastavit rozpočet",
+    edit_budget: "Upravit rozpočet",
+    budget_placeholder: "Plánovaná částka (prázdné = bez rozpočtu)",
+    planned: "Plánovaný rozpočet",
+    currency: "Měna",
+    save: "Uložit",
+    spent: "Utraceno",
+    per_day: "{amount} na den",
+    left: "Zbývá {amount}",
+    over: "Překročeno o {amount}",
+    meter_label: "Utraceno {spent} z rozpočtu {budget}",
+    of_budget: "{percent} % z rozpočtu {budget}",
+    missing_rates: "Některé výdaje se nepodařilo přepočítat (chybí kurz: {currencies}).",
+    by_category: "Útraty podle kategorií",
+    category: "Kategorie",
+    amount: "Částka",
+    amount_placeholder: "Částka",
+    note: "Poznámka",
+    note_placeholder: "Za co (nepovinné)",
+    add: "Přidat výdaj",
+    delete_expense: "Smazat výdaj",
+    empty: "Zatím žádné výdaje. Zapisuj, za co jsi utratil – přepočet měn zařídíme my.",
+    expenses_count_one: "{count} výdaj",
+    expenses_count_few: "{count} výdaje",
+    expenses_count_many: "{count} výdaje",
+    expenses_count_other: "{count} výdajů",
+    err_amount: "Zadej kladnou částku.",
+    err_save: "Výdaj se nepodařilo uložit.",
+    category_TRANSPORT: "Doprava",
+    category_ACCOMMODATION: "Ubytování",
+    category_FOOD: "Jídlo",
+    category_ACTIVITIES: "Zážitky",
+    category_SHOPPING: "Nákupy",
+    category_OTHER: "Ostatní"
+  },
   continents: {
     EU: "Evropa",
     AS: "Asie",
@@ -1816,6 +1853,14 @@ const cs = {
     good_friend: {
       title: "Dobrý kamarád",
       description: "Napiš 10 komentářů k cestám ostatních."
+    },
+    bookkeeper: {
+      title: "Účetní",
+      description: "Zapiš 20 výdajů z cest."
+    },
+    budget_tracker: {
+      title: "Pod kontrolou",
+      description: "Veď výdaje u 5 cest."
     }
   }
 };

@@ -1,9 +1,11 @@
 package cz.upa.travellogbackend.controller;
 
+import cz.upa.travellogbackend.dto.BudgetDtos;
 import cz.upa.travellogbackend.dto.EntryRequest;
 import cz.upa.travellogbackend.dto.PhotoCaptionRequest;
 import cz.upa.travellogbackend.dto.VisitDto;
 import cz.upa.travellogbackend.dto.VisitRequest;
+import cz.upa.travellogbackend.service.BudgetService;
 import cz.upa.travellogbackend.service.DiaryService;
 import cz.upa.travellogbackend.service.VisitService;
 import jakarta.validation.Valid;
@@ -26,10 +28,12 @@ public class UserVisitedCountryController {
     private static final Logger logger = LoggerFactory.getLogger(UserVisitedCountryController.class);
     private final VisitService visitService;
     private final DiaryService diaryService;
+    private final BudgetService budgetService;
 
-    public UserVisitedCountryController(VisitService visitService, DiaryService diaryService) {
+    public UserVisitedCountryController(VisitService visitService, DiaryService diaryService, BudgetService budgetService) {
         this.visitService = visitService;
         this.diaryService = diaryService;
+        this.budgetService = budgetService;
     }
 
     @GetMapping("/my-visits")
@@ -89,6 +93,23 @@ public class UserVisitedCountryController {
     public VisitService.VisitResult updateEntry(@PathVariable Long id, @PathVariable Long entryId,
                                                 @Valid @RequestBody EntryRequest request, Authentication authentication) {
         return diaryService.updateEntry(authentication.getName(), id, entryId, request);
+    }
+
+    // rozpočet cesty: plánovaná částka a výdaje
+    @PutMapping("/{id}/budget")
+    public VisitDto setBudget(@PathVariable Long id, @Valid @RequestBody BudgetDtos.BudgetRequest request, Authentication authentication) {
+        return budgetService.setBudget(authentication.getName(), id, request);
+    }
+
+    @PostMapping("/{id}/expenses")
+    public VisitService.VisitResult addExpense(@PathVariable Long id, @Valid @RequestBody BudgetDtos.ExpenseRequest request,
+                                               Authentication authentication) {
+        return budgetService.addExpense(authentication.getName(), id, request);
+    }
+
+    @DeleteMapping("/{id}/expenses/{expenseId}")
+    public VisitDto deleteExpense(@PathVariable Long id, @PathVariable Long expenseId, Authentication authentication) {
+        return budgetService.deleteExpense(authentication.getName(), id, expenseId);
     }
 
     @DeleteMapping("/{id}/entries/{entryId}")

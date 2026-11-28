@@ -104,6 +104,19 @@ class GamificationTest {
     }
 
     @Test
+    void achievementProgress_Expenses() {
+        Country italy = country("it", Continent.EU);
+        UserVisitedCountry rome = trip(italy, "2025-09-01", "2025-09-07");
+        UserVisitedCountry milan = trip(italy, "2025-10-01", "2025-10-03");
+        UserVisitedCountry venice = trip(italy, "2025-11-01", "2025-11-02");
+        for (int i = 0; i < 3; i++) rome.addExpense(new TripExpense());
+        milan.addExpense(new TripExpense());
+        var progress = new AchievementService.Progress(List.of(rome, milan, venice), 0, 0, 0, List.of(), 0, 0);
+        assertEquals(4, AchievementService.calculateProgress(achievement(AchievementType.EXPENSES_RECORDED, 20), progress));
+        assertEquals(2, AchievementService.calculateProgress(achievement(AchievementType.EXPENSE_TRIPS, 5), progress));
+    }
+
+    @Test
     void xp_FulfilledDreamsAreWorthFifty() {
         assertEquals(3 * 50, GamificationService.xpFor(new GamificationDtos.Breakdown(0, 0, 0, 0, 0, 0, 0, 3)));
     }

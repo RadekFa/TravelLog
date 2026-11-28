@@ -898,6 +898,43 @@ const es = {
     delete_comment: "Eliminar comentario",
     failed: "Algo salió mal, inténtalo de nuevo."
   },
+  budget: {
+    title: "Presupuesto",
+    set_budget: "Fijar presupuesto",
+    edit_budget: "Editar presupuesto",
+    budget_placeholder: "Importe previsto (vacío = sin presupuesto)",
+    planned: "Presupuesto previsto",
+    currency: "Moneda",
+    save: "Guardar",
+    spent: "Gastado",
+    per_day: "{amount} al día",
+    left: "Quedan {amount}",
+    over: "Superado en {amount}",
+    meter_label: "Gastado {spent} de un presupuesto de {budget}",
+    of_budget: "{percent} % del presupuesto de {budget}",
+    missing_rates: "Algunos gastos no se pudieron convertir (falta el tipo de cambio: {currencies}).",
+    by_category: "Gastos por categoría",
+    category: "Categoría",
+    amount: "Importe",
+    amount_placeholder: "Importe",
+    note: "Nota",
+    note_placeholder: "En qué (opcional)",
+    add: "Añadir gasto",
+    delete_expense: "Eliminar gasto",
+    empty: "Aún no hay gastos. Anota en qué gastaste; nosotros convertimos las monedas.",
+    expenses_count_one: "{count} gasto",
+    expenses_count_few: "{count} gastos",
+    expenses_count_many: "{count} gastos",
+    expenses_count_other: "{count} gastos",
+    err_amount: "Introduce un importe positivo.",
+    err_save: "No se pudo guardar el gasto.",
+    category_TRANSPORT: "Transporte",
+    category_ACCOMMODATION: "Alojamiento",
+    category_FOOD: "Comida",
+    category_ACTIVITIES: "Actividades",
+    category_SHOPPING: "Compras",
+    category_OTHER: "Otros"
+  },
   continents: {
     EU: "Europa",
     AS: "Asia",
@@ -1816,6 +1853,14 @@ const es = {
     good_friend: {
       title: "Buen amigo",
       description: "Escribe 10 comentarios en viajes de otros."
+    },
+    bookkeeper: {
+      title: "Contable",
+      description: "Anota 20 gastos de viaje."
+    },
+    budget_tracker: {
+      title: "Bajo control",
+      description: "Lleva los gastos de 5 viajes."
     }
   }
 };

@@ -27,7 +27,7 @@ public class VisitMapper {
         return toDto(visit, true);
     }
 
-    // cesta pro ostatní (profil přítele): bez odkazu na trasu
+    // cesta pro ostatní (profil přítele): bez odkazu na trasu a bez rozpočtu
     public VisitDto toPublicDto(UserVisitedCountry visit) {
         return toDto(visit, false);
     }
@@ -44,6 +44,11 @@ public class VisitMapper {
         return new VisitDto(visit.getId(), visit.getCountry(), visit.getArrivalDate(), visit.getDepartureDate(),
                 visit.getNote(), visit.getTransportMode(), photos, entries,
                 withRoute && visit.getRoute() != null ? visit.getRoute().getId() : null,
-                withRoute && visit.getRoute() != null ? visit.getRoute().getName() : null);
+                withRoute && visit.getRoute() != null ? visit.getRoute().getName() : null,
+                withRoute ? visit.getBudgetAmount() : null,
+                withRoute ? visit.getBudgetCurrency() : null,
+                withRoute ? visit.getExpenses().stream()
+                        .map(e -> new VisitDto.Expense(e.getId(), e.getCategory(), e.getAmount(), e.getCurrency(), e.getNote(), e.getCreatedAt()))
+                        .toList() : List.of());
     }
 }

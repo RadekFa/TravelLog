@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useAuth } from './AuthContext';
 import { API_URL } from '../config/api';
 import type { Mood } from '../data/moods';
+import type { ExpenseCategory } from '../data/expenseCategories';
 
 // fotka cesty; url je podepsaný odkaz s omezenou platností (relativní k API_URL)
 export interface TripPhoto {
@@ -28,6 +29,23 @@ export interface TripEntry {
   longitude: number | null;
 }
 
+// výdaj na cestě v měně, ve které uživatel platil
+export interface TripExpense {
+  id: number;
+  category: ExpenseCategory;
+  amount: number;
+  currency: string;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface ExpenseInput {
+  category: ExpenseCategory;
+  amount: number;
+  currency: string;
+  note: string;
+}
+
 // data zápisku z formuláře deníku
 export interface EntryInput {
   entryDate: string;
@@ -50,6 +68,7 @@ export interface Trip {
     isoCode: string;
     continent: string;
     areaKm2?: number;
+    currencyCode?: string;
   };
   arrivalDate: string;
   departureDate: string;
@@ -60,6 +79,10 @@ export interface Trip {
   // trasa, ze které cesta vznikla převodem zastávek
   routeId?: number | null;
   routeName?: string | null;
+  // rozpočet a výdaje (jen u vlastních cest)
+  budgetAmount?: number | null;
+  budgetCurrency?: string | null;
+  expenses?: TripExpense[];
 }
 
 // data cesty z formuláře (data ve formátu YYYY-MM-DD)
@@ -100,6 +123,10 @@ interface TripContextType {
   addEntry: (tripId: number, input: EntryInput) => Promise<UnlockedAchievement[]>;
   updateEntry: (tripId: number, entryId: number, input: EntryInput) => Promise<UnlockedAchievement[]>;
   deleteEntry: (tripId: number, entryId: number) => Promise<void>;
+  // rozpočet: plánovaná částka (null zruší rozpočet) a výdaje
+  setBudget: (tripId: number, amount: number | null, currency: string | null) => Promise<void>;
+  addExpense: (tripId: number, input: ExpenseInput) => Promise<UnlockedAchievement[]>;
+  deleteExpense: (tripId: number, expenseId: number) => Promise<void>;
   // znovu načte cesty ze serveru (např. po dokončení plánované trasy)
   reload: () => Promise<void>;
   loading: boolean;
@@ -237,8 +264,18 @@ export const TripProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     await tripRequest(`${tripId}/entries/${entryId}`, { method: "DELETE" });
   };
 
+  const setBudget = async (tripId: number, amount: number | null, currency: string | null) => {
+    await tripRequest(`${tripId}/budget`, jsonBody('PUT', { amount, currency }));
+  };
+
+  const addExpense = (tripId: number, input: ExpenseInput) => tripRequest(`${tripId}/expenses`, jsonBody('POST', input));
+
+  const deleteExpense = async (tripId: number, expenseId: number) => {
+    await tripRequest(`${tripId}/expenses/${expenseId}`, { method: "DELETE" });
+  };
+
   return (
-    <TripContext.Provider value={{ trips, addTrip, updateTrip, deleteTrip, uploadPhotos, updatePhotoCaption, deletePhoto, addEntry, updateEntry, deleteEntry, reload: fetchVisits, loading }}>
+    <TripContext.Provider value={{ trips, addTrip, updateTrip, deleteTrip, uploadPhotos, updatePhotoCaption, deletePhoto, addEntry, updateEntry, deleteEntry, setBudget, addExpense, deleteExpense, reload: fetchVisits, loading }}>
       {children}
     </TripContext.Provider>
   );

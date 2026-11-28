@@ -94,6 +94,14 @@ public class AchievementService {
             }).count();
         }
 
+        int expensesRecorded() {
+            return trips.stream().mapToInt(t -> t.getExpenses().size()).sum();
+        }
+
+        int expenseTrips() {
+            return (int) trips.stream().filter(t -> !t.getExpenses().isEmpty()).count();
+        }
+
         // sny ze seznamu přání, které splnila některá cesta
         int dreamsFulfilled() {
             return (int) wishlist.stream().filter(w -> trips.stream().anyMatch(w::isFulfilledBy)).count();
@@ -184,6 +192,8 @@ public class AchievementService {
             case DREAMS_FULFILLED -> progress.dreamsFulfilled();
             case LIKES_RECEIVED -> (int) progress.likesReceived();
             case COMMENTS_WRITTEN -> (int) progress.commentsWritten();
+            case EXPENSES_RECORDED -> progress.expensesRecorded();
+            case EXPENSE_TRIPS -> progress.expenseTrips();
         };
     }
 

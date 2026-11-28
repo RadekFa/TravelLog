@@ -222,6 +222,46 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-12 Rozpočet cesty: plánovaná částka, výdaje v různých měnách a soukromí financí")
+    void ms12_tripBudget() {
+        Traveler lea = register("lea");
+        Traveler kamarad = register("kamarad");
+        long tripId = addTrip(lea, "it", "2025-09-01", "2025-09-07", null).json().get("visit").get("id").asLong();
+        String visit = "/api/visits/" + tripId;
+
+        JsonNode budget = api.put(visit + "/budget", lea.token(), Map.of("amount", 20000, "currency", "CZK")).json();
+        assertEquals(20000, budget.get("budgetAmount").asInt());
+        assertEquals("CZK", budget.get("budgetCurrency").asString());
+        // částka bez měny, neplatná měna a záporná částka se odmítnou
+        assertEquals(400, api.put(visit + "/budget", lea.token(), Map.of("amount", 100)).status());
+        assertEquals(400, api.post(visit + "/expenses", lea.token(), Map.of("category", "FOOD", "amount", 12, "currency", "euro")).status());
+        assertEquals(400, api.post(visit + "/expenses", lea.token(), Map.of("category", "FOOD", "amount", -5, "currency", "EUR")).status());
+        assertEquals(400, api.post(visit + "/expenses", lea.token(), Map.of("category", "CASINO", "amount", 5, "currency", "EUR")).status());
+
+        ApiClient.Response pizza = api.post(visit + "/expenses", lea.token(), Map.of("category", "FOOD", "amount", 24.5, "currency", "EUR", "note", "Pizza v Neapoli"));
+        assertEquals(200, pizza.status(), pizza.body());
+        api.post(visit + "/expenses", lea.token(), Map.of("category", "TRANSPORT", "amount", 3200, "currency", "CZK"));
+        JsonNode expenses = api.get("/api/visits/my-visits", lea.token()).json().get(0).get("expenses");
+        assertEquals(2, expenses.size());
+        assertEquals("Pizza v Neapoli", expenses.get(0).get("note").asString());
+        assertEquals(24.5, expenses.get(0).get("amount").asDouble());
+
+        // cizí uživatel výdaj nepřidá ani nesmaže
+        int foreign = api.post(visit + "/expenses", kamarad.token(), Map.of("category", "FOOD", "amount", 1, "currency", "EUR")).status();
+        assertTrue(foreign == 403 || foreign == 404, "foreign expense must be refused, was " + foreign);
+        // finance se na veřejném profilu neukazují
+        api.put("/api/settings/update", lea.token(), settings("cs", false, 20, "PUBLIC"));
+        JsonNode publicTrip = api.get("/api/profiles/" + lea.id(), kamarad.token()).json().get("trips").get(0);
+        assertTrue(publicTrip.get("budgetAmount").isNull());
+        assertEquals(0, publicTrip.get("expenses").size());
+
+        long pizzaId = expenses.get(0).get("id").asLong();
+        assertEquals(1, api.delete(visit + "/expenses/" + pizzaId, lea.token()).json().get("expenses").size());
+        // zrušení rozpočtu
+        assertTrue(api.put(visit + "/budget", lea.token(), new java.util.HashMap<String, Object>()).json().get("budgetAmount").isNull());
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");

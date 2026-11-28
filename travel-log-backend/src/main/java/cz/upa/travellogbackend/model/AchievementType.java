@@ -10,6 +10,7 @@ délka nejdelší cesty ve dnech a nejvyšší počet návštěv jednoho státu
 počet zápisků v deníku, počet cest popsaných den po dni a počet různých měst v deníku
 počet států na seznamu přání a počet splněných snů (cesta do státu ze seznamu přání)
 počet lajků na vlastních cestách a počet komentářů u cest ostatních
+počet zapsaných výdajů a počet cest s vedenými výdaji
 */
 public enum AchievementType {
     TOTAL_COUNTRIES,
@@ -27,5 +28,7 @@ public enum AchievementType {
     WISHLIST_SIZE,
     DREAMS_FULFILLED,
     LIKES_RECEIVED,
-    COMMENTS_WRITTEN
+    COMMENTS_WRITTEN,
+    EXPENSES_RECORDED,
+    EXPENSE_TRIPS
 }

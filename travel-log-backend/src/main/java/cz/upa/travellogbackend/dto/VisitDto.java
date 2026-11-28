@@ -2,6 +2,7 @@ package cz.upa.travellogbackend.dto;
 
 import cz.upa.travellogbackend.model.Country;
 import cz.upa.travellogbackend.model.EntryMood;
+import cz.upa.travellogbackend.model.ExpenseCategory;
 import cz.upa.travellogbackend.model.TransportMode;
 
 import java.math.BigDecimal;
@@ -24,8 +25,14 @@ public record VisitDto(
         List<Entry> entries,
         // trasa, ze které cesta vznikla (jen pro vlastníka – trasy jsou soukromé)
         Long routeId,
-        String routeName
+        String routeName,
+        // rozpočet a výdaje (jen pro vlastníka – finance se přátelům neukazují)
+        BigDecimal budgetAmount,
+        String budgetCurrency,
+        List<Expense> expenses
 ) {
+    public record Expense(Long id, ExpenseCategory category, BigDecimal amount, String currency, String note, LocalDateTime createdAt) {}
+
     // entryId: zápisek deníku, ke kterému fotka patří (null = jen v galerii cesty)
     public record Photo(Long id, String url, String caption, LocalDateTime createdAt, Long entryId) {}
 
