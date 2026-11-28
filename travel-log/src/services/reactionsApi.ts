@@ -1,0 +1,44 @@
+// Reakce na cesty: lajky a komentáře.
+import { API_URL } from '../config/api';
+import type { UnlockedAchievement } from '../context/TripContext';
+import type { Person } from './socialApi';
+
+export interface TripComment {
+  id: number;
+  author: Person;
+  text: string;
+  createdAt: string;
+  canDelete: boolean;
+}
+
+export interface TripReactions {
+  likes: number;
+  likedByMe: boolean;
+  mine: boolean;          // cesta patří přihlášenému uživateli (nemůže ji lajkovat)
+  likers: Person[];       // nejnovější lajkující
+  comments: TripComment[];
+  newlyUnlocked: UnlockedAchievement[];
+}
+
+// stejný limit hlídá backend (TripReactionsDto.CommentRequest)
+export const COMMENT_MAX_LENGTH = 500;
+
+const request = async (token: string | null, path: string, init: RequestInit = {}): Promise<TripReactions> => {
+  const response = await fetch(`${API_URL}/api/trips/${path}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${token}`, ...init.headers },
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+};
+
+export const reactionsApi = {
+  get: (token: string | null, tripId: number) => request(token, `${tripId}/reactions`),
+  like: (token: string | null, tripId: number) => request(token, `${tripId}/like`, { method: 'PUT' }),
+  unlike: (token: string | null, tripId: number) => request(token, `${tripId}/like`, { method: 'DELETE' }),
+  comment: (token: string | null, tripId: number, text: string) => request(token, `${tripId}/comments`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+  }),
+  deleteComment: (token: string | null, tripId: number, commentId: number) =>
+    request(token, `${tripId}/comments/${commentId}`, { method: 'DELETE' }),
+};

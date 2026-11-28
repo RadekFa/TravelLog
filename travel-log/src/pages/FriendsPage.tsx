@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Search } from "lucide-react";
+import { Heart, MessageCircle, Search } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import Leaderboard from "../components/Leaderboard";
 import BottomMenu from "../components/BottomMenu";
 import PersonAvatar from "../components/PersonAvatar";
+import TripReactions from "../components/TripReactions";
 import FriendActionButton from "../components/FriendActionButton";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -71,15 +72,28 @@ const ActivityTab: React.FC = () => {
           <div className="feed-text">
             <p>
               <Link to={`/users/${item.user.id}`} className="feed-user">{item.user.username}</Link>{" "}
-              {item.type === "TRIP"
-                ? t('social.feed_trip', { country: t(`countries.${item.countryCode}`) })
-                : t('social.feed_achievement', { achievement: t(`achievements.${item.achievementCode}.title`) })}
+              {item.type === "TRIP" && t('social.feed_trip', { country: t(`countries.${item.countryCode}`) })}
+              {item.type === "ACHIEVEMENT" && t('social.feed_achievement', { achievement: t(`achievements.${item.achievementCode}.title`) })}
+              {item.type === "LIKE" && (
+                <Link to={`/trips/${item.tripId}`} className="feed-trip-link">{t('social.feed_like', { country: t(`countries.${item.countryCode}`) })}</Link>
+              )}
+              {item.type === "COMMENT" && (
+                <Link to={`/trips/${item.tripId}`} className="feed-trip-link">{t('social.feed_comment', { country: t(`countries.${item.countryCode}`) })}</Link>
+              )}
             </p>
+            {item.type === "COMMENT" && item.commentText && <p className="feed-quote">„{item.commentText}“</p>}
             <span className="feed-date">
               {new Date(item.date).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" })}
             </span>
+            {item.type === "TRIP" && item.tripId && (
+              <TripReactions tripId={item.tripId} initialLikes={item.likes} initialComments={item.comments} initialLiked={item.likedByMe} />
+            )}
           </div>
-          {item.type === "TRIP" ? (
+          {item.type === "LIKE" || item.type === "COMMENT" ? (
+            <span className={`feed-reaction-icon ${item.type.toLowerCase()}`}>
+              {item.type === "LIKE" ? <Heart size={18} /> : <MessageCircle size={18} />}
+            </span>
+          ) : item.type === "TRIP" ? (
             <img className="feed-flag" src={countryFlag(item.countryCode!)} alt="" />
           ) : (
             <span

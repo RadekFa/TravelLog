@@ -174,6 +174,54 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-11 Reakce na cesty: lajky a komentáře přátel, upozornění ve feedu a soukromí")
+    void ms11_tripReactions() {
+        Traveler ema = register("ema");
+        Traveler ota = register("ota");
+        Traveler cizi = register("cizi");
+        long tripId = addTrip(ema, "no", "2025-06-01", "2025-06-08", "Fjordy").json().get("visit").get("id").asLong();
+        assertEquals(200, api.post("/api/friends/requests", ota.token(), Map.of("userId", ema.id())).status());
+        long requestId = api.get("/api/friends/requests", ema.token()).json().get("incoming").get(0).get("id").asLong();
+        api.post("/api/friends/requests/" + requestId + "/accept", ema.token(), "{}");
+        String trip = "/api/trips/" + tripId;
+
+        // přítel lajkuje (opakovaně se nezdvojí) a komentuje
+        assertEquals(200, api.put(trip + "/like", ota.token(), Map.of()).status());
+        JsonNode liked = api.put(trip + "/like", ota.token(), Map.of()).json();
+        assertEquals(1, liked.get("likes").asLong());
+        assertTrue(liked.get("likedByMe").asBoolean());
+        JsonNode commented = api.post(trip + "/comments", ota.token(), Map.of("text", "Nádherné fotky!")).json();
+        long otaComment = commented.get("comments").get(0).get("id").asLong();
+        assertTrue(commented.get("comments").get(0).get("canDelete").asBoolean());
+        assertEquals(400, api.post(trip + "/comments", ota.token(), Map.of("text", " ")).status());
+
+        // vlastník svou cestu nelajkuje, ale odpovídá; ve feedu vidí reakce přítele
+        assertEquals(400, api.put(trip + "/like", ema.token(), Map.of()).status());
+        api.post(trip + "/comments", ema.token(), Map.of("text", "Díky, příště pojedeme spolu"));
+        JsonNode emaFeed = api.get("/api/friends/feed", ema.token()).json();
+        assertTrue(containsCode(emaFeed, "type", "LIKE"));
+        assertTrue(containsCode(emaFeed, "commentText", "Nádherné fotky!"));
+        // feed přítele nese počty reakcí u cesty
+        for (JsonNode item : api.get("/api/friends/feed", ota.token()).json()) {
+            if ("TRIP".equals(item.get("type").asString())) {
+                assertEquals(1, item.get("likes").asLong());
+                assertEquals(2, item.get("comments").asLong());
+                assertTrue(item.get("likedByMe").asBoolean());
+            }
+        }
+
+        // cizí uživatel cestu přítele s výchozím soukromím nevidí, nemůže reagovat ani mazat
+        assertEquals(403, api.get(trip + "/reactions", cizi.token()).status());
+        assertEquals(403, api.put(trip + "/like", cizi.token(), Map.of()).status());
+        long emaComment = api.get(trip + "/reactions", ema.token()).json().get("comments").get(1).get("id").asLong();
+        assertEquals(403, api.delete(trip + "/comments/" + emaComment, ota.token()).status());
+
+        // vlastník smaže komentář přítele, přítel zruší lajk
+        assertEquals(1, api.delete(trip + "/comments/" + otaComment, ema.token()).json().get("comments").size());
+        assertEquals(0, api.delete(trip + "/like", ota.token()).json().get("likes").asLong());
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");

@@ -494,7 +494,9 @@ const es = {
     no_results: "No se encontraron viajeros.",
     feed_trip: "añadió un viaje a {country}",
     feed_achievement: "consiguió el logro {achievement}",
-    tab_leaderboard: "Clasificación"
+    tab_leaderboard: "Clasificación",
+    feed_like: "le gusta tu viaje: {country}",
+    feed_comment: "comentó tu viaje: {country}"
   },
   profile_view: {
     back: "Atrás",
@@ -876,6 +878,25 @@ const es = {
     forecast_later_other: "El pronóstico del tiempo de la capital aparecerá aquí en {count} días.",
     diary_later: "El diario se abre el día de llegada. El país, los puntos y los logros cuentan cuando empieza el viaje.",
     route_label: "ruta {name}"
+  },
+  reactions: {
+    title: "Reacciones de amigos",
+    like: "Me gusta",
+    unlike: "Quitar me gusta",
+    comments_toggle: "Comentarios",
+    liked_by_one: "Le gusta a {name}",
+    liked_by_many_one: "Le gusta a {name} y {count} más",
+    liked_by_many_few: "Les gusta a {name} y {count} más",
+    liked_by_many_many: "Les gusta a {name} y {count} más",
+    liked_by_many_other: "Les gusta a {name} y {count} más",
+    loading: "Cargando comentarios…",
+    empty: "Aún no hay comentarios: escribe el primero.",
+    empty_mine: "Aún no hay comentarios. Cuando tus amigos vean el viaje en su actividad, podrán darle me gusta y comentarlo.",
+    comment_placeholder: "Escribe un comentario…",
+    reply_placeholder: "Responde a tus amigos…",
+    send: "Enviar comentario",
+    delete_comment: "Eliminar comentario",
+    failed: "Algo salió mal, inténtalo de nuevo."
   },
   continents: {
     EU: "Europa",
@@ -1787,6 +1808,14 @@ const es = {
     wish_master: {
       title: "Cumplidor de sueños",
       description: "Cumple 5 sueños de tu lista de deseos."
+    },
+    crowd_favorite: {
+      title: "Favorito del público",
+      description: "Consigue 10 me gusta en tus viajes."
+    },
+    good_friend: {
+      title: "Buen amigo",
+      description: "Escribe 10 comentarios en viajes de otros."
     }
   }
 };

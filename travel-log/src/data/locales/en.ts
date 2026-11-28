@@ -494,7 +494,9 @@ const en = {
     no_results: "No travelers found.",
     feed_trip: "added a trip to {country}",
     feed_achievement: "earned the achievement {achievement}",
-    tab_leaderboard: "Leaderboard"
+    tab_leaderboard: "Leaderboard",
+    feed_like: "likes your trip: {country}",
+    feed_comment: "commented on your trip: {country}"
   },
   profile_view: {
     back: "Back",
@@ -876,6 +878,25 @@ const en = {
     forecast_later_other: "The weather forecast for the capital will appear here in {count} days.",
     diary_later: "The diary opens on the day you arrive. The country, points and achievements count once the trip starts.",
     route_label: "route {name}"
+  },
+  reactions: {
+    title: "Friends' reactions",
+    like: "Like",
+    unlike: "Remove like",
+    comments_toggle: "Comments",
+    liked_by_one: "Liked by {name}",
+    liked_by_many_one: "Liked by {name} and {count} other",
+    liked_by_many_few: "Liked by {name} and {count} others",
+    liked_by_many_many: "Liked by {name} and {count} others",
+    liked_by_many_other: "Liked by {name} and {count} others",
+    loading: "Loading comments…",
+    empty: "No comments yet – write the first one.",
+    empty_mine: "No comments yet. Once friends see the trip in their activity, they can like and comment on it.",
+    comment_placeholder: "Write a comment…",
+    reply_placeholder: "Reply to your friends…",
+    send: "Send comment",
+    delete_comment: "Delete comment",
+    failed: "Something went wrong, please try again."
   },
   continents: {
     EU: "Europe",
@@ -1787,6 +1808,14 @@ const en = {
     wish_master: {
       title: "Wish master",
       description: "Fulfil 5 dreams from your wishlist."
+    },
+    crowd_favorite: {
+      title: "Crowd favourite",
+      description: "Get 10 likes on your trips."
+    },
+    good_friend: {
+      title: "Good friend",
+      description: "Write 10 comments on other travellers' trips."
     }
   }
 };

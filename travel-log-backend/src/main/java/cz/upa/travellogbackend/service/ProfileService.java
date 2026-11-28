@@ -5,10 +5,15 @@ import cz.upa.travellogbackend.dto.PersonDto;
 import cz.upa.travellogbackend.dto.ProfileDto;
 import cz.upa.travellogbackend.exception.NotFoundException;
 import cz.upa.travellogbackend.model.Friendship;
+import cz.upa.travellogbackend.model.TripComment;
+import cz.upa.travellogbackend.model.TripLike;
+import cz.upa.travellogbackend.model.UserVisitedCountry;
 import cz.upa.travellogbackend.model.FriendshipStatus;
 import cz.upa.travellogbackend.model.User;
 import cz.upa.travellogbackend.model.UserSetting;
 import cz.upa.travellogbackend.repository.FriendshipRepository;
+import cz.upa.travellogbackend.repository.TripCommentRepository;
+import cz.upa.travellogbackend.repository.TripLikeRepository;
 import cz.upa.travellogbackend.repository.UserAchievementRepository;
 import cz.upa.travellogbackend.repository.UserRepository;
 import cz.upa.travellogbackend.repository.UserVisitedCountryRepository;
@@ -18,6 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -40,16 +49,21 @@ public class ProfileService {
     private final UserAchievementRepository userAchievementRepository;
     private final PeopleMapper people;
     private final VisitMapper visitMapper;
+    private final TripLikeRepository likeRepository;
+    private final TripCommentRepository commentRepository;
 
     public ProfileService(UserRepository userRepository, FriendshipRepository friendshipRepository,
                           UserVisitedCountryRepository visitRepository, UserAchievementRepository userAchievementRepository,
-                          PeopleMapper people, VisitMapper visitMapper) {
+                          PeopleMapper people, VisitMapper visitMapper,
+                          TripLikeRepository likeRepository, TripCommentRepository commentRepository) {
         this.userRepository = userRepository;
         this.friendshipRepository = friendshipRepository;
         this.visitRepository = visitRepository;
         this.userAchievementRepository = userAchievementRepository;
         this.people = people;
         this.visitMapper = visitMapper;
+        this.likeRepository = likeRepository;
+        this.commentRepository = commentRepository;
     }
 
     // hledání podle uživatelského nebo celého jména (alespoň 2 znaky)
@@ -87,7 +101,7 @@ public class ProfileService {
         return new ProfileDto(person, true, owner.getRegistrationYear(), trips, achievements);
     }
 
-    // nové cesty a úspěchy přátel, jejichž soukromí to dovoluje, od nejnovějších
+    // nové cesty a úspěchy přátel, jejichž soukromí to dovoluje, a reakce ostatních na moje cesty, od nejnovějších
     @Transactional(readOnly = true)
     public List<FeedItemDto> getFeed(String email) {
         User me = findUser(email);
@@ -100,23 +114,43 @@ public class ProfileService {
         List<User> visibleFriends = friends.stream()
                 .filter(friend -> people.canView(me, friend, relations.get(friend.getId()), settings.get(friend.getId())))
                 .toList();
-        if (visibleFriends.isEmpty()) {
-            return List.of();
-        }
-
-        Map<Long, PersonDto> persons = people.toPeople(me, visibleFriends).stream()
-                .collect(Collectors.toMap(PersonDto::id, Function.identity()));
-        List<Long> ids = new ArrayList<>(persons.keySet());
         PageRequest page = PageRequest.of(0, FEED_LIMIT);
 
-        Stream<FeedItemDto> trips = visitRepository.findRecentByUserIds(ids, page).stream()
-                .map(v -> new FeedItemDto(FeedItemDto.Type.TRIP, persons.get(v.getUser().getId()), v.getCreatedAt(),
-                        v.getId(), v.getCountry().getIsoCode(), null));
-        Stream<FeedItemDto> achievements = userAchievementRepository.findRecentByUserIds(ids, page).stream()
-                .map(ua -> new FeedItemDto(FeedItemDto.Type.ACHIEVEMENT, persons.get(ua.getUser().getId()), ua.getEarnedAt(),
-                        null, null, ua.getAchievement().getCode()));
+        // reakce ostatních na moje cesty (lajky a komentáře), bez zablokovaných účtů
+        List<TripLike> likesOnMine = likeRepository.findRecentOnTripsOf(me.getId(), page).stream()
+                .filter(l -> !l.getUser().isBlocked()).toList();
+        List<TripComment> commentsOnMine = commentRepository.findRecentOnTripsOf(me.getId(), page).stream()
+                .filter(c -> !c.getUser().isBlocked()).toList();
 
-        return Stream.concat(trips, achievements)
+        Set<User> involved = new LinkedHashSet<>(visibleFriends);
+        likesOnMine.forEach(l -> involved.add(l.getUser()));
+        commentsOnMine.forEach(c -> involved.add(c.getUser()));
+        if (involved.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, PersonDto> persons = people.toPeople(me, new ArrayList<>(involved)).stream()
+                .collect(Collectors.toMap(PersonDto::id, Function.identity()));
+        List<Long> friendIds = visibleFriends.stream().map(User::getId).toList();
+
+        List<UserVisitedCountry> friendTrips = friendIds.isEmpty() ? List.of() : visitRepository.findRecentByUserIds(friendIds, page);
+        List<Long> tripIds = friendTrips.stream().map(UserVisitedCountry::getId).toList();
+        Map<Long, Long> likeCounts = tripIds.isEmpty() ? Map.of() : toCounts(likeRepository.countByVisitIds(tripIds));
+        Map<Long, Long> commentCounts = tripIds.isEmpty() ? Map.of() : toCounts(commentRepository.countByVisitIds(tripIds));
+        Set<Long> likedByMe = tripIds.isEmpty() ? Set.of() : new HashSet<>(likeRepository.findLikedVisitIds(tripIds, me.getId()));
+
+        Stream<FeedItemDto> trips = friendTrips.stream()
+                .map(v -> FeedItemDto.trip(persons.get(v.getUser().getId()), v.getCreatedAt(), v.getId(), v.getCountry().getIsoCode(),
+                        likeCounts.getOrDefault(v.getId(), 0L), commentCounts.getOrDefault(v.getId(), 0L), likedByMe.contains(v.getId())));
+        Stream<FeedItemDto> achievements = friendIds.isEmpty() ? Stream.empty() : userAchievementRepository.findRecentByUserIds(friendIds, page).stream()
+                .map(ua -> FeedItemDto.achievement(persons.get(ua.getUser().getId()), ua.getEarnedAt(), ua.getAchievement().getCode()));
+        Stream<FeedItemDto> likes = likesOnMine.stream()
+                .map(l -> FeedItemDto.reaction(FeedItemDto.Type.LIKE, persons.get(l.getUser().getId()), l.getCreatedAt(),
+                        l.getVisit().getId(), l.getVisit().getCountry().getIsoCode(), null));
+        Stream<FeedItemDto> comments = commentsOnMine.stream()
+                .map(c -> FeedItemDto.reaction(FeedItemDto.Type.COMMENT, persons.get(c.getUser().getId()), c.getCreatedAt(),
+                        c.getVisit().getId(), c.getVisit().getCountry().getIsoCode(), c.getText()));
+
+        return Stream.of(trips, achievements, likes, comments).flatMap(Function.identity())
                 .sorted(Comparator.comparing(FeedItemDto::date).reversed())
                 .limit(FEED_LIMIT)
                 .toList();
@@ -125,5 +159,11 @@ public class ProfileService {
     private User findUser(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("User not found"));
+    }
+
+    private static Map<Long, Long> toCounts(List<Object[]> rows) {
+        Map<Long, Long> counts = new HashMap<>();
+        for (Object[] row : rows) counts.put((Long) row[0], (Long) row[1]);
+        return counts;
     }
 }

@@ -29,6 +29,8 @@ public class AchievementService {
     private final PlannedRouteRepository routeRepository;
     private final FriendshipRepository friendshipRepository;
     private final WishlistRepository wishlistRepository;
+    private final TripLikeRepository likeRepository;
+    private final TripCommentRepository commentRepository;
     private final UserRepository userRepository;
 
     public AchievementService(AchievementRepository achievementRepository,
@@ -38,6 +40,8 @@ public class AchievementService {
                               PlannedRouteRepository routeRepository,
                               FriendshipRepository friendshipRepository,
                               WishlistRepository wishlistRepository,
+                              TripLikeRepository likeRepository,
+                              TripCommentRepository commentRepository,
                               UserRepository userRepository) {
         this.achievementRepository = achievementRepository;
         this.visitedCountryRepository = visitedCountryRepository;
@@ -46,6 +50,8 @@ public class AchievementService {
         this.routeRepository = routeRepository;
         this.friendshipRepository = friendshipRepository;
         this.wishlistRepository = wishlistRepository;
+        this.likeRepository = likeRepository;
+        this.commentRepository = commentRepository;
         this.userRepository = userRepository;
     }
 
@@ -53,7 +59,8 @@ public class AchievementService {
     static final int MIN_DIARY_TRIP_DAYS = 3;
 
     // souhrn dat uživatele, ze kterého se počítá pokrok ke všem úspěchům
-    record Progress(List<UserVisitedCountry> trips, long photos, long completedRoutes, long friends, List<WishlistItem> wishlist) {
+    record Progress(List<UserVisitedCountry> trips, long photos, long completedRoutes, long friends, List<WishlistItem> wishlist,
+                    long likesReceived, long commentsWritten) {
 
         Set<Country> countries() {
             return trips.stream().map(UserVisitedCountry::getCountry).collect(Collectors.toSet());
@@ -151,7 +158,9 @@ public class AchievementService {
                 photoRepository.countByVisitUserId(userId),
                 routeRepository.countTravelledRoutes(userId, today),
                 friendshipRepository.countOfUser(userId, FriendshipStatus.ACCEPTED),
-                wishlistRepository.findByUserIdOrderByCreatedAtDesc(userId));
+                wishlistRepository.findByUserIdOrderByCreatedAtDesc(userId),
+                likeRepository.countByVisitUserId(userId),
+                commentRepository.countWrittenOnOthers(userId));
     }
 
     static int calculateProgress(Achievement achievement, Progress progress) {
@@ -173,6 +182,8 @@ public class AchievementService {
             case CITIES_VISITED -> progress.citiesVisited();
             case WISHLIST_SIZE -> progress.wishlist().size();
             case DREAMS_FULFILLED -> progress.dreamsFulfilled();
+            case LIKES_RECEIVED -> (int) progress.likesReceived();
+            case COMMENTS_WRITTEN -> (int) progress.commentsWritten();
         };
     }
 

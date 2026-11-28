@@ -494,7 +494,9 @@ const de = {
     no_results: "Keine Reisenden gefunden.",
     feed_trip: "hat eine Reise hinzugefügt: {country}",
     feed_achievement: "hat den Erfolg {achievement} erhalten",
-    tab_leaderboard: "Bestenliste"
+    tab_leaderboard: "Bestenliste",
+    feed_like: "gefällt deine Reise: {country}",
+    feed_comment: "hat deine Reise kommentiert: {country}"
   },
   profile_view: {
     back: "Zurück",
@@ -876,6 +878,25 @@ const de = {
     forecast_later_other: "Die Wettervorhersage für die Hauptstadt erscheint hier in {count} Tagen.",
     diary_later: "Das Tagebuch öffnet sich am Ankunftstag. Land, Punkte und Erfolge zählen, sobald die Reise beginnt.",
     route_label: "Route {name}"
+  },
+  reactions: {
+    title: "Reaktionen von Freunden",
+    like: "Gefällt mir",
+    unlike: "Gefällt mir entfernen",
+    comments_toggle: "Kommentare",
+    liked_by_one: "Gefällt {name}",
+    liked_by_many_one: "Gefällt {name} und {count} weiteren Person",
+    liked_by_many_few: "Gefällt {name} und {count} weiteren",
+    liked_by_many_many: "Gefällt {name} und {count} weiteren",
+    liked_by_many_other: "Gefällt {name} und {count} weiteren",
+    loading: "Kommentare werden geladen…",
+    empty: "Noch keine Kommentare – schreib den ersten.",
+    empty_mine: "Noch keine Kommentare. Sobald Freunde die Reise in ihrer Aktivität sehen, können sie sie liken und kommentieren.",
+    comment_placeholder: "Schreib einen Kommentar…",
+    reply_placeholder: "Antworte deinen Freunden…",
+    send: "Kommentar senden",
+    delete_comment: "Kommentar löschen",
+    failed: "Das hat nicht geklappt, versuch es noch einmal."
   },
   continents: {
     EU: "Europa",
@@ -1787,6 +1808,14 @@ const de = {
     wish_master: {
       title: "Traumerfüller",
       description: "Erfülle 5 Träume von deiner Wunschliste."
+    },
+    crowd_favorite: {
+      title: "Publikumsliebling",
+      description: "Erhalte 10 Likes für deine Reisen."
+    },
+    good_friend: {
+      title: "Guter Freund",
+      description: "Schreibe 10 Kommentare zu Reisen anderer."
     }
   }
 };

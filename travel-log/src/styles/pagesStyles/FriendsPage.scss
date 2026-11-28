@@ -85,6 +85,25 @@
   .feed-date { font-size: 0.8rem; color: $color-text-secondary; }
 }
 
+.feed-item { align-items: flex-start; }
+.feed-item > a, .feed-flag, .feed-achievement-icon, .feed-reaction-icon { margin-top: 2px; }
+
+.feed-trip-link { color: $color-text-dark; text-decoration: none; &:hover { color: $color-accent-text; } }
+.feed-quote { margin: 4px 0 2px !important; padding: 6px 10px; border-radius: 4px 12px 12px 12px; background: $color-card-muted; font-size: 0.9rem; color: $color-text-secondary; }
+
+.feed-reaction-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: $color-accent-soft;
+  color: $color-accent-text;
+
+  &.like { background: linear-gradient(135deg, $azure-400, $azure-500); color: $navy-800; svg { fill: currentColor; } }
+}
+
 .feed-flag {
   width: 36px;
   height: 36px;

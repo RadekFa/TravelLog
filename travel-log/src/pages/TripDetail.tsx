@@ -6,6 +6,7 @@ import AddTripModal from "../components/AddTripModal";
 import PhotoLightbox from "../components/PhotoLightbox";
 import TripDiary from "../components/TripDiary";
 import TripPlanCard from "../components/TripPlanCard";
+import TripReactions from "../components/TripReactions";
 import { daysBetween, todayIso, tripStatus } from "../utils/tripStatus";
 import { useTrips } from "../context/TripContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -155,6 +156,8 @@ const TripDetail: React.FC = () => {
           if (index >= 0) setLightboxIndex(index);
         }} />
       )}
+
+      <TripReactions tripId={trip.id} variant="full" />
 
       <main className="trip-detail-layout">
         <section className="card trip-section trip-note">

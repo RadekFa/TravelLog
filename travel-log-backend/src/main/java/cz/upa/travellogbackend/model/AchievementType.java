@@ -9,6 +9,7 @@ počet zaznamenaných cest, nahraných fotek, dokončených plánovaných tras a
 délka nejdelší cesty ve dnech a nejvyšší počet návštěv jednoho státu
 počet zápisků v deníku, počet cest popsaných den po dni a počet různých měst v deníku
 počet států na seznamu přání a počet splněných snů (cesta do státu ze seznamu přání)
+počet lajků na vlastních cestách a počet komentářů u cest ostatních
 */
 public enum AchievementType {
     TOTAL_COUNTRIES,
@@ -24,5 +25,7 @@ public enum AchievementType {
     DIARY_COMPLETE_TRIPS,
     CITIES_VISITED,
     WISHLIST_SIZE,
-    DREAMS_FULFILLED
+    DREAMS_FULFILLED,
+    LIKES_RECEIVED,
+    COMMENTS_WRITTEN
 }

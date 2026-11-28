@@ -1,0 +1,46 @@
+package cz.upa.travellogbackend.model;
+
+import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
+
+/*
+komentář u cesty; psát může vlastník cesty i každý, kdo smí cestu vidět
+smazat ho může autor, vlastník cesty a administrátor
+*/
+@Entity
+@Table(name = "trip_comments")
+public class TripComment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "visit_id")
+    private UserVisitedCountry visit;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @Column(nullable = false, length = 500)
+    private String text;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    public TripComment() {}
+
+    public TripComment(UserVisitedCountry visit, User user, String text) {
+        this.visit = visit;
+        this.user = user;
+        this.text = text;
+    }
+
+    public Long getId() { return id; }
+    public UserVisitedCountry getVisit() { return visit; }
+    public User getUser() { return user; }
+    public String getText() { return text; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+}

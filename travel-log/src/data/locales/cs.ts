@@ -494,7 +494,9 @@ const cs = {
     no_results: "Žádný cestovatel nenalezen.",
     feed_trip: "přidal(a) cestu: {country}",
     feed_achievement: "získal(a) úspěch {achievement}",
-    tab_leaderboard: "Žebříček"
+    tab_leaderboard: "Žebříček",
+    feed_like: "se líbí tvoje cesta: {country}",
+    feed_comment: "okomentoval(a) tvou cestu: {country}"
   },
   profile_view: {
     back: "Zpět",
@@ -876,6 +878,25 @@ const cs = {
     forecast_later_other: "Předpověď počasí v hlavním městě se tu objeví za {count} dní.",
     diary_later: "Deník se otevře v den příjezdu. Stát, body a úspěchy se započítají, až cesta začne.",
     route_label: "trasa {name}"
+  },
+  reactions: {
+    title: "Reakce přátel",
+    like: "To se mi líbí",
+    unlike: "Zrušit lajk",
+    comments_toggle: "Komentáře",
+    liked_by_one: "Líbí se uživateli {name}",
+    liked_by_many_one: "Líbí se uživateli {name} a {count} dalšímu",
+    liked_by_many_few: "Líbí se uživateli {name} a {count} dalším",
+    liked_by_many_many: "Líbí se uživateli {name} a {count} dalším",
+    liked_by_many_other: "Líbí se uživateli {name} a {count} dalším",
+    loading: "Načítám komentáře…",
+    empty: "Zatím bez komentářů – napiš první.",
+    empty_mine: "Zatím žádné komentáře. Až přátelé uvidí cestu ve své aktivitě, můžou ji olajkovat a okomentovat.",
+    comment_placeholder: "Napiš komentář…",
+    reply_placeholder: "Odpověz přátelům…",
+    send: "Odeslat komentář",
+    delete_comment: "Smazat komentář",
+    failed: "Akce se nepodařila, zkus to znovu."
   },
   continents: {
     EU: "Evropa",
@@ -1787,6 +1808,14 @@ const cs = {
     wish_master: {
       title: "Plnitel snů",
       description: "Splň 5 snů ze seznamu přání."
+    },
+    crowd_favorite: {
+      title: "Oblíbenec",
+      description: "Získej 10 lajků na svých cestách."
+    },
+    good_friend: {
+      title: "Dobrý kamarád",
+      description: "Napiš 10 komentářů k cestám ostatních."
     }
   }
 };

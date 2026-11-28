@@ -23,6 +23,9 @@ vi.mock('../context/SettingsContext', () => ({
 vi.mock('../context/TripContext', () => ({
   useTrips: () => tripsMock
 }));
+vi.mock('../services/reactionsApi', () => ({
+  reactionsApi: { get: vi.fn(() => new Promise(() => {})) }, COMMENT_MAX_LENGTH: 500,
+}));
 vi.mock('../components/DiaryMap', () => ({
   default: ({ stops }: { stops: { name: string }[] }) => <div data-testid="diary-map">{stops.map((s) => s.name).join(', ')}</div>
 }));

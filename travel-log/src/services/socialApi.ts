@@ -36,13 +36,18 @@ export interface Profile {
   achievements: { code: string; earnedAt: string }[] | null;
 }
 
+// položka aktivity: cesta nebo úspěch přítele, nebo reakce jiného uživatele na moji cestu (LIKE, COMMENT)
 export interface FeedItem {
-  type: 'TRIP' | 'ACHIEVEMENT';
+  type: 'TRIP' | 'ACHIEVEMENT' | 'LIKE' | 'COMMENT';
   user: Person;
   date: string;
   tripId: number | null;
   countryCode: string | null;
   achievementCode: string | null;
+  likes?: number;
+  comments?: number;
+  likedByMe?: boolean;
+  commentText?: string | null;
 }
 
 const request = async <T>(token: string | null, path: string, init: RequestInit = {}): Promise<T> => {
