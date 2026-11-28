@@ -57,10 +57,12 @@ public class AchievementService {
 
     // cesta se počítá jako popsaná den po dni, jen pokud trvala alespoň tolik dní
     static final int MIN_DIARY_TRIP_DAYS = 3;
+    // balicí seznam se počítá do úspěchu, jen pokud má alespoň tolik položek
+    static final int MIN_PACKING_ITEMS = 5;
 
     // souhrn dat uživatele, ze kterého se počítá pokrok ke všem úspěchům
     record Progress(List<UserVisitedCountry> trips, long photos, long completedRoutes, long friends, List<WishlistItem> wishlist,
-                    long likesReceived, long commentsWritten) {
+                    long likesReceived, long commentsWritten, long packedTrips) {
 
         Set<Country> countries() {
             return trips.stream().map(UserVisitedCountry::getCountry).collect(Collectors.toSet());
@@ -161,14 +163,23 @@ public class AchievementService {
     // naplánované cesty (příjezd v budoucnu) se do úspěchů započítají, až začnou
     private Progress loadProgress(Long userId) {
         LocalDate today = LocalDate.now();
+        List<UserVisitedCountry> allTrips = visitedCountryRepository.findByUserId(userId);
         return new Progress(
-                visitedCountryRepository.findByUserId(userId).stream().filter(t -> !t.getArrivalDate().isAfter(today)).toList(),
+                allTrips.stream().filter(t -> !t.getArrivalDate().isAfter(today)).toList(),
                 photoRepository.countByVisitUserId(userId),
                 routeRepository.countTravelledRoutes(userId, today),
                 friendshipRepository.countOfUser(userId, FriendshipStatus.ACCEPTED),
                 wishlistRepository.findByUserIdOrderByCreatedAtDesc(userId),
                 likeRepository.countByVisitUserId(userId),
-                commentRepository.countWrittenOnOthers(userId));
+                commentRepository.countWrittenOnOthers(userId),
+                packedTrips(allTrips));
+    }
+
+    // cesty s celým sbaleným seznamem (alespoň MIN_PACKING_ITEMS položek); počítají se i naplánované,
+    // protože balí se právě před cestou
+    static long packedTrips(List<UserVisitedCountry> trips) {
+        return trips.stream().filter(t -> t.getPackingItems().size() >= MIN_PACKING_ITEMS
+                && t.getPackingItems().stream().allMatch(PackingItem::isPacked)).count();
     }
 
     static int calculateProgress(Achievement achievement, Progress progress) {
@@ -194,6 +205,7 @@ public class AchievementService {
             case COMMENTS_WRITTEN -> (int) progress.commentsWritten();
             case EXPENSES_RECORDED -> progress.expensesRecorded();
             case EXPENSE_TRIPS -> progress.expenseTrips();
+            case PACKED_TRIPS -> (int) progress.packedTrips();
         };
     }
 

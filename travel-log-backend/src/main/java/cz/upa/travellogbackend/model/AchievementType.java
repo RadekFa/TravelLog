@@ -11,6 +11,7 @@ počet zápisků v deníku, počet cest popsaných den po dni a počet různých
 počet států na seznamu přání a počet splněných snů (cesta do státu ze seznamu přání)
 počet lajků na vlastních cestách a počet komentářů u cest ostatních
 počet zapsaných výdajů a počet cest s vedenými výdaji
+počet cest s kompletně sbaleným balicím seznamem (alespoň 5 položek)
 */
 public enum AchievementType {
     TOTAL_COUNTRIES,
@@ -30,5 +31,6 @@ public enum AchievementType {
     LIKES_RECEIVED,
     COMMENTS_WRITTEN,
     EXPENSES_RECORDED,
-    EXPENSE_TRIPS
+    EXPENSE_TRIPS,
+    PACKED_TRIPS
 }

@@ -2,11 +2,13 @@ package cz.upa.travellogbackend.controller;
 
 import cz.upa.travellogbackend.dto.BudgetDtos;
 import cz.upa.travellogbackend.dto.EntryRequest;
+import cz.upa.travellogbackend.dto.PackingDtos;
 import cz.upa.travellogbackend.dto.PhotoCaptionRequest;
 import cz.upa.travellogbackend.dto.VisitDto;
 import cz.upa.travellogbackend.dto.VisitRequest;
 import cz.upa.travellogbackend.service.BudgetService;
 import cz.upa.travellogbackend.service.DiaryService;
+import cz.upa.travellogbackend.service.PackingService;
 import cz.upa.travellogbackend.service.VisitService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -29,11 +31,14 @@ public class UserVisitedCountryController {
     private final VisitService visitService;
     private final DiaryService diaryService;
     private final BudgetService budgetService;
+    private final PackingService packingService;
 
-    public UserVisitedCountryController(VisitService visitService, DiaryService diaryService, BudgetService budgetService) {
+    public UserVisitedCountryController(VisitService visitService, DiaryService diaryService, BudgetService budgetService,
+                                        PackingService packingService) {
         this.visitService = visitService;
         this.diaryService = diaryService;
         this.budgetService = budgetService;
+        this.packingService = packingService;
     }
 
     @GetMapping("/my-visits")
@@ -93,6 +98,23 @@ public class UserVisitedCountryController {
     public VisitService.VisitResult updateEntry(@PathVariable Long id, @PathVariable Long entryId,
                                                 @Valid @RequestBody EntryRequest request, Authentication authentication) {
         return diaryService.updateEntry(authentication.getName(), id, entryId, request);
+    }
+
+    // balicí seznam: přidání položek (i celý návrh najednou), odškrtnutí, smazání
+    @PostMapping("/{id}/packing")
+    public VisitDto addPackingItems(@PathVariable Long id, @Valid @RequestBody PackingDtos.AddRequest request, Authentication authentication) {
+        return packingService.addItems(authentication.getName(), id, request);
+    }
+
+    @PutMapping("/{id}/packing/{itemId}")
+    public VisitService.VisitResult setPacked(@PathVariable Long id, @PathVariable Long itemId,
+                                              @Valid @RequestBody PackingDtos.PackedRequest request, Authentication authentication) {
+        return packingService.setPacked(authentication.getName(), id, itemId, request.packed());
+    }
+
+    @DeleteMapping("/{id}/packing/{itemId}")
+    public VisitDto deletePackingItem(@PathVariable Long id, @PathVariable Long itemId, Authentication authentication) {
+        return packingService.deleteItem(authentication.getName(), id, itemId);
     }
 
     // rozpočet cesty: plánovaná částka a výdaje

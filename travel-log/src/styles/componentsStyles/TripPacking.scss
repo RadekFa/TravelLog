@@ -1,0 +1,195 @@
+@use '../variables.scss' as *;
+
+.trip-packing { margin-top: 18px; text-align: left; }
+
+.packing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.packing-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  h2 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
+  p { margin: 2px 0 0; font-size: 0.9rem; color: $color-text-secondary; }
+  p.complete { color: $color-accent-text; font-weight: 700; }
+}
+
+.packing-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, $azure-400, $azure-500);
+  color: $navy-800;
+}
+
+// ukazatel sbalení (stejný odstín pro dráhu i výplň)
+.packing-meter {
+  position: relative;
+  width: min(220px, 100%);
+  height: 26px;
+  overflow: hidden;
+  border-radius: $border-radius-pill;
+  background: color-mix(in srgb, $azure-500 16%, transparent);
+
+  span { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: $azure-500; transition: width 0.6s $ease-out; }
+  strong { position: relative; display: block; line-height: 26px; text-align: center; font-size: 0.8rem; font-weight: 800; color: $navy-800; }
+  &.complete { box-shadow: 0 0 0 3px color-mix(in srgb, $azure-500 30%, transparent); }
+}
+
+.packing-weather {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+  color: $color-text-secondary;
+
+  svg { color: $color-accent-text; }
+}
+
+.packing-suggestions {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: $border-radius-lg;
+  background: $color-card-muted;
+  animation: fade-in-up 0.3s $ease-out both;
+
+  h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 0.98rem; }
+}
+
+.packing-reason { margin-bottom: 10px; }
+.packing-reason-label { display: block; margin-bottom: 6px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: $color-text-secondary; }
+
+.packing-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.packing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border: 1.5px dashed $color-border;
+  border-radius: $border-radius-pill;
+  background: $color-card-bg;
+  color: $color-text-secondary;
+  font: 600 0.82rem $font-family-primary;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s $ease-out;
+
+  &:active { transform: scale(0.95); }
+  &.selected { border: 1.5px solid transparent; background: $color-accent-soft; color: $color-accent-text; }
+}
+
+.packing-suggestions-actions { display: flex; gap: 8px; margin-top: 6px; }
+.packing-suggest-button { margin-top: 14px; }
+
+.packing-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px 22px;
+  margin-top: 18px;
+}
+
+.packing-group {
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 6px;
+    font-size: 0.9rem;
+    svg { color: $color-accent-text; }
+    span { margin-left: auto; font-size: 0.75rem; font-weight: 700; color: $color-text-secondary; }
+  }
+
+  ul { margin: 0; padding: 0; list-style: none; }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 10px;
+    transition: background-color 0.15s ease;
+
+    &:hover { background: $color-card-muted; }
+    &:hover .packing-delete { opacity: 1; }
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    padding: 7px 6px;
+    cursor: pointer;
+
+    input { position: absolute; opacity: 0; pointer-events: none; }
+    input:focus-visible + .packing-check { box-shadow: 0 0 0 3px $color-accent-soft; }
+  }
+}
+
+// zaškrtávací políčko: po sbalení se vyplní a „poskočí“
+.packing-check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border: 2px solid $color-border;
+  border-radius: 7px;
+  color: transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+
+  .packed & { border-color: $azure-500; background: $azure-500; color: $navy-800; animation: check-pop 0.35s $ease-spring; }
+}
+
+@keyframes check-pop {
+  0% { transform: scale(0.6); }
+  70% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.packing-name { font-size: 0.92rem; color: $color-text-dark; transition: color 0.2s ease; overflow-wrap: anywhere; }
+.packed .packing-name { color: $color-text-secondary; text-decoration: line-through; }
+
+.packing-delete {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: $color-text-secondary;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+
+  &:hover { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
+  &:focus-visible { opacity: 1; }
+}
+
+.packing-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+
+  .input:first-child { flex: 1 1 200px; }
+  select.input { flex: 0 0 150px; cursor: pointer; }
+}
+
+.packing-error { margin: 8px 0 0; color: $color-error; font-weight: 600; font-size: 0.88rem; }
+
+@media (hover: none) {
+  .packing-delete { opacity: 1; }
+}

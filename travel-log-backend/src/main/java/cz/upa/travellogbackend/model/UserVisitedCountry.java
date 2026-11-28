@@ -83,6 +83,13 @@ public class UserVisitedCountry {
     @JsonIgnore
     private List<TripExpense> expenses = new ArrayList<>();
 
+    // balicí seznam v pořadí přidání
+    @OneToMany(mappedBy = "visit", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdAt ASC, id ASC")
+    @BatchSize(size = 50)
+    @JsonIgnore
+    private List<PackingItem> packingItems = new ArrayList<>();
+
     public UserVisitedCountry() {}
 
     public Long getId() { return id; }
@@ -105,6 +112,7 @@ public class UserVisitedCountry {
     public List<TripPhoto> getPhotos() { return photos; }
     public List<TripEntry> getEntries() { return entries; }
     public List<TripExpense> getExpenses() { return expenses; }
+    public List<PackingItem> getPackingItems() { return packingItems; }
     public BigDecimal getBudgetAmount() { return budgetAmount; }
     public void setBudgetAmount(BigDecimal budgetAmount) { this.budgetAmount = budgetAmount; }
     public String getBudgetCurrency() { return budgetCurrency; }
@@ -113,6 +121,11 @@ public class UserVisitedCountry {
     public void addPhoto(TripPhoto photo) {
         photo.setVisit(this);
         photos.add(photo);
+    }
+
+    public void addPackingItem(PackingItem item) {
+        item.setVisit(this);
+        packingItems.add(item);
     }
 
     public void addExpense(TripExpense expense) {

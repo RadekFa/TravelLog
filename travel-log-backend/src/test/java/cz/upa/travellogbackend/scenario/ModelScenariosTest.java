@@ -262,6 +262,36 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-13 Balicí seznam: návrh ze šablony bez duplicit, vlastní položky, sbalení a úspěch")
+    void ms13_packingList() {
+        Traveler ivo = register("ivo");
+        long tripId = addTrip(ivo, "es", LocalDate.now().plusDays(10).toString(), LocalDate.now().plusDays(17).toString(), null)
+                .json().get("visit").get("id").asLong();
+        String packing = "/api/visits/" + tripId + "/packing";
+
+        List<Map<String, Object>> template = List.of(
+                Map.of("category", "DOCUMENTS", "code", "id_card"), Map.of("category", "TOILETRIES", "code", "toothbrush"),
+                Map.of("category", "CLOTHES", "code", "swimsuit"), Map.of("category", "HEALTH", "code", "sunscreen"));
+        assertEquals(4, api.post(packing, ivo.token(), Map.of("items", template)).json().get("packing").size());
+        // opakovaný návrh nic nezdvojí, vlastní položka se přidá
+        JsonNode list = api.post(packing, ivo.token(), Map.of("items", List.of(
+                Map.of("category", "DOCUMENTS", "code", "id_card"), Map.of("category", "OTHER", "label", "Šnorchl")))).json().get("packing");
+        assertEquals(5, list.size());
+        assertEquals("Šnorchl", list.get(4).get("label").asString());
+        // položka bez textu i s kódem a textem zároveň se odmítne
+        assertEquals(400, api.post(packing, ivo.token(), Map.of("items", List.of(Map.of("category", "OTHER", "label", " ")))).status());
+        assertEquals(400, api.post(packing, ivo.token(), Map.of("items", List.of(Map.of("category", "OTHER", "code", "towel", "label", "Ručník")))).status());
+
+        // po sbalení všech pěti položek přibude úspěch
+        ApiClient.Response last = null;
+        for (JsonNode item : list) last = api.put(packing + "/" + item.get("id").asLong(), ivo.token(), Map.of("packed", true));
+        assertTrue(containsCode(last.json().get("newlyUnlocked"), "code", "ready_to_go"));
+        // odebráním položky zůstane seznam pod limitem pěti a úspěch zmizí
+        assertEquals(4, api.delete(packing + "/" + list.get(4).get("id").asLong(), ivo.token()).json().get("packing").size());
+        assertFalse(isUnlocked(api.get("/api/achievements", ivo.token()).json(), "ready_to_go"));
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");

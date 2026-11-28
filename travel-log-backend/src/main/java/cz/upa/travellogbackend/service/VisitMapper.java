@@ -49,6 +49,9 @@ public class VisitMapper {
                 withRoute ? visit.getBudgetCurrency() : null,
                 withRoute ? visit.getExpenses().stream()
                         .map(e -> new VisitDto.Expense(e.getId(), e.getCategory(), e.getAmount(), e.getCurrency(), e.getNote(), e.getCreatedAt()))
+                        .toList() : List.of(),
+                withRoute ? visit.getPackingItems().stream()
+                        .map(i -> new VisitDto.Packing(i.getId(), i.getCategory(), i.getItemCode(), i.getLabel(), i.isPacked()))
                         .toList() : List.of());
     }
 }

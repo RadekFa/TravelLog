@@ -4,6 +4,7 @@ import { useAuth } from './AuthContext';
 import { API_URL } from '../config/api';
 import type { Mood } from '../data/moods';
 import type { ExpenseCategory } from '../data/expenseCategories';
+import type { PackingCategory } from '../data/packingTemplates';
 
 // fotka cesty; url je podepsaný odkaz s omezenou platností (relativní k API_URL)
 export interface TripPhoto {
@@ -38,6 +39,17 @@ export interface TripExpense {
   note: string | null;
   createdAt: string;
 }
+
+// položka balicího seznamu: z šablony (code) nebo vlastní (label)
+export interface PackingItem {
+  id: number;
+  category: PackingCategory;
+  code: string | null;
+  label: string | null;
+  packed: boolean;
+}
+
+export type PackingInput = { category: PackingCategory; code?: string; label?: string };
 
 export interface ExpenseInput {
   category: ExpenseCategory;
@@ -83,6 +95,7 @@ export interface Trip {
   budgetAmount?: number | null;
   budgetCurrency?: string | null;
   expenses?: TripExpense[];
+  packing?: PackingItem[];
 }
 
 // data cesty z formuláře (data ve formátu YYYY-MM-DD)
@@ -127,6 +140,10 @@ interface TripContextType {
   setBudget: (tripId: number, amount: number | null, currency: string | null) => Promise<void>;
   addExpense: (tripId: number, input: ExpenseInput) => Promise<UnlockedAchievement[]>;
   deleteExpense: (tripId: number, expenseId: number) => Promise<void>;
+  // balicí seznam: přidání (i celý návrh), odškrtnutí (vrací nově získané úspěchy), smazání
+  addPackingItems: (tripId: number, items: PackingInput[]) => Promise<void>;
+  setPacked: (tripId: number, itemId: number, packed: boolean) => Promise<UnlockedAchievement[]>;
+  deletePackingItem: (tripId: number, itemId: number) => Promise<void>;
   // znovu načte cesty ze serveru (např. po dokončení plánované trasy)
   reload: () => Promise<void>;
   loading: boolean;
@@ -274,8 +291,19 @@ export const TripProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     await tripRequest(`${tripId}/expenses/${expenseId}`, { method: "DELETE" });
   };
 
+  const addPackingItems = async (tripId: number, items: PackingInput[]) => {
+    await tripRequest(`${tripId}/packing`, jsonBody('POST', { items }));
+  };
+
+  const setPacked = (tripId: number, itemId: number, packed: boolean) =>
+    tripRequest(`${tripId}/packing/${itemId}`, jsonBody('PUT', { packed }));
+
+  const deletePackingItem = async (tripId: number, itemId: number) => {
+    await tripRequest(`${tripId}/packing/${itemId}`, { method: "DELETE" });
+  };
+
   return (
-    <TripContext.Provider value={{ trips, addTrip, updateTrip, deleteTrip, uploadPhotos, updatePhotoCaption, deletePhoto, addEntry, updateEntry, deleteEntry, setBudget, addExpense, deleteExpense, reload: fetchVisits, loading }}>
+    <TripContext.Provider value={{ trips, addTrip, updateTrip, deleteTrip, uploadPhotos, updatePhotoCaption, deletePhoto, addEntry, updateEntry, deleteEntry, setBudget, addExpense, deleteExpense, addPackingItems, setPacked, deletePackingItem, reload: fetchVisits, loading }}>
       {children}
     </TripContext.Provider>
   );

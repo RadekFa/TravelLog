@@ -8,6 +8,7 @@ import TripDiary from "../components/TripDiary";
 import TripPlanCard from "../components/TripPlanCard";
 import TripReactions from "../components/TripReactions";
 import TripBudget from "../components/TripBudget";
+import TripPacking from "../components/TripPacking";
 import { daysBetween, todayIso, tripStatus } from "../utils/tripStatus";
 import { useTrips } from "../context/TripContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -157,6 +158,9 @@ const TripDetail: React.FC = () => {
           if (index >= 0) setLightboxIndex(index);
         }} />
       )}
+
+      {/* balicí seznam k naplánované a probíhající cestě (u proběhlé jen pokud nějaký má) */}
+      {(status !== 'past' || (trip.packing?.length ?? 0) > 0) && <TripPacking trip={trip} />}
 
       <TripBudget trip={trip} />
 
