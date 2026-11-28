@@ -7,6 +7,7 @@ import PersonAvatar from "../components/PersonAvatar";
 import FriendActionButton from "../components/FriendActionButton";
 import SimpleWorldMap from "../components/SimpleWorldMap";
 import PhotoLightbox from "../components/PhotoLightbox";
+import FriendCompare from "../components/FriendCompare";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import type { Trip } from "../context/TripContext";
@@ -54,7 +55,7 @@ const TripCard: React.FC<{ trip: Trip; onOpenPhoto: (index: number) => void }> =
 const UserProfilePage: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const { t, plural, lang } = useLanguage();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [failed, setFailed] = useState(false);
@@ -131,6 +132,8 @@ const UserProfilePage: React.FC = () => {
               </div>
               <SimpleWorldMap visitedCodes={countryCodes} />
             </section>
+
+            {user && user.id !== person.id && <FriendCompare friendName={person.username} friendCountries={countryCodes} />}
 
             <section className="card user-profile-card">
               <h2>{t('profile_view.achievements_title')}</h2>
