@@ -6,6 +6,7 @@ import cz.upa.travellogbackend.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -142,9 +143,11 @@ public class AchievementService {
         return newlyUnlocked;
     }
 
+    // naplánované cesty (příjezd v budoucnu) se do úspěchů započítají, až začnou
     private Progress loadProgress(Long userId) {
+        LocalDate today = LocalDate.now();
         return new Progress(
-                visitedCountryRepository.findByUserId(userId),
+                visitedCountryRepository.findByUserId(userId).stream().filter(t -> !t.getArrivalDate().isAfter(today)).toList(),
                 photoRepository.countByVisitUserId(userId),
                 routeRepository.countByUserIdAndCompletedAtIsNotNull(userId),
                 friendshipRepository.countOfUser(userId, FriendshipStatus.ACCEPTED),

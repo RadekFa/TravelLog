@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -41,6 +42,11 @@ public interface UserVisitedCountryRepository extends JpaRepository<UserVisitedC
     @Query("SELECT v.user.id, COUNT(DISTINCT v.country.isoCode), COUNT(DISTINCT v.country.continent), COUNT(v) " +
            "FROM UserVisitedCountry v WHERE v.user.id IN :userIds GROUP BY v.user.id")
     List<Object[]> summarizeByUserIds(@Param("userIds") Collection<Long> userIds);
+
+    // totéž jen pro cesty, které už začaly (naplánované cesty se do bodů a žebříčku nepočítají)
+    @Query("SELECT v.user.id, COUNT(DISTINCT v.country.isoCode), COUNT(DISTINCT v.country.continent), COUNT(v) " +
+           "FROM UserVisitedCountry v WHERE v.user.id IN :userIds AND v.arrivalDate <= :today GROUP BY v.user.id")
+    List<Object[]> summarizeStartedByUserIds(@Param("userIds") Collection<Long> userIds, @Param("today") LocalDate today);
 
     // nejnovější zaznamenané cesty vybraných uživatelů (přehled aktivity přátel)
     @Query("SELECT v FROM UserVisitedCountry v WHERE v.user.id IN :userIds ORDER BY v.createdAt DESC")

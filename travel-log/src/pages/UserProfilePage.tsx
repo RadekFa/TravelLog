@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { startedTrips } from "../utils/tripStatus";
 import { CalendarDays, ChevronLeft, Lock } from "lucide-react";
 import BottomMenu from "../components/BottomMenu";
 import PersonAvatar from "../components/PersonAvatar";
@@ -79,8 +80,9 @@ const UserProfilePage: React.FC = () => {
   };
 
   const trips = profile.trips ?? [];
-  const countryCodes = new Set(trips.map((trip) => trip.country.isoCode));
-  const continents = new Set(trips.map((trip) => trip.country.continent));
+  // statistiky profilu počítají jen cesty, které už začaly
+  const countryCodes = new Set(startedTrips(trips).map((trip) => trip.country.isoCode));
+  const continents = new Set(startedTrips(trips).map((trip) => trip.country.continent));
 
   return (
     <div className="user-profile-page">

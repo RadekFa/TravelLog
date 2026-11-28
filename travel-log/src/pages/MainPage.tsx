@@ -10,6 +10,8 @@ import ContinentStats from '../components/ContinentStats';
 import ProgressBar from '../components/ProgressBar';
 import AddTripModal from "../components/AddTripModal";
 import TripCard from '../components/TripCard';
+import TripCountdown from '../components/TripCountdown';
+import { plannedTrips, startedTrips, tripStatus } from '../utils/tripStatus';
 import { useTrips } from '../context/TripContext';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
@@ -27,7 +29,12 @@ const greetingKey = (hour: number) => hour < 12 ? 'main_page.greeting_morning' :
 const MainPage: React.FC = () => {
     const [isModalOpen, setModalOpen] = useState(false);
     const [allCountries, setAllCountries] = useState<{ isoCode: string; continent: string }[]>([]);
-    const { trips } = useTrips();
+    const { trips: allTrips } = useTrips();
+    // statistiky a poslední cesty počítají jen cesty, které už začaly
+    const trips = useMemo(() => startedTrips(allTrips), [allTrips]);
+    const upcoming = useMemo(() => plannedTrips(allTrips), [allTrips]);
+    const ongoing = trips.find((trip) => tripStatus(trip) === 'ongoing');
+    const spotlight = ongoing ?? upcoming[0];
     const { token, user } = useAuth();
     const { settings, updateSettings } = useSettings();
     const { t } = useLanguage();
@@ -84,6 +91,8 @@ const MainPage: React.FC = () => {
                     </section>
                 )}
 
+                {spotlight && <TripCountdown trip={spotlight} />}
+
                 <div className="home-grid fade-in-up">
                     <section className="card home-map-card" aria-label={t('main_page.map_title')}>
                         <div className="home-card-heading">
@@ -92,7 +101,8 @@ const MainPage: React.FC = () => {
                         </div>
                         <SimpleWorldMap expandable />
                         <MapLegendChips visitedCount={uniqueVisitedCount} hasHome={!!settings.homeCountry}
-                                        wishCount={wishItems.filter((item) => !visitedIsoCodes.has(item.countryCode)).length} />
+                                        wishCount={wishItems.filter((item) => !visitedIsoCodes.has(item.countryCode)).length}
+                                        plannedCount={new Set(upcoming.map((trip) => trip.country.isoCode).filter((code) => !visitedIsoCodes.has(code))).size} />
                     </section>
 
                     <div className="home-side">

@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
 import {
-  ChevronLeft, Clock, Sparkles, House, Coins, Earth, Landmark, Languages, Maximize2, MapPin, Plus, Users, Grid3x3, Check,
+  ChevronLeft, Clock, Sparkles, CalendarClock, House, Coins, Earth, Landmark, Languages, Maximize2, MapPin, Plus, Users, Grid3x3, Check,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -15,6 +15,7 @@ import CountryLocationMap from "../components/CountryLocationMap";
 import AddTripModal from "../components/AddTripModal";
 import WishButton from "../components/WishButton";
 import { useWishlist } from "../context/WishlistContext";
+import { daysBetween, plannedTrips, startedTrips, todayIso } from "../utils/tripStatus";
 import { countryFlag, countryImage } from "../utils/countryAssets";
 import { countryCentroids } from "../data/countryCentroids";
 import { capitalLocations } from "../data/capitalLocations";
@@ -98,7 +99,10 @@ const CountryDetail = () => {
     () => trips.filter((trip) => trip.country.isoCode === code).sort((a, b) => b.arrivalDate.localeCompare(a.arrivalDate)),
     [trips, code]
   );
-  const visitedCodes = useMemo(() => new Set(trips.map((trip) => trip.country.isoCode)), [trips]);
+  const visitedCodes = useMemo(() => new Set(startedTrips(trips).map((trip) => trip.country.isoCode)), [trips]);
+  // počet návštěv v hlavičce zahrnuje jen cesty, které už začaly; nejbližší naplánovaná má vlastní štítek
+  const pastVisits = startedTrips(visits);
+  const nextPlanned = plannedTrips(visits)[0];
 
   // nejbližší státy podle vzdálenosti středů
   const nearby = useMemo(() => {
@@ -205,9 +209,12 @@ const CountryDetail = () => {
                 {wishItems.some((w) => w.countryCode === iso && w.fulfilled) && (
                   <span className="chip chip-glass"><Sparkles size={13} /> {t('wishlist.dream_come_true')}</span>
                 )}
-                {visits.length > 0
-                  ? <span className="chip chip-glass visited-chip"><Check size={13} strokeWidth={3} /> {plural('detail_page.visited_times', visits.length)}</span>
-                  : <span className="chip chip-glass">{t('detail_page.not_visited')}</span>}
+                {nextPlanned && (
+                  <span className="chip chip-glass"><CalendarClock size={13} /> {plural('planned.chip_in_days', daysBetween(todayIso(), nextPlanned.arrivalDate))}</span>
+                )}
+                {pastVisits.length > 0
+                  ? <span className="chip chip-glass visited-chip"><Check size={13} strokeWidth={3} /> {plural('detail_page.visited_times', pastVisits.length)}</span>
+                  : !nextPlanned && <span className="chip chip-glass">{t('detail_page.not_visited')}</span>}
               </div>
             </div>
           </div>

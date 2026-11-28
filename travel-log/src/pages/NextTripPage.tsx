@@ -11,6 +11,7 @@ import { useTrips } from '../context/TripContext';
 import { useSettings } from '../context/SettingsContext';
 import { useWishlist } from '../context/WishlistContext';
 import WishButton from '../components/WishButton';
+import { startedTrips } from '../utils/tripStatus';
 import { useLanguage } from '../context/LanguageContext';
 import { WORLD_MAP_URL } from '../config/mapStyles';
 import { countryCentroids } from '../data/countryCentroids';
@@ -141,7 +142,7 @@ const NextTripPage: React.FC = () => {
   // při odchodu ze stránky se zastaví rozběhnuté časovače
   useEffect(() => () => timers.current.forEach((id) => clearTimeout(id)), []);
 
-  const visited = useMemo(() => new Set(trips.map((trip) => trip.country.isoCode)), [trips]);
+  const visited = useMemo(() => new Set(startedTrips(trips).map((trip) => trip.country.isoCode)), [trips]);
   const pool = countries.filter((c) =>
     (continent === 'all' || c.continent === continent)
     && (!onlyNew || !visited.has(c.isoCode))

@@ -11,6 +11,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { useLanguage } from '../context/LanguageContext';
 import { translationsData } from '../data/translations';
 import { countryCentroids } from '../data/countryCentroids';
+import { plannedTrips, startedTrips } from '../utils/tripStatus';
 
 interface GeoObject {
     rsmKey: string;
@@ -49,8 +50,9 @@ const SimpleWorldMap: React.FC<Props> = ({ visitedCodes: otherVisited, expandabl
     const zoomLevel = position.zoom;
     const [expanded, setExpanded] = useState(false);
 
-    // stát je navštívený, pokud jeho ISO kód odpovídá některé z cest
-    const visitedCodes = otherVisited ?? new Set(trips.map(trip => trip.country.isoCode));
+    // stát je navštívený, pokud do něj vede cesta, která už začala; naplánované cesty mají vlastní barvu
+    const visitedCodes = otherVisited ?? new Set(startedTrips(trips).map(trip => trip.country.isoCode));
+    const plannedCodes = otherVisited ? new Set<string>() : new Set(plannedTrips(trips).map(trip => trip.country.isoCode));
     // domov se ukazuje jen na vlastní mapě
     const home = otherVisited ? null : settings.homeCountry;
     // seznam přání se také ukazuje jen na vlastní mapě (šrafovaně)
@@ -62,7 +64,8 @@ const SimpleWorldMap: React.FC<Props> = ({ visitedCodes: otherVisited, expandabl
     const openDetail = (iso: string) => navigate(`/country/${iso}`);
 
     const styleFor = (iso: string | null, clickable: boolean) => {
-        const base = getGeographyStyle(iso !== null && visitedCodes.has(iso), iso !== null && iso === home, iso !== null && wished.has(iso));
+        const base = getGeographyStyle(iso !== null && visitedCodes.has(iso), iso !== null && iso === home,
+            iso !== null && wished.has(iso), iso !== null && plannedCodes.has(iso));
         // hranice zůstávají při přiblížení stejně tenké
         const strokeWidth = 1 / position.zoom;
         if (!clickable) {
@@ -128,7 +131,7 @@ const SimpleWorldMap: React.FC<Props> = ({ visitedCodes: otherVisited, expandabl
 
                     {MICROSTATES.filter((iso) => countryCentroids[iso]).map((iso) => {
                         const [lat, lon] = countryCentroids[iso];
-                        const state = iso === home ? 'home' : visitedCodes.has(iso) ? 'visited' : wished.has(iso) ? 'wish' : 'default';
+                        const state = iso === home ? 'home' : visitedCodes.has(iso) ? 'visited' : plannedCodes.has(iso) ? 'planned' : wished.has(iso) ? 'wish' : 'default';
                         return (
                             <Marker key={iso} coordinates={[lon, lat]} onClick={() => openDetail(iso)}>
                                 <circle r={dotRadius} className={`map-dot map-dot-${state}`} strokeWidth={0.8 / position.zoom}>
@@ -163,13 +166,14 @@ const SimpleWorldMap: React.FC<Props> = ({ visitedCodes: otherVisited, expandabl
             </div>
 
             {expanded && <MapFullscreen onClose={() => setExpanded(false)} visitedCount={visitedCodes.size} hasHome={!!home}
-                                        wishCount={[...wished].filter((code) => !visitedCodes.has(code)).length} />}
+                                        wishCount={[...wished].filter((code) => !visitedCodes.has(code)).length}
+                                        plannedCount={[...plannedCodes].filter((code) => !visitedCodes.has(code)).length} />}
         </div>
     );
 };
 
 // mapa přes celou obrazovku s legendou
-const MapFullscreen: React.FC<{ onClose: () => void; visitedCount: number; hasHome: boolean; wishCount: number }> = ({ onClose, visitedCount, hasHome, wishCount }) => {
+const MapFullscreen: React.FC<{ onClose: () => void; visitedCount: number; hasHome: boolean; wishCount: number; plannedCount: number }> = ({ onClose, visitedCount, hasHome, wishCount, plannedCount }) => {
     const { t } = useLanguage();
 
     useEffect(() => {
@@ -188,7 +192,7 @@ const MapFullscreen: React.FC<{ onClose: () => void; visitedCount: number; hasHo
             <header className="map-fullscreen-header">
                 <div>
                     <h2>{t('main_page.map_title')}</h2>
-                    <MapLegendChips visitedCount={visitedCount} hasHome={hasHome} wishCount={wishCount} />
+                    <MapLegendChips visitedCount={visitedCount} hasHome={hasHome} wishCount={wishCount} plannedCount={plannedCount} />
                 </div>
                 <button type="button" className="icon-btn" onClick={onClose} aria-label={t('map.close')}><X size={20} /></button>
             </header>
@@ -199,12 +203,13 @@ const MapFullscreen: React.FC<{ onClose: () => void; visitedCount: number; hasHo
 };
 
 // legenda barev mapy
-export const MapLegendChips: React.FC<{ visitedCount: number; hasHome: boolean; wishCount?: number }> = ({ visitedCount, hasHome, wishCount = 0 }) => {
+export const MapLegendChips: React.FC<{ visitedCount: number; hasHome: boolean; wishCount?: number; plannedCount?: number }> = ({ visitedCount, hasHome, wishCount = 0, plannedCount = 0 }) => {
     const { t, plural } = useLanguage();
     return (
         <div className="map-legend-chips">
             <span><i className="swatch visited" /> {plural('map.visited_count', visitedCount)}</span>
             {hasHome && <span><i className="swatch home" /> {t('home.on_map')}</span>}
+            {plannedCount > 0 && <span><i className="swatch planned" /> {plural('planned.map_count', plannedCount)}</span>}
             {wishCount > 0 && <span><i className="swatch wish" /> {plural('wishlist.map_count', wishCount)}</span>}
             <span><i className="swatch default" /> {t('map.not_visited')}</span>
         </div>

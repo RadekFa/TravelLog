@@ -1,6 +1,7 @@
 import { CalendarHeart, Earth, Flag, Target } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTrips } from "../context/TripContext";
+import { startedTrips } from "../utils/tripStatus";
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from '../context/LanguageContext';
 import '../styles/componentsStyles/UserStats.scss';
@@ -8,7 +9,8 @@ import '../styles/componentsStyles/UserStats.scss';
 // čtyři souhrnná čísla profilu
 const UserStats = () => {
   const { user } = useAuth();
-  const { trips } = useTrips();
+  const { trips: allTrips } = useTrips();
+  const trips = startedTrips(allTrips);
   const { settings } = useSettings();
   const { t } = useLanguage();
 

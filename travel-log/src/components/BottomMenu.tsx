@@ -2,7 +2,6 @@ import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Compass, Earth, Route, ShieldCheck, UserRound, Users } from 'lucide-react';
-import DartIcon from './DartIcon';
 import '../styles/componentsStyles/BottomMenu.scss';
 import { useLanguage } from '../context/LanguageContext';
 import { useFriends } from '../context/FriendsContext';
@@ -26,8 +25,7 @@ const BottomMenu: React.FC = () => {
 
   const items: MenuItem[] = [
     { to: '/map', label: t('bottom_menu.home'), icon: Earth, matches: ['/map', '/trips'] },
-    { to: '/countries', label: t('bottom_menu.explore'), icon: Compass, matches: ['/countries', '/country'] },
-    { to: '/next', label: t('bottom_menu.next'), icon: DartIcon, matches: ['/next'] },
+    { to: '/countries', label: t('bottom_menu.explore'), icon: Compass, matches: ['/countries', '/country', '/next'] },
     { to: '/routes', label: t('bottom_menu.routes'), icon: Route, matches: ['/routes'] },
     { to: '/friends', label: t('bottom_menu.friends'), icon: Users, matches: ['/friends', '/users'], badge: incomingRequests },
     { to: '/profile', label: t('bottom_menu.profile'), icon: UserRound, matches: ['/profile', '/settings'] },

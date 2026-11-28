@@ -12,6 +12,7 @@ import { useWishlist } from "../context/WishlistContext";
 import RangeCalendar, { type DateRange } from "./RangeCalendar";
 import { countryFlag, countryImage } from "../utils/countryAssets";
 import { toIsoDate } from "../utils/date";
+import { todayIso } from "../utils/tripStatus";
 import { formatDateRange, tripDays } from "../utils/format";
 import { translationsData } from "../data/translations";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
@@ -133,8 +134,10 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId, initialCou
       celebrate({
         country: t(`countries.${countryCode}`),
         // cesta do státu ze seznamu přání (s příjezdem po přidání na seznam) splní sen
-        label: wishItems.some((w) => w.countryCode === countryCode && !w.fulfilled && toIsoDate(range.start!) >= w.createdAt.slice(0, 10))
-          ? t('wishlist.dream_stamp') : t('add_trip.stamp_label'),
+        // budoucí cesta je naplánovaná, sen se splní a úspěchy přibudou, až začne
+        label: toIsoDate(range.start!) > todayIso() ? t('planned.stamp')
+          : wishItems.some((w) => w.countryCode === countryCode && !w.fulfilled && toIsoDate(range.start!) >= w.createdAt.slice(0, 10))
+            ? t('wishlist.dream_stamp') : t('add_trip.stamp_label'),
         date: range.start!.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }),
       });
       unlocked.forEach((achievement) => showAchievement({

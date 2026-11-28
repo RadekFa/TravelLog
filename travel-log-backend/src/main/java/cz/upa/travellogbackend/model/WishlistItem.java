@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 /*
 stát na seznamu přání uživatele (kam chce jet)
 splnění snu se neukládá: sen je splněný, pokud má uživatel do státu cestu s příjezdem v den přidání nebo později
+(a cesta už začala – naplánovaná cesta sen ještě nesplní, to hlídají volající)
 */
 @Entity
 @Table(name = "wishlist_items")

@@ -1,0 +1,138 @@
+@use '../variables.scss' as *;
+
+// karta nejbližší cesty na hlavní stránce
+.trip-countdown {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 18px;
+  padding: 24px 26px;
+  overflow: hidden;
+  background: $color-navy;
+  color: #ffffff;
+  text-align: left;
+  isolation: isolate;
+
+  picture { display: contents; }
+  picture img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; animation: countdown-zoom 14s ease-out both; }
+
+  .trip-countdown-shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgba(4, 21, 33, 0.92) 0%, rgba(4, 21, 33, 0.7) 45%, rgba(4, 21, 33, 0.35) 100%);
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 6px;
+    font-size: clamp(1.35rem, 3vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+
+    img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255, 255, 255, 0.85); }
+  }
+}
+
+.trip-countdown-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $azure-300;
+
+  // letadýlko se jemně pohupuje
+  svg { animation: plane-bob 2.6s ease-in-out infinite; }
+}
+
+@keyframes plane-bob {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(3px, -2px) rotate(-6deg); }
+}
+
+.trip-countdown-body { flex: 1 1 280px; min-width: 0; }
+
+.trip-countdown-dates { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.9rem; opacity: 0.88; }
+
+.trip-countdown-side { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+
+// dlaždice odpočtu
+.countdown-tiles { display: flex; gap: 8px; }
+
+.countdown-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 64px;
+  padding: 10px 8px 8px;
+  border-radius: 16px;
+  @include glass-dark(14px);
+
+  strong {
+    font-size: 1.7rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    animation: tile-flip 0.5s $ease-out;
+  }
+  span { margin-top: 4px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
+}
+
+@keyframes tile-flip {
+  from { opacity: 0; transform: translateY(-40%) rotateX(70deg); }
+  to { opacity: 1; transform: none; }
+}
+
+// karta odpočtu v detailu naplánované cesty
+.trip-plan-card {
+  margin-top: 18px;
+  text-align: left;
+
+  .trip-plan-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
+  .trip-plan-header p { margin: 4px 0 0; color: $color-text-secondary; }
+
+  .countdown-tile {
+    background: linear-gradient(160deg, $navy-700, $navy-800);
+    color: #ffffff;
+  }
+
+  .trip-plan-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: $border-radius;
+    background: $color-accent-soft;
+    color: $color-accent-text;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .trip-plan-weather { margin-top: 16px; }
+}
+
+@media (max-width: 600px) {
+  .trip-countdown { padding: 20px; }
+  .trip-countdown-side { width: 100%; justify-content: space-between; }
+  .countdown-tile { min-width: 56px; strong { font-size: 1.45rem; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trip-countdown-eyebrow svg, .countdown-tile strong { animation: none; }
+}
+
+@keyframes countdown-zoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}

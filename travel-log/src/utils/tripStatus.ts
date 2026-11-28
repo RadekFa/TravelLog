@@ -1,0 +1,37 @@
+// Stav cesty podle dnešního data: naplánovaná (příjezd v budoucnu), právě probíhající, nebo proběhlá.
+// Naplánované cesty se nepočítají do navštívených států, statistik ani úspěchů (stejně jako na backendu).
+import type { Trip } from '../context/TripContext';
+import { fromIsoDate, toIsoDate } from './date';
+
+export type TripStatus = 'planned' | 'ongoing' | 'past';
+type Dated = Pick<Trip, 'arrivalDate' | 'departureDate'>;
+
+export const todayIso = (): string => toIsoDate(new Date());
+
+export const tripStatus = (trip: Dated, today = todayIso()): TripStatus =>
+  trip.arrivalDate > today ? 'planned' : trip.departureDate >= today ? 'ongoing' : 'past';
+
+// cesty, které už začaly (počítají se jako navštívené)
+export const startedTrips = <T extends Dated>(trips: T[], today = todayIso()): T[] =>
+  trips.filter((trip) => trip.arrivalDate <= today);
+
+// naplánované cesty od nejbližší
+export const plannedTrips = <T extends Dated>(trips: T[], today = todayIso()): T[] =>
+  trips.filter((trip) => trip.arrivalDate > today).sort((a, b) => a.arrivalDate.localeCompare(b.arrivalDate));
+
+const DAY_MS = 86_400_000;
+
+// počet celých dní mezi dvěma daty YYYY-MM-DD (kladný, pokud je "to" později)
+export const daysBetween = (from: string, to: string): number =>
+  Math.round((fromIsoDate(to)!.getTime() - fromIsoDate(from)!.getTime()) / DAY_MS);
+
+// zbývající čas do půlnoci dne příjezdu (místní čas)
+export const countdownTo = (date: string, now = new Date()): { days: number; hours: number; minutes: number; total: number } => {
+  const total = Math.max(0, fromIsoDate(date)!.getTime() - now.getTime());
+  return {
+    days: Math.floor(total / DAY_MS),
+    hours: Math.floor((total % DAY_MS) / 3_600_000),
+    minutes: Math.floor((total % 3_600_000) / 60_000),
+    total,
+  };
+};

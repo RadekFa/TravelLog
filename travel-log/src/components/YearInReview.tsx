@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { CalendarRange, Flag, Hourglass, Plane, Sparkles } from 'lucide-react';
 import { useTrips } from '../context/TripContext';
+import { startedTrips } from '../utils/tripStatus';
 import { useLanguage } from '../context/LanguageContext';
 import { countryFlag } from '../utils/countryAssets';
 import { tripDays } from '../utils/format';
@@ -8,11 +9,13 @@ import '../styles/componentsStyles/YearInReview.scss';
 
 // shrnutí aktuálního roku: cesty, nové státy, dny na cestách a nejdelší cesta
 const YearInReview: React.FC = () => {
-  const { trips } = useTrips();
+  const { trips: allTrips } = useTrips();
   const { t, plural, lang } = useLanguage();
   const year = new Date().getFullYear();
 
   const summary = useMemo(() => {
+    // naplánované cesty se do letošního souhrnu započítají, až začnou
+    const trips = startedTrips(allTrips);
     const thisYear = trips.filter((trip) => trip.arrivalDate.startsWith(String(year)));
     // stát je v tomto roce nový, pokud ho uživatel dřív nenavštívil
     const visitedBefore = new Set(trips.filter((trip) => trip.arrivalDate < `${year}-01-01`).map((trip) => trip.country.isoCode));
@@ -21,7 +24,7 @@ const YearInReview: React.FC = () => {
     const longest = thisYear.reduce<typeof thisYear[number] | null>((best, trip) =>
       !best || tripDays(trip.arrivalDate, trip.departureDate) > tripDays(best.arrivalDate, best.departureDate) ? trip : best, null);
     return { trips: thisYear.length, newCountries, days, longest };
-  }, [trips, year]);
+  }, [allTrips, year]);
 
   return (
     <section className="card year-review">

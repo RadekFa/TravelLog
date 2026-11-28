@@ -96,8 +96,11 @@ class GamificationTest {
         var progress = new AchievementService.Progress(List.of(oldJapan, newJapan, oldPeru), 0, 0, 0, wishlist);
         assertEquals(3, AchievementService.calculateProgress(achievement(AchievementType.WISHLIST_SIZE, 5), progress));
         assertEquals(1, AchievementService.calculateProgress(achievement(AchievementType.DREAMS_FULFILLED, 1), progress));
-        assertEquals(LocalDate.parse("2026-03-15"), WishlistService.fulfilledOn(wishlist.get(0), List.of(oldJapan, newJapan)));
-        assertNull(WishlistService.fulfilledOn(wishlist.get(1), List.of(oldPeru)));
+        LocalDate today = LocalDate.parse("2026-11-28");
+        assertEquals(LocalDate.parse("2026-03-15"), WishlistService.fulfilledOn(wishlist.get(0), List.of(oldJapan, newJapan), today));
+        assertNull(WishlistService.fulfilledOn(wishlist.get(1), List.of(oldPeru), today));
+        // naplánovaná cesta, která ještě nezačala, sen nesplní
+        assertNull(WishlistService.fulfilledOn(wishlist.get(2), List.of(trip(iceland, "2027-01-10", "2027-01-15")), today));
     }
 
     @Test

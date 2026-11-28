@@ -7,88 +7,168 @@
   .footer-action { display: flex; justify-content: center; margin-top: 16px; }
 }
 
-// seznam ve stylu iOS: řádky oddělené tenkou čarou uvnitř jedné karty
-.trip-list {
-  list-style: none;
+// cesty jako fotokarty (stejný styl jako seznam přání)
+.trip-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
   margin: 0;
-  padding: 6px 0;
-
-  li + li .trip-row::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 72px;
-    right: 0;
-    border-top: 1px solid $color-separator;
-  }
+  padding: 0;
+  list-style: none;
 }
 
-.trip-row {
+.trip-photo-card {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 16px 12px 20px;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
+  animation: fade-in-up 0.45s $ease-out backwards;
 
-  &:hover { background: color-mix(in srgb, $color-text-dark 3%, transparent); }
-  &:focus-visible { outline: none; background: $color-accent-soft; }
+  // otevřená bublina potvrzení musí ležet nad sousedními kartami
+  &:has(.confirm-popover) { z-index: 20; }
 
-  .country-flag {
-    width: 38px;
-    height: 38px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    object-fit: cover;
+  .trip-photo-link {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: $border-radius-lg;
+    background: $color-navy;
     box-shadow: $box-shadow-light;
+    color: #ffffff;
+    text-decoration: none;
+    isolation: isolate;
+    transition: transform 0.25s $ease-out, box-shadow 0.25s ease;
+
+    &:hover { transform: translateY(-3px); box-shadow: $box-shadow; }
+    &:focus-visible { outline: 3px solid $color-accent-strong; outline-offset: 2px; }
+
+    > img:first-child, picture img {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s $ease-out;
+    }
+    &:hover > img:first-child, &:hover picture img { transform: scale(1.06); }
   }
 
-  .trip-row-text {
+  picture { display: contents; }
+
+  .trip-photo-shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(4, 21, 33, 0.25) 0%, rgba(4, 21, 33, 0) 28%, rgba(4, 21, 33, 0.15) 50%, rgba(4, 21, 33, 0.9) 100%);
+  }
+
+  .trip-photo-flag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+  }
+
+  // odpočet u naplánované cesty / štítek probíhající cesty
+  .trip-photo-countdown {
+    position: absolute;
+    top: 46px;
+    left: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: $border-radius-pill;
+    background: linear-gradient(135deg, $azure-400, $azure-500);
+    color: $navy-800;
+    font-size: 0.72rem;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(43, 195, 255, 0.4);
+
+    &.ongoing { animation: ongoing-pulse 2s ease-in-out infinite; }
+  }
+
+  // naplánovaná cesta: fotka mírně ztlumená, dokud cesta nezačne
+  &.status-planned picture img, &.status-planned .trip-photo-link > img:first-child { filter: saturate(0.7); }
+
+  .trip-photo-text {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    flex: 1;
-    min-width: 0;
 
-    strong { font-size: 1rem; font-weight: 600; }
-    > span { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.85rem; color: $color-text-secondary; }
+    strong { font-size: 1.05rem; font-weight: 800; line-height: 1.2; }
+    small { font-size: 0.75rem; opacity: 0.85; }
   }
 
-  .photo-count-badge { display: inline-flex; align-items: center; gap: 3px; }
-
-  .card-actions-block {
+  .trip-photo-chips {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     gap: 4px;
+    margin-top: 6px;
+
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 7px;
+      border-radius: $border-radius-pill;
+      @include glass-dark(8px);
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .complete { background: $azure-400; color: $navy-800; }
   }
 
-  .action-btn {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    color: $color-text-secondary;
-    cursor: pointer;
+  .trip-photo-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    gap: 4px;
     opacity: 0;
-    transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    transition: opacity 0.2s ease;
 
-    &:hover { background: $color-accent-soft; color: $color-accent-text; }
-    &.delete:hover { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
-    &:focus-visible { opacity: 1; outline: 2px solid $color-accent-strong; }
+    button {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 50%;
+      @include glass-dark(10px);
+      color: #ffffff;
+      cursor: pointer;
+
+      &:hover { background: rgba(255, 255, 255, 0.3); }
+      &.delete:hover, &.delete.active { background: $color-error; }
+      &:focus-visible { outline: 2px solid $color-accent-strong; }
+    }
   }
 
-  &:hover .action-btn, .action-btn.active { opacity: 1; }
-
-
-  .trip-row-chevron { color: $color-text-secondary; opacity: 0.5; flex-shrink: 0; }
+  &:hover .trip-photo-actions,
+  .trip-photo-actions:focus-within,
+  &:has(.confirm-popover) .trip-photo-actions { opacity: 1; }
 }
+
+@keyframes ongoing-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(43, 195, 255, 0.55); }
+  50% { box-shadow: 0 0 0 7px rgba(43, 195, 255, 0); }
+}
+
+.trip-card-grid.upcoming { margin-bottom: 26px; }
 
 // na dotykových zařízeních bez najetí myší jsou akce vidět vždy
 @media (hover: none) {
-  .trip-row .action-btn { opacity: 1; }
+  .trip-photo-card .trip-photo-actions { opacity: 1; }
 }
 
+@media (max-width: 600px) {
+  .trip-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}

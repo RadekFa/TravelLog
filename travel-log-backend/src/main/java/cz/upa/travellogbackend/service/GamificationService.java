@@ -9,11 +9,13 @@ import cz.upa.travellogbackend.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.*;
 
 /*
 gamifikace: zkušenostní body (XP) a úrovně odvozené z dat uživatele, žebříček mezi přáteli
 body se nikam neukládají, vždy se spočítají z aktuálních cest, úspěchů a fotek
+(naplánované cesty s příjezdem v budoucnu se započítají, až začnou)
 - 100 XP za každý navštívený stát, 250 XP za kontinent, 25 XP za cestu, 75 XP za úspěch,
   5 XP za fotku (započítá se nejvýše 100 fotek, aby body nešlo nafouknout nahráváním),
   10 XP za zápisek v deníku (nejvýše 200 zápisků), 20 XP za každé různé město z deníku
@@ -126,14 +128,15 @@ public class GamificationService {
     // souhrny všech vybraných uživatelů několika agregačními dotazy (bez dotazu na každého zvlášť)
     private Map<Long, GamificationDtos.Breakdown> breakdowns(List<Long> userIds) {
         Map<Long, long[]> trips = new HashMap<>();
-        for (Object[] row : visitRepository.summarizeByUserIds(userIds)) {
+        LocalDate today = LocalDate.now();
+        for (Object[] row : visitRepository.summarizeStartedByUserIds(userIds, today)) {
             trips.put((Long) row[0], new long[]{(Long) row[1], (Long) row[2], (Long) row[3]});
         }
         Map<Long, Long> achievements = toCounts(achievementRepository.countByUserIds(userIds));
         Map<Long, Long> photos = toCounts(photoRepository.countByUserIds(userIds));
         Map<Long, Long> entries = toCounts(entryRepository.countByUserIds(userIds));
         Map<Long, Long> cities = toCounts(entryRepository.countCitiesByUserIds(userIds));
-        Map<Long, Long> dreams = toCounts(wishlistRepository.countFulfilledByUserIds(userIds));
+        Map<Long, Long> dreams = toCounts(wishlistRepository.countFulfilledByUserIds(userIds, today));
 
         Map<Long, GamificationDtos.Breakdown> result = new HashMap<>();
         for (Long id : userIds) {

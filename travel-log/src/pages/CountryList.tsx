@@ -10,6 +10,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTrips } from "../context/TripContext";
 import { useWishlist } from "../context/WishlistContext";
+import { startedTrips } from "../utils/tripStatus";
 import { API_URL } from '../config/api';
 import "../styles/pagesStyles/CountryList.scss";
 
@@ -42,7 +43,7 @@ const CountryList: React.FC = () => {
       .finally(() => setLoading(false));
   }, [token, t]);
 
-  const visitedCodes = useMemo(() => new Set(trips.map((trip) => trip.country.isoCode)), [trips]);
+  const visitedCodes = useMemo(() => new Set(startedTrips(trips).map((trip) => trip.country.isoCode)), [trips]);
 
   // státy seřazené podle názvu v aktuálním jazyce
   const sorted = useMemo(

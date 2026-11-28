@@ -152,6 +152,19 @@ class ModelScenariosTest extends ScenarioTestBase {
         addTrip(iva, "pe", "2020-01-01", "2020-01-10", null);
         assertEquals(1, api.get("/api/gamification/level", iva.token()).json().get("breakdown").get("dreams").asLong());
 
+        // naplánovaná cesta (příjezd v budoucnu) se do států, bodů ani snů nepočítá, dokud nezačne
+        long before = api.get("/api/gamification/level", iva.token()).json().get("xp").asLong();
+        String later = LocalDate.now().plusMonths(2).toString();
+        ApiClient.Response planned = addTrip(iva, "is", later, LocalDate.now().plusMonths(2).plusDays(5).toString(), null);
+        assertEquals(200, planned.status(), planned.body());
+        assertEquals(0, planned.json().get("newlyUnlocked").size());
+        JsonNode afterPlan = api.get("/api/gamification/level", iva.token()).json();
+        assertEquals(before, afterPlan.get("xp").asLong());
+        assertEquals(2, afterPlan.get("breakdown").get("countries").asLong());
+        for (JsonNode item : api.get("/api/wishlist", iva.token()).json()) {
+            if ("is".equals(item.get("countryCode").asString())) assertTrue(item.get("fulfilledOn").isNull());
+        }
+
         // odebráním státu ze seznamu klesne pod pět a Snílek se odebere
         ApiClient.Response removed = api.delete("/api/wishlist/ca", iva.token());
         assertEquals(200, removed.status());

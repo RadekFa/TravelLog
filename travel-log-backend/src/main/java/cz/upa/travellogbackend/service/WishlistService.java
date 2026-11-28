@@ -71,14 +71,16 @@ public class WishlistService {
 
     private List<WishlistDtos.Item> items(User user) {
         List<UserVisitedCountry> trips = visitRepository.findByUserId(user.getId());
+        LocalDate today = LocalDate.now();
         return wishlistRepository.findByUserIdOrderByCreatedAtDesc(user.getId()).stream()
-                .map(item -> new WishlistDtos.Item(item.getCountry().getIsoCode(), item.getCreatedAt(), fulfilledOn(item, trips)))
+                .map(item -> new WishlistDtos.Item(item.getCountry().getIsoCode(), item.getCreatedAt(), fulfilledOn(item, trips, today)))
                 .toList();
     }
 
-    // den příjezdu první cesty, která sen splnila
-    static LocalDate fulfilledOn(WishlistItem item, List<UserVisitedCountry> trips) {
+    // den příjezdu první cesty, která sen splnila (naplánovaná cesta, která ještě nezačala, se nepočítá)
+    static LocalDate fulfilledOn(WishlistItem item, List<UserVisitedCountry> trips, LocalDate today) {
         return trips.stream()
+                .filter(trip -> !trip.getArrivalDate().isAfter(today))
                 .filter(item::isFulfilledBy)
                 .map(UserVisitedCountry::getArrivalDate)
                 .min(Comparator.naturalOrder())
