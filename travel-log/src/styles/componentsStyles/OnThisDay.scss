@@ -1,0 +1,105 @@
+@use '../variables.scss' as *;
+
+// vzpomínka „Před rokem jsi byl…“
+.on-this-day {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  margin-bottom: 18px;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+}
+
+.on-this-day-photo {
+  position: relative;
+  min-height: 210px;
+  overflow: hidden;
+
+  picture { display: contents; }
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: memory-drift 18s ease-in-out infinite alternate; }
+
+  // jemný polaroidový nádech: teplejší, mírně vybledlá fotka
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(4, 21, 33, 0.25));
+  }
+}
+
+@keyframes memory-drift {
+  from { transform: scale(1.04) translateX(0); }
+  to { transform: scale(1.1) translateX(-3%); }
+}
+
+.on-this-day-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: $border-radius-pill;
+  @include glass-dark(12px);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.on-this-day-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 20px 24px;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+
+    img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: $box-shadow-light; }
+  }
+
+  blockquote {
+    display: flex;
+    gap: 8px;
+    margin: 4px 0 6px;
+    padding: 10px 14px;
+    border-radius: 4px 16px 16px 16px;
+    background: $color-card-muted;
+    color: $color-text-dark;
+    font-style: italic;
+    line-height: 1.5;
+
+    svg { flex-shrink: 0; margin-top: 2px; color: $color-accent-text; }
+  }
+}
+
+.on-this-day-date { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: $color-accent-text; }
+
+.on-this-day-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  font-size: 0.85rem;
+  color: $color-text-secondary;
+
+  span { display: inline-flex; align-items: center; gap: 4px; }
+}
+
+@media (max-width: 640px) {
+  .on-this-day { grid-template-columns: 1fr; }
+  .on-this-day-photo { min-height: 170px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .on-this-day-photo img { animation: none; }
+}

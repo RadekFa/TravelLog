@@ -28,7 +28,7 @@ const BottomMenu: React.FC = () => {
     { to: '/countries', label: t('bottom_menu.explore'), icon: Compass, matches: ['/countries', '/country', '/next'] },
     { to: '/routes', label: t('bottom_menu.routes'), icon: Route, matches: ['/routes'] },
     { to: '/friends', label: t('bottom_menu.friends'), icon: Users, matches: ['/friends', '/users'], badge: incomingRequests },
-    { to: '/profile', label: t('bottom_menu.profile'), icon: UserRound, matches: ['/profile', '/settings'] },
+    { to: '/profile', label: t('bottom_menu.profile'), icon: UserRound, matches: ['/profile', '/settings', '/passport'] },
   ];
   if (user?.role === 'ROLE_ADMIN') {
     items.push({ to: '/admin', label: t('bottom_menu.admin'), icon: ShieldCheck, matches: ['/admin'] });

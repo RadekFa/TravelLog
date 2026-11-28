@@ -24,6 +24,7 @@ const RouteEditorPage = lazy(() => import('./pages/RouteEditorPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
+const PassportPage = lazy(() => import('./pages/PassportPage'));
 
 const PageLoader = () => (
   <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
@@ -82,6 +83,7 @@ const AppContent: React.FC = () => {
         <Route path="/routes/:id" element={<ProtectedRoute><ThemeWrapper><RouteEditorPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><ThemeWrapper><SettingsPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ThemeWrapper><ProfilePage /></ThemeWrapper></ProtectedRoute>} />
+        <Route path="/passport" element={<ProtectedRoute><ThemeWrapper><PassportPage /></ThemeWrapper></ProtectedRoute>} />
 
         <Route
           path="/admin"

@@ -1,0 +1,146 @@
+@use '../variables.scss' as *;
+
+.travel-calendar {
+  --cell: 12px;
+  --gap: 3px;
+  margin-top: 18px;
+  text-align: left;
+}
+
+.travel-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  h2 { margin: 0; font-size: 1.15rem; }
+}
+
+.travel-calendar-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 12px 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: $color-text-dark;
+
+  li { display: inline-flex; align-items: center; gap: 6px; }
+  svg { color: $color-accent-text; }
+}
+
+// mřížka dní: týdny ve sloupcích, dny v řádcích (pondělí nahoře)
+.travel-calendar-scroll {
+  position: relative;
+  overflow-x: auto;
+  padding: 0 2px 6px;
+}
+
+.travel-calendar-months {
+  display: grid;
+  column-gap: var(--gap);
+  margin-left: 30px;
+  height: 16px;
+  font-size: 0.7rem;
+  color: $color-text-secondary;
+
+  span { white-space: nowrap; }
+}
+
+.travel-calendar-body { display: flex; gap: 6px; }
+
+.travel-calendar-weekdays {
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  row-gap: var(--gap);
+  width: 24px;
+  font-size: 0.65rem;
+  line-height: var(--cell);
+  color: $color-text-secondary;
+}
+
+.travel-calendar-grid { display: flex; gap: var(--gap); }
+
+.travel-calendar-week { display: grid; grid-template-rows: repeat(7, var(--cell)); row-gap: var(--gap); }
+
+.cal-day {
+  display: block;
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 3px;
+  background: $color-card-muted;
+  transition: transform 0.15s ease;
+
+  &.level-1 { background: $azure-300; }
+  &.level-2 { background: $azure-500; }
+  &.future { background: transparent; box-shadow: inset 0 0 0 1px $color-separator; }
+  &.empty { background: transparent; }
+  &[data-date]:hover { transform: scale(1.35); box-shadow: 0 0 0 2px $color-card-bg; }
+}
+
+.travel-calendar-tooltip {
+  position: absolute;
+  z-index: 3;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: $navy-800;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 6px));
+}
+
+.travel-calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: $color-text-secondary;
+
+  span { display: inline-flex; align-items: center; gap: 6px; }
+  i { display: inline-block; }
+}
+
+// dny na cestě po měsících
+.travel-calendar-monthbars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+}
+
+.monthbar-value { height: 16px; font-size: 0.72rem; font-weight: 700; color: $color-text-dark; font-variant-numeric: tabular-nums; }
+
+.monthbar-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 64px;
+  border-bottom: 1px solid $color-separator;
+}
+
+.monthbar-fill {
+  display: block;
+  width: min(18px, 70%);
+  min-height: 0;
+  border-radius: 4px 4px 0 0;
+  background: $azure-500;
+  transition: height 0.6s $ease-out;
+}
+
+.monthbar-label { font-size: 0.7rem; color: $color-text-secondary; }
+
+@media (max-width: 600px) {
+  .travel-calendar { --cell: 10px; --gap: 2px; }
+}

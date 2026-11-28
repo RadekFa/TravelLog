@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Camera, Settings, Sparkles } from "lucide-react";
+import { Camera, Settings, Sparkles, BookUser } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext"; // Import lokalizace
@@ -8,6 +8,7 @@ import BottomMenu from '../components/BottomMenu';
 import UserStats from '../components/UserStats';
 import Achievements from '../components/Achievements';
 import Wishlist from "../components/Wishlist";
+import TravelCalendar from "../components/TravelCalendar";
 import ProfileCountries from '../components/ProfileCountries';
 import XpBreakdown from '../components/XpBreakdown';
 import YearInReview from '../components/YearInReview';
@@ -187,7 +188,10 @@ const ProfilePage = () => {
           <div className="profile-identity">
             <h1>{user.fullName || user.username}</h1>
             <p className="profile-username">@{user.username}</p>
-            {level && <span className="chip chip-glass profile-rank"><Sparkles size={13} /> {t(`gamification.rank_${level.rank}`)}</span>}
+            <div className="profile-badges">
+              {level && <span className="chip chip-glass profile-rank"><Sparkles size={13} /> {t(`gamification.rank_${level.rank}`)}</span>}
+              <Link to="/passport" className="chip chip-glass profile-passport-link"><BookUser size={13} /> {t('passport.title')}</Link>
+            </div>
           </div>
 
           {level && (
@@ -212,6 +216,8 @@ const ProfilePage = () => {
           {level && <XpBreakdown level={level} />}
           <YearInReview />
         </div>
+
+        <TravelCalendar />
 
         <Wishlist />
         <Achievements />

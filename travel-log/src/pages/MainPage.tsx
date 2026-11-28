@@ -11,6 +11,7 @@ import ProgressBar from '../components/ProgressBar';
 import AddTripModal from "../components/AddTripModal";
 import TripCard from '../components/TripCard';
 import TripCountdown from '../components/TripCountdown';
+import OnThisDay from '../components/OnThisDay';
 import { plannedTrips, startedTrips, tripStatus } from '../utils/tripStatus';
 import { useTrips } from '../context/TripContext';
 import { useAuth } from '../context/AuthContext';
@@ -92,6 +93,7 @@ const MainPage: React.FC = () => {
                 )}
 
                 {spotlight && <TripCountdown trip={spotlight} />}
+                <OnThisDay />
 
                 <div className="home-grid fade-in-up">
                     <section className="card home-map-card" aria-label={t('main_page.map_title')}>

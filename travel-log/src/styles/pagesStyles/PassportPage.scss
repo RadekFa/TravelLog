@@ -1,0 +1,175 @@
+@use '../variables.scss' as *;
+
+.passport-page {
+  min-height: 100vh;
+  background: $color-background;
+  text-align: left;
+}
+
+// titulní strana pasu
+.passport-cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  padding: 44px 24px 30px;
+  overflow: hidden;
+  border-radius: $border-radius-xl;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(143, 224, 255, 0.18), transparent 45%),
+    linear-gradient(150deg, $navy-900, $navy-800 55%, $navy-700);
+  box-shadow: $box-shadow;
+  color: #ffffff;
+  text-align: center;
+
+  // jemný ochranný vzor jako na skutečném pasu
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-radial-gradient(circle at 50% 120%, transparent 0 14px, rgba(143, 224, 255, 0.05) 14px 15px);
+    pointer-events: none;
+  }
+
+  h1 { position: relative; margin: 4px 0 0; font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; }
+  .btn { position: relative; margin-top: 10px; }
+}
+
+.passport-back { position: absolute; top: 16px; left: 16px; z-index: 1; }
+
+.passport-emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border: 2px solid rgba(143, 224, 255, 0.55);
+  border-radius: 50%;
+  color: $azure-300;
+  box-shadow: inset 0 0 0 6px rgba(143, 224, 255, 0.08);
+}
+
+.passport-kicker { position: relative; margin: 8px 0 0; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase; color: $azure-300; }
+.passport-issued { position: relative; margin: 0; font-size: 0.85rem; opacity: 0.75; }
+
+.passport-progress {
+  position: relative;
+  width: min(320px, 80%);
+  height: 8px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: $border-radius-pill;
+  background: rgba(255, 255, 255, 0.15);
+
+  span { display: block; height: 100%; border-radius: inherit; background: $azure-400; transition: width 0.8s $ease-out; }
+}
+
+.passport-count { position: relative; margin: 0; font-size: 0.9rem; font-weight: 700; }
+
+.passport-empty, .passport-footnote { margin: 18px 0 0; text-align: center; color: $color-text-secondary; }
+
+// stránky pasu se razítky (na širší obrazovce dvě vedle sebe jako rozevřený pas)
+.passport-pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.passport-sheet {
+  position: relative;
+  padding: 22px 20px 34px;
+  border-radius: $border-radius-lg;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 13px, color-mix(in srgb, $azure-500 7%, transparent) 13px 14px),
+    color-mix(in srgb, $azure-200 18%, $color-card-bg);
+  box-shadow: $box-shadow-light, inset 0 0 0 1px color-mix(in srgb, $azure-500 12%, transparent);
+
+  footer { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 0.75rem; font-weight: 700; color: $color-text-secondary; }
+}
+
+.passport-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+
+// jedno razítko: inkoust v odstínech palety, dvojitý okraj, natočení podle státu
+.passport-stamp-card {
+  --ink: #{$navy-700};
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  aspect-ratio: 1;
+  padding: 6px;
+  border: 3px double var(--ink);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  opacity: 0.9;
+  transform: rotate(var(--rotation, 0deg));
+  animation: stamp-press 0.5s $ease-spring backwards;
+  transition: transform 0.2s $ease-out, opacity 0.2s ease;
+
+  &.tone-1 { --ink: #{$azure-600}; }
+  &.tone-2 { --ink: #2f6f8f; }
+  &.shape-circle { border-radius: 50%; }
+  &.shape-rect { aspect-ratio: 4 / 3; align-self: center; border-radius: 10px; }
+  &.shape-oval { aspect-ratio: 4 / 3; align-self: center; border-radius: 50%; }
+
+  &:hover { opacity: 1; transform: rotate(0deg) scale(1.06); }
+  &:focus-visible { outline: 3px solid $color-accent-soft; outline-offset: 3px; }
+
+  .stamp-label { font-size: 0.55rem; font-weight: 800; letter-spacing: 0.18em; }
+  strong { max-width: 100%; font-size: 0.78rem; font-weight: 900; line-height: 1.1; overflow-wrap: anywhere; }
+  .stamp-date { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.06em; }
+  .stamp-visits {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    padding: 1px 6px;
+    border-radius: $border-radius-pill;
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-transform: none;
+  }
+
+  // stát ze seznamu přání: zatím jen tužkou načrtnuté místo
+  &.wish {
+    --ink: #{$color-text-secondary};
+    border: 2px dashed color-mix(in srgb, $azure-500 45%, transparent);
+    border-radius: 50%;
+    opacity: 0.6;
+    animation: none;
+    transform: none;
+    text-transform: none;
+    svg { color: $azure-500; }
+    strong { font-weight: 700; }
+    &:hover { opacity: 1; }
+  }
+
+  &.empty { border: 1px dashed color-mix(in srgb, $color-text-secondary 18%, transparent); border-radius: 50%; animation: none; transform: none; opacity: 0.5; }
+}
+
+@keyframes stamp-press {
+  0% { opacity: 0; transform: rotate(var(--rotation, 0deg)) scale(1.8); }
+  70% { opacity: 0.95; transform: rotate(var(--rotation, 0deg)) scale(0.94); }
+  100% { opacity: 0.9; transform: rotate(var(--rotation, 0deg)) scale(1); }
+}
+
+@media (max-width: 520px) {
+  .passport-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .passport-stamp-card strong { font-size: 0.7rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passport-stamp-card { animation: none; }
+}
