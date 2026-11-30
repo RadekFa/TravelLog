@@ -18,8 +18,8 @@ const tripItem = (overrides: Partial<FeedItem> = {}): FeedItem => ({
   likes: 1, comments: 3, likedByMe: false, commentText: null,
   likers: [ota],
   latestComments: [
-    { author: ota, text: "Nádhera!", createdAt: "2026-11-21T10:00:00" },
-    { author: ema, text: "Díky!", createdAt: "2026-11-21T11:00:00" },
+    { id: 31, author: ota, text: "Nádhera!", createdAt: "2026-11-21T10:00:00", replies: 0 },
+    { id: 32, author: ema, text: "Díky!", createdAt: "2026-11-21T11:00:00", replies: 0 },
   ],
   trip: {
     id: 7, country: { isoCode: "no", continent: "EU" }, arrivalDate: "2025-06-01", departureDate: "2025-06-08",
@@ -44,8 +44,11 @@ const THREAD = [
   { id: 12, author: ema, text: "Díky!", canDelete: false },
 ];
 
-const api = vi.hoisted(() => ({ get: vi.fn(), like: vi.fn(), unlike: vi.fn(), comment: vi.fn(), deleteComment: vi.fn(), editComment: vi.fn() }));
-const social = vi.hoisted(() => ({ feed: vi.fn() }));
+const api = vi.hoisted(() => ({
+  get: vi.fn(), like: vi.fn(), unlike: vi.fn(), comment: vi.fn(), deleteComment: vi.fn(), editComment: vi.fn(),
+  likeComment: vi.fn(), unlikeComment: vi.fn(),
+}));
+const social = vi.hoisted(() => ({ feed: vi.fn(), block: vi.fn() }));
 vi.mock("../services/reactionsApi", () => ({ reactionsApi: api, COMMENT_MAX_LENGTH: 500 }));
 vi.mock("../services/socialApi", () => ({ socialApi: social }));
 vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ token: "token", user: { username: "ja" } }) }));
@@ -102,9 +105,11 @@ describe("Příspěvek cesty v Aktivitě", () => {
     fireEvent.change(input, { target: { value: "Taky chci!" } });
     fireEvent.click(screen.getByRole("button", { name: "Odeslat" }));
     expect(await screen.findByText("Taky chci!")).toBeInTheDocument();
-    expect(api.comment).toHaveBeenCalledWith("token", 7, "Taky chci!");
+    expect(api.comment).toHaveBeenCalledWith("token", 7, "Taky chci!", undefined);
     expect(input).toHaveValue("");
-    expect(screen.getByRole("button", { name: "Smazat komentář" })).toBeInTheDocument();
+    // vlastní komentář má v bublině nabídku „⋯“ se smazáním
+    fireEvent.click(screen.getAllByRole("button", { name: "Další možnosti" }).at(-1)!);
+    expect(screen.getByRole("menuitem", { name: "Smazat" })).toBeInTheDocument();
   });
 
   test("video v galerii se přehrává ve feedu se ztlumeným zvukem, který jde zapnout", () => {
@@ -126,23 +131,55 @@ describe("Příspěvek cesty v Aktivitě", () => {
       { id: 21, author: me, text: "Krása!", createdAt: "2026-11-21T10:00:00", canDelete: true, canEdit: true, edited: true },
     ] });
     renderUi(<FeedPost item={item} />);
-    fireEvent.click(screen.getByRole("button", { name: "Upravit komentář" }));
+    fireEvent.click(screen.getByRole("button", { name: "Další možnosti" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Upravit" }));
     const input = screen.getByRole("textbox", { name: "Upravit komentář" });
     fireEvent.change(input, { target: { value: "Krása!" } });
     fireEvent.click(screen.getByRole("button", { name: "Uložit úpravu" }));
     expect(await screen.findByText("Krása!")).toBeInTheDocument();
     expect(api.editComment).toHaveBeenCalledWith("token", 7, 21, "Krása!");
     expect(screen.getByText(/upraveno/)).toBeInTheDocument();
-    // smazání se nejdřív potvrzuje
-    fireEvent.click(screen.getByRole("button", { name: "Smazat komentář" }));
+    // smazání se nejdřív potvrzuje přímo v nabídce
+    fireEvent.click(screen.getByRole("button", { name: "Další možnosti" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Smazat" }));
     expect(screen.getByText("Smazat komentář?")).toBeInTheDocument();
     expect(api.deleteComment).not.toHaveBeenCalled();
   });
 
-  test("cizí komentář nejde upravit ani smazat", () => {
+  test("cizí komentář nemá nabídku úprav, ale jde lajkovat a odpovědět na něj", async () => {
+    api.likeComment.mockResolvedValue({ ...reactions(1, false, []), comments: [
+      { id: 31, author: ota, text: "Nádhera!", createdAt: "2026-11-21T10:00:00", canDelete: false, canEdit: false, likes: 1, likedByMe: true },
+    ] });
+    api.comment.mockResolvedValue({ ...reactions(1, false, []), comments: [
+      { id: 31, author: ota, text: "Nádhera!", createdAt: "2026-11-21T10:00:00", canDelete: false },
+      { id: 40, author: person(1, "ja"), text: "Že jo!", createdAt: "2026-11-22T10:00:00", canDelete: true, canEdit: true, parentId: 31 },
+    ] });
     renderUi(<FeedPost item={tripItem()} />);
-    expect(screen.queryByRole("button", { name: "Upravit komentář" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Smazat komentář" })).toBeNull();
+    // u lajků je jen „Další možnosti“ příspěvku, u komentářů žádné
+    expect(screen.queryAllByRole("button", { name: "Další možnosti" })).toHaveLength(0);
+    fireEvent.click(screen.getAllByRole("button", { name: "Lajknout komentář" })[0]);
+    await waitFor(() => expect(api.likeComment).toHaveBeenCalledWith("token", 7, 31));
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Odpovědět" })[0]);
+    expect(screen.getByText("Odpovídáš uživateli ota")).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText("Odpověz uživateli ota…"), { target: { value: "Že jo!" } });
+    fireEvent.click(screen.getByRole("button", { name: "Odeslat" }));
+    await waitFor(() => expect(api.comment).toHaveBeenCalledWith("token", 7, "Že jo!", 31));
+    // odpověď se ukáže ve vlákně pod komentářem
+    expect(await screen.findByText("Že jo!")).toBeInTheDocument();
+    expect(document.querySelector(".cthread-replies")).toHaveTextContent("Že jo!");
+  });
+
+  test("nabídka příspěvku zablokuje autora po potvrzení", async () => {
+    social.block.mockResolvedValue({ ...ema, relation: "BLOCKED" });
+    const onBlocked = vi.fn();
+    renderUi(<FeedPost item={tripItem()} onBlocked={onBlocked} />);
+    fireEvent.click(screen.getByRole("button", { name: "Možnosti příspěvku" }));
+    expect(screen.getByRole("menuitem", { name: "Zobrazit profil" })).toHaveAttribute("href", "/users/2");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Zablokovat ema" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zablokovat" }));
+    await waitFor(() => expect(onBlocked).toHaveBeenCalledWith(2));
+    expect(social.block).toHaveBeenCalledWith("token", 2);
   });
 
   test("cesta bez fotek se ukáže jako pohlednice s názvem země a daty", () => {

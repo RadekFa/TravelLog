@@ -89,8 +89,9 @@ describe("Správa uživatelů v administraci", () => {
     expect(within(rows[2]).getByRole('button', { name: 'Zablokovat' })).toBeDisabled();
 
     fireEvent.click(within(rows[1]).getByRole('button', { name: 'Zablokovat' }));
-    expect(within(rows[1]).getByText('Zablokovat účet?')).toBeInTheDocument();
-    fireEvent.click(within(rows[1]).getByRole('button', { name: 'Ano' }));
+    // potvrzovací bublina se vykresluje nad stránkou (mimo řádek), aby ji neořízl kontejner
+    expect(screen.getByText('Zablokovat účet?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ano' }));
     await waitFor(() => expect(mocks.admin.block).toHaveBeenCalledWith('token', 5));
   });
 });

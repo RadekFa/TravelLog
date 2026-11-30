@@ -9,12 +9,12 @@ import { coverPhoto } from "../utils/media";
 import { API_URL } from "../config/api";
 import { timeAgo } from "../utils/timeAgo";
 import PersonAvatar from "./PersonAvatar";
-import { PostHeader } from "./FeedPost";
+import { PostHeader, PostMenu } from "./FeedPost";
 
 const MAX_TILES = 3;
 
 // úspěchy jednoho cestovatele získané po sobě jako jeden příspěvek
-export const AchievementPost: React.FC<{ items: FeedItem[] }> = ({ items }) => {
+export const AchievementPost: React.FC<{ items: FeedItem[]; onBlocked?: (userId: number) => void }> = ({ items, onBlocked }) => {
   const { t, plural } = useLanguage();
   const first = items[0];
   // víc než tři úspěchy: dvě dlaždice a zbytek jako „+N“
@@ -26,6 +26,7 @@ export const AchievementPost: React.FC<{ items: FeedItem[] }> = ({ items }) => {
         user={first.user}
         date={first.date}
         action={items.length === 1 ? t('social.post_achievement') : plural('social.post_achievements', items.length)}
+        menu={<PostMenu user={first.user} onBlocked={onBlocked} />}
       />
       <ul className={`achievement-tiles count-${Math.min(items.length, MAX_TILES)}`}>
         {shown.map((item) => (

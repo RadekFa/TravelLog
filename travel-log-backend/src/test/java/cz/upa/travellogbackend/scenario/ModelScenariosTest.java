@@ -421,6 +421,28 @@ class ModelScenariosTest extends ScenarioTestBase {
             }
         }
 
+        // odpovědi tvoří vlákno do jedné úrovně, komentáře jdou lajkovat (vlastní ne)
+        api.post(trip + "/comments", ada.token(), Map.of("text", "Díky!", "parentId", commentId));
+        JsonNode thread = api.post(trip + "/comments", bob.token(), Map.of("text", "Rádo se stalo",
+                "parentId", api.get(trip + "/reactions", bob.token()).json().get("comments").get(1).get("id").asLong())).json().get("comments");
+        assertEquals(3, thread.size());
+        assertTrue(thread.get(0).get("parentId").isNull());
+        assertEquals(commentId, thread.get(1).get("parentId").asLong());
+        assertEquals(commentId, thread.get(2).get("parentId").asLong(), "reply to a reply belongs to the same top-level comment");
+        JsonNode liked = api.put(trip + "/comments/" + commentId + "/like", ada.token(), Map.of()).json().get("comments").get(0);
+        assertEquals(1, liked.get("likes").asLong());
+        assertTrue(liked.get("likedByMe").asBoolean());
+        assertEquals(400, api.put(trip + "/comments/" + commentId + "/like", bob.token(), Map.of()).status());
+        for (JsonNode item : api.get("/api/friends/feed", bob.token()).json()) {
+            if ("TRIP".equals(item.get("type").asString())) {
+                assertEquals(1, item.get("latestComments").size(), "replies are not part of the preview");
+                assertEquals(2, item.get("latestComments").get(0).get("replies").asLong());
+                assertEquals(1, item.get("latestComments").get(0).get("likes").asLong());
+                assertEquals(3, item.get("comments").asLong());
+            }
+        }
+        assertEquals(0, api.delete(trip + "/comments/" + commentId + "/like", ada.token()).json().get("comments").get(0).get("likes").asLong());
+
         // zablokování zruší přátelství a navzájem skryje profil, cesty, reakce i hledání
         JsonNode blocked = api.put("/api/blocks/" + bob.id(), ada.token(), Map.of()).json();
         assertEquals("BLOCKED", blocked.get("relation").asString());
@@ -429,7 +451,7 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertEquals(403, api.get(trip + "/reactions", bob.token()).status());
         assertEquals(403, api.put(trip + "/like", bob.token(), Map.of()).status());
         assertEquals(400, api.post("/api/friends/requests", bob.token(), Map.of("userId", ada.id())).status());
-        assertEquals(0, api.get(trip + "/reactions", ada.token()).json().get("comments").size());
+        assertEquals(1, api.get(trip + "/reactions", ada.token()).json().get("comments").size(), "only ada's own reply stays visible");
         assertEquals(0, api.get("/api/profiles/search?q=" + ada.username(), bob.token()).json().size());
         assertFalse(containsCode(api.get("/api/friends/feed?scope=ALL", bob.token()).json(), "countryCode", "es"));
         assertEquals(400, api.put("/api/blocks/" + ada.id(), ada.token(), Map.of()).status());
@@ -437,8 +459,10 @@ class ModelScenariosTest extends ScenarioTestBase {
         // seznam zablokovaných a odblokování (přátelství se samo neobnoví)
         assertEquals(bob.username(), api.get("/api/blocks", ada.token()).json().get(0).get("username").asString());
         assertEquals("NONE", api.delete("/api/blocks/" + bob.id(), ada.token()).json().get("relation").asString());
-        assertEquals(1, api.get(trip + "/reactions", ada.token()).json().get("comments").size());
+        assertEquals(3, api.get(trip + "/reactions", ada.token()).json().get("comments").size());
         assertTrue(api.get("/api/profiles/" + ada.id(), bob.token()).json().get("visible").asBoolean());
+        // smazání komentáře odstraní i odpovědi
+        assertEquals(0, api.delete(trip + "/comments/" + commentId, bob.token()).json().get("comments").size());
     }
 
     @Test

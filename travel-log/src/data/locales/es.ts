@@ -581,7 +581,8 @@ const es = {
     news_less: "Ver menos",
     post_added: "añadió un viaje",
     post_sound_on: "Activar sonido",
-    post_sound_off: "Silenciar"
+    post_sound_off: "Silenciar",
+    post_menu: "Opciones de la publicación"
   },
   profile_view: {
     back: "Atrás",
@@ -989,7 +990,21 @@ const es = {
     save_edit: "Guardar cambios",
     cancel_edit: "Cancelar edición",
     edited: "editado",
-    delete_confirm: "¿Eliminar el comentario?"
+    delete_confirm: "¿Eliminar el comentario?",
+    edit: "Editar",
+    delete: "Eliminar",
+    more_actions: "Más opciones",
+    like_comment: "Me gusta el comentario",
+    unlike_comment: "Quitar me gusta",
+    own_comment: "No puedes dar me gusta a tu comentario",
+    reply: "Responder",
+    replying_to: "Respondiendo a {name}",
+    cancel_reply: "Cancelar respuesta",
+    reply_placeholder_to: "Responde a {name}…",
+    view_replies_one: "Ver {count} respuesta",
+    view_replies_few: "Ver {count} respuestas",
+    view_replies_many: "Ver {count} respuestas",
+    view_replies_other: "Ver {count} respuestas"
   },
   budget: {
     title: "Presupuesto",
@@ -1259,7 +1274,8 @@ const es = {
     blocked_toast: "{name} ha sido bloqueado.",
     unblocked: "{name} ha sido desbloqueado.",
     profile_title: "Viajero bloqueado",
-    profile_text: "Has bloqueado a {name}. Verás su perfil y sus viajes de nuevo cuando lo desbloquees."
+    profile_text: "Has bloqueado a {name}. Verás su perfil y sus viajes de nuevo cuando lo desbloquees.",
+    block_user: "Bloquear a {name}"
   },
   continents: {
     EU: "Europa",

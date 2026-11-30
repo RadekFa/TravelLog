@@ -1,5 +1,7 @@
 package cz.upa.travellogbackend.service;
 
+import cz.upa.travellogbackend.repository.CommentLikeRepository;
+import cz.upa.travellogbackend.model.CommentLike;
 import cz.upa.travellogbackend.dto.AchievementDto;
 import cz.upa.travellogbackend.dto.PersonDto;
 import cz.upa.travellogbackend.dto.TripReactionsDto;
@@ -42,16 +44,19 @@ public class TripReactionService {
     private final TripCommentRepository commentRepository;
     private final PeopleMapper people;
     private final AchievementService achievementService;
+    private final CommentLikeRepository commentLikeRepository;
 
     public TripReactionService(UserVisitedCountryRepository visitRepository, UserRepository userRepository,
                                TripLikeRepository likeRepository, TripCommentRepository commentRepository,
-                               PeopleMapper people, AchievementService achievementService) {
+                               PeopleMapper people, AchievementService achievementService,
+                               CommentLikeRepository commentLikeRepository) {
         this.visitRepository = visitRepository;
         this.userRepository = userRepository;
         this.likeRepository = likeRepository;
         this.commentRepository = commentRepository;
         this.people = people;
         this.achievementService = achievementService;
+        this.commentLikeRepository = commentLikeRepository;
     }
 
     @Transactional(readOnly = true)
@@ -89,12 +94,50 @@ public class TripReactionService {
 
     @Transactional
     public TripReactionsDto comment(String email, Long tripId, String text) {
+        return comment(email, tripId, text, null);
+    }
+
+    // komentář, nebo odpověď na komentář (odpověď na odpověď se zařadí pod stejný komentář nejvyšší úrovně)
+    @Transactional
+    public TripReactionsDto comment(String email, Long tripId, String text, Long parentId) {
         User me = findUser(email);
         UserVisitedCountry trip = findVisibleTrip(me, tripId);
-        commentRepository.save(new TripComment(trip, me, text.strip()));
+        TripComment parent = null;
+        if (parentId != null) {
+            parent = findVisibleComment(me, trip, parentId);
+            if (parent.getParent() != null) parent = parent.getParent();
+        }
+        commentRepository.save(new TripComment(trip, me, text.strip(), parent));
         commentRepository.flush();
         List<AchievementDto> unlocked = achievementService.syncAchievements(me);
         return summary(me, trip, unlocked);
+    }
+
+    @Transactional
+    public TripReactionsDto likeComment(String email, Long tripId, Long commentId) {
+        User me = findUser(email);
+        UserVisitedCountry trip = findVisibleTrip(me, tripId);
+        TripComment comment = findVisibleComment(me, trip, commentId);
+        if (comment.getUser().getId().equals(me.getId())) {
+            throw new IllegalArgumentException("You cannot like your own comment");
+        }
+        if (commentLikeRepository.findByCommentIdAndUserId(comment.getId(), me.getId()).isEmpty()) {
+            commentLikeRepository.save(new CommentLike(comment, me));
+            commentLikeRepository.flush();
+        }
+        return summary(me, trip, List.of());
+    }
+
+    @Transactional
+    public TripReactionsDto unlikeComment(String email, Long tripId, Long commentId) {
+        User me = findUser(email);
+        UserVisitedCountry trip = findVisibleTrip(me, tripId);
+        TripComment comment = findVisibleComment(me, trip, commentId);
+        commentLikeRepository.findByCommentIdAndUserId(comment.getId(), me.getId()).ifPresent(like -> {
+            commentLikeRepository.delete(like);
+            commentLikeRepository.flush();
+        });
+        return summary(me, trip, List.of());
     }
 
     @Transactional
@@ -142,6 +185,11 @@ public class TripReactionService {
         likes.stream().limit(LIKERS_SHOWN).forEach(l -> users.add(l.getUser()));
         comments.forEach(c -> users.add(c.getUser()));
         List<User> userList = new ArrayList<>(users);
+        // lajky komentářů jedním dotazem; lajky zablokovaných se nepočítají
+        Map<Long, List<CommentLike>> commentLikes = comments.isEmpty() ? Map.of()
+                : commentLikeRepository.findByCommentIds(comments.stream().map(TripComment::getId).toList()).stream()
+                        .filter(l -> !l.getUser().isBlocked() && !hidden.contains(l.getUser().getId()))
+                        .collect(Collectors.groupingBy(l -> l.getComment().getId()));
         Map<Long, PersonDto> persons = people.toPeople(me, userList).stream()
                 .collect(Collectors.toMap(PersonDto::id, Function.identity()));
 
@@ -152,7 +200,11 @@ public class TripReactionService {
                 likes.stream().limit(LIKERS_SHOWN).map(l -> persons.get(l.getUser().getId())).toList(),
                 comments.stream().map(c -> new TripReactionsDto.Comment(c.getId(), persons.get(c.getUser().getId()),
                         c.getText(), c.getCreatedAt(), canDelete(me, trip, c),
-                        c.getUser().getId().equals(me.getId()), c.getEditedAt() != null)).toList(),
+                        c.getUser().getId().equals(me.getId()), c.getEditedAt() != null,
+                        c.getParent() == null ? null : c.getParent().getId(),
+                        commentLikes.getOrDefault(c.getId(), List.of()).size(),
+                        commentLikes.getOrDefault(c.getId(), List.of()).stream().anyMatch(l -> l.getUser().getId().equals(me.getId()))))
+                        .toList(),
                 unlocked);
     }
 
@@ -162,6 +214,15 @@ public class TripReactionService {
 
     private static boolean isOwner(User me, UserVisitedCountry trip) {
         return trip.getUser().getId().equals(me.getId());
+    }
+
+    // komentář dané cesty, jehož autor není zablokovaný vůči přihlášenému
+    private TripComment findVisibleComment(User me, UserVisitedCountry trip, Long commentId) {
+        TripComment comment = commentRepository.findById(commentId)
+                .filter(c -> c.getVisit().getId().equals(trip.getId()))
+                .filter(c -> !c.getUser().isBlocked() && !people.hiddenFrom(me).contains(c.getUser().getId()))
+                .orElseThrow(() -> new NotFoundException("Comment not found"));
+        return comment;
     }
 
     // cesta, kterou přihlášený uživatel smí vidět (vlastní, nebo podle soukromí vlastníka)

@@ -30,6 +30,11 @@ public class TripComment {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    // komentář, na který tento odpovídá (null = komentář nejvyšší úrovně); vlákno má jen jednu úroveň
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id")
+    private TripComment parent;
+
     // čas poslední úpravy (null = komentář nebyl upravený)
     @Column(name = "edited_at")
     private LocalDateTime editedAt;
@@ -42,12 +47,18 @@ public class TripComment {
         this.text = text;
     }
 
+    public TripComment(UserVisitedCountry visit, User user, String text, TripComment parent) {
+        this(visit, user, text);
+        this.parent = parent;
+    }
+
     public Long getId() { return id; }
     public UserVisitedCountry getVisit() { return visit; }
     public User getUser() { return user; }
     public String getText() { return text; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getEditedAt() { return editedAt; }
+    public TripComment getParent() { return parent; }
 
     // úprava textu komentáře autorem
     public void edit(String newText) {

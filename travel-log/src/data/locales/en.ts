@@ -581,7 +581,8 @@ const en = {
     news_less: "Show less",
     post_added: "added a trip",
     post_sound_on: "Turn sound on",
-    post_sound_off: "Turn sound off"
+    post_sound_off: "Turn sound off",
+    post_menu: "Post options"
   },
   profile_view: {
     back: "Back",
@@ -989,7 +990,21 @@ const en = {
     save_edit: "Save changes",
     cancel_edit: "Cancel editing",
     edited: "edited",
-    delete_confirm: "Delete this comment?"
+    delete_confirm: "Delete this comment?",
+    edit: "Edit",
+    delete: "Delete",
+    more_actions: "More options",
+    like_comment: "Like comment",
+    unlike_comment: "Unlike comment",
+    own_comment: "You can't like your own comment",
+    reply: "Reply",
+    replying_to: "Replying to {name}",
+    cancel_reply: "Cancel reply",
+    reply_placeholder_to: "Reply to {name}…",
+    view_replies_one: "View {count} reply",
+    view_replies_few: "View {count} replies",
+    view_replies_many: "View {count} replies",
+    view_replies_other: "View {count} replies"
   },
   budget: {
     title: "Budget",
@@ -1259,7 +1274,8 @@ const en = {
     blocked_toast: "{name} has been blocked.",
     unblocked: "{name} has been unblocked.",
     profile_title: "Traveller blocked",
-    profile_text: "You blocked {name}. You'll see their profile and trips again after unblocking."
+    profile_text: "You blocked {name}. You'll see their profile and trips again after unblocking.",
+    block_user: "Block {name}"
   },
   continents: {
     EU: "Europe",

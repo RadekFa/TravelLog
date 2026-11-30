@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Globe, Heart, MessageCircle, NotebookPen, Send, Volume2, VolumeX,
+  ArrowUpRight, Ban, CalendarDays, ChevronLeft, ChevronRight, Globe, Heart, MessageCircle, NotebookPen, Send, UserRound, Volume2, VolumeX, X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -16,16 +16,46 @@ import { countryFlag, countryImage } from "../utils/countryAssets";
 import { daysBetween } from "../utils/tripStatus";
 import { dateRange, timeAgo } from "../utils/timeAgo";
 import PersonAvatar from "./PersonAvatar";
-import { CommentActions, CommentEditForm } from "./CommentControls";
+import CommentThread, { type ThreadComment } from "./CommentThread";
+import ActionMenu from "./ActionMenu";
+import { useAlertToast } from "../context/AlertToastContext";
+import { socialApi } from "../services/socialApi";
 import "../styles/componentsStyles/FeedPost.scss";
 
-const toPreview = (comment: TripComment): CommentPreview => ({
-  id: comment.id, author: comment.author, text: comment.text, createdAt: comment.createdAt,
-  edited: comment.edited, canEdit: comment.canEdit, canDelete: comment.canDelete,
-});
+// náhled: poslední dva komentáře nejvyšší úrovně s počtem odpovědí (odpovědi se ukážou ve vlákně)
+const toPreviews = (comments: TripComment[]): CommentPreview[] => comments
+  .filter((c) => !c.parentId)
+  .slice(-2)
+  .map((c) => ({
+    id: c.id, author: c.author, text: c.text, createdAt: c.createdAt, edited: c.edited, canEdit: c.canEdit,
+    canDelete: c.canDelete, likes: c.likes, likedByMe: c.likedByMe, replies: comments.filter((r) => r.parentId === c.id).length,
+  }));
 
-// hlavička příspěvku: kdo, co udělal a kdy
-export const PostHeader: React.FC<{ user: Person; action: React.ReactNode; date: string }> = ({ user, action, date }) => {
+// nabídka „⋯“ u příspěvku: profil autora a jeho zablokování (příspěvky autora pak z Aktivity zmizí)
+export const PostMenu: React.FC<{ user: Person; onBlocked?: (userId: number) => void }> = ({ user, onBlocked }) => {
+  const { token } = useAuth();
+  const { t } = useLanguage();
+  const { showAlert } = useAlertToast();
+  const block = async () => {
+    try {
+      await socialApi.block(token, user.id);
+      showAlert(t('blocking.blocked_toast', { name: user.username }), 'success');
+      onBlocked?.(user.id);
+    } catch {
+      showAlert(t('social.action_failed'), 'error');
+    }
+  };
+  return (
+    <ActionMenu label={t('social.post_menu')} className="tp-menu" items={[
+      { key: "profile", label: t('social.view_profile'), icon: UserRound, to: `/users/${user.id}` },
+      { key: "block", label: t('blocking.block_user', { name: user.username }), icon: Ban, danger: true, onSelect: block,
+        confirm: { message: t('blocking.confirm', { name: user.username }), confirmLabel: t('blocking.block') } },
+    ]} />
+  );
+};
+
+// hlavička příspěvku: kdo, co udělal a kdy; vpravo nabídka „⋯“
+export const PostHeader: React.FC<{ user: Person; action: React.ReactNode; date: string; menu?: React.ReactNode }> = ({ user, action, date, menu }) => {
   const { t, lang } = useLanguage();
   return (
     <header className="tp-head">
@@ -35,6 +65,7 @@ export const PostHeader: React.FC<{ user: Person; action: React.ReactNode; date:
         <span>{action} · <time dateTime={date}>{timeAgo(date, lang)}</time></span>
       </p>
       {user.relation !== "FRIEND" && <span className="tp-public"><Globe size={12} aria-hidden /> {t('social.feed_public')}</span>}
+      {menu}
     </header>
   );
 };
@@ -145,7 +176,7 @@ const PostMedia: React.FC<{ item: FeedItem; onDoubleLike: () => void; burst: num
 };
 
 // příspěvek s cestou: média, popisek, odkaz na deník, „perforace“ a reakce
-const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean }> = ({ item, highlighted }) => {
+const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean; onBlocked?: (userId: number) => void }> = ({ item, highlighted, onBlocked }) => {
   const { token } = useAuth();
   const { t, plural } = useLanguage();
   const { showAchievement } = useAchievementToast();
@@ -163,7 +194,8 @@ const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean }> = ({ item, h
   const [error, setError] = useState(false);
   const [burst, setBurst] = useState(0);
   const [captionOpen, setCaptionOpen] = useState(false);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  // komentář, na který uživatel právě odpovídá
+  const [replyTo, setReplyTo] = useState<ThreadComment | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // stav ze serveru po každé akci (počty, lajkující, vlákno) a oznámení nově získaných úspěchů
@@ -172,7 +204,7 @@ const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean }> = ({ item, h
     setLiked(result.likedByMe);
     setLikers(result.likers.slice(0, 3));
     setCommentCount(result.comments.length);
-    setPreview(result.comments.slice(-2).map(toPreview));
+    setPreview(toPreviews(result.comments));
     setThread(result.comments);
     result.newlyUnlocked.forEach((achievement) => showAchievement({
       code: achievement.code,
@@ -221,17 +253,36 @@ const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean }> = ({ item, h
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    if (await run(() => reactionsApi.comment(token, trip.id, text.trim()))) setText("");
+    if (await run(() => reactionsApi.comment(token, trip.id, text.trim(), replyTo?.id))) {
+      setText("");
+      // odpověď se ukáže ve vlákně pod komentářem
+      if (replyTo) setThreadOpen(true);
+      setReplyTo(null);
+    }
   };
+
+  const reply = (comment: ThreadComment) => {
+    setReplyTo(comment);
+    inputRef.current?.focus();
+  };
+
+  const likeComment = (comment: ThreadComment) =>
+    run(() => comment.likedByMe
+      ? reactionsApi.unlikeComment(token, trip.id, comment.id)
+      : reactionsApi.likeComment(token, trip.id, comment.id));
 
   const note = trip.note?.trim() ?? "";
   const longNote = note.length > 160;
-  const shownComments: CommentPreview[] = threadOpen && thread ? thread.map(toPreview) : preview;
+  // ve vlákně všechny komentáře i s odpověďmi, jinak náhled
+  const inThread = threadOpen && thread !== null;
+  const shownComments: ThreadComment[] = inThread ? thread : preview.filter((c) => c.id !== undefined) as ThreadComment[];
+  const hiddenReplies = inThread ? undefined : Object.fromEntries(preview.map((c) => [c.id, c.replies ?? 0]));
   const entryTitles = trip.entries.map((entry) => entry.title).filter(Boolean).slice(0, 2).join(" · ");
 
   return (
     <article id={`post-${trip.id}`} className={`trip-post card${highlighted ? " highlighted" : ""}`}>
-      <PostHeader user={item.user} date={item.date} action={t('social.post_added')} />
+      <PostHeader user={item.user} date={item.date} action={t('social.post_added')}
+                  menu={<PostMenu user={item.user} onBlocked={onBlocked} />} />
 
       <PostMedia item={item} onDoubleLike={doubleLike} burst={burst} />
 
@@ -283,46 +334,39 @@ const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean }> = ({ item, h
       </div>
 
       <div className="tp-thread">
-        {commentCount > shownComments.length && !threadOpen && (
+        {commentCount > shownComments.length && !inThread && (
           <button type="button" className="tp-link" onClick={openThread}>
             {t('social.post_view_comments', { count: commentCount })}
           </button>
         )}
         {threadOpen && thread === null && !error && <p className="tp-muted">{t('reactions.loading')}</p>}
         {shownComments.length > 0 && (
-          <ul className="tp-comments">
-            {shownComments.map((comment) => (
-              <li key={comment.id ?? `${comment.author.id}-${comment.createdAt}`}>
-                <Link to={`/users/${comment.author.id}`}><PersonAvatar person={comment.author} size={28} /></Link>
-                {comment.id !== undefined && editingId === comment.id ? (
-                  <CommentEditForm initial={comment.text} busy={busy} onCancel={() => setEditingId(null)}
-                                   onSave={async (newText) => {
-                                     if (await run(() => reactionsApi.editComment(token, trip.id, comment.id!, newText))) setEditingId(null);
-                                   }} />
-                ) : (
-                  <>
-                    <p className="tp-bubble">
-                      <Link to={`/users/${comment.author.id}`} className="tp-name">{comment.author.username}</Link>
-                      <span>{comment.text}{comment.edited && <span className="comment-edited"> · {t('reactions.edited')}</span>}</span>
-                    </p>
-                    {comment.id !== undefined && (
-                      <CommentActions canEdit={!!comment.canEdit} canDelete={!!comment.canDelete} busy={busy}
-                                      onEdit={() => setEditingId(comment.id!)}
-                                      onDelete={() => run(() => reactionsApi.deleteComment(token, trip.id, comment.id!))} />
-                    )}
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
+          <CommentThread
+            comments={shownComments}
+            busy={busy}
+            hiddenReplies={hiddenReplies}
+            onShowReplies={openThread}
+            onLike={likeComment}
+            onReply={reply}
+            onDelete={(comment) => run(() => reactionsApi.deleteComment(token, trip.id, comment.id))}
+            onEdit={(comment, newText) => run(() => reactionsApi.editComment(token, trip.id, comment.id, newText))}
+          />
         )}
         {threadOpen && thread !== null && commentCount > 2 && (
           <button type="button" className="tp-link" onClick={() => setThreadOpen(false)}>{t('social.post_hide_comments')}</button>
         )}
 
+        {replyTo && (
+          <p className="reply-chip">
+            {t('reactions.replying_to', { name: replyTo.author.username })}
+            <button type="button" onClick={() => setReplyTo(null)} aria-label={t('reactions.cancel_reply')}><X size={13} /></button>
+          </p>
+        )}
         <form className="tp-compose" onSubmit={send}>
           <input ref={inputRef} value={text} onChange={(e) => setText(e.target.value)} maxLength={COMMENT_MAX_LENGTH}
-                 placeholder={t('social.post_add_comment')} aria-label={t('social.post_add_comment')} />
+                 onKeyDown={(e) => { if (e.key === "Escape") setReplyTo(null); }}
+                 placeholder={replyTo ? t('reactions.reply_placeholder_to', { name: replyTo.author.username }) : t('social.post_add_comment')}
+                 aria-label={t('social.post_add_comment')} />
           <button type="submit" disabled={busy || !text.trim()} aria-label={t('social.post_publish')}>
             <Send size={16} />
           </button>

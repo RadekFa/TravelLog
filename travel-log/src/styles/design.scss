@@ -498,6 +498,11 @@
   &.align-end { left: auto; right: -6px; transform: none; &::after { left: auto; right: 12px; transform: translateY(-6px) rotate(45deg); } }
   &.align-start { left: -6px; transform: none; &::after { left: 12px; transform: translateY(-6px) rotate(45deg); } }
 
+  // vykreslená nad stránkou (portál): poloha z inline stylu, šipka podle zarovnání; pod tlačítkem šipka míří nahoru
+  &.floating { position: fixed; z-index: 1200; top: auto; bottom: auto; left: auto; right: auto; transform: none; }
+  &.below::after { top: auto; bottom: 100%; transform: translate(-50%, 6px) rotate(225deg); }
+  &.below.align-end::after, &.below.align-start::after { transform: translateY(6px) rotate(225deg); }
+
   .confirm-message { font-size: 0.88rem; font-weight: 600; line-height: 1.35; }
   .confirm-buttons { display: flex; justify-content: flex-end; gap: 6px; }
 }
@@ -538,35 +543,6 @@
 }
 
 // --- ovládání komentářů (Aktivita i detail cesty) ------------------------------
-.comment-actions {
-  display: inline-flex;
-  gap: 2px;
-  flex-shrink: 0;
-  margin-top: 3px;
-  opacity: 0.55;
-  transition: opacity 0.2s ease;
-
-  li:hover &, &:focus-within { opacity: 1; }
-}
-
-.comment-action {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  color: $color-text-secondary;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
-
-  &:hover:not(:disabled) { background: $color-accent-soft; color: $color-accent-text; }
-  &.danger:hover:not(:disabled) { background: color-mix(in srgb, $color-error 12%, transparent); color: $color-error; }
-  &.confirm { background: $color-accent-strong; color: $color-navy; }
-  &:disabled { opacity: 0.4; cursor: default; }
-}
-
 .comment-edit {
   display: flex;
   align-items: center;
@@ -616,4 +592,204 @@
   margin: 8px 0;
   font-size: 0.9rem;
   color: $color-text-secondary;
+}
+
+// --- nabídka „⋯“ (příspěvek, komentář) -----------------------------------------
+.action-menu-trigger {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: $color-text-secondary;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  &:hover, &[aria-expanded="true"] { background: color-mix(in srgb, $color-text-dark 7%, transparent); color: $color-text-dark; }
+  &:focus-visible { outline: 2px solid $color-accent-strong; outline-offset: 1px; }
+}
+
+.action-menu {
+  position: fixed;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  max-width: 280px;
+  padding: 6px;
+  border-radius: 16px;
+  background: $color-background-elevated;
+  box-shadow: 0 12px 36px rgba(4, 41, 64, 0.22), 0 0 0 1px $color-border;
+  animation: confirm-in 0.16s $ease-out both;
+}
+
+.action-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: $color-text-dark;
+  font: 600 0.9rem $font-family-primary;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  svg { color: $color-text-secondary; }
+  &:hover:not(:disabled), &:focus-visible { outline: none; background: $color-accent-soft; }
+  &.danger { color: $color-error; svg { color: $color-error; } }
+  &.danger:hover:not(:disabled) { background: color-mix(in srgb, $color-error 10%, transparent); }
+}
+
+.action-menu-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px;
+
+  p { margin: 0; font-size: 0.88rem; font-weight: 600; line-height: 1.35; color: $color-text-dark; }
+  div { display: flex; justify-content: flex-end; gap: 6px; }
+}
+
+// --- vlákno komentářů (Aktivita i detail cesty) ---------------------------------
+.cthread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+
+  > li { display: flex; flex-direction: column; gap: 8px; animation: fade-in-up 0.3s $ease-out backwards; }
+}
+
+// odpovědi odsazené pod komentářem s jemnou svislou linkou
+.cthread-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 0 15px;
+  padding: 0 0 0 23px;
+  border-left: 2px solid color-mix(in srgb, $azure-500 25%, transparent);
+  list-style: none;
+}
+
+.cthread-more {
+  align-self: flex-start;
+  margin-left: 38px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: $color-accent-text;
+  font: 700 0.8rem $font-family-primary;
+  cursor: pointer;
+  &:hover { text-decoration: underline; }
+}
+
+.citem { display: flex; align-items: flex-start; gap: 8px; }
+.citem-avatar { display: flex; flex-shrink: 0; }
+.citem-main { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+
+.citem-bubble {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 7px 12px 8px;
+  border-radius: 4px 16px 16px 16px;
+  background: color-mix(in srgb, $color-text-dark 5%, transparent);
+  font-size: 0.88rem;
+  line-height: 1.4;
+
+  // místo pro tři tečky v pravém horním rohu bubliny
+  &.has-menu { padding-right: 34px; }
+}
+
+.citem-name {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: $color-text-dark;
+  text-decoration: none;
+  &:hover { color: $color-accent-text; }
+}
+
+.citem-text { margin: 0; white-space: pre-line; word-break: break-word; }
+
+.citem-menu.action-menu-trigger {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 26px;
+  height: 26px;
+  opacity: 0.6;
+  &:hover, &[aria-expanded="true"], &:focus-visible { opacity: 1; }
+}
+
+.citem-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 12px;
+  font-size: 0.75rem;
+  color: $color-text-secondary;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: 700 0.75rem $font-family-primary;
+    cursor: pointer;
+    &:hover:not(:disabled) { color: $color-text-dark; }
+    &:disabled { cursor: default; }
+  }
+
+  .citem-like.active { color: $azure-500; svg { fill: currentColor; animation: like-pop 0.35s $ease-spring; } }
+  .citem-like:disabled:not(.active) { opacity: 0.5; }
+}
+
+// štítek „Odpovídáš uživateli…“ nad polem pro komentář
+.reply-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 2px 0 0;
+  padding: 4px 6px 4px 12px;
+  border-radius: $border-radius-pill;
+  background: $color-accent-soft;
+  color: $color-accent-text;
+  font-size: 0.8rem;
+  font-weight: 700;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    &:hover { background: color-mix(in srgb, $azure-500 20%, transparent); }
+  }
+}
+
+@keyframes like-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
 }

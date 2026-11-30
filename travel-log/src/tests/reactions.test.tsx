@@ -55,9 +55,10 @@ describe("Reakce na cesty", () => {
     fireEvent.click(screen.getByRole('button', { name: 'Odeslat komentář' }));
 
     expect(await screen.findByText('Taky tam chci!')).toBeInTheDocument();
-    expect(apiMock.comment).toHaveBeenCalledWith('token', 5, 'Taky tam chci!');
+    expect(apiMock.comment).toHaveBeenCalledWith('token', 5, 'Taky tam chci!', undefined);
     expect(toastMock.showAchievement).toHaveBeenCalledWith(expect.objectContaining({ code: 'good_friend' }));
-    expect(screen.getByRole('button', { name: 'Smazat komentář' })).toBeInTheDocument();
+    // vlastní komentář má v bublině nabídku „⋯“
+    expect(screen.getByRole('button', { name: 'Další možnosti' })).toBeInTheDocument();
   });
 
   test("vlastník v detailu cesty nevidí tlačítko lajku a dostane výzvu k odpovědi", async () => {

@@ -581,7 +581,8 @@ const cs = {
     news_less: "Zobrazit méně",
     post_added: "přidal(a) cestu",
     post_sound_on: "Zapnout zvuk",
-    post_sound_off: "Vypnout zvuk"
+    post_sound_off: "Vypnout zvuk",
+    post_menu: "Možnosti příspěvku"
   },
   profile_view: {
     back: "Zpět",
@@ -989,7 +990,21 @@ const cs = {
     save_edit: "Uložit úpravu",
     cancel_edit: "Zrušit úpravu",
     edited: "upraveno",
-    delete_confirm: "Smazat komentář?"
+    delete_confirm: "Smazat komentář?",
+    edit: "Upravit",
+    delete: "Smazat",
+    more_actions: "Další možnosti",
+    like_comment: "Lajknout komentář",
+    unlike_comment: "Zrušit lajk komentáře",
+    own_comment: "Vlastní komentář lajkovat nejde",
+    reply: "Odpovědět",
+    replying_to: "Odpovídáš uživateli {name}",
+    cancel_reply: "Zrušit odpověď",
+    reply_placeholder_to: "Odpověz uživateli {name}…",
+    view_replies_one: "Zobrazit {count} odpověď",
+    view_replies_few: "Zobrazit {count} odpovědi",
+    view_replies_many: "Zobrazit {count} odpovědi",
+    view_replies_other: "Zobrazit {count} odpovědí"
   },
   budget: {
     title: "Rozpočet",
@@ -1259,7 +1274,8 @@ const cs = {
     blocked_toast: "Uživatel {name} je zablokovaný.",
     unblocked: "Uživatel {name} je odblokovaný.",
     profile_title: "Cestovatel je zablokovaný",
-    profile_text: "Uživatele {name} jsi zablokoval(a). Jeho profil a cesty uvidíš znovu po odblokování."
+    profile_text: "Uživatele {name} jsi zablokoval(a). Jeho profil a cesty uvidíš znovu po odblokování.",
+    block_user: "Zablokovat {name}"
   },
   continents: {
     EU: "Evropa",

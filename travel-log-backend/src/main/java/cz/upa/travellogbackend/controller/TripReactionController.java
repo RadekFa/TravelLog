@@ -38,7 +38,18 @@ public class TripReactionController {
     @PostMapping("/comments")
     public TripReactionsDto comment(@PathVariable Long tripId, @Valid @RequestBody TripReactionsDto.CommentRequest request,
                                     Authentication auth) {
-        return reactionService.comment(auth.getName(), tripId, request.text());
+        return reactionService.comment(auth.getName(), tripId, request.text(), request.parentId());
+    }
+
+    // lajk komentáře (vlastní komentář lajkovat nejde)
+    @PutMapping("/comments/{commentId}/like")
+    public TripReactionsDto likeComment(@PathVariable Long tripId, @PathVariable Long commentId, Authentication auth) {
+        return reactionService.likeComment(auth.getName(), tripId, commentId);
+    }
+
+    @DeleteMapping("/comments/{commentId}/like")
+    public TripReactionsDto unlikeComment(@PathVariable Long tripId, @PathVariable Long commentId, Authentication auth) {
+        return reactionService.unlikeComment(auth.getName(), tripId, commentId);
     }
 
     // úprava vlastního komentáře

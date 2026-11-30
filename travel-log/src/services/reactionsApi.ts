@@ -11,6 +11,9 @@ export interface TripComment {
   canDelete: boolean;
   canEdit?: boolean;  // jen autor
   edited?: boolean;   // komentář byl upravený
+  parentId?: number | null; // odpověď na komentář (vlákno do jedné úrovně)
+  likes?: number;
+  likedByMe?: boolean;
 }
 
 export interface TripReactions {
@@ -38,9 +41,14 @@ export const reactionsApi = {
   get: (token: string | null, tripId: number) => request(token, `${tripId}/reactions`),
   like: (token: string | null, tripId: number) => request(token, `${tripId}/like`, { method: 'PUT' }),
   unlike: (token: string | null, tripId: number) => request(token, `${tripId}/like`, { method: 'DELETE' }),
-  comment: (token: string | null, tripId: number, text: string) => request(token, `${tripId}/comments`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+  // parentId: odpověď na komentář
+  comment: (token: string | null, tripId: number, text: string, parentId?: number) => request(token, `${tripId}/comments`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, parentId: parentId ?? null }),
   }),
+  likeComment: (token: string | null, tripId: number, commentId: number) =>
+    request(token, `${tripId}/comments/${commentId}/like`, { method: 'PUT' }),
+  unlikeComment: (token: string | null, tripId: number, commentId: number) =>
+    request(token, `${tripId}/comments/${commentId}/like`, { method: 'DELETE' }),
   editComment: (token: string | null, tripId: number, commentId: number, text: string) =>
     request(token, `${tripId}/comments/${commentId}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),

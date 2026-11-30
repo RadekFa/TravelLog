@@ -581,7 +581,8 @@ const de = {
     news_less: "Weniger anzeigen",
     post_added: "hat eine Reise hinzugefügt",
     post_sound_on: "Ton einschalten",
-    post_sound_off: "Ton ausschalten"
+    post_sound_off: "Ton ausschalten",
+    post_menu: "Beitragsoptionen"
   },
   profile_view: {
     back: "Zurück",
@@ -989,7 +990,21 @@ const de = {
     save_edit: "Änderung speichern",
     cancel_edit: "Bearbeiten abbrechen",
     edited: "bearbeitet",
-    delete_confirm: "Kommentar löschen?"
+    delete_confirm: "Kommentar löschen?",
+    edit: "Bearbeiten",
+    delete: "Löschen",
+    more_actions: "Weitere Optionen",
+    like_comment: "Kommentar liken",
+    unlike_comment: "Gefällt mir nicht mehr",
+    own_comment: "Eigene Kommentare kannst du nicht liken",
+    reply: "Antworten",
+    replying_to: "Antwort an {name}",
+    cancel_reply: "Antwort abbrechen",
+    reply_placeholder_to: "Antworte {name}…",
+    view_replies_one: "{count} Antwort anzeigen",
+    view_replies_few: "{count} Antworten anzeigen",
+    view_replies_many: "{count} Antworten anzeigen",
+    view_replies_other: "{count} Antworten anzeigen"
   },
   budget: {
     title: "Budget",
@@ -1259,7 +1274,8 @@ const de = {
     blocked_toast: "{name} wurde blockiert.",
     unblocked: "{name} wurde entsperrt.",
     profile_title: "Reisende:r blockiert",
-    profile_text: "Du hast {name} blockiert. Profil und Reisen siehst du nach dem Entsperren wieder."
+    profile_text: "Du hast {name} blockiert. Profil und Reisen siehst du nach dem Entsperren wieder.",
+    block_user: "{name} blockieren"
   },
   continents: {
     EU: "Europa",

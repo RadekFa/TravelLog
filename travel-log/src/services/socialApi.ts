@@ -73,6 +73,9 @@ export interface CommentPreview {
   edited?: boolean;
   canEdit?: boolean;
   canDelete?: boolean;
+  likes?: number;
+  likedByMe?: boolean;
+  replies?: number;   // počet odpovědí (v náhledu nejsou)
 }
 
 const request = async <T>(token: string | null, path: string, init: RequestInit = {}): Promise<T> => {

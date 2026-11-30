@@ -1,13 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Heart, MessageCircle, Send } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Heart, MessageCircle, Send, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import { COMMENT_MAX_LENGTH, reactionsApi, type TripReactions as Reactions } from "../services/reactionsApi";
 import PersonAvatar from "./PersonAvatar";
-import { CommentActions, CommentEditForm } from "./CommentControls";
+import CommentThread, { type ThreadComment } from "./CommentThread";
 import "../styles/componentsStyles/TripReactions.scss";
 
 interface Props {
@@ -23,7 +22,7 @@ interface Props {
 // lajky a komentáře u cesty
 const TripReactions: React.FC<Props> = ({ tripId, variant = 'feed', initialLikes = 0, initialComments = 0, initialLiked = false }) => {
   const { token } = useAuth();
-  const { t, plural, lang } = useLanguage();
+  const { t, plural } = useLanguage();
   const { showAchievement } = useAchievementToast();
   const [data, setData] = useState<Reactions | null>(null);
   const [open, setOpen] = useState(variant === 'full');
@@ -31,7 +30,9 @@ const TripReactions: React.FC<Props> = ({ tripId, variant = 'feed', initialLikes
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [pop, setPop] = useState(0);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  // komentář, na který uživatel právě odpovídá
+  const [replyTo, setReplyTo] = useState<ThreadComment | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // vlákno se načte až při rozbalení (ve feedu) nebo hned (v detailu cesty)
   useEffect(() => {
@@ -75,11 +76,18 @@ const TripReactions: React.FC<Props> = ({ tripId, variant = 'feed', initialLikes
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    if (await run(() => reactionsApi.comment(token, tripId, text.trim()))) setText("");
+    if (await run(() => reactionsApi.comment(token, tripId, text.trim(), replyTo?.id))) {
+      setText("");
+      setReplyTo(null);
+    }
+  };
+
+  const reply = (comment: ThreadComment) => {
+    setReplyTo(comment);
+    inputRef.current?.focus();
   };
 
   const mine = data?.mine ?? false;
-  const timeOf = (date: string) => new Date(date).toLocaleDateString(lang, { day: 'numeric', month: 'short' });
 
   return (
     <div className={`trip-reactions variant-${variant}`}>
@@ -122,38 +130,28 @@ const TripReactions: React.FC<Props> = ({ tripId, variant = 'feed', initialLikes
             <p className="reaction-empty">{mine ? t('reactions.empty_mine') : t('reactions.empty')}</p>
           )}
           {data && data.comments.length > 0 && (
-            <ul className="reaction-comments">
-              {data.comments.map((comment) => (
-                <li key={comment.id}>
-                  <Link to={`/users/${comment.author.id}`}><PersonAvatar person={comment.author} size={30} /></Link>
-                  {editingId === comment.id ? (
-                    <CommentEditForm initial={comment.text} busy={busy} onCancel={() => setEditingId(null)}
-                                     onSave={async (newText) => {
-                                       if (await run(() => reactionsApi.editComment(token, tripId, comment.id, newText))) setEditingId(null);
-                                     }} />
-                  ) : (
-                    <>
-                      <div className="reaction-bubble">
-                        <p>
-                          <Link to={`/users/${comment.author.id}`} className="reaction-author">{comment.author.username}</Link>
-                          <span className="reaction-time">
-                            {timeOf(comment.createdAt)}{comment.edited && <> · {t('reactions.edited')}</>}
-                          </span>
-                        </p>
-                        <p className="reaction-text">{comment.text}</p>
-                      </div>
-                      <CommentActions canEdit={!!comment.canEdit} canDelete={comment.canDelete} busy={busy}
-                                      onEdit={() => setEditingId(comment.id)}
-                                      onDelete={() => run(() => reactionsApi.deleteComment(token, tripId, comment.id))} />
-                    </>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <CommentThread
+              comments={data.comments}
+              busy={busy}
+              onReply={reply}
+              onLike={(comment) => run(() => comment.likedByMe
+                ? reactionsApi.unlikeComment(token, tripId, comment.id)
+                : reactionsApi.likeComment(token, tripId, comment.id))}
+              onDelete={(comment) => run(() => reactionsApi.deleteComment(token, tripId, comment.id))}
+              onEdit={(comment, newText) => run(() => reactionsApi.editComment(token, tripId, comment.id, newText))}
+            />
+          )}
+          {replyTo && (
+            <p className="reply-chip">
+              {t('reactions.replying_to', { name: replyTo.author.username })}
+              <button type="button" onClick={() => setReplyTo(null)} aria-label={t('reactions.cancel_reply')}><X size={13} /></button>
+            </p>
           )}
           <form className="reaction-form" onSubmit={send}>
-            <input className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={COMMENT_MAX_LENGTH}
-                   placeholder={mine ? t('reactions.reply_placeholder') : t('reactions.comment_placeholder')}
+            <input ref={inputRef} className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={COMMENT_MAX_LENGTH}
+                   onKeyDown={(e) => { if (e.key === "Escape") setReplyTo(null); }}
+                   placeholder={replyTo ? t('reactions.reply_placeholder_to', { name: replyTo.author.username })
+                     : mine ? t('reactions.reply_placeholder') : t('reactions.comment_placeholder')}
                    aria-label={t('reactions.comment_placeholder')} />
             <button type="submit" className="icon-btn icon-btn-accent" disabled={busy || !text.trim()} aria-label={t('reactions.send')}>
               <Send size={17} />

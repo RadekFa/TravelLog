@@ -59,12 +59,14 @@ public class ProfileService {
     private final TripLikeRepository likeRepository;
     private final TripCommentRepository commentRepository;
     private final UserSettingRepository settingRepository;
+    private final cz.upa.travellogbackend.repository.CommentLikeRepository commentLikeRepository;
 
     public ProfileService(UserRepository userRepository, FriendshipRepository friendshipRepository,
                           UserVisitedCountryRepository visitRepository, UserAchievementRepository userAchievementRepository,
                           PeopleMapper people, VisitMapper visitMapper,
                           TripLikeRepository likeRepository, TripCommentRepository commentRepository,
-                          UserSettingRepository settingRepository) {
+                          UserSettingRepository settingRepository,
+                          cz.upa.travellogbackend.repository.CommentLikeRepository commentLikeRepository) {
         this.userRepository = userRepository;
         this.friendshipRepository = friendshipRepository;
         this.visitRepository = visitRepository;
@@ -74,6 +76,7 @@ public class ProfileService {
         this.likeRepository = likeRepository;
         this.commentRepository = commentRepository;
         this.settingRepository = settingRepository;
+        this.commentLikeRepository = commentLikeRepository;
     }
 
     // hledání podle uživatelského nebo celého jména (alespoň 2 znaky)
@@ -193,14 +196,24 @@ public class ProfileService {
                     });
         }
         Map<Long, List<TripComment>> commentsByTrip = new HashMap<>();
+        Map<Long, Long> replyCounts = new HashMap<>();
         if (!tripIds.isEmpty()) {
             commentRepository.findByVisitIdsNewestFirst(tripIds).stream()
                     .filter(c -> !c.getUser().isBlocked() && !hidden.contains(c.getUser().getId()))
                     .forEach(c -> {
+                        if (c.getParent() != null) {
+                            replyCounts.merge(c.getParent().getId(), 1L, Long::sum);
+                            return;
+                        }
                         List<TripComment> list = commentsByTrip.computeIfAbsent(c.getVisit().getId(), id -> new ArrayList<>());
                         if (list.size() < PREVIEW_COMMENTS) list.add(0, c);
                     });
         }
+        List<Long> previewIds = commentsByTrip.values().stream().flatMap(List::stream).map(TripComment::getId).toList();
+        Map<Long, List<cz.upa.travellogbackend.model.CommentLike>> previewLikes = previewIds.isEmpty() ? Map.of()
+                : commentLikeRepository.findByCommentIds(previewIds).stream()
+                        .filter(l -> !l.getUser().isBlocked() && !hidden.contains(l.getUser().getId()))
+                        .collect(Collectors.groupingBy(l -> l.getComment().getId()));
         // lajkující a autoři komentářů v náhledu (avatar podle jejich soukromí)
         Set<User> previewUsers = new LinkedHashSet<>();
         likersByTrip.values().forEach(previewUsers::addAll);
@@ -215,7 +228,10 @@ public class ProfileService {
                         commentsByTrip.getOrDefault(v.getId(), List.of()).stream()
                                 .map(c -> new FeedItemDto.CommentPreview(c.getId(), likerPersons.get(c.getUser().getId()), c.getText(),
                                         c.getCreatedAt(), c.getEditedAt() != null, c.getUser().getId().equals(me.getId()),
-                                        c.getUser().getId().equals(me.getId()) || "ROLE_ADMIN".equals(me.getRole())))
+                                        c.getUser().getId().equals(me.getId()) || "ROLE_ADMIN".equals(me.getRole()),
+                                        previewLikes.getOrDefault(c.getId(), List.of()).size(),
+                                        previewLikes.getOrDefault(c.getId(), List.of()).stream().anyMatch(l -> l.getUser().getId().equals(me.getId())),
+                                        replyCounts.getOrDefault(c.getId(), 0L)))
                                 .toList()));
         Stream<FeedItemDto> achievements = friendIds.isEmpty() ? Stream.empty() : userAchievementRepository.findRecentByUserIds(friendIds, page).stream()
                 .map(ua -> FeedItemDto.achievement(persons.get(ua.getUser().getId()), ua.getEarnedAt(), ua.getAchievement().getCode()));

@@ -1,41 +1,7 @@
 import React, { useState } from "react";
-import { Check, Pencil, Trash2, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { COMMENT_MAX_LENGTH } from "../services/reactionsApi";
-import ConfirmPopover from "./ConfirmPopover";
-
-// akce u komentáře: úprava (jen autor) a smazání s potvrzením (autor, vlastník cesty, administrátor)
-export const CommentActions: React.FC<{
-  canEdit: boolean;
-  canDelete: boolean;
-  busy: boolean;
-  onEdit: () => void;
-  onDelete: () => Promise<unknown> | void;
-}> = ({ canEdit, canDelete, busy, onEdit, onDelete }) => {
-  const { t } = useLanguage();
-  if (!canEdit && !canDelete) return null;
-  return (
-    <span className="comment-actions">
-      {canEdit && (
-        <button type="button" className="comment-action" onClick={onEdit} disabled={busy} aria-label={t('reactions.edit_comment')}>
-          <Pencil size={13} />
-        </button>
-      )}
-      {canDelete && (
-        <ConfirmPopover
-          message={t('reactions.delete_confirm')} confirmLabel={t('trip_detail.yes')} cancelLabel={t('trip_detail.no')}
-          align="end" onConfirm={onDelete}
-          renderTrigger={(toggle, open) => (
-            <button type="button" className="comment-action danger" onClick={toggle} aria-expanded={open} disabled={busy}
-                    aria-label={t('reactions.delete_comment')}>
-              <Trash2 size={13} />
-            </button>
-          )}
-        />
-      )}
-    </span>
-  );
-};
 
 // úprava komentáře přímo na jeho místě; Escape úpravu zruší
 export const CommentEditForm: React.FC<{

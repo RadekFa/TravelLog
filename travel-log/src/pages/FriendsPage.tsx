@@ -110,7 +110,7 @@ const ActivityTab: React.FC = () => {
   const { token } = useAuth();
   const { t } = useLanguage();
   const [scope, setScope] = useState<FeedScope>(readScope);
-  const [feed] = useLoad<FeedItem[]>(() => socialApi.feed(token, scope), [token, scope]);
+  const [feed, setFeed] = useLoad<FeedItem[]>(() => socialApi.feed(token, scope), [token, scope]);
   const [highlighted, setHighlighted] = useState<number | null>(null);
 
   const changeScope = (next: FeedScope) => {
@@ -127,6 +127,11 @@ const ActivityTab: React.FC = () => {
     document.getElementById(`post-${tripId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
     setHighlighted(tripId);
     window.setTimeout(() => setHighlighted((current) => (current === tripId ? null : current)), 1600);
+  };
+
+  // po zablokování z nabídky příspěvku zmizí z Aktivity všechno od zablokovaného
+  const removeAuthor = (userId: number) => {
+    if (feed.status === "ready") setFeed({ status: "ready", data: feed.data.filter((item) => item.user.id !== userId) });
   };
 
   const items = feed.status === "ready" ? feed.data : [];
@@ -146,8 +151,8 @@ const ActivityTab: React.FC = () => {
           )}
           <div className="feed-posts">
             {posts.map((post) => post.kind === "trip"
-              ? <FeedPost key={`trip-${post.item.tripId}`} item={post.item} highlighted={highlighted === post.item.tripId} />
-              : <AchievementPost key={`ach-${post.items[0].user.id}-${post.items[0].date}`} items={post.items} />)}
+              ? <FeedPost key={`trip-${post.item.tripId}`} item={post.item} highlighted={highlighted === post.item.tripId} onBlocked={removeAuthor} />
+              : <AchievementPost key={`ach-${post.items[0].user.id}-${post.items[0].date}`} items={post.items} onBlocked={removeAuthor} />)}
           </div>
         </>
       )}

@@ -19,8 +19,11 @@ public record TripReactionsDto(
         List<AchievementDto> newlyUnlocked
 ) {
     // canDelete: autor komentáře, vlastník cesty nebo administrátor; canEdit: jen autor; edited: komentář byl upravený
+    // parentId: komentář, na který odpovídá (null = nejvyšší úroveň); likes a likedByMe: lajky komentáře
     public record Comment(Long id, PersonDto author, String text, LocalDateTime createdAt, boolean canDelete,
-                          boolean canEdit, boolean edited) {}
+                          boolean canEdit, boolean edited, Long parentId, long likes, boolean likedByMe) {}
 
-    public record CommentRequest(@NotBlank @Size(max = 500, message = "Comment must be at most 500 characters") String text) {}
+    // parentId je volitelný: odpověď na komentář (při úpravě se ignoruje)
+    public record CommentRequest(@NotBlank @Size(max = 500, message = "Comment must be at most 500 characters") String text,
+                                 Long parentId) {}
 }

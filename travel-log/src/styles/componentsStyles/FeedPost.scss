@@ -208,6 +208,8 @@
   &:hover { color: $color-accent-text; }
 }
 
+.tp-head .tp-menu { margin-right: -6px; }
+
 .tp-public {
   display: inline-flex;
   align-items: center;
@@ -537,49 +539,6 @@
 }
 
 .tp-muted { margin: 0; font-size: 0.86rem; color: $color-text-secondary; }
-
-.tp-comments {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li { display: flex; align-items: flex-start; gap: 8px; animation: fade-in-up 0.3s $ease-out backwards; }
-  li > a { display: flex; flex-shrink: 0; }
-}
-
-.tp-bubble {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  margin: 0;
-  padding: 7px 12px 8px;
-  border-radius: 4px 16px 16px 16px;
-  background: color-mix(in srgb, $color-text-dark 5%, transparent);
-  font-size: 0.88rem;
-  line-height: 1.4;
-  word-break: break-word;
-
-  .tp-name { font-size: 0.8rem; }
-}
-
-.tp-comment-delete {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  margin-top: 4px;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  color: $color-text-secondary;
-  cursor: pointer;
-  &:hover { background: color-mix(in srgb, $color-error 12%, transparent); color: $color-error; }
-}
 
 .tp-compose {
   display: flex;
