@@ -675,7 +675,8 @@ const cs = {
     countries_other: "{count} států",
     source_entries: "Zápisky v deníku (max. 200)",
     source_cities: "Města z deníku",
-    source_dreams: "Splněné sny"
+    source_dreams: "Splněné sny",
+    source_challenges: "Splněné výzvy"
   },
   year_review: {
     title: "Rok {year} na cestách",
@@ -1082,6 +1083,79 @@ const cs = {
     snacks: "Svačina na cestu",
     helmet: "Helma",
     repair_kit: "Sada na opravu kola"
+  },
+  quiz: {
+    title: "Zeměpisný kvíz",
+    subtitle: "Poznáš vlajky a hlavní města? Kolo má 10 otázek a rychlost se počítá.",
+    play: "Hrát →",
+    mode_FLAGS: "Vlajky",
+    mode_FLAGS_text: "Ukážeme vlajku, ty poznáš stát.",
+    mode_CAPITALS: "Hlavní města",
+    mode_CAPITALS_text: "Hlavní město státu a naopak.",
+    mode_MIXED: "Mix",
+    mode_MIXED_text: "Vlajky i hlavní města napřeskáčku.",
+    rules: "{count} otázek, na každou {seconds} s. Za rychlost a sérii správných odpovědí jsou body navíc.",
+    stat_rounds: "odehraných kol",
+    stat_best: "nejlepší kolo",
+    stat_perfect: "kol bez chyby",
+    stat_correct: "správných odpovědí",
+    question_of: "Otázka {current} z {total}",
+    seconds_left: "Zbývá {seconds} s",
+    flag_alt: "Vlajka hledaného státu",
+    q_flag: "Které zemi patří tahle vlajka?",
+    q_capital: "Jaké je hlavní město státu {country}?",
+    q_country_of_capital: "Kterého státu je {capital} hlavním městem?",
+    timeout: "Čas vypršel!",
+    correct: "správně",
+    result_perfect: "Bez jediné chyby – jsi zeměpisný mistr!",
+    result_great: "Výborně, skoro všechno!",
+    result_ok: "Dobrý základ, příště to bude lepší.",
+    result_low: "Tohle chce trénink – zkus to znovu.",
+    points_one: "{count} bod",
+    points_few: "{count} body",
+    points_many: "{count} bodu",
+    points_other: "{count} bodů",
+    again: "Hrát znovu",
+    change_mode: "Jiný režim",
+    review: "Tohle si zapamatuj",
+    learn: "O státu →",
+    perfect_stamp: "Bez chyby"
+  },
+  challenges: {
+    title: "Výzvy",
+    subtitle: "Tento týden splněno {done} z {total}. Za každou výzvu 50 XP.",
+    week: "Tento týden",
+    month: "Tento měsíc",
+    days_left_one: "zbývá {count} den",
+    days_left_few: "zbývají {count} dny",
+    days_left_many: "zbývá {count} dne",
+    days_left_other: "zbývá {count} dní",
+    streak_one: "Série {count} týden",
+    streak_few: "Série {count} týdny",
+    streak_many: "Série {count} týdne",
+    streak_other: "Série {count} týdnů",
+    done: "Splněno",
+    completed_toast: "Výzva splněna: {name} (+50 XP)",
+    write_entries: "Napiš {target} zápisky do deníku",
+    play_quiz: "Odehraj {target} kola kvízu",
+    add_photos: "Nahraj {target} fotek z cest",
+    comment_friends: "Okomentuj {target} cesty přátel",
+    perfect_quiz: "Zahraj kolo kvízu bez chyby",
+    like_trips: "Olajkuj {target} cesty přátel",
+    dream_big: "Přidej stát na seznam přání",
+    track_expenses: "Zapiš {target} výdajů z cest",
+    record_trip: "Zapiš novou cestu",
+    new_country: "Navštiv stát, kde jsi ještě nebyl",
+    name_write_entries: "Zápisky do deníku",
+    name_play_quiz: "Kvízový týden",
+    name_add_photos: "Fotograf",
+    name_comment_friends: "Komentátor",
+    name_perfect_quiz: "Kvíz bez chyby",
+    name_like_trips: "Podpora přátel",
+    name_dream_big: "Nový sen",
+    name_track_expenses: "Pod kontrolou",
+    name_record_trip: "Nová cesta",
+    name_new_country: "Nový stát"
   },
   continents: {
     EU: "Evropa",
@@ -2013,6 +2087,30 @@ const cs = {
     ready_to_go: {
       title: "Připraven na cestu",
       description: "Sbal celý balicí seznam (alespoň 5 položek)."
+    },
+    quiz_rookie: {
+      title: "Kvízový nováček",
+      description: "Odehraj první kolo zeměpisného kvízu."
+    },
+    quiz_regular: {
+      title: "Kvízový štamgast",
+      description: "Odehraj 25 kol kvízu."
+    },
+    flawless: {
+      title: "Bez chyby",
+      description: "Zodpověz celé kolo kvízu správně."
+    },
+    geographer: {
+      title: "Zeměpisec",
+      description: "Odpověz v kvízu správně 200krát."
+    },
+    challenger: {
+      title: "Vyzyvatel",
+      description: "Splň 5 výzev."
+    },
+    challenge_champion: {
+      title: "Šampion výzev",
+      description: "Splň 25 výzev."
     }
   }
 };

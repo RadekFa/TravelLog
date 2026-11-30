@@ -11,6 +11,7 @@ export interface LevelBreakdown {
   entries: number;
   cities: number;
   dreams: number;
+  challenges: number;
 }
 
 export interface Level {
@@ -43,7 +44,7 @@ export interface Achievement {
 }
 
 // bodové hodnoty aktivit (stejné jako GamificationService na backendu)
-export const XP_RULES = { countries: 100, continents: 250, trips: 25, achievements: 75, photos: 5, entries: 10, cities: 20, dreams: 50 } as const;
+export const XP_RULES = { countries: 100, continents: 250, trips: 25, achievements: 75, photos: 5, entries: 10, cities: 20, dreams: 50, challenges: 50 } as const;
 // strop započítaných fotek a zápisků (MAX_COUNTED_PHOTOS a MAX_COUNTED_ENTRIES na backendu)
 export const XP_CAPS: Partial<Record<keyof typeof XP_RULES, number>> = { photos: 100, entries: 200 };
 
@@ -65,6 +66,10 @@ export const categoryOf = (type: string): AchievementCategory => {
     case 'DIARY_ENTRIES':
     case 'DIARY_COMPLETE_TRIPS':
     case 'CITIES_VISITED': return 'diary';
+    case 'QUIZ_ROUNDS':
+    case 'QUIZ_PERFECT':
+    case 'QUIZ_CORRECT': return 'explorer';
+    case 'CHALLENGES_COMPLETED':
     case 'PACKED_TRIPS':
     case 'EXPENSES_RECORDED':
     case 'EXPENSE_TRIPS':

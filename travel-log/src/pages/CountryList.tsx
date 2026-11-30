@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import DartIcon from "../components/DartIcon";
-import { Search } from "lucide-react";
+import { Gamepad2, Search } from "lucide-react";
 import BottomMenu from "../components/BottomMenu";
 import PageHeader from "../components/PageHeader";
 import ContinentRow, { type ExploreCountry } from "../components/ContinentRow";
@@ -78,9 +78,14 @@ const CountryList: React.FC = () => {
           eyebrow={t('explore_page.visited_of', { visited: visitedCodes.size, total: countries.length || 196 })}
           title={t('explore_page.title')}
           actions={
-            <Link to="/next" className="btn btn-secondary surprise-button">
-              <DartIcon size={18} /> <span>{t('bottom_menu.next')}</span>
-            </Link>
+            <div className="explore-actions">
+              <Link to="/quiz" className="btn btn-secondary surprise-button">
+                <Gamepad2 size={18} /> <span>{t('quiz.title')}</span>
+              </Link>
+              <Link to="/next" className="btn btn-secondary surprise-button">
+                <DartIcon size={18} /> <span>{t('bottom_menu.next')}</span>
+              </Link>
+            </div>
           }
         />
 

@@ -31,6 +31,8 @@ public class AchievementService {
     private final WishlistRepository wishlistRepository;
     private final TripLikeRepository likeRepository;
     private final TripCommentRepository commentRepository;
+    private final QuizResultRepository quizRepository;
+    private final UserChallengeRepository challengeRepository;
     private final UserRepository userRepository;
 
     public AchievementService(AchievementRepository achievementRepository,
@@ -42,6 +44,8 @@ public class AchievementService {
                               WishlistRepository wishlistRepository,
                               TripLikeRepository likeRepository,
                               TripCommentRepository commentRepository,
+                              QuizResultRepository quizRepository,
+                              UserChallengeRepository challengeRepository,
                               UserRepository userRepository) {
         this.achievementRepository = achievementRepository;
         this.visitedCountryRepository = visitedCountryRepository;
@@ -52,6 +56,8 @@ public class AchievementService {
         this.wishlistRepository = wishlistRepository;
         this.likeRepository = likeRepository;
         this.commentRepository = commentRepository;
+        this.quizRepository = quizRepository;
+        this.challengeRepository = challengeRepository;
         this.userRepository = userRepository;
     }
 
@@ -60,9 +66,14 @@ public class AchievementService {
     // balicí seznam se počítá do úspěchu, jen pokud má alespoň tolik položek
     static final int MIN_PACKING_ITEMS = 5;
 
+    // počty z kvízu a výzev (samostatně, aby se souhrn nerozrůstal o další parametry)
+    record Extras(long quizRounds, long quizPerfect, long quizCorrect, long challenges) {
+        static final Extras NONE = new Extras(0, 0, 0, 0);
+    }
+
     // souhrn dat uživatele, ze kterého se počítá pokrok ke všem úspěchům
     record Progress(List<UserVisitedCountry> trips, long photos, long completedRoutes, long friends, List<WishlistItem> wishlist,
-                    long likesReceived, long commentsWritten, long packedTrips) {
+                    long likesReceived, long commentsWritten, long packedTrips, Extras extras) {
 
         Set<Country> countries() {
             return trips.stream().map(UserVisitedCountry::getCountry).collect(Collectors.toSet());
@@ -172,7 +183,9 @@ public class AchievementService {
                 wishlistRepository.findByUserIdOrderByCreatedAtDesc(userId),
                 likeRepository.countByVisitUserId(userId),
                 commentRepository.countWrittenOnOthers(userId),
-                packedTrips(allTrips));
+                packedTrips(allTrips),
+                new Extras(quizRepository.countByUserId(userId), quizRepository.countPerfect(userId),
+                        quizRepository.sumCorrect(userId), challengeRepository.countByUserId(userId)));
     }
 
     // cesty s celým sbaleným seznamem (alespoň MIN_PACKING_ITEMS položek); počítají se i naplánované,
@@ -206,6 +219,10 @@ public class AchievementService {
             case EXPENSES_RECORDED -> progress.expensesRecorded();
             case EXPENSE_TRIPS -> progress.expenseTrips();
             case PACKED_TRIPS -> (int) progress.packedTrips();
+            case QUIZ_ROUNDS -> (int) progress.extras().quizRounds();
+            case QUIZ_PERFECT -> (int) progress.extras().quizPerfect();
+            case QUIZ_CORRECT -> (int) progress.extras().quizCorrect();
+            case CHALLENGES_COMPLETED -> (int) progress.extras().challenges();
         };
     }
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building2, Camera, Earth, Flag, Heart, NotebookPen, Plane, Trophy, type LucideIcon } from 'lucide-react';
+import { Building2, Camera, Earth, Flag, Heart, NotebookPen, Plane, Target, Trophy, type LucideIcon } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { XP_CAPS, XP_RULES, type Level, type LevelBreakdown } from '../services/gamificationApi';
 import '../styles/componentsStyles/XpBreakdown.scss';
@@ -13,6 +13,7 @@ const ROWS: { key: keyof LevelBreakdown; icon: LucideIcon; tint: string }[] = [
   { key: 'entries', icon: NotebookPen, tint: 'navy' },
   { key: 'cities', icon: Building2, tint: 'soft' },
   { key: 'dreams', icon: Heart, tint: 'azure' },
+  { key: 'challenges', icon: Target, tint: 'navy' },
 ];
 
 // z čeho se skládají zkušenostní body – uživatel vidí, čím může postoupit na další úroveň

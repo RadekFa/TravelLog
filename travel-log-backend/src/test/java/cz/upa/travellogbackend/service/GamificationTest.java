@@ -36,7 +36,7 @@ class GamificationTest {
 
     @Test
     void xp_CombinesAllActivitiesAndCapsPhotos() {
-        var breakdown = new GamificationDtos.Breakdown(5, 4, 6, 3, 500, 0, 0, 0);
+        var breakdown = new GamificationDtos.Breakdown(5, 4, 6, 3, 500, 0, 0, 0, 0);
         // 5*100 + 4*250 + 6*25 + 3*75 + 100*5 (fotek se započítá nejvýše 100)
         assertEquals(500 + 1000 + 150 + 225 + 500, GamificationService.xpFor(breakdown));
     }
@@ -44,7 +44,7 @@ class GamificationTest {
     @Test
     void xp_DiaryEntriesAreCappedCitiesAreNot() {
         // 250 zápisků se započítá jen do 200 (po 10 XP), každé město 20 XP
-        assertEquals(2000 + 30 * 20, GamificationService.xpFor(new GamificationDtos.Breakdown(0, 0, 0, 0, 0, 250, 30, 0)));
+        assertEquals(2000 + 30 * 20, GamificationService.xpFor(new GamificationDtos.Breakdown(0, 0, 0, 0, 0, 250, 30, 0, 0)));
     }
 
     private static TripEntry entry(String date, String place) {
@@ -69,7 +69,7 @@ class GamificationTest {
         UserVisitedCountry dayTrip = trip(spain, "2025-06-01", "2025-06-01");
         dayTrip.addEntry(entry("2025-06-01", null));
 
-        var progress = new AchievementService.Progress(List.of(complete, partial, dayTrip), 0, 0, 0, List.of(), 0, 0, 0);
+        var progress = new AchievementService.Progress(List.of(complete, partial, dayTrip), 0, 0, 0, List.of(), 0, 0, 0, AchievementService.Extras.NONE);
         assertEquals(7, AchievementService.calculateProgress(achievement(AchievementType.DIARY_ENTRIES, 1), progress));
         assertEquals(1, AchievementService.calculateProgress(achievement(AchievementType.DIARY_COMPLETE_TRIPS, 1), progress));
         assertEquals(4, AchievementService.calculateProgress(achievement(AchievementType.CITIES_VISITED, 5), progress));
@@ -93,7 +93,7 @@ class GamificationTest {
         UserVisitedCountry oldPeru = trip(peru, "2025-01-01", "2025-01-12");
         List<WishlistItem> wishlist = List.of(wish(japan, "2026-03-15"), wish(peru, "2025-06-01"), wish(iceland, "2025-06-01"));
 
-        var progress = new AchievementService.Progress(List.of(oldJapan, newJapan, oldPeru), 0, 0, 0, wishlist, 0, 0, 0);
+        var progress = new AchievementService.Progress(List.of(oldJapan, newJapan, oldPeru), 0, 0, 0, wishlist, 0, 0, 0, AchievementService.Extras.NONE);
         assertEquals(3, AchievementService.calculateProgress(achievement(AchievementType.WISHLIST_SIZE, 5), progress));
         assertEquals(1, AchievementService.calculateProgress(achievement(AchievementType.DREAMS_FULFILLED, 1), progress));
         LocalDate today = LocalDate.parse("2026-11-28");
@@ -111,7 +111,7 @@ class GamificationTest {
         UserVisitedCountry venice = trip(italy, "2025-11-01", "2025-11-02");
         for (int i = 0; i < 3; i++) rome.addExpense(new TripExpense());
         milan.addExpense(new TripExpense());
-        var progress = new AchievementService.Progress(List.of(rome, milan, venice), 0, 0, 0, List.of(), 0, 0, 0);
+        var progress = new AchievementService.Progress(List.of(rome, milan, venice), 0, 0, 0, List.of(), 0, 0, 0, AchievementService.Extras.NONE);
         assertEquals(4, AchievementService.calculateProgress(achievement(AchievementType.EXPENSES_RECORDED, 20), progress));
         assertEquals(2, AchievementService.calculateProgress(achievement(AchievementType.EXPENSE_TRIPS, 5), progress));
     }
@@ -133,13 +133,40 @@ class GamificationTest {
         for (int i = 0; i < 3; i++) tooShort.addPackingItem(packing(true));
         // započítá se jen seznam s alespoň 5 položkami, všemi sbalenými
         assertEquals(1, AchievementService.packedTrips(List.of(packedAll, halfPacked, tooShort)));
-        var progress = new AchievementService.Progress(List.of(), 0, 0, 0, List.of(), 0, 0, 1);
+        var progress = new AchievementService.Progress(List.of(), 0, 0, 0, List.of(), 0, 0, 1, AchievementService.Extras.NONE);
         assertEquals(1, AchievementService.calculateProgress(achievement(AchievementType.PACKED_TRIPS, 1), progress));
     }
 
     @Test
+    void achievementProgress_QuizAndChallenges() {
+        var progress = new AchievementService.Progress(List.of(), 0, 0, 0, List.of(), 0, 0, 0,
+                new AchievementService.Extras(26, 2, 210, 6));
+        assertEquals(26, AchievementService.calculateProgress(achievement(AchievementType.QUIZ_ROUNDS, 25), progress));
+        assertEquals(2, AchievementService.calculateProgress(achievement(AchievementType.QUIZ_PERFECT, 1), progress));
+        assertEquals(210, AchievementService.calculateProgress(achievement(AchievementType.QUIZ_CORRECT, 200), progress));
+        assertEquals(6, AchievementService.calculateProgress(achievement(AchievementType.CHALLENGES_COMPLETED, 5), progress));
+        assertEquals(4 * 50, GamificationService.xpFor(new GamificationDtos.Breakdown(0, 0, 0, 0, 0, 0, 0, 0, 4)));
+    }
+
+    @Test
+    void challenges_WeeklySelectionRotatesAndStreakCountsConsecutiveWeeks() {
+        java.time.LocalDate monday = java.time.LocalDate.parse("2026-11-30");
+        assertEquals(monday, ChallengeService.weekStart(java.time.LocalDate.parse("2026-12-06")));
+        var thisWeek = ChallengeService.weeklyFor(monday).stream().map(ChallengeService.Definition::code).toList();
+        var nextWeek = ChallengeService.weeklyFor(monday.plusWeeks(1)).stream().map(ChallengeService.Definition::code).toList();
+        assertEquals(3, thisWeek.size());
+        assertEquals(3, new java.util.HashSet<>(thisWeek).size());
+        assertNotEquals(thisWeek, nextWeek);
+        assertEquals(thisWeek, ChallengeService.weeklyFor(monday).stream().map(ChallengeService.Definition::code).toList());
+        // série: tento týden ještě nic, ale tři předchozí týdny ano
+        var weeks = java.util.Set.of(monday.minusWeeks(1), monday.minusWeeks(2), monday.minusWeeks(3), monday.minusWeeks(5));
+        assertEquals(3, ChallengeService.streak(weeks, monday));
+        assertEquals(0, ChallengeService.streak(java.util.Set.of(monday.minusWeeks(2)), monday));
+    }
+
+    @Test
     void xp_FulfilledDreamsAreWorthFifty() {
-        assertEquals(3 * 50, GamificationService.xpFor(new GamificationDtos.Breakdown(0, 0, 0, 0, 0, 0, 0, 3)));
+        assertEquals(3 * 50, GamificationService.xpFor(new GamificationDtos.Breakdown(0, 0, 0, 0, 0, 0, 0, 3, 0)));
     }
 
     @Test
@@ -164,7 +191,7 @@ class GamificationTest {
 
     @Test
     void levelOf_ReturnsBoundsOfCurrentLevel() {
-        var level = GamificationService.levelOf(new GamificationDtos.Breakdown(1, 1, 1, 1, 0, 0, 0, 0));
+        var level = GamificationService.levelOf(new GamificationDtos.Breakdown(1, 1, 1, 1, 0, 0, 0, 0, 0));
         assertEquals(450, level.xp());
         assertEquals(3, level.level());
         assertEquals(300, level.levelStartXp());
@@ -179,7 +206,7 @@ class GamificationTest {
                 trip(france, "2024-05-01", "2024-05-03"),
                 trip(france, "2025-07-01", "2025-07-20"),
                 trip(japan, "2025-10-01", "2025-10-05"),
-                trip(france, "2026-01-01", "2026-01-01")), 12, 2, 4, List.of(), 0, 0, 0);
+                trip(france, "2026-01-01", "2026-01-01")), 12, 2, 4, List.of(), 0, 0, 0, AchievementService.Extras.NONE);
 
         assertEquals(4, AchievementService.calculateProgress(achievement(AchievementType.TRIPS_TOTAL, 10), progress));
         assertEquals(12, AchievementService.calculateProgress(achievement(AchievementType.PHOTOS_UPLOADED, 10), progress));
@@ -189,7 +216,7 @@ class GamificationTest {
         assertEquals(4, AchievementService.calculateProgress(achievement(AchievementType.FRIENDS, 5), progress));
         assertEquals(2, AchievementService.calculateProgress(achievement(AchievementType.TOTAL_COUNTRIES, 1), progress));
 
-        var social = new AchievementService.Progress(List.of(), 0, 0, 0, List.of(), 12, 3, 0);
+        var social = new AchievementService.Progress(List.of(), 0, 0, 0, List.of(), 12, 3, 0, AchievementService.Extras.NONE);
         assertEquals(12, AchievementService.calculateProgress(achievement(AchievementType.LIKES_RECEIVED, 10), social));
         assertEquals(3, AchievementService.calculateProgress(achievement(AchievementType.COMMENTS_WRITTEN, 10), social));
     }

@@ -292,6 +292,40 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-14 Kvíz a výzvy: výsledky kol, úspěchy, týdenní výzva splněná z aktivity a body")
+    void ms14_quizAndChallenges() {
+        Traveler zoe = register("zoe");
+        // neplatný výsledek (víc bodů než otázek, málo otázek) se odmítne
+        assertEquals(400, api.post("/api/quiz/results", zoe.token(), Map.of("mode", "FLAGS", "score", 11, "total", 10)).status());
+        assertEquals(400, api.post("/api/quiz/results", zoe.token(), Map.of("mode", "FLAGS", "score", 2, "total", 3)).status());
+
+        ApiClient.Response perfect = api.post("/api/quiz/results", zoe.token(), Map.of("mode", "CAPITALS", "score", 10, "total", 10));
+        assertEquals(200, perfect.status(), perfect.body());
+        assertTrue(containsCode(perfect.json().get("newlyUnlocked"), "code", "quiz_rookie"));
+        assertTrue(containsCode(perfect.json().get("newlyUnlocked"), "code", "flawless"));
+        api.post("/api/quiz/results", zoe.token(), Map.of("mode", "MIXED", "score", 6, "total", 10));
+        JsonNode stats = api.get("/api/quiz/stats", zoe.token()).json();
+        assertEquals(2, stats.get("rounds").asLong());
+        assertEquals(16, stats.get("totalCorrect").asLong());
+        assertEquals(100, stats.get("bestPercent").asInt());
+
+        // přehled výzev: 3 týdenní a 2 měsíční; výzvy splněné aktivitou tohoto týdne se uloží a přinesou body
+        JsonNode overview = api.get("/api/challenges", zoe.token()).json();
+        assertEquals(3, overview.get("weekly").size());
+        assertEquals(2, overview.get("monthly").size());
+        long completed = 0;
+        for (JsonNode item : overview.get("weekly")) {
+            if (item.get("completed").asBoolean()) completed++;
+            assertTrue(item.get("progress").asLong() <= item.get("target").asLong());
+        }
+        assertEquals(completed, overview.get("newlyCompleted").size());
+        assertEquals(completed, overview.get("completedTotal").asLong());
+        // opakované načtení už nic nového neuloží
+        assertEquals(0, api.get("/api/challenges", zoe.token()).json().get("newlyCompleted").size());
+        assertEquals(completed, api.get("/api/gamification/level", zoe.token()).json().get("breakdown").get("challenges").asLong());
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");

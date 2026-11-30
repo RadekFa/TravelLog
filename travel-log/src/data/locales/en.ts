@@ -675,7 +675,8 @@ const en = {
     countries_other: "{count} countries",
     source_entries: "Diary entries (up to 200)",
     source_cities: "Cities from the diary",
-    source_dreams: "Fulfilled dreams"
+    source_dreams: "Fulfilled dreams",
+    source_challenges: "Completed challenges"
   },
   year_review: {
     title: "{year} in travel",
@@ -1082,6 +1083,79 @@ const en = {
     snacks: "Snacks for the journey",
     helmet: "Helmet",
     repair_kit: "Bike repair kit"
+  },
+  quiz: {
+    title: "Geography quiz",
+    subtitle: "Do you know flags and capitals? A round has 10 questions and speed counts.",
+    play: "Play →",
+    mode_FLAGS: "Flags",
+    mode_FLAGS_text: "We show a flag, you name the country.",
+    mode_CAPITALS: "Capitals",
+    mode_CAPITALS_text: "A country's capital and the other way round.",
+    mode_MIXED: "Mix",
+    mode_MIXED_text: "Flags and capitals mixed together.",
+    rules: "{count} questions, {seconds} s each. Speed and answer streaks earn bonus points.",
+    stat_rounds: "rounds played",
+    stat_best: "best round",
+    stat_perfect: "perfect rounds",
+    stat_correct: "correct answers",
+    question_of: "Question {current} of {total}",
+    seconds_left: "{seconds} s left",
+    flag_alt: "Flag of the country to guess",
+    q_flag: "Which country does this flag belong to?",
+    q_capital: "What is the capital of {country}?",
+    q_country_of_capital: "{capital} is the capital of which country?",
+    timeout: "Time's up!",
+    correct: "correct",
+    result_perfect: "Not a single mistake – you're a geography master!",
+    result_great: "Great, almost everything!",
+    result_ok: "A good start, next time will be better.",
+    result_low: "Needs practice – try again.",
+    points_one: "{count} point",
+    points_few: "{count} points",
+    points_many: "{count} points",
+    points_other: "{count} points",
+    again: "Play again",
+    change_mode: "Other mode",
+    review: "Remember these",
+    learn: "About →",
+    perfect_stamp: "Flawless"
+  },
+  challenges: {
+    title: "Challenges",
+    subtitle: "{done} of {total} done this week. Each challenge is worth 50 XP.",
+    week: "This week",
+    month: "This month",
+    days_left_one: "{count} day left",
+    days_left_few: "{count} days left",
+    days_left_many: "{count} days left",
+    days_left_other: "{count} days left",
+    streak_one: "{count}-week streak",
+    streak_few: "{count}-week streak",
+    streak_many: "{count}-week streak",
+    streak_other: "{count}-week streak",
+    done: "Done",
+    completed_toast: "Challenge completed: {name} (+50 XP)",
+    write_entries: "Write {target} diary entries",
+    play_quiz: "Play {target} quiz rounds",
+    add_photos: "Upload {target} travel photos",
+    comment_friends: "Comment on {target} friends' trips",
+    perfect_quiz: "Play a flawless quiz round",
+    like_trips: "Like {target} friends' trips",
+    dream_big: "Add a country to your wishlist",
+    track_expenses: "Record {target} travel expenses",
+    record_trip: "Record a new trip",
+    new_country: "Visit a country you've never been to",
+    name_write_entries: "Diary writer",
+    name_play_quiz: "Quiz week",
+    name_add_photos: "Photographer",
+    name_comment_friends: "Commentator",
+    name_perfect_quiz: "Flawless quiz",
+    name_like_trips: "Supportive friend",
+    name_dream_big: "New dream",
+    name_track_expenses: "In control",
+    name_record_trip: "New trip",
+    name_new_country: "New country"
   },
   continents: {
     EU: "Europe",
@@ -2013,6 +2087,30 @@ const en = {
     ready_to_go: {
       title: "Ready to go",
       description: "Pack your whole packing list (at least 5 items)."
+    },
+    quiz_rookie: {
+      title: "Quiz rookie",
+      description: "Play your first geography quiz round."
+    },
+    quiz_regular: {
+      title: "Quiz regular",
+      description: "Play 25 quiz rounds."
+    },
+    flawless: {
+      title: "Flawless",
+      description: "Answer a whole quiz round correctly."
+    },
+    geographer: {
+      title: "Geographer",
+      description: "Answer 200 quiz questions correctly."
+    },
+    challenger: {
+      title: "Challenger",
+      description: "Complete 5 challenges."
+    },
+    challenge_champion: {
+      title: "Challenge champion",
+      description: "Complete 25 challenges."
     }
   }
 };

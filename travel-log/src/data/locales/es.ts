@@ -675,7 +675,8 @@ const es = {
     countries_other: "{count} países",
     source_entries: "Entradas del diario (máx. 200)",
     source_cities: "Ciudades del diario",
-    source_dreams: "Sueños cumplidos"
+    source_dreams: "Sueños cumplidos",
+    source_challenges: "Retos completados"
   },
   year_review: {
     title: "{year} de viajes",
@@ -1082,6 +1083,79 @@ const es = {
     snacks: "Merienda para el camino",
     helmet: "Casco",
     repair_kit: "Kit de reparación de bici"
+  },
+  quiz: {
+    title: "Quiz de geografía",
+    subtitle: "¿Conoces banderas y capitales? Cada ronda tiene 10 preguntas y la rapidez cuenta.",
+    play: "Jugar →",
+    mode_FLAGS: "Banderas",
+    mode_FLAGS_text: "Te mostramos una bandera y adivinas el país.",
+    mode_CAPITALS: "Capitales",
+    mode_CAPITALS_text: "La capital de un país y al revés.",
+    mode_MIXED: "Mezcla",
+    mode_MIXED_text: "Banderas y capitales mezcladas.",
+    rules: "{count} preguntas, {seconds} s cada una. La rapidez y las rachas dan puntos extra.",
+    stat_rounds: "rondas jugadas",
+    stat_best: "mejor ronda",
+    stat_perfect: "rondas perfectas",
+    stat_correct: "respuestas correctas",
+    question_of: "Pregunta {current} de {total}",
+    seconds_left: "Quedan {seconds} s",
+    flag_alt: "Bandera del país a adivinar",
+    q_flag: "¿De qué país es esta bandera?",
+    q_capital: "¿Cuál es la capital de {country}?",
+    q_country_of_capital: "¿De qué país es {capital} la capital?",
+    timeout: "¡Se acabó el tiempo!",
+    correct: "correctas",
+    result_perfect: "Ni un solo error: ¡eres un maestro de la geografía!",
+    result_great: "¡Muy bien, casi todo!",
+    result_ok: "Buena base, la próxima vez irá mejor.",
+    result_low: "Hace falta práctica: inténtalo de nuevo.",
+    points_one: "{count} punto",
+    points_few: "{count} puntos",
+    points_many: "{count} puntos",
+    points_other: "{count} puntos",
+    again: "Jugar otra vez",
+    change_mode: "Otro modo",
+    review: "Recuerda estos",
+    learn: "Sobre el país →",
+    perfect_stamp: "Perfecto"
+  },
+  challenges: {
+    title: "Retos",
+    subtitle: "Esta semana has completado {done} de {total}. Cada reto vale 50 XP.",
+    week: "Esta semana",
+    month: "Este mes",
+    days_left_one: "queda {count} día",
+    days_left_few: "quedan {count} días",
+    days_left_many: "quedan {count} días",
+    days_left_other: "quedan {count} días",
+    streak_one: "Racha de {count} semana",
+    streak_few: "Racha de {count} semanas",
+    streak_many: "Racha de {count} semanas",
+    streak_other: "Racha de {count} semanas",
+    done: "Hecho",
+    completed_toast: "Reto completado: {name} (+50 XP)",
+    write_entries: "Escribe {target} entradas en el diario",
+    play_quiz: "Juega {target} rondas del quiz",
+    add_photos: "Sube {target} fotos de viajes",
+    comment_friends: "Comenta {target} viajes de amigos",
+    perfect_quiz: "Juega una ronda del quiz sin errores",
+    like_trips: "Dale me gusta a {target} viajes de amigos",
+    dream_big: "Añade un país a tu lista de deseos",
+    track_expenses: "Anota {target} gastos de viaje",
+    record_trip: "Registra un viaje nuevo",
+    new_country: "Visita un país donde nunca has estado",
+    name_write_entries: "Diarista",
+    name_play_quiz: "Semana del quiz",
+    name_add_photos: "Fotógrafo",
+    name_comment_friends: "Comentarista",
+    name_perfect_quiz: "Quiz perfecto",
+    name_like_trips: "Buen amigo",
+    name_dream_big: "Nuevo sueño",
+    name_track_expenses: "Bajo control",
+    name_record_trip: "Nuevo viaje",
+    name_new_country: "Nuevo país"
   },
   continents: {
     EU: "Europa",
@@ -2013,6 +2087,30 @@ const es = {
     ready_to_go: {
       title: "Listo para partir",
       description: "Completa toda tu lista de equipaje (al menos 5 elementos)."
+    },
+    quiz_rookie: {
+      title: "Novato del quiz",
+      description: "Juega tu primera ronda del quiz de geografía."
+    },
+    quiz_regular: {
+      title: "Habitual del quiz",
+      description: "Juega 25 rondas del quiz."
+    },
+    flawless: {
+      title: "Sin errores",
+      description: "Responde bien una ronda entera del quiz."
+    },
+    geographer: {
+      title: "Geógrafo",
+      description: "Responde bien 200 preguntas del quiz."
+    },
+    challenger: {
+      title: "Retador",
+      description: "Completa 5 retos."
+    },
+    challenge_champion: {
+      title: "Campeón de retos",
+      description: "Completa 25 retos."
     }
   }
 };

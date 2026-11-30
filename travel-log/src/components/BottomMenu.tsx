@@ -25,7 +25,7 @@ const BottomMenu: React.FC = () => {
 
   const items: MenuItem[] = [
     { to: '/map', label: t('bottom_menu.home'), icon: Earth, matches: ['/map', '/trips'] },
-    { to: '/countries', label: t('bottom_menu.explore'), icon: Compass, matches: ['/countries', '/country', '/next'] },
+    { to: '/countries', label: t('bottom_menu.explore'), icon: Compass, matches: ['/countries', '/country', '/next', '/quiz'] },
     { to: '/routes', label: t('bottom_menu.routes'), icon: Route, matches: ['/routes'] },
     { to: '/friends', label: t('bottom_menu.friends'), icon: Users, matches: ['/friends', '/users'], badge: incomingRequests },
     { to: '/profile', label: t('bottom_menu.profile'), icon: UserRound, matches: ['/profile', '/settings', '/passport'] },
