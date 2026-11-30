@@ -2,7 +2,7 @@ import React, { createContext, useState, useContext, useEffect, type ReactNode }
 import { useAuth } from './AuthContext';
 import { API_URL } from '../config/api';
 import { detectInitialLanguage, storeLanguage } from '../utils/language';
-import type { ProfileVisibility } from '../services/socialApi';
+import type { ActivityAudience, ProfileVisibility } from '../services/socialApi';
 
 interface Settings {
   travelGoal: number;
@@ -10,6 +10,8 @@ interface Settings {
   darkModeEnabled: boolean;
   language: string;
   profileVisibility: ProfileVisibility;
+  // komu se v přehledu Aktivita zobrazí moje nové cesty a úspěchy
+  activityAudience: ActivityAudience;
   // podepsaný odkaz na profilovou fotku (relativní k API_URL), null = bez fotky
   profilePictureUrl: string | null;
   // ISO kód domovské země (null = nezadaná)
@@ -37,6 +39,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     // nepřihlášený návštěvník dostane jazyk z dřívější volby nebo z prohlížeče
     language: detectInitialLanguage(),
     profileVisibility: 'FRIENDS',
+    activityAudience: 'FRIENDS',
     profilePictureUrl: null,
     homeCountry: null
   });
@@ -65,6 +68,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
         darkModeEnabled: data.darkModeEnabled,
         language: data.language || prev.language,
         profileVisibility: data.profileVisibility ?? prev.profileVisibility,
+        activityAudience: data.activityAudience ?? prev.activityAudience,
         profilePictureUrl: data.profilePictureUrl ?? null,
         homeCountry: data.homeCountry ?? null
       }));
@@ -82,7 +86,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     // bez přihlášení se nastavení na server neukládá
     if (!token) return;
 
-    const { travelGoal, notificationsEnabled, darkModeEnabled, language, profileVisibility, homeCountry } = updated;
+    const { travelGoal, notificationsEnabled, darkModeEnabled, language, profileVisibility, activityAudience, homeCountry } = updated;
     try {
       await fetch(`${API_URL}/api/settings/update`, {
         method: "PUT",
@@ -90,7 +94,7 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
           "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ travelGoal, notificationsEnabled, darkModeEnabled, language, profileVisibility, homeCountry })
+        body: JSON.stringify({ travelGoal, notificationsEnabled, darkModeEnabled, language, profileVisibility, activityAudience, homeCountry })
       });
     } catch (error) {
       console.error("Chyba při ukládání nastavení:", error);

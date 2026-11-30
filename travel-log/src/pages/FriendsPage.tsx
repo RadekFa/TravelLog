@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Heart, MessageCircle, Search } from "lucide-react";
+import { Globe, Heart, MessageCircle, Search, Users } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import Leaderboard from "../components/Leaderboard";
 import BottomMenu from "../components/BottomMenu";
@@ -10,7 +10,8 @@ import FriendActionButton from "../components/FriendActionButton";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useFriends } from "../context/FriendsContext";
-import { socialApi, type FeedItem, type FriendRequests, type Person } from "../services/socialApi";
+import { useSettings } from "../context/SettingsContext";
+import { socialApi, type FeedItem, type FeedScope, type FriendRequests, type Person } from "../services/socialApi";
 import { countryFlag } from "../utils/countryAssets";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import "../styles/pagesStyles/FriendsPage.scss";
@@ -56,17 +57,70 @@ const StatusMessage: React.FC<{ state: Load<unknown> }> = ({ state }) => {
   return null;
 };
 
+// zvolený rozsah aktivity si prohlížeč pamatuje (jen pohodlí, bez něj platí „Přátelé“)
+const SCOPE_KEY = "travellog.feedScope";
+const readScope = (): FeedScope => {
+  try {
+    return localStorage.getItem(SCOPE_KEY) === "ALL" ? "ALL" : "FRIENDS";
+  } catch {
+    return "FRIENDS";
+  }
+};
+
+// přepínač Přátelé / Vše a odkaz na nastavení, komu se zobrazuje moje aktivita
+const FeedToolbar: React.FC<{ scope: FeedScope; onChange: (scope: FeedScope) => void }> = ({ scope, onChange }) => {
+  const { t } = useLanguage();
+  const { settings } = useSettings();
+  const sharesWithEveryone = settings.profileVisibility === "PUBLIC" && settings.activityAudience === "EVERYONE";
+  return (
+    <div className="feed-toolbar">
+      <div className="segmented feed-scope" role="group" aria-label={t('social.feed_scope')}>
+        {(["FRIENDS", "ALL"] as const).map((value) => (
+          <button key={value} type="button" className={scope === value ? "active" : ""} aria-pressed={scope === value}
+                  onClick={() => onChange(value)}>
+            {value === "FRIENDS" ? <Users size={15} aria-hidden /> : <Globe size={15} aria-hidden />}
+            {t(`social.scope_${value}`)}
+          </button>
+        ))}
+      </div>
+      <Link to="/settings" className="feed-sharing">
+        {t(sharesWithEveryone ? 'social.my_activity_EVERYONE' : 'social.my_activity_FRIENDS')}
+        <span>{t('social.change')}</span>
+      </Link>
+    </div>
+  );
+};
+
 const ActivityTab: React.FC = () => {
   const { token } = useAuth();
-  const { t, lang } = useLanguage();
-  const [feed] = useLoad<FeedItem[]>(() => socialApi.feed(token), [token]);
+  const { t } = useLanguage();
+  const [scope, setScope] = useState<FeedScope>(readScope);
+  const [feed] = useLoad<FeedItem[]>(() => socialApi.feed(token, scope), [token, scope]);
 
-  if (feed.status !== "ready") return <StatusMessage state={feed} />;
-  if (feed.data.length === 0) return <p className="friends-empty">{t('social.no_activity')}</p>;
+  const changeScope = (next: FeedScope) => {
+    setScope(next);
+    try {
+      localStorage.setItem(SCOPE_KEY, next);
+    } catch {
+      // úložiště prohlížeče není dostupné; volba platí jen do obnovení stránky
+    }
+  };
 
   return (
+    <>
+      <FeedToolbar scope={scope} onChange={changeScope} />
+      {feed.status !== "ready" ? <StatusMessage state={feed} />
+        : feed.data.length === 0 ? <p className="friends-empty">{t(scope === "ALL" ? 'social.no_activity_all' : 'social.no_activity')}</p>
+        : <FeedList items={feed.data} />}
+    </>
+  );
+};
+
+const FeedList: React.FC<{ items: FeedItem[] }> = ({ items }) => {
+  const { t, lang } = useLanguage();
+  return (
     <ul className="feed-list">
-      {feed.data.map((item) => (
+      {items.map((item) => (
         <li key={`${item.type}-${item.tripId ?? item.achievementCode}-${item.user.id}-${item.date}`} className="feed-item">
           <Link to={`/users/${item.user.id}`}><PersonAvatar person={item.user} size={44} /></Link>
           <div className="feed-text">
@@ -84,6 +138,10 @@ const ActivityTab: React.FC = () => {
             {item.type === "COMMENT" && item.commentText && <p className="feed-quote">„{item.commentText}“</p>}
             <span className="feed-date">
               {new Date(item.date).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" })}
+              {/* aktivita cestovatele, který není přítel (sdílí ji se všemi) */}
+              {(item.type === "TRIP" || item.type === "ACHIEVEMENT") && item.user.relation !== "FRIEND" && (
+                <span className="feed-public"><Globe size={12} aria-hidden /> {t('social.feed_public')}</span>
+              )}
             </span>
             {item.type === "TRIP" && item.tripId && (
               <TripReactions tripId={item.tripId} initialLikes={item.likes} initialComments={item.comments} initialLiked={item.likedByMe} />

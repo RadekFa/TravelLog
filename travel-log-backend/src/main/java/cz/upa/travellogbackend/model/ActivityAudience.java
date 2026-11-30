@@ -1,0 +1,10 @@
+package cz.upa.travellogbackend.model;
+
+/*
+komu se zobrazují nové cesty a úspěchy uživatele v přehledu Aktivita
+sdílení se všemi platí jen s veřejným profilem (viz UserSettingRepository.findSharingWithEveryone)
+*/
+public enum ActivityAudience {
+    FRIENDS,  // jen přijatým přátelům (podle soukromí profilu)
+    EVERYONE  // i ostatním cestovatelům v přehledu „Vše“
+}

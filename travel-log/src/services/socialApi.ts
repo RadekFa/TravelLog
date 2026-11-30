@@ -5,6 +5,10 @@ import type { Trip } from '../context/TripContext';
 
 export type Relation = 'NONE' | 'FRIEND' | 'REQUEST_SENT' | 'REQUEST_RECEIVED';
 export type ProfileVisibility = 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
+// komu se zobrazuje moje aktivita; všem jen s veřejným profilem
+export type ActivityAudience = 'FRIENDS' | 'EVERYONE';
+// rozsah přehledu Aktivita: jen přátelé, nebo i cestovatelé sdílející se všemi
+export type FeedScope = 'FRIENDS' | 'ALL';
 
 // jiný cestovatel z pohledu přihlášeného uživatele (bez e-mailu)
 export interface Person {
@@ -70,7 +74,7 @@ const request = async <T>(token: string | null, path: string, init: RequestInit 
 
 export const socialApi = {
   friends: (token: string | null) => request<Person[]>(token, 'friends'),
-  feed: (token: string | null) => request<FeedItem[]>(token, 'friends/feed'),
+  feed: (token: string | null, scope: FeedScope = 'FRIENDS') => request<FeedItem[]>(token, `friends/feed?scope=${scope}`),
   requests: (token: string | null) => request<FriendRequests>(token, 'friends/requests'),
   incomingCount: (token: string | null) => request<{ incoming: number }>(token, 'friends/requests/count'),
   sendRequest: (token: string | null, userId: number) =>

@@ -1,0 +1,75 @@
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { LanguageProvider } from "../context/LanguageContext";
+import FriendsPage from "../pages/FriendsPage";
+import Preferences from "../components/Preferences";
+
+const friend = { id: 2, username: "pavla", fullName: null, avatarUrl: null, relation: "FRIEND", requestId: null };
+const stranger = { id: 3, username: "cestovatel", fullName: null, avatarUrl: null, relation: "NONE", requestId: null };
+const trip = (user: typeof friend, countryCode: string, tripId: number) => ({
+  type: "TRIP", user, date: "2026-11-20T10:00:00", tripId, countryCode, achievementCode: null,
+  likes: 0, comments: 0, likedByMe: false, commentText: null,
+});
+
+const socialMock = vi.hoisted(() => ({ feed: vi.fn() }));
+const settingsState = vi.hoisted(() => ({
+  settings: { language: "cs", profileVisibility: "FRIENDS", activityAudience: "EVERYONE" },
+  updateSettings: vi.fn(),
+}));
+vi.mock("../services/socialApi", () => ({ socialApi: socialMock }));
+vi.mock("../context/SettingsContext", () => ({ useSettings: () => settingsState }));
+vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ token: "token", user: { username: "tom" } }) }));
+vi.mock("../context/FriendsContext", () => ({ useFriends: () => ({ incomingRequests: 0 }) }));
+vi.mock("../context/AlertToastContext", () => ({ useAlertToast: () => ({ showAlert: vi.fn() }) }));
+vi.mock("../context/AchievementToastContext", () => ({ useAchievementToast: () => ({ showAchievement: vi.fn() }) }));
+
+const renderUi = (ui: React.ReactNode) => render(<LanguageProvider><MemoryRouter>{ui}</MemoryRouter></LanguageProvider>);
+
+describe("Aktivita – přátelé nebo všichni", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    settingsState.settings.profileVisibility = "FRIENDS";
+    socialMock.feed.mockImplementation(async (_token: string, scope: string) =>
+      scope === "ALL" ? [trip(stranger, "pt", 11), trip(friend, "it", 10)] : [trip(friend, "it", 10)]);
+  });
+
+  test("přepnutí na Vše načte i veřejnou aktivitu cizích cestovatelů a volbu si zapamatuje", async () => {
+    renderUi(<FriendsPage />);
+    expect(await screen.findByText("pavla")).toBeInTheDocument();
+    expect(socialMock.feed).toHaveBeenLastCalledWith("token", "FRIENDS");
+    expect(screen.queryByText("cestovatel")).toBeNull();
+    // bez veřejného profilu se uložené „všem“ neuplatní
+    expect(screen.getByText("Tvoji aktivitu vidí přátelé.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Vše/ }));
+    expect(await screen.findByText("cestovatel")).toBeInTheDocument();
+    expect(socialMock.feed).toHaveBeenLastCalledWith("token", "ALL");
+    expect(screen.getByRole("button", { name: /Vše/ })).toHaveAttribute("aria-pressed", "true");
+    // jen příspěvek cizího cestovatele je označený jako veřejný
+    expect(screen.getAllByText("veřejné")).toHaveLength(1);
+    expect(localStorage.getItem("travellog.feedScope")).toBe("ALL");
+  });
+});
+
+describe("Nastavení – komu se zobrazí moje aktivita", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  test("se všemi jde sdílet jen s veřejným profilem", async () => {
+    settingsState.settings.profileVisibility = "FRIENDS";
+    const { unmount } = renderUi(<Preferences />);
+    const select = screen.getByLabelText("Komu se zobrazí moje aktivita") as HTMLSelectElement;
+    expect(select.value).toBe("FRIENDS");
+    expect(screen.getByRole("option", { name: "Všem" })).toBeDisabled();
+    expect(screen.getByText("Sdílet se všemi jde jen s veřejným profilem.")).toBeInTheDocument();
+    unmount();
+
+    settingsState.settings.profileVisibility = "PUBLIC";
+    renderUi(<Preferences />);
+    const publicSelect = screen.getByLabelText("Komu se zobrazí moje aktivita") as HTMLSelectElement;
+    expect(publicSelect.value).toBe("EVERYONE");
+    fireEvent.change(publicSelect, { target: { value: "FRIENDS" } });
+    await waitFor(() => expect(settingsState.updateSettings).toHaveBeenCalledWith({ activityAudience: "FRIENDS" }));
+  });
+});

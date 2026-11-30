@@ -26,6 +26,11 @@ public class UserSetting {
     @Column(name = "profile_visibility", nullable = false)
     private ProfileVisibility profileVisibility = ProfileVisibility.FRIENDS;
 
+    // komu se zobrazují nové cesty a úspěchy v přehledu Aktivita
+    @Enumerated(EnumType.STRING)
+    @Column(name = "activity_audience", nullable = false)
+    private ActivityAudience activityAudience = ActivityAudience.FRIENDS;
+
     // cesta k profilové fotce v úložišti souborů (null = bez fotky, zobrazí se iniciály)
     @Column(name = "profile_photo_path")
     private String profilePhotoPath;
@@ -48,6 +53,8 @@ public class UserSetting {
     public void setDarkModeEnabled(boolean darkModeEnabled) { this.darkModeEnabled = darkModeEnabled; }
     public ProfileVisibility getProfileVisibility() { return profileVisibility; }
     public void setProfileVisibility(ProfileVisibility profileVisibility) { this.profileVisibility = profileVisibility; }
+    public ActivityAudience getActivityAudience() { return activityAudience; }
+    public void setActivityAudience(ActivityAudience activityAudience) { this.activityAudience = activityAudience; }
     public String getProfilePhotoPath() { return profilePhotoPath; }
     public void setProfilePhotoPath(String profilePhotoPath) { this.profilePhotoPath = profilePhotoPath; }
     public String getHomeCountryCode() { return homeCountryCode; }

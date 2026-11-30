@@ -57,6 +57,9 @@ public class UserSettingService {
         if (dto.getProfileVisibility() != null) {
             settings.setProfileVisibility(dto.getProfileVisibility());
         }
+        if (dto.getActivityAudience() != null) {
+            settings.setActivityAudience(dto.getActivityAudience());
+        }
         settings.setHomeCountryCode(validHomeCountry(dto.getHomeCountry()));
         return toResponse(settings);
     }
@@ -106,7 +109,7 @@ public class UserSettingService {
     private SettingsResponse toResponse(UserSetting settings) {
         String pictureUrl = settings.getProfilePhotoPath() == null ? null : signer.signedUrl(settings.getProfilePhotoPath());
         return new SettingsResponse(settings.getTravelGoal(), settings.isNotificationsEnabled(),
-                settings.isDarkModeEnabled(), settings.getLanguage(), settings.getProfileVisibility(), pictureUrl,
+                settings.isDarkModeEnabled(), settings.getLanguage(), settings.getProfileVisibility(), settings.getActivityAudience(), pictureUrl,
                 settings.getHomeCountryCode());
     }
 

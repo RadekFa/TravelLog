@@ -74,7 +74,11 @@ const de = {
     visibility_label: "Wer mein Profil sehen kann",
     visibility_PUBLIC: "Alle",
     visibility_FRIENDS: "Nur Freunde",
-    visibility_PRIVATE: "Nur ich"
+    visibility_PRIVATE: "Nur ich",
+    audience_label: "Wer meine Aktivität sieht",
+    audience_FRIENDS: "Freunde",
+    audience_EVERYONE: "Alle",
+    audience_needs_public: "Mit allen teilen geht nur mit öffentlichem Profil."
   },
   progress_bar: {
     goal_title: "Reiseziel",
@@ -525,7 +529,15 @@ const de = {
     feed_achievement: "hat den Erfolg {achievement} erhalten",
     tab_leaderboard: "Bestenliste",
     feed_like: "gefällt deine Reise: {country}",
-    feed_comment: "hat deine Reise kommentiert: {country}"
+    feed_comment: "hat deine Reise kommentiert: {country}",
+    feed_scope: "Aktivität anzeigen",
+    scope_FRIENDS: "Freunde",
+    scope_ALL: "Alle",
+    my_activity_FRIENDS: "Deine Aktivität sehen Freunde.",
+    my_activity_EVERYONE: "Deine Aktivität sehen alle.",
+    change: "Ändern",
+    feed_public: "öffentlich",
+    no_activity_all: "Noch keine Aktivität. Hier siehst du Freunde und Reisende, die ihre Reisen mit allen teilen."
   },
   profile_view: {
     back: "Zurück",

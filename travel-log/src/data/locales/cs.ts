@@ -41,7 +41,11 @@ const cs = {
     visibility_label: "Kdo vidí můj profil",
     visibility_PUBLIC: "Všichni",
     visibility_FRIENDS: "Jen přátelé",
-    visibility_PRIVATE: "Jen já"
+    visibility_PRIVATE: "Jen já",
+    audience_label: "Komu se zobrazí moje aktivita",
+    audience_FRIENDS: "Přátelům",
+    audience_EVERYONE: "Všem",
+    audience_needs_public: "Sdílet se všemi jde jen s veřejným profilem."
   },
   user_stats: {
     countries_visited: "Navštívené země",
@@ -525,7 +529,15 @@ const cs = {
     feed_achievement: "získal(a) úspěch {achievement}",
     tab_leaderboard: "Žebříček",
     feed_like: "se líbí tvoje cesta: {country}",
-    feed_comment: "okomentoval(a) tvou cestu: {country}"
+    feed_comment: "okomentoval(a) tvou cestu: {country}",
+    feed_scope: "Zobrazit aktivitu",
+    scope_FRIENDS: "Přátelé",
+    scope_ALL: "Vše",
+    my_activity_FRIENDS: "Tvoji aktivitu vidí přátelé.",
+    my_activity_EVERYONE: "Tvoji aktivitu vidí všichni.",
+    change: "Změnit",
+    feed_public: "veřejné",
+    no_activity_all: "Zatím žádná aktivita. Tady uvidíš přátele i cestovatele, kteří své cesty sdílí se všemi."
   },
   profile_view: {
     back: "Zpět",

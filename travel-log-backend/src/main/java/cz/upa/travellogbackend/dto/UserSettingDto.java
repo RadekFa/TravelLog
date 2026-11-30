@@ -2,6 +2,7 @@ package cz.upa.travellogbackend.dto;
 
 import jakarta.validation.constraints.Size;
 
+import cz.upa.travellogbackend.model.ActivityAudience;
 import cz.upa.travellogbackend.model.ProfileVisibility;
 import cz.upa.travellogbackend.validation.ValidTravelGoal;
 import jakarta.validation.constraints.NotBlank;
@@ -26,6 +27,9 @@ public class UserSettingDto {
     // volitelné: bez hodnoty zůstane soukromí profilu beze změny
     private ProfileVisibility profileVisibility;
 
+    // volitelné: bez hodnoty zůstane nastavení sdílení aktivity beze změny
+    private ActivityAudience activityAudience;
+
     // ISO kód domovské země; null domovskou zemi odebere
     @Size(min = 2, max = 2, message = "Home country must be an ISO code")
     private String homeCountry;
@@ -40,6 +44,8 @@ public class UserSettingDto {
     public void setLanguage(String language) { this.language = language; }
     public ProfileVisibility getProfileVisibility() { return profileVisibility; }
     public void setProfileVisibility(ProfileVisibility profileVisibility) { this.profileVisibility = profileVisibility; }
+    public ActivityAudience getActivityAudience() { return activityAudience; }
+    public void setActivityAudience(ActivityAudience activityAudience) { this.activityAudience = activityAudience; }
     public String getHomeCountry() { return homeCountry; }
     public void setHomeCountry(String homeCountry) { this.homeCountry = homeCountry; }
 }

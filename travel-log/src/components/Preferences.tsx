@@ -1,13 +1,16 @@
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSelect from "./LanguageSelect";
-import type { ProfileVisibility } from "../services/socialApi";
-import { Bell, Globe, Lock, Moon } from "lucide-react";
+import type { ActivityAudience, ProfileVisibility } from "../services/socialApi";
+import { Bell, Globe, Lock, Moon, Share2 } from "lucide-react";
 import "../styles/componentsStyles/Preferences.scss";
 
 const Preferences = () => {
   const { settings, updateSettings } = useSettings();
   const { t } = useLanguage();
+  // se všemi jde sdílet jen s veřejným profilem, jinak platí „přátelům“ (stejně to vyhodnocuje backend)
+  const isPublic = settings.profileVisibility === 'PUBLIC';
+  const audience: ActivityAudience = isPublic ? settings.activityAudience : 'FRIENDS';
 
   return (
     <section className="settings-group">
@@ -68,6 +71,25 @@ const Preferences = () => {
           {(['PUBLIC', 'FRIENDS', 'PRIVATE'] as const).map((value) => (
             <option key={value} value={value}>{t(`settings.visibility_${value}`)}</option>
           ))}
+        </select>
+      </div>
+
+      {/* komu se v přehledu Aktivita zobrazí nové cesty a úspěchy */}
+      <div className="preference-item language-select">
+        <div className="pref-content">
+          <span className="pref-icon tone-soft"><Share2 size={17} /></span>
+          <span className="pref-text">
+            <span id="audience-label">{t('settings.audience_label')}</span>
+            {!isPublic && <small className="pref-hint">{t('settings.audience_needs_public')}</small>}
+          </span>
+        </div>
+        <select
+          value={audience}
+          onChange={(e) => updateSettings({ activityAudience: e.target.value as ActivityAudience })}
+          aria-labelledby="audience-label"
+        >
+          <option value="FRIENDS">{t('settings.audience_FRIENDS')}</option>
+          <option value="EVERYONE" disabled={!isPublic}>{t('settings.audience_EVERYONE')}</option>
         </select>
       </div>
       </div>

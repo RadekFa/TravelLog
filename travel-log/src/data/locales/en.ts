@@ -41,7 +41,11 @@ const en = {
     visibility_label: "Who can see my profile",
     visibility_PUBLIC: "Everyone",
     visibility_FRIENDS: "Friends only",
-    visibility_PRIVATE: "Only me"
+    visibility_PRIVATE: "Only me",
+    audience_label: "Who sees my activity",
+    audience_FRIENDS: "Friends",
+    audience_EVERYONE: "Everyone",
+    audience_needs_public: "Sharing with everyone requires a public profile."
   },
   user_stats: {
     countries_visited: "Countries Visited",
@@ -525,7 +529,15 @@ const en = {
     feed_achievement: "earned the achievement {achievement}",
     tab_leaderboard: "Leaderboard",
     feed_like: "likes your trip: {country}",
-    feed_comment: "commented on your trip: {country}"
+    feed_comment: "commented on your trip: {country}",
+    feed_scope: "Show activity",
+    scope_FRIENDS: "Friends",
+    scope_ALL: "Everyone",
+    my_activity_FRIENDS: "Your activity is visible to friends.",
+    my_activity_EVERYONE: "Your activity is visible to everyone.",
+    change: "Change",
+    feed_public: "public",
+    no_activity_all: "No activity yet. Here you'll see friends and travellers who share their trips with everyone."
   },
   profile_view: {
     back: "Back",

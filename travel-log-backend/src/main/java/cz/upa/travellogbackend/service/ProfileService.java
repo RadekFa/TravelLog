@@ -4,6 +4,7 @@ import cz.upa.travellogbackend.dto.FeedItemDto;
 import cz.upa.travellogbackend.dto.PersonDto;
 import cz.upa.travellogbackend.dto.ProfileDto;
 import cz.upa.travellogbackend.exception.NotFoundException;
+import cz.upa.travellogbackend.model.FeedScope;
 import cz.upa.travellogbackend.model.Friendship;
 import cz.upa.travellogbackend.model.TripComment;
 import cz.upa.travellogbackend.model.TripLike;
@@ -16,6 +17,7 @@ import cz.upa.travellogbackend.repository.TripCommentRepository;
 import cz.upa.travellogbackend.repository.TripLikeRepository;
 import cz.upa.travellogbackend.repository.UserAchievementRepository;
 import cz.upa.travellogbackend.repository.UserRepository;
+import cz.upa.travellogbackend.repository.UserSettingRepository;
 import cz.upa.travellogbackend.repository.UserVisitedCountryRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -51,11 +53,13 @@ public class ProfileService {
     private final VisitMapper visitMapper;
     private final TripLikeRepository likeRepository;
     private final TripCommentRepository commentRepository;
+    private final UserSettingRepository settingRepository;
 
     public ProfileService(UserRepository userRepository, FriendshipRepository friendshipRepository,
                           UserVisitedCountryRepository visitRepository, UserAchievementRepository userAchievementRepository,
                           PeopleMapper people, VisitMapper visitMapper,
-                          TripLikeRepository likeRepository, TripCommentRepository commentRepository) {
+                          TripLikeRepository likeRepository, TripCommentRepository commentRepository,
+                          UserSettingRepository settingRepository) {
         this.userRepository = userRepository;
         this.friendshipRepository = friendshipRepository;
         this.visitRepository = visitRepository;
@@ -64,6 +68,7 @@ public class ProfileService {
         this.visitMapper = visitMapper;
         this.likeRepository = likeRepository;
         this.commentRepository = commentRepository;
+        this.settingRepository = settingRepository;
     }
 
     // hledání podle uživatelského nebo celého jména (alespoň 2 znaky)
@@ -101,9 +106,10 @@ public class ProfileService {
         return new ProfileDto(person, true, owner.getRegistrationYear(), trips, achievements);
     }
 
-    // nové cesty a úspěchy přátel, jejichž soukromí to dovoluje, a reakce ostatních na moje cesty, od nejnovějších
+    // nové cesty a úspěchy přátel, jejichž soukromí to dovoluje, a reakce ostatních na moje cesty, od nejnovějších;
+    // v rozsahu ALL navíc aktivita cestovatelů, kteří ji sdílí se všemi (veřejný profil + sdílení se všemi)
     @Transactional(readOnly = true)
-    public List<FeedItemDto> getFeed(String email) {
+    public List<FeedItemDto> getFeed(String email, FeedScope scope) {
         User me = findUser(email);
         List<Friendship> friendships = friendshipRepository.findAllOfUser(me.getId(), FriendshipStatus.ACCEPTED);
         List<User> friends = friendships.stream().map(f -> f.otherThan(me)).toList();
@@ -114,6 +120,13 @@ public class ProfileService {
         List<User> visibleFriends = friends.stream()
                 .filter(friend -> people.canView(me, friend, relations.get(friend.getId()), settings.get(friend.getId())))
                 .toList();
+        // autoři cest a úspěchů v přehledu: viditelní přátelé, v rozsahu ALL i ti, kdo sdílí se všemi
+        Map<Long, User> authors = new java.util.LinkedHashMap<>();
+        visibleFriends.forEach(friend -> authors.put(friend.getId(), friend));
+        if (scope == FeedScope.ALL) {
+            settingRepository.findSharingWithEveryone(me.getId())
+                    .forEach(s -> authors.putIfAbsent(s.getUser().getId(), s.getUser()));
+        }
         PageRequest page = PageRequest.of(0, FEED_LIMIT);
 
         // reakce ostatních na moje cesty (lajky a komentáře), bez zablokovaných účtů
@@ -122,7 +135,7 @@ public class ProfileService {
         List<TripComment> commentsOnMine = commentRepository.findRecentOnTripsOf(me.getId(), page).stream()
                 .filter(c -> !c.getUser().isBlocked()).toList();
 
-        Set<User> involved = new LinkedHashSet<>(visibleFriends);
+        Set<User> involved = new LinkedHashSet<>(authors.values());
         likesOnMine.forEach(l -> involved.add(l.getUser()));
         commentsOnMine.forEach(c -> involved.add(c.getUser()));
         if (involved.isEmpty()) {
@@ -130,7 +143,7 @@ public class ProfileService {
         }
         Map<Long, PersonDto> persons = people.toPeople(me, new ArrayList<>(involved)).stream()
                 .collect(Collectors.toMap(PersonDto::id, Function.identity()));
-        List<Long> friendIds = visibleFriends.stream().map(User::getId).toList();
+        List<Long> friendIds = List.copyOf(authors.keySet());
 
         List<UserVisitedCountry> friendTrips = friendIds.isEmpty() ? List.of() : visitRepository.findRecentByUserIds(friendIds, page);
         List<Long> tripIds = friendTrips.stream().map(UserVisitedCountry::getId).toList();

@@ -42,3 +42,13 @@
     cursor: pointer;
   }
 }
+
+// popisek předvolby s doplňující poznámkou pod ním
+.preferences .pref-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+
+  .pref-hint { font-size: 0.78rem; font-weight: 400; color: $color-text-secondary; line-height: 1.35; }
+}

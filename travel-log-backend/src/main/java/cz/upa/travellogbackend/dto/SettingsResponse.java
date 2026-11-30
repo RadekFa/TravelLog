@@ -1,5 +1,6 @@
 package cz.upa.travellogbackend.dto;
 
+import cz.upa.travellogbackend.model.ActivityAudience;
 import cz.upa.travellogbackend.model.ProfileVisibility;
 
 /**
@@ -12,6 +13,7 @@ public record SettingsResponse(
         boolean darkModeEnabled,
         String language,
         ProfileVisibility profileVisibility,
+        ActivityAudience activityAudience,
         String profilePictureUrl,
         String homeCountry
 ) {}

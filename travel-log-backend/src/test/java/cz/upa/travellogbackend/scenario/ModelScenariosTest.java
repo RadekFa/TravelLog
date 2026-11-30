@@ -326,6 +326,51 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-15 Sdílení aktivity: přehled jen přátel nebo všech, sdílení se všemi jen s veřejným profilem")
+    void ms15_activityAudience() {
+        Traveler tom = register("tom");
+        Traveler pavla = register("pavla");
+        Traveler cestovatel = register("cestovatel");
+        assertEquals(200, api.post("/api/friends/requests", pavla.token(), Map.of("userId", tom.id())).status());
+        long requestId = api.get("/api/friends/requests", tom.token()).json().get("incoming").get(0).get("id").asLong();
+        api.post("/api/friends/requests/" + requestId + "/accept", tom.token(), "{}");
+        addTrip(pavla, "it", "2025-05-01", "2025-05-07", "Toskánsko");
+        addTrip(cestovatel, "pt", "2025-06-01", "2025-06-09", "Lisabon");
+
+        // výchozí: aktivita jen přátelům; cizí cestovatel není ani v přehledu „Vše“
+        JsonNode defaults = api.get("/api/settings", cestovatel.token()).json();
+        assertEquals("FRIENDS", defaults.get("activityAudience").asString());
+        assertTrue(containsCode(api.get("/api/friends/feed", tom.token()).json(), "countryCode", "it"));
+        assertFalse(containsCode(api.get("/api/friends/feed?scope=ALL", tom.token()).json(), "countryCode", "pt"));
+
+        // sdílení se všemi bez veřejného profilu se neprojeví (cestu by nešlo otevřít)
+        Map<String, Object> everyoneFriendsProfile = new java.util.HashMap<>(settings("cs", false, 20, "FRIENDS"));
+        everyoneFriendsProfile.put("activityAudience", "EVERYONE");
+        JsonNode saved = api.put("/api/settings/update", cestovatel.token(), everyoneFriendsProfile).json();
+        assertEquals("EVERYONE", saved.get("activityAudience").asString());
+        assertFalse(containsCode(api.get("/api/friends/feed?scope=ALL", tom.token()).json(), "countryCode", "pt"));
+
+        // s veřejným profilem se cesta ukáže v přehledu „Vše“, ale ne v přehledu přátel; cestu jde otevřít
+        everyoneFriendsProfile.put("profileVisibility", "PUBLIC");
+        api.put("/api/settings/update", cestovatel.token(), everyoneFriendsProfile);
+        JsonNode all = api.get("/api/friends/feed?scope=ALL", tom.token()).json();
+        assertTrue(containsCode(all, "countryCode", "pt"));
+        assertTrue(containsCode(all, "countryCode", "it"));
+        assertFalse(containsCode(api.get("/api/friends/feed?scope=FRIENDS", tom.token()).json(), "countryCode", "pt"));
+        long publicTrip = 0;
+        for (JsonNode item : all) {
+            if ("pt".equals(item.get("countryCode").asString())) publicTrip = item.get("tripId").asLong();
+        }
+        assertEquals(200, api.get("/api/trips/" + publicTrip + "/reactions", tom.token()).status());
+        // vlastní aktivita se v přehledu neopakuje, neplatný rozsah se odmítne
+        assertFalse(containsCode(api.get("/api/friends/feed?scope=ALL", cestovatel.token()).json(), "countryCode", "pt"));
+        assertEquals(400, api.get("/api/friends/feed?scope=WORLD", tom.token()).status());
+        // nastavení bez sdílení aktivity ho nezmění
+        api.put("/api/settings/update", cestovatel.token(), settings("cs", false, 20, "PUBLIC"));
+        assertEquals("EVERYONE", api.get("/api/settings", cestovatel.token()).json().get("activityAudience").asString());
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");
