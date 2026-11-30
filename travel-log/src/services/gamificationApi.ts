@@ -76,6 +76,7 @@ export const categoryOf = (type: string): AchievementCategory => {
     case 'WISHLIST_SIZE':
     case 'DREAMS_FULFILLED': return 'journeys';
     case 'PHOTOS_UPLOADED':
+    case 'VIDEOS_UPLOADED':
     case 'FRIENDS':
     case 'LIKES_RECEIVED':
     case 'COMMENTS_WRITTEN': return 'community';

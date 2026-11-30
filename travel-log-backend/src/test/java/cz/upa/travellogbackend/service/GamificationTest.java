@@ -140,10 +140,11 @@ class GamificationTest {
     @Test
     void achievementProgress_QuizAndChallenges() {
         var progress = new AchievementService.Progress(List.of(), 0, 0, 0, List.of(), 0, 0, 0,
-                new AchievementService.Extras(26, 2, 210, 6));
+                new AchievementService.Extras(26, 2, 210, 6, 3));
         assertEquals(26, AchievementService.calculateProgress(achievement(AchievementType.QUIZ_ROUNDS, 25), progress));
         assertEquals(2, AchievementService.calculateProgress(achievement(AchievementType.QUIZ_PERFECT, 1), progress));
         assertEquals(210, AchievementService.calculateProgress(achievement(AchievementType.QUIZ_CORRECT, 200), progress));
+        assertEquals(3, AchievementService.calculateProgress(achievement(AchievementType.VIDEOS_UPLOADED, 10), progress));
         assertEquals(6, AchievementService.calculateProgress(achievement(AchievementType.CHALLENGES_COMPLETED, 5), progress));
         assertEquals(4 * 50, GamificationService.xpFor(new GamificationDtos.Breakdown(0, 0, 0, 0, 0, 0, 0, 0, 4)));
     }

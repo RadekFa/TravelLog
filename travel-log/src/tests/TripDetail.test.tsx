@@ -35,6 +35,9 @@ vi.mock('../context/AchievementToastContext', () => ({
 vi.mock('../context/FriendsContext', () => ({
   useFriends: () => ({ incomingRequests: 0, refreshIncoming: vi.fn() })
 }));
+// cizí cesta (detail jen pro čtení) se načítá přes socialApi
+const socialMock = vi.hoisted(() => ({ trip: vi.fn() }));
+vi.mock('../services/socialApi', () => ({ socialApi: socialMock }));
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ token: 'token', user: { id: 31, role: 'ROLE_USER' } })
 }));
@@ -122,9 +125,29 @@ describe("Detail cesty", () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
-  test("u neexistující cesty zobrazí hlášku", () => {
+  test("u neexistující nebo nepřístupné cesty zobrazí hlášku", async () => {
+    socialMock.trip.mockRejectedValue(new Error('HTTP 403'));
     renderAt('/trips/999');
-    expect(screen.getByText('Cesta nebyla nalezena')).toBeInTheDocument();
+    expect(await screen.findByText('Cesta nebyla nalezena')).toBeInTheDocument();
+    expect(socialMock.trip).toHaveBeenCalledWith('token', 999);
+  });
+
+  test("cizí cestu z Aktivity ukáže jen pro čtení s autorem", async () => {
+    const owner = { id: 4, username: 'hans3', fullName: null, avatarUrl: null, relation: 'FRIEND' as const, requestId: null };
+    socialMock.trip.mockResolvedValue({
+      owner,
+      trip: trip({ id: 168, entries: [{ id: 7, entryDate: '2025-06-02', title: 'Louvre', text: 'Mona Lisa', mood: 'HAPPY', placeName: null, latitude: null, longitude: null }] }),
+    });
+    renderAt('/trips/168');
+    expect(await screen.findByRole('link', { name: /hans3/ })).toHaveAttribute('href', '/users/4');
+    expect(screen.getByRole('heading', { name: 'Francie' })).toBeInTheDocument();
+    expect(screen.getByText('Mona Lisa')).toBeInTheDocument();
+    // bez úprav, nahrávání, rozpočtu a přidávání zápisků
+    expect(screen.queryByText('Upravit cestu')).toBeNull();
+    expect(document.querySelector('.photo-dropzone')).toBeNull();
+    expect(document.querySelector('.trip-budget')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Nový zápisek/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Upravit zápisek' })).toBeNull();
   });
 
   test("kliknutím na fotku otevře zvětšené zobrazení s popiskem", () => {

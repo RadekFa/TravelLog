@@ -153,7 +153,8 @@ public class ChallengeService {
     private long progress(Long userId, Metric metric, LocalDate from, LocalDate to) {
         String jpql = switch (metric) {
             case DIARY_ENTRIES -> "SELECT COUNT(e) FROM TripEntry e WHERE e.visit.user.id = :u AND e.createdAt >= :from AND e.createdAt < :to";
-            case PHOTOS -> "SELECT COUNT(p) FROM TripPhoto p WHERE p.visit.user.id = :u AND p.createdAt >= :from AND p.createdAt < :to";
+            case PHOTOS -> "SELECT COUNT(p) FROM TripPhoto p WHERE p.visit.user.id = :u AND p.contentType LIKE 'image/%' "
+                    + "AND p.createdAt >= :from AND p.createdAt < :to";
             case QUIZ_ROUNDS -> "SELECT COUNT(q) FROM QuizResult q WHERE q.user.id = :u AND q.createdAt >= :from AND q.createdAt < :to";
             case QUIZ_PERFECT -> "SELECT COUNT(q) FROM QuizResult q WHERE q.user.id = :u AND q.score = q.total AND q.createdAt >= :from AND q.createdAt < :to";
             case COMMENTS -> "SELECT COUNT(c) FROM TripComment c WHERE c.user.id = :u AND c.visit.user.id <> :u AND c.createdAt >= :from AND c.createdAt < :to";

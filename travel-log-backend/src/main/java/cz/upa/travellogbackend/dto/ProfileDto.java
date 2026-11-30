@@ -16,4 +16,7 @@ public record ProfileDto(
         List<EarnedAchievement> achievements
 ) {
     public record EarnedAchievement(String code, LocalDateTime earnedAt) {}
+
+    // jedna cesta jiného cestovatele pro detail cesty (jen pro čtení), s jejím autorem
+    public record TripView(PersonDto owner, VisitDto trip) {}
 }

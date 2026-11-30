@@ -58,6 +58,12 @@ export interface FeedItem {
   latestComments?: CommentPreview[];
 }
 
+// cesta jiného cestovatele s autorem (detail cesty jen pro čtení)
+export interface TripView {
+  owner: Person;
+  trip: Trip;
+}
+
 // komentář v náhledu příspěvku (celé vlákno se načítá přes reactionsApi)
 export interface CommentPreview {
   author: Person;
@@ -99,4 +105,6 @@ export const socialApi = {
   search: (token: string | null, query: string) =>
     request<Person[]>(token, `profiles/search?q=${encodeURIComponent(query)}`),
   profile: (token: string | null, userId: number) => request<Profile>(token, `profiles/${userId}`),
+  // cesta jiného cestovatele pro detail cesty jen pro čtení
+  trip: (token: string | null, tripId: number) => request<TripView>(token, `profiles/trips/${tripId}`),
 };

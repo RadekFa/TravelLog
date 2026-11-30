@@ -898,7 +898,9 @@ const de = {
     save: "Eintrag speichern",
     add: "Zum Tagebuch hinzufügen",
     err_empty: "Schreibe einen Titel oder Text für den Eintrag.",
-    err_save: "Der Eintrag konnte nicht gespeichert werden."
+    err_save: "Der Eintrag konnte nicht gespeichert werden.",
+    empty_readonly: "Zu dieser Reise gibt es noch keine Tagebucheinträge.",
+    status_readonly: "Beschriebene Tage: {described} von {days}"
   },
   moods: {
     AMAZING: "Großartig",
@@ -2196,6 +2198,14 @@ const de = {
     challenge_champion: {
       title: "Champion der Herausforderungen",
       description: "Schaffe 25 Herausforderungen."
+    },
+    first_video: {
+      title: "Filmemacher",
+      description: "Lade das erste Video zu einer Reise hoch."
+    },
+    director: {
+      title: "Regisseur",
+      description: "Lade 10 Videos zu deinen Reisen hoch."
     }
   }
 };

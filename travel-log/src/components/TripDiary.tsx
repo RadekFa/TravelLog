@@ -18,6 +18,8 @@ import "../styles/componentsStyles/TripDiary.scss";
 interface Props {
   trip: Trip;
   onOpenPhoto: (photoId: number) => void;
+  // cesta jiného cestovatele: deník se jen čte (bez přidávání, úprav a bodů)
+  readOnly?: boolean;
 }
 
 type Editor = { entry: TripEntry | null; date?: string };
@@ -41,7 +43,7 @@ const ProgressRing: React.FC<{ percent: number; complete: boolean; label: string
 );
 
 // deník cesty: pokrok po dnech, mapa měst a časová osa zápisků s body a úspěchy
-const TripDiary: React.FC<Props> = ({ trip, onOpenPhoto }) => {
+const TripDiary: React.FC<Props> = ({ trip, onOpenPhoto, readOnly = false }) => {
   const { t, plural, lang } = useLanguage();
   const { trips, addEntry, updateEntry, deleteEntry } = useTrips();
   const { showAchievement } = useAchievementToast();
@@ -91,7 +93,7 @@ const TripDiary: React.FC<Props> = ({ trip, onOpenPhoto }) => {
 
   const openDay = (date: string) => {
     if (byDay.has(date)) scrollTo(`diary-day-${date}`, date);
-    else setEditor({ entry: null, date });
+    else if (!readOnly) setEditor({ entry: null, date });
   };
 
   const selectStop = (stop: DiaryStop) => {
@@ -123,7 +125,9 @@ const TripDiary: React.FC<Props> = ({ trip, onOpenPhoto }) => {
   };
 
   const remaining = progress.days - progress.described;
-  const status = progress.complete
+  const status = readOnly
+    ? t('trip_diary.status_readonly', { described: progress.described, days: progress.days })
+    : progress.complete
     ? (progress.countsForAchievement ? t('trip_diary.status_complete_achievement') : t('trip_diary.status_complete'))
     : progress.days >= DIARY_MIN_DAYS
       ? plural('trip_diary.status_remaining', remaining)
@@ -156,25 +160,29 @@ const TripDiary: React.FC<Props> = ({ trip, onOpenPhoto }) => {
           <span className="chip">{plural('trip_diary.entries', trip.entries.length)}</span>
           <span className="chip"><Building2 size={14} /> {plural('trip_diary.cities', cities)}</span>
           {MoodIcon && mood && <span className="chip"><MoodIcon size={14} /> {t(`moods.${mood}`)}</span>}
-          {diaryXp > 0 && <span className="chip chip-accent"><Sparkles size={14} /> {t('trip_diary.xp_earned', { xp: diaryXp })}</span>}
+          {diaryXp > 0 && !readOnly && <span className="chip chip-accent"><Sparkles size={14} /> {t('trip_diary.xp_earned', { xp: diaryXp })}</span>}
         </div>
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditor({ entry: null, date: firstEmptyDay })}>
-          <Plus size={16} /> {t('trip_diary.new_entry')}
-        </button>
+        {!readOnly && (
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditor({ entry: null, date: firstEmptyDay })}>
+            <Plus size={16} /> {t('trip_diary.new_entry')}
+          </button>
+        )}
       </div>
 
       <ol className="diary-days" aria-label={t('trip_diary.days_label')}>
         {days.map((date, index) => {
           const dayEntries = byDay.get(date);
           const dayMood = dayEntries?.find((e) => e.mood)?.mood;
-          const DayIcon = dayMood ? moodIcons[dayMood] : dayEntries ? Check : Plus;
+          // u cizí cesty nepopsaný den nenabízí přidání
+          const DayIcon = dayMood ? moodIcons[dayMood] : dayEntries ? Check : readOnly ? null : Plus;
           return (
             <li key={date} style={{ animationDelay: `${Math.min(index, 20) * 0.03}s` }}>
               <button type="button" className={`diary-day${dayEntries ? ' filled' : ''}`} onClick={() => openDay(date)}
-                      aria-label={`${t('trip_diary.day', { day: index + 1 })}, ${formatDay(date, { day: 'numeric', month: 'long' })}${dayEntries ? '' : ` – ${t('trip_diary.add_for_day')}`}`}>
+                      disabled={readOnly && !dayEntries}
+                      aria-label={`${t('trip_diary.day', { day: index + 1 })}, ${formatDay(date, { day: 'numeric', month: 'long' })}${dayEntries || readOnly ? '' : ` – ${t('trip_diary.add_for_day')}`}`}>
                 <span className="diary-day-weekday">{formatDay(date, { weekday: 'short' })}</span>
                 <strong>{formatDay(date, { day: 'numeric' })}</strong>
-                <span className="diary-day-icon"><DayIcon size={14} strokeWidth={2.5} /></span>
+                {DayIcon && <span className="diary-day-icon"><DayIcon size={14} strokeWidth={2.5} /></span>}
               </button>
             </li>
           );
@@ -189,16 +197,22 @@ const TripDiary: React.FC<Props> = ({ trip, onOpenPhoto }) => {
       {trip.entries.length === 0 ? (
         <div className="diary-empty">
           <span className="diary-empty-art" aria-hidden="true"><NotebookPen size={34} /></span>
-          <h3>{t('trip_diary.empty_title')}</h3>
-          <p>{t('trip_diary.empty_text', { entryXp: XP_RULES.entries, cityXp: XP_RULES.cities })}</p>
-          <button type="button" className="btn btn-primary" onClick={() => setEditor({ entry: null, date: days[0] })}>
-            <Plus size={16} /> {t('trip_diary.first_entry')}
-          </button>
+          {readOnly ? <h3>{t('trip_diary.empty_readonly')}</h3> : (
+            <>
+              <h3>{t('trip_diary.empty_title')}</h3>
+              <p>{t('trip_diary.empty_text', { entryXp: XP_RULES.entries, cityXp: XP_RULES.cities })}</p>
+              <button type="button" className="btn btn-primary" onClick={() => setEditor({ entry: null, date: days[0] })}>
+                <Plus size={16} /> {t('trip_diary.first_entry')}
+              </button>
+            </>
+          )}
         </div>
       ) : (
         <ol className="diary-timeline">
           {days.map((date, index) => {
             const dayEntries = byDay.get(date);
+            // u cizí cesty se nepopsané dny na časové ose nevypisují
+            if (!dayEntries && readOnly) return null;
             if (!dayEntries) {
               return (
                 <li key={date} className="diary-timeline-day empty">
@@ -240,7 +254,7 @@ const TripDiary: React.FC<Props> = ({ trip, onOpenPhoto }) => {
                               </button>
                             )}
                           </div>
-                          <div className="diary-entry-actions">
+                          {!readOnly && <div className="diary-entry-actions">
                             <button type="button" className="icon-btn icon-btn-sm" onClick={() => setEditor({ entry })}
                                     aria-label={t('trip_diary.edit_entry')}><Pencil size={15} /></button>
                             <ConfirmPopover
@@ -254,7 +268,7 @@ const TripDiary: React.FC<Props> = ({ trip, onOpenPhoto }) => {
                                         onClick={toggle} aria-label={t('trip_diary.delete_entry')}><Trash2 size={15} /></button>
                               )}
                             />
-                          </div>
+                          </div>}
                         </header>
                         {entry.text && <p className="diary-entry-text">{entry.text}</p>}
                         {photos.length > 0 && (

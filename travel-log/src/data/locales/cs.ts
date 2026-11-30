@@ -898,7 +898,9 @@ const cs = {
     save: "Uložit zápisek",
     add: "Přidat do deníku",
     err_empty: "Napiš nadpis nebo text zápisku.",
-    err_save: "Zápisek se nepodařilo uložit."
+    err_save: "Zápisek se nepodařilo uložit.",
+    empty_readonly: "K této cestě zatím nejsou žádné zápisky v deníku.",
+    status_readonly: "Popsané dny: {described} z {days}"
   },
   moods: {
     AMAZING: "Skvělá",
@@ -2196,6 +2198,14 @@ const cs = {
     challenge_champion: {
       title: "Šampion výzev",
       description: "Splň 25 výzev."
+    },
+    first_video: {
+      title: "Filmař",
+      description: "Nahraj ke své cestě první video."
+    },
+    director: {
+      title: "Režisér",
+      description: "Nahraj ke svým cestám 10 videí."
     }
   }
 };

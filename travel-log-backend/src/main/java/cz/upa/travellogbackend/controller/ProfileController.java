@@ -25,6 +25,12 @@ public class ProfileController {
         return profileService.search(auth.getName(), query);
     }
 
+    // detail cesty jiného cestovatele (jen pro čtení)
+    @GetMapping("/trips/{tripId}")
+    public ProfileDto.TripView getTrip(@PathVariable Long tripId, Authentication auth) {
+        return profileService.getTrip(auth.getName(), tripId);
+    }
+
     @GetMapping("/{userId}")
     public ProfileDto getProfile(@PathVariable Long userId, Authentication auth) {
         return profileService.getProfile(auth.getName(), userId);

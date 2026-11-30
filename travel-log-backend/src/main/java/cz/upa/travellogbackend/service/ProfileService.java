@@ -3,6 +3,7 @@ package cz.upa.travellogbackend.service;
 import cz.upa.travellogbackend.dto.FeedItemDto;
 import cz.upa.travellogbackend.dto.PersonDto;
 import cz.upa.travellogbackend.dto.ProfileDto;
+import cz.upa.travellogbackend.exception.ForbiddenException;
 import cz.upa.travellogbackend.exception.NotFoundException;
 import cz.upa.travellogbackend.model.ActivityAudience;
 import cz.upa.travellogbackend.model.FeedScope;
@@ -108,6 +109,20 @@ public class ProfileService {
                 .map(ua -> new ProfileDto.EarnedAchievement(ua.getAchievement().getCode(), ua.getEarnedAt()))
                 .toList();
         return new ProfileDto(person, true, owner.getRegistrationYear(), trips, achievements);
+    }
+
+    // jedna cesta pro detail cesty; vlastní, nebo cizí, pokud to dovoluje soukromí autora
+    @Transactional(readOnly = true)
+    public ProfileDto.TripView getTrip(String email, Long tripId) {
+        User me = findUser(email);
+        UserVisitedCountry trip = visitRepository.findById(tripId)
+                .orElseThrow(() -> new NotFoundException("Trip not found"));
+        User owner = trip.getUser();
+        boolean mine = owner.getId().equals(me.getId());
+        if (!mine && (owner.isBlocked() || !people.canView(me, owner))) {
+            throw new ForbiddenException("You cannot see this trip");
+        }
+        return new ProfileDto.TripView(people.toPerson(me, owner), visitMapper.toPublicDto(trip));
     }
 
     // nové cesty a úspěchy přátel, jejichž soukromí to dovoluje, a reakce ostatních na moje cesty, od nejnovějších;

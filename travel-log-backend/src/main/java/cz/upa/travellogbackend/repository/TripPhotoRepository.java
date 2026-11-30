@@ -23,8 +23,12 @@ public interface TripPhotoRepository extends JpaRepository<TripPhoto, Long> {
 
     long countByVisitUserId(Long userId);
 
+    // počet fotek, nebo videí uživatele podle začátku typu obsahu ("image/", "video/")
+    long countByVisitUserIdAndContentTypeStartingWith(Long userId, String contentTypePrefix);
+
     // počet fotek vybraných uživatelů: [id uživatele, počet]
-    @Query("SELECT p.visit.user.id, COUNT(p) FROM TripPhoto p WHERE p.visit.user.id IN :userIds GROUP BY p.visit.user.id")
+    // jen fotky – videa mají vlastní úspěchy a body za fotky nedostávají
+    @Query("SELECT p.visit.user.id, COUNT(p) FROM TripPhoto p WHERE p.visit.user.id IN :userIds AND p.contentType LIKE 'image/%' GROUP BY p.visit.user.id")
     List<Object[]> countByUserIds(@Param("userIds") Collection<Long> userIds);
 
     // celkové místo zabrané fotkami v úložišti

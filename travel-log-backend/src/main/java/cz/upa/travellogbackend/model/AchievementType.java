@@ -12,6 +12,7 @@ počet států na seznamu přání a počet splněných snů (cesta do státu ze
 počet lajků na vlastních cestách a počet komentářů u cest ostatních
 počet zapsaných výdajů a počet cest s vedenými výdaji
 počet cest s kompletně sbaleným balicím seznamem (alespoň 5 položek)
+počet nahraných videí (fotky se počítají zvlášť v PHOTOS_UPLOADED)
 počet odehraných kol kvízu, kol bez chyby a správných odpovědí celkem; počet splněných výzev
 */
 public enum AchievementType {
@@ -37,5 +38,6 @@ public enum AchievementType {
     QUIZ_ROUNDS,
     QUIZ_PERFECT,
     QUIZ_CORRECT,
-    CHALLENGES_COMPLETED
+    CHALLENGES_COMPLETED,
+    VIDEOS_UPLOADED
 }

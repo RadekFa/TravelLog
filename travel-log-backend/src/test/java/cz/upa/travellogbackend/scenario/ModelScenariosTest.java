@@ -439,6 +439,20 @@ class ModelScenariosTest extends ScenarioTestBase {
         ApiClient.Response part = api.getRange(video.get("url").asString(), "bytes=0-99");
         assertEquals(206, part.status());
         assertEquals("bytes 0-99/4096", part.body());
+        // video se nepočítá do úspěchů za fotky, ale odemkne vlastní úspěch Filmař
+        JsonNode achievements = api.get("/api/achievements", jana.token()).json();
+        assertTrue(isUnlocked(achievements, "first_video"));
+        for (JsonNode a : achievements) {
+            if ("shutterbug".equals(a.get("code").asString())) assertEquals(1, a.get("currentValue").asInt());
+        }
+        assertEquals(1, api.get("/api/gamification/level", jana.token()).json().get("breakdown").get("photos").asLong());
+
+        // cizí uživatel cestu jen pro čtení neotevře (výchozí soukromí: jen přátelé), autor ano
+        assertEquals(403, api.get("/api/profiles/trips/" + tripId, stranger.token()).status());
+        JsonNode view = api.get("/api/profiles/trips/" + tripId, jana.token()).json();
+        assertEquals(jana.username(), view.get("owner").get("username").asString());
+        assertEquals(2, view.get("trip").get("photos").size());
+        assertEquals(404, api.get("/api/profiles/trips/999999", jana.token()).status());
         assertEquals(200, api.delete("/api/visits/" + tripId + "/photos/" + video.get("id").asLong(), jana.token()).status());
 
         // soubor, který není obrázek ani video, se odmítne

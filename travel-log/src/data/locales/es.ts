@@ -898,7 +898,9 @@ const es = {
     save: "Guardar entrada",
     add: "Añadir al diario",
     err_empty: "Escribe un título o un texto para la entrada.",
-    err_save: "No se pudo guardar la entrada."
+    err_save: "No se pudo guardar la entrada.",
+    empty_readonly: "Este viaje aún no tiene entradas en el diario.",
+    status_readonly: "Días descritos: {described} de {days}"
   },
   moods: {
     AMAZING: "Genial",
@@ -2196,6 +2198,14 @@ const es = {
     challenge_champion: {
       title: "Campeón de retos",
       description: "Completa 25 retos."
+    },
+    first_video: {
+      title: "Cineasta",
+      description: "Sube el primer vídeo a un viaje."
+    },
+    director: {
+      title: "Director",
+      description: "Sube 10 vídeos a tus viajes."
     }
   }
 };

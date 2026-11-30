@@ -898,7 +898,9 @@ const en = {
     save: "Save entry",
     add: "Add to diary",
     err_empty: "Write a title or text for the entry.",
-    err_save: "The entry could not be saved."
+    err_save: "The entry could not be saved.",
+    empty_readonly: "There are no diary entries for this trip yet.",
+    status_readonly: "Days described: {described} of {days}"
   },
   moods: {
     AMAZING: "Amazing",
@@ -2196,6 +2198,14 @@ const en = {
     challenge_champion: {
       title: "Challenge champion",
       description: "Complete 25 challenges."
+    },
+    first_video: {
+      title: "Filmmaker",
+      description: "Upload your first video to a trip."
+    },
+    director: {
+      title: "Director",
+      description: "Upload 10 videos to your trips."
     }
   }
 };

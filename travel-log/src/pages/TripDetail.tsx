@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Camera, CalendarClock, CalendarDays, ChevronLeft, Globe, ImagePlus, NotebookPen, Pencil, Route as RouteIcon, Video } from "lucide-react";
 import BottomMenu from "../components/BottomMenu";
@@ -11,6 +11,9 @@ import TripBudget from "../components/TripBudget";
 import TripPacking from "../components/TripPacking";
 import { daysBetween, todayIso, tripStatus } from "../utils/tripStatus";
 import { useTrips } from "../context/TripContext";
+import { useAuth } from "../context/AuthContext";
+import { socialApi, type TripView } from "../services/socialApi";
+import PersonAvatar from "../components/PersonAvatar";
 import { useLanguage } from "../context/LanguageContext";
 import { transportIcons } from "../data/transport";
 import { countryFlag, countryImage } from "../utils/countryAssets";
@@ -30,6 +33,7 @@ const TripDetail: React.FC = () => {
   const navigate = useNavigate();
   const { t, plural, lang } = useLanguage();
   const { trips, loading, uploadPhotos, updatePhotoCaption, deletePhoto } = useTrips();
+  const { token } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isEditing, setIsEditing] = useState(false);
@@ -38,9 +42,26 @@ const TripDetail: React.FC = () => {
   const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState("");
 
-  const trip = trips.find((tr) => tr.id === Number(id));
+  // vlastní cesta je v kontextu cest; cizí cesta (z Aktivity) se načte zvlášť a zobrazí jen pro čtení
+  const tripId = Number(id);
+  const ownTrip = trips.find((tr) => tr.id === tripId);
+  const isOwn = ownTrip !== undefined;
+  const [foreign, setForeign] = useState<{ id: number; view: TripView | null } | null>(null);
 
-  if (loading) return <div className="trip-detail-status"><h2>{t('trip_detail.loading')}</h2></div>;
+  useEffect(() => {
+    if (loading || isOwn) return;
+    let ignore = false;
+    socialApi.trip(token, tripId)
+      .then((view) => { if (!ignore) setForeign({ id: tripId, view }); })
+      .catch(() => { if (!ignore) setForeign({ id: tripId, view: null }); });
+    return () => { ignore = true; };
+  }, [loading, isOwn, tripId, token]);
+
+  const foreignView = foreign?.id === tripId ? foreign.view : null;
+  const trip = ownTrip ?? foreignView?.trip;
+  const readOnly = !isOwn;
+
+  if (loading || (!isOwn && foreign?.id !== tripId)) return <div className="trip-detail-status"><h2>{t('trip_detail.loading')}</h2></div>;
   if (!trip) return <div className="trip-detail-status"><h2>{t('trip_detail.not_found')}</h2></div>;
 
   const countryName = t(`countries.${trip.country.isoCode}`);
@@ -117,16 +138,23 @@ const TripDetail: React.FC = () => {
         <div className="trip-hero-shade" />
 
         <div className="trip-hero-top">
-          <button className="icon-btn icon-btn-glass" onClick={() => navigate('/profile')} aria-label={t('trip_detail.back')}>
+          <button className="icon-btn icon-btn-glass" onClick={() => (readOnly ? navigate(-1) : navigate('/profile'))} aria-label={t('trip_detail.back')}>
             <ChevronLeft size={22} />
           </button>
           <div className="trip-actions">
             <button className="btn btn-sm trip-glass-button" onClick={() => navigate(`/country/${trip.country.isoCode}`)}>
               <Globe size={16} /> {t('trip_detail.country_detail')}
             </button>
-            <button className="btn btn-sm btn-primary" onClick={() => setIsEditing(true)}>
-              <Pencil size={16} /> {t('trip_detail.edit_trip')}
-            </button>
+            {readOnly && foreignView ? (
+              // autor cizí cesty místo tlačítka úprav
+              <Link to={`/users/${foreignView.owner.id}`} className="btn btn-sm trip-glass-button trip-owner">
+                <PersonAvatar person={foreignView.owner} size={22} /> {foreignView.owner.username}
+              </Link>
+            ) : (
+              <button className="btn btn-sm btn-primary" onClick={() => setIsEditing(true)}>
+                <Pencil size={16} /> {t('trip_detail.edit_trip')}
+              </button>
+            )}
           </div>
         </div>
 
@@ -158,17 +186,17 @@ const TripDetail: React.FC = () => {
         </div>
       </section>
 
-      {status === 'planned' ? <TripPlanCard trip={trip} /> : (
-        <TripDiary trip={trip} onOpenPhoto={(photoId) => {
+      {status === 'planned' ? (!readOnly && <TripPlanCard trip={trip} />) : (
+        <TripDiary trip={trip} readOnly={readOnly} onOpenPhoto={(photoId) => {
           const index = trip.photos.findIndex((p) => p.id === photoId);
           if (index >= 0) setLightboxIndex(index);
         }} />
       )}
 
-      {/* balicí seznam k naplánované a probíhající cestě (u proběhlé jen pokud nějaký má) */}
-      {(status !== 'past' || (trip.packing?.length ?? 0) > 0) && <TripPacking trip={trip} />}
+      {/* balicí seznam a rozpočet jsou soukromé, u cizí cesty se nezobrazují */}
+      {!readOnly && (status !== 'past' || (trip.packing?.length ?? 0) > 0) && <TripPacking trip={trip} />}
 
-      <TripBudget trip={trip} />
+      {!readOnly && <TripBudget trip={trip} />}
 
       <TripReactions tripId={trip.id} variant="full" />
 
@@ -183,10 +211,10 @@ const TripDetail: React.FC = () => {
         <section className="card trip-section trip-photos">
           <div className="trip-photos-header">
             <h2>{t('trip_detail.photos_title')}</h2>
-            <span className="trip-photos-count">{trip.photos.length} / {MAX_PHOTOS_PER_TRIP}</span>
+            <span className="trip-photos-count">{readOnly ? trip.photos.length : `${trip.photos.length} / ${MAX_PHOTOS_PER_TRIP}`}</span>
           </div>
 
-          <label
+          {!readOnly && <label
             className={`photo-dropzone ${dragOver ? "drag-over" : ""} ${uploading ? "uploading" : ""}`}
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}
@@ -203,7 +231,7 @@ const TripDetail: React.FC = () => {
               disabled={uploading}
               onChange={(e) => handleFiles(e.target.files)}
             />
-          </label>
+          </label>}
 
           {error && <p className="trip-error" role="alert">{error}</p>}
 
@@ -229,12 +257,12 @@ const TripDetail: React.FC = () => {
           index={lightboxIndex}
           onIndexChange={setLightboxIndex}
           onClose={() => setLightboxIndex(null)}
-          onSaveCaption={(photoId, caption) => updatePhotoCaption(trip.id, photoId, caption)}
-          onDelete={handleDeletePhoto}
+          onSaveCaption={readOnly ? undefined : (photoId, caption) => updatePhotoCaption(trip.id, photoId, caption)}
+          onDelete={readOnly ? undefined : handleDeletePhoto}
         />
       )}
 
-      {isEditing && (
+      {isEditing && !readOnly && (
         <AddTripModal isOpen={isEditing} onClose={() => setIsEditing(false)} editTripId={trip.id} />
       )}
 

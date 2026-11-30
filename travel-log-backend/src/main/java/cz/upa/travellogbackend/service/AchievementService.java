@@ -67,8 +67,8 @@ public class AchievementService {
     static final int MIN_PACKING_ITEMS = 5;
 
     // počty z kvízu a výzev (samostatně, aby se souhrn nerozrůstal o další parametry)
-    record Extras(long quizRounds, long quizPerfect, long quizCorrect, long challenges) {
-        static final Extras NONE = new Extras(0, 0, 0, 0);
+    record Extras(long quizRounds, long quizPerfect, long quizCorrect, long challenges, long videos) {
+        static final Extras NONE = new Extras(0, 0, 0, 0, 0);
     }
 
     // souhrn dat uživatele, ze kterého se počítá pokrok ke všem úspěchům
@@ -177,7 +177,7 @@ public class AchievementService {
         List<UserVisitedCountry> allTrips = visitedCountryRepository.findByUserId(userId);
         return new Progress(
                 allTrips.stream().filter(t -> !t.getArrivalDate().isAfter(today)).toList(),
-                photoRepository.countByVisitUserId(userId),
+                photoRepository.countByVisitUserIdAndContentTypeStartingWith(userId, "image/"),
                 routeRepository.countTravelledRoutes(userId, today),
                 friendshipRepository.countOfUser(userId, FriendshipStatus.ACCEPTED),
                 wishlistRepository.findByUserIdOrderByCreatedAtDesc(userId),
@@ -185,7 +185,8 @@ public class AchievementService {
                 commentRepository.countWrittenOnOthers(userId),
                 packedTrips(allTrips),
                 new Extras(quizRepository.countByUserId(userId), quizRepository.countPerfect(userId),
-                        quizRepository.sumCorrect(userId), challengeRepository.countByUserId(userId)));
+                        quizRepository.sumCorrect(userId), challengeRepository.countByUserId(userId),
+                        photoRepository.countByVisitUserIdAndContentTypeStartingWith(userId, "video/")));
     }
 
     // cesty s celým sbaleným seznamem (alespoň MIN_PACKING_ITEMS položek); počítají se i naplánované,
@@ -223,6 +224,7 @@ public class AchievementService {
             case QUIZ_PERFECT -> (int) progress.extras().quizPerfect();
             case QUIZ_CORRECT -> (int) progress.extras().quizCorrect();
             case CHALLENGES_COMPLETED -> (int) progress.extras().challenges();
+            case VIDEOS_UPLOADED -> (int) progress.extras().videos();
         };
     }
 
