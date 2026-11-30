@@ -59,6 +59,38 @@ class UserServiceTest {
     }
 
     @Test
+    void registerUser_ShouldNormalizeEmailAndNames() {
+        UserRegistrationDto dto = new UserRegistrationDto();
+        dto.setEmail("  Karel.Novak@Example.COM ");
+        dto.setPassword("Secret123");
+        dto.setUsername(" karel_n ");
+        dto.setFullName(" Karel Novák ");
+
+        when(userRepository.findByEmail("karel.novak@example.com")).thenReturn(Optional.empty());
+        when(passwordEncoder.encode(anyString())).thenReturn("encoded_password");
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User result = userService.registerUser(dto);
+
+        assertEquals("karel.novak@example.com", result.getEmail());
+        assertEquals("karel_n", result.getUsername());
+        assertEquals("Karel Novák", result.getFullName());
+        verify(userRepository).existsByUsernameIgnoreCase("karel_n");
+    }
+
+    @Test
+    void isUsernameAvailable_ShouldCheckFormatAndExistingUsers() {
+        when(userRepository.existsByUsernameIgnoreCase("taken")).thenReturn(true);
+
+        assertTrue(userService.isUsernameAvailable(" free.user "));
+        assertFalse(userService.isUsernameAvailable("taken"));
+        assertFalse(userService.isUsernameAvailable("ab"));
+        assertFalse(userService.isUsernameAvailable("with space"));
+        assertFalse(userService.isUsernameAvailable("příliš"));
+        assertFalse(userService.isUsernameAvailable(null));
+    }
+
+    @Test
     void registerUser_ShouldUseLanguageChosenBeforeRegistration() {
         UserRegistrationDto dto = new UserRegistrationDto();
         dto.setEmail("jana@example.com");

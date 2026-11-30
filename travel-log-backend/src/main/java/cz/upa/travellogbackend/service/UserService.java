@@ -36,21 +36,26 @@ public class UserService {
      */
     @Transactional // Metoda se provede jako jedna databázová transakce (když selže, nic se neuloží)
     public User registerUser(UserRegistrationDto regDto) {
+        // e-mail se ukládá bez okrajových mezer a malými písmeny, jména bez okrajových mezer
+        String email = regDto.getEmail() == null ? null : regDto.getEmail().strip().toLowerCase(java.util.Locale.ROOT);
+        String username = regDto.getUsername() == null ? null : regDto.getUsername().strip();
+        String fullName = regDto.getFullName() == null ? null : regDto.getFullName().strip();
+
         // Business validace: Kontrola, zda v DB už není někdo se stejným emailem
-        if (userRepository.findByEmail(regDto.getEmail()).isPresent()) {
+        if (userRepository.findByEmail(email).isPresent()) {
             throw new RuntimeException("Email is already taken!"); // Vyhození výjimky, pokud email existuje
         }
         // Uživatelské jméno je v DB unikátní; bez kontroly by registrace skončila chybou 500
-        if (userRepository.existsByUsernameIgnoreCase(regDto.getUsername())) {
+        if (username != null && userRepository.existsByUsernameIgnoreCase(username)) {
             throw new IllegalArgumentException("Username is already taken!");
         }
 
         User user = new User(); // Vytvoření nové prázdné entity uživatele
-        user.setEmail(regDto.getEmail()); // Nastavení emailu z DTO
+        user.setEmail(email); // Nastavení upraveného emailu
         // Zabezpečení dat: Heslo kódujeme v Service vrstvě před uložením do databáze
         user.setPassword(passwordEncoder.encode(regDto.getPassword()));
-        user.setUsername(regDto.getUsername()); // Překopírování jména
-        user.setFullName(regDto.getFullName()); // Překopírování celého jména
+        user.setUsername(username); // Uživatelské jméno
+        user.setFullName(fullName); // Celé jméno
         user.setBirthDate(regDto.getBirthDate()); // Překopírování data narození
         user.setRole("ROLE_USER"); // Natvrdo nastavená výchozí role
 
@@ -66,6 +71,20 @@ public class UserService {
     }
 
 
+
+    /**
+     * Zjistí, zda je uživatelské jméno volné (bez ohledu na velikost písmen).
+     * Jméno v nepovoleném tvaru se za volné nepovažuje. Formulář registrace tím uživatele
+     * upozorní hned při psaní; e-maily se takto schválně neověřují, aby nešlo zjistit, kdo je registrovaný.
+     */
+    @Transactional(readOnly = true)
+    public boolean isUsernameAvailable(String username) {
+        if (username == null) return false;
+        String value = username.strip();
+        return value.length() >= 3 && value.length() <= 20
+                && value.matches(UserRegistrationDto.USERNAME_PATTERN)
+                && !userRepository.existsByUsernameIgnoreCase(value);
+    }
 
     // Bezpečná metoda pro nalezení uživatele podle emailu
     public Optional<User> findByEmail(String email) {

@@ -1,6 +1,6 @@
 @use "../variables.scss" as *;
 
-// karta přihlášení a registrace: vlevo formulář, vpravo fotka
+// karta přihlášení a registrace: vlevo formulář, vpravo fotka s tím, co aplikace nabízí
 .auth-container {
   display: flex;
   width: 100%;
@@ -29,7 +29,7 @@
     .auth-toggle {
       display: flex;
       width: 100%;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
       padding: 4px;
       border-radius: $border-radius-pill;
       background: color-mix(in srgb, $color-text-dark 6%, transparent);
@@ -46,6 +46,7 @@
         transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 
         &.active { background: $color-card-bg; color: $color-text-dark; box-shadow: $box-shadow-light; }
+        &:focus-visible { outline: 2px solid $color-accent-strong; outline-offset: 2px; }
       }
     }
   }
@@ -53,20 +54,70 @@
   .auth-right {
     position: relative;
     flex: 1.1;
+    display: flex;
+    align-items: flex-end;
     background: url('/sea.webp') center / cover;
 
     &::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(160deg, rgba(4, 41, 64, 0.1), rgba(4, 41, 64, 0.55));
+      background: linear-gradient(170deg, rgba(4, 41, 64, 0.05) 30%, rgba(4, 41, 64, 0.78));
     }
   }
 
   @media (max-width: 850px) {
     flex-direction: column;
+    min-height: 0;
     .auth-right { display: none; }
-    .auth-left { padding: 34px 24px; }
+    .auth-left { padding: 34px 22px; }
+  }
+}
+
+// text a výhody aplikace přes fotku
+.auth-panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 40px;
+  color: #ffffff;
+  text-align: left;
+
+  h3 {
+    max-width: 18ch;
+    margin: 0 0 18px;
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 16px rgba(4, 41, 64, 0.4);
+  }
+
+  ul { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px 10px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: $border-radius;
+    background: rgba(4, 41, 64, 0.35);
+    backdrop-filter: blur(10px);
+    font-size: 0.95rem;
+    font-weight: 600;
+    animation: fade-in-up 0.5s $ease-out backwards;
+
+    > span {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, $azure-400, $azure-500);
+      color: $navy-800;
+    }
   }
 }
 
@@ -83,10 +134,11 @@
     gap: 6px;
     text-align: left;
 
-    label { padding-left: 2px; font-size: 0.85rem; font-weight: 600; color: $color-text-secondary; }
+    label, .input-label { padding-left: 2px; font-size: 0.85rem; font-weight: 600; color: $color-text-secondary; }
 
     input,
     .auth-select {
+      width: 100%;
       min-height: 48px;
       padding: 12px 16px;
       border: 1px solid transparent;
@@ -96,6 +148,7 @@
       font: 400 1rem $font-family-primary;
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 
+      &::placeholder { color: color-mix(in srgb, $color-text-secondary 70%, transparent); }
       &:focus { outline: none; border-color: $color-accent-strong; box-shadow: 0 0 0 4px $color-accent-soft; background: $color-card-bg; }
 
       &.input-error {
@@ -103,6 +156,8 @@
         &:focus { box-shadow: 0 0 0 4px color-mix(in srgb, $color-error 15%, transparent); }
       }
     }
+
+    .auth-select { cursor: pointer; }
 
     .birthday-select-grid {
       display: grid;
@@ -113,21 +168,247 @@
     .error-text { margin-top: 2px; padding-left: 2px; color: $color-error; font-size: 0.8rem; }
   }
 
-  .submit-btn {
+  // pole s ikonou vlevo a případným tlačítkem nebo stavem vpravo
+  .input-wrap {
+    position: relative;
+
+    input { padding-left: 44px; }
+    &.has-trailing input { padding-right: 48px; }
+
+    .input-icon {
+      position: absolute;
+      top: 50%;
+      left: 15px;
+      color: $color-text-secondary;
+      transform: translateY(-50%);
+      pointer-events: none;
+      transition: color 0.2s ease;
+    }
+
+    &:focus-within .input-icon { color: $color-accent-text; }
+  }
+
+  .input-action,
+  .input-status {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    transform: translateY(-50%);
+  }
+
+  .input-action {
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: $color-text-secondary;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    &:hover { background: $color-accent-soft; color: $color-accent-text; }
+    &:focus-visible { outline: 2px solid $color-accent-strong; outline-offset: -2px; }
+  }
+
+  .input-status {
+    pointer-events: none;
+    &.checking { color: $color-text-secondary; svg { animation: auth-spin 0.9s linear infinite; } }
+    &.free { color: $color-accent-text; }
+    &.taken { color: $color-error; }
+  }
+
+  // drobné poznámky pod polem (nápověda, shoda hesel, Caps Lock)
+  .field-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-left: 2px;
+    font-size: 0.8rem;
+    color: $color-text-secondary;
+    line-height: 1.4;
+
+    &.field-ok { font-weight: 600; color: $color-accent-text; }
+    &.error-text { color: $color-error; }
+  }
+
+  .caps-warning { font-weight: 600; color: $color-text-dark; svg { color: $color-error; } }
+
+  // síla hesla a pravidla
+  .pw-feedback { display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 0; }
+
+  .pw-strength { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: $color-text-secondary; }
+
+  .pw-meter {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    width: 120px;
+    flex-shrink: 0;
+
+    span { height: 5px; border-radius: $border-radius-pill; background: color-mix(in srgb, $color-text-dark 10%, transparent); transition: background-color 0.3s ease; }
+
+    // úrovně jedné barvy (azurová sytí se silou); nesplněná pravidla zůstanou červená
+    &.level-1 span:nth-child(-n + 1) { background: $color-error; }
+    &.level-2 span:nth-child(-n + 2) { background: color-mix(in srgb, $azure-500 55%, transparent); }
+    &.level-3 span:nth-child(-n + 3) { background: color-mix(in srgb, $azure-500 80%, transparent); }
+    &.level-4 span { background: $azure-500; }
+  }
+
+  .pw-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px 4px 8px;
+      border-radius: $border-radius-pill;
+      background: color-mix(in srgb, $color-text-dark 5%, transparent);
+      color: $color-text-secondary;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: background-color 0.2s ease, color 0.2s ease;
+
+      &.met { background: $color-accent-soft; color: $color-accent-text; svg { animation: rule-pop 0.3s $ease-spring; } }
+      &.missing { background: color-mix(in srgb, $color-error 10%, transparent); color: $color-error; }
+    }
+  }
+
+  // kroky registrace
+  .auth-steps {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: $color-text-secondary;
+
+      // spojnice mezi kroky
+      &:not(:last-child)::after {
+        content: '';
+        flex: 1;
+        height: 2px;
+        border-radius: 1px;
+        background: color-mix(in srgb, $color-text-dark 10%, transparent);
+      }
+
+      &.done:not(:last-child)::after { background: $azure-500; }
+      &.current, &.done { color: $color-text-dark; }
+    }
+
+    button, .auth-step-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0;
+      border: none;
+      background: none;
+      color: inherit;
+      font: inherit;
+    }
+
+    button { cursor: pointer; &:hover .auth-step-dot { filter: brightness(1.06); } }
+  }
+
+  .auth-step-dot {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, $color-text-dark 8%, transparent);
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+
+  .auth-steps li.current .auth-step-dot { background: $color-accent-strong; color: $color-navy; box-shadow: 0 0 0 4px $color-accent-soft; }
+  .auth-steps li.done .auth-step-dot { background: $azure-500; color: $color-navy; }
+
+  // chyba celého formuláře (špatné heslo, nedostupný server)
+  .form-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: $border-radius;
+    background: color-mix(in srgb, $color-error 10%, transparent);
+    color: $color-error;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: left;
+    animation: alert-shake 0.35s ease;
+
+    svg { flex-shrink: 0; margin-top: 1px; }
+  }
+
+  .submit-btn,
+  .secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     width: 100%;
     min-height: 52px;
-    margin-top: 8px;
+    margin-top: 20px;
     border: none;
     border-radius: $border-radius-pill;
-    background: $color-accent-strong;
-    color: $color-navy;
     font: 700 1rem $font-family-primary;
     cursor: pointer;
-    transition: transform 0.2s $ease-out, filter 0.2s ease;
+    transition: transform 0.2s $ease-out, filter 0.2s ease, background-color 0.2s ease;
+
+    &:active:not(:disabled) { transform: scale(0.98); }
+    &:focus-visible { outline: 2px solid $color-accent-strong; outline-offset: 3px; }
+  }
+
+  .submit-btn {
+    background: $color-accent-strong;
+    color: $color-navy;
 
     &:hover:not(:disabled) { filter: brightness(1.06); }
-    &:active:not(:disabled) { transform: scale(0.98); }
-    &:disabled { opacity: 0.6; cursor: progress; }
+    &:disabled { opacity: 0.7; cursor: progress; }
+  }
+
+  .secondary-btn {
+    background: color-mix(in srgb, $color-text-dark 6%, transparent);
+    color: $color-text-secondary;
+
+    &:hover { background: color-mix(in srgb, $color-text-dark 10%, transparent); color: $color-text-dark; }
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 10px;
+  }
+
+  .spin { animation: auth-spin 0.9s linear infinite; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   .footer-text {
@@ -136,6 +417,8 @@
     color: $color-text-secondary;
     font-size: 0.9rem;
     text-align: left;
+
+    p { margin: 0; }
 
     button {
       padding: 0 5px;
@@ -147,4 +430,23 @@
       &:hover { text-decoration: underline; }
     }
   }
+}
+
+@keyframes auth-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rule-pop {
+  0% { transform: scale(0.4); }
+  100% { transform: scale(1); }
+}
+
+@keyframes alert-shake {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(-5px); }
+  60% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-form .form-alert, .auth-panel li, .auth-form .pw-rules li.met svg { animation: none; }
 }

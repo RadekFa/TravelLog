@@ -114,6 +114,12 @@ public class UserController {
         ));
     }
 
+    // Veřejná kontrola, zda je uživatelské jméno volné (registrační formulář ji volá při psaní)
+    @GetMapping("/username-available")
+    public Map<String, Boolean> usernameAvailable(@RequestParam String username) {
+        return Map.of("available", userService.isUsernameAvailable(username));
+    }
+
     @DeleteMapping("/{id}") // DELETE požadavek s ID v adrese (např. /api/users/5)
     @PreAuthorize("hasRole('ADMIN')") // Funkce smazání vyhrazena pro administrátora
     public ResponseEntity<?> deleteUser(@PathVariable Long id, Principal principal) { // @PathVariable získá ID z adresy URL

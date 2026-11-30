@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import AuthForm from "../components/AuthForm";
+import { daysInMonth, passwordStrength, suggestUsername, toIsoDate } from "../utils/authValidation";
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { AlertToastProvider } from "../context/AlertToastContext";
 import { LanguageProvider } from "../context/LanguageContext";
@@ -107,5 +108,76 @@ describe("AuthForm (lokalizace)", () => {
     await waitFor(() => {
       expect(screen.getAllByText(/Povinné pole\./i).length).toBeGreaterThan(0);
     });
+  });
+});
+// BLOK 4: POMOCNÉ FUNKCE A NOVÉ CHOVÁNÍ POLÍ
+describe("AuthForm (pravidla polí)", () => {
+  test("síla hesla, návrh uživatelského jména a počet dní v měsíci", () => {
+    expect(passwordStrength('')).toBe(0);
+    expect(passwordStrength('abcdefgh')).toBe(1);
+    expect(passwordStrength('Abcdefg1')).toBe(2);
+    expect(passwordStrength('Abcdefghijk1')).toBe(3);
+    expect(passwordStrength('Abcdefghij1!')).toBe(4);
+    expect(suggestUsername('  Jana Nováková ')).toBe('jana.novakova');
+    expect(suggestUsername('Žofie-Marie  Dvořáčková Šťastná')).toBe('zofie-marie.dvoracko');
+    expect(daysInMonth(2024, 1)).toBe(29);
+    expect(daysInMonth(2025, 1)).toBe(28);
+    expect(toIsoDate(new Date(2001, 0, 5, 0, 30))).toBe('2001-01-05');
+  });
+
+  test("heslo jde zobrazit a skrýt", () => {
+    customRender(<AuthForm isLogin={true} toggleAuth={vi.fn()} />);
+    const input = screen.getByLabelText('Password');
+    expect(input).toHaveAttribute('type', 'password');
+    expect(input).toHaveAttribute('autocomplete', 'current-password');
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(input).toHaveAttribute('type', 'text');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(input).toHaveAttribute('type', 'password');
+  });
+
+  test("pravidla hesla se plní průběžně a ukáže se shoda hesel", async () => {
+    customRender(<AuthForm isLogin={false} toggleAuth={vi.fn()} />);
+    const password = await screen.findByLabelText('Password');
+    fireEvent.change(password, { target: { value: 'abc' } });
+    expect(screen.getByText('8+ characters').closest('li')).not.toHaveClass('met');
+    fireEvent.change(password, { target: { value: 'Abcdefg1' } });
+    for (const rule of ['8+ characters', 'an uppercase letter', 'a number']) {
+      expect(screen.getByText(rule).closest('li')).toHaveClass('met');
+    }
+    expect(screen.getByText('fair')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Confirm Password'), { target: { value: 'Abcdefg1' } });
+    expect(screen.getByText('Passwords match.')).toBeInTheDocument();
+  });
+
+  test("po platném prvním kroku navrhne uživatelské jméno a ověří, že je obsazené", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ available: false }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    customRender(<AuthForm isLogin={false} toggleAuth={vi.fn()} />);
+    fireEvent.change(await screen.findByLabelText('Email Address'), { target: { value: 'jana@example.com' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Abcdefg1' } });
+    fireEvent.change(screen.getByLabelText('Confirm Password'), { target: { value: 'Abcdefg1' } });
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+
+    const name = await screen.findByLabelText('Full Name');
+    // pole druhého kroku nejsou hned po přechodu označená jako chybná
+    expect(screen.queryByText('Required.')).toBeNull();
+    fireEvent.change(name, { target: { value: 'Jana Nováková' } });
+    expect(screen.getByLabelText('Username')).toHaveValue('jana.novakova');
+    expect(await screen.findByText('This username is already taken.', {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/api/users/username-available?username=jana.novakova'));
+    vi.unstubAllGlobals();
+  });
+
+  test("špatné přihlašovací údaje ukáže přímo ve formuláři", async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('Invalid email or password.', { status: 401 })));
+    const { container } = customRender(<AuthForm isLogin={true} toggleAuth={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText('Email Address'), { target: { value: ' Jana@Example.com ' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'whatever' } });
+    fireEvent.click(container.querySelector('button[type="submit"]') as HTMLElement);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Invalid email or password/i);
+    const body = JSON.parse((vi.mocked(fetch).mock.calls[0][1] as RequestInit).body as string);
+    expect(body.email).toBe('jana@example.com');
+    vi.unstubAllGlobals();
   });
 });

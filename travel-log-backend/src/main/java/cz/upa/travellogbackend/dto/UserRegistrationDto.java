@@ -3,6 +3,7 @@ package cz.upa.travellogbackend.dto;
 import cz.upa.travellogbackend.validation.StrongPassword; // Vlastní anotace pro validaci hesla
 import jakarta.validation.constraints.Email; // Kontrola e-mailového formátu
 import jakarta.validation.constraints.NotBlank; // Kontrola, že text není prázdný nebo plný mezer
+import jakarta.validation.constraints.Past; // Datum musí ležet v minulosti
 import jakarta.validation.constraints.Pattern; // Kontrola hodnoty regulárním výrazem
 import jakarta.validation.constraints.Size; // Kontrola délky řetězce
 import java.time.LocalDate; // Datový typ pro datum
@@ -12,6 +13,9 @@ import java.time.LocalDate; // Datový typ pro datum
  * Obsahuje standardní validace frameworku i vlastní robustní pravidla.
  */
 public class UserRegistrationDto {
+
+    // Povolené znaky uživatelského jména (bez mezer a diakritiky, aby se dalo snadno vyhledat a sdílet)
+    public static final String USERNAME_PATTERN = "^[A-Za-z0-9._-]+$";
 
     @NotBlank(message = "Email address is required") // Nelze odeslat prázdný email
     @Email(message = "Please provide a valid email address") // Musí obsahovat @ a doménu
@@ -24,12 +28,15 @@ public class UserRegistrationDto {
 
     @NotBlank(message = "Username is required") // Přezdívka je povinná
     @Size(min = 3, max = 20, message = "Username must be between 3 and 20 characters") // Omezení délky přezdívky na 3-20 znaků
+    @Pattern(regexp = USERNAME_PATTERN, message = "Username may contain only letters, numbers, dots, hyphens and underscores")
     private String username; // Zvolená přezdívka
 
     @NotBlank(message = "Full name is required") // Jméno a příjmení je povinné
+    @Size(max = 100, message = "Full name must be at most 100 characters") // Stejný limit jako při úpravě profilu
     private String fullName; // Celé jméno zadávajícího
 
-    private LocalDate birthDate; // Volitelné datum narození (nemá validační anotaci)
+    @Past(message = "Birth date must be in the past") // Volitelné datum narození, ale ne v budoucnu
+    private LocalDate birthDate;
 
     @Pattern(regexp = "cs|en|es|de", message = "Unsupported language") // Jazyk, který si návštěvník zvolil před registrací
     private String language; // Volitelné; bez hodnoty se použije angličtina
