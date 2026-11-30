@@ -201,12 +201,19 @@ class ModelScenariosTest extends ScenarioTestBase {
         JsonNode emaFeed = api.get("/api/friends/feed", ema.token()).json();
         assertTrue(containsCode(emaFeed, "type", "LIKE"));
         assertTrue(containsCode(emaFeed, "commentText", "Nádherné fotky!"));
-        // feed přítele nese počty reakcí u cesty
+        // feed přítele nese počty reakcí u cesty a náhled příspěvku (cesta, lajkující, poslední komentáře)
         for (JsonNode item : api.get("/api/friends/feed", ota.token()).json()) {
             if ("TRIP".equals(item.get("type").asString())) {
                 assertEquals(1, item.get("likes").asLong());
                 assertEquals(2, item.get("comments").asLong());
                 assertTrue(item.get("likedByMe").asBoolean());
+                assertEquals("Fjordy", item.get("trip").get("note").asString());
+                assertTrue(item.get("trip").get("budgetAmount").isNull());
+                assertEquals(ota.username(), item.get("likers").get(0).get("username").asString());
+                JsonNode latest = item.get("latestComments");
+                assertEquals(2, latest.size());
+                assertEquals("Nádherné fotky!", latest.get(0).get("text").asString());
+                assertEquals("Díky, příště pojedeme spolu", latest.get(1).get("text").asString());
             }
         }
 

@@ -52,6 +52,18 @@ export interface FeedItem {
   comments?: number;
   likedByMe?: boolean;
   commentText?: string | null;
+  // jen u cesty: samotná cesta, první lajkující a poslední komentáře pro náhled příspěvku
+  trip?: Trip | null;
+  likers?: Person[];
+  latestComments?: CommentPreview[];
+}
+
+// komentář v náhledu příspěvku (celé vlákno se načítá přes reactionsApi)
+export interface CommentPreview {
+  authorId: number;
+  username: string;
+  text: string;
+  createdAt: string;
 }
 
 const request = async <T>(token: string | null, path: string, init: RequestInit = {}): Promise<T> => {

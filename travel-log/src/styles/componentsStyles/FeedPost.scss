@@ -1,0 +1,557 @@
+@use '../variables.scss' as *;
+
+// přehled Aktivita ve stylu sociální sítě: úzký sloupec příspěvků
+.feed-column { max-width: 560px; margin: 0 auto; }
+
+.feed-posts { display: flex; flex-direction: column; gap: 18px; }
+
+// --- kroužky cestovatelů s nedávnými cestami -------------------------------
+.feed-stories {
+  margin: 0 -4px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  ul { display: flex; gap: 14px; margin: 0; padding: 4px; list-style: none; }
+
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 72px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: $color-text-dark;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover .story-ring { transform: scale(1.05); }
+    &:focus-visible { outline: 2px solid $color-accent-strong; outline-offset: 2px; border-radius: 12px; }
+  }
+}
+
+.story-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  // prstenec v barvách aplikace (navy → azurová)
+  background: conic-gradient(from 210deg, $azure-300, $azure-500, $navy-700, $azure-300);
+  transition: transform 0.25s $ease-spring;
+
+  > img:first-child { border: 3px solid $color-background; box-sizing: content-box; }
+}
+
+.story-flag {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 22px;
+  height: 22px;
+  border: 2px solid $color-background;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.story-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// --- novinky u mých cest ------------------------------------------------------
+.feed-news {
+  margin-bottom: 18px;
+  padding: 14px 16px 10px;
+  text-align: left;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 6px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: $color-text-secondary;
+    svg { color: $color-accent-text; }
+  }
+
+  ul { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+  li { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+  li + li { border-top: 1px solid $color-separator; }
+}
+
+.news-avatar { position: relative; flex-shrink: 0; }
+
+.news-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid $color-card-bg;
+  border-radius: 50%;
+  background: $color-accent-soft;
+  color: $color-accent-text;
+
+  &.like { background: $azure-500; color: $navy-800; svg { fill: currentColor; } }
+}
+
+.news-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 4px;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: $color-text-dark;
+  text-decoration: none;
+
+  strong { font-weight: 700; }
+  time { font-size: 0.78rem; color: $color-text-secondary; }
+  &:hover strong { color: $color-accent-text; }
+}
+
+.news-quote {
+  flex-basis: 100%;
+  overflow: hidden;
+  color: $color-text-secondary;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.news-flag { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
+
+// --- příspěvek ----------------------------------------------------------------
+.feed-post {
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  animation: fade-in-up 0.45s $ease-out backwards;
+  transition: box-shadow 0.3s ease;
+
+  &.highlighted { box-shadow: 0 0 0 3px $color-accent-strong, $box-shadow; }
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.post-avatar { display: flex; flex-shrink: 0; }
+
+.post-who {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.post-username {
+  font-weight: 700;
+  color: $color-text-dark;
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+.post-subtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: $color-text-secondary;
+
+  img { width: 14px; height: 14px; border-radius: 50%; object-fit: cover; }
+}
+
+.post-when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+
+  time { font-size: 0.78rem; color: $color-text-secondary; }
+}
+
+.post-public {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: $border-radius-pill;
+  background: $color-accent-soft;
+  color: $color-accent-text;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+// fotka nebo galerie; dvojklik dá lajk
+.post-media {
+  position: relative;
+  overflow: hidden;
+  background: $color-card-muted;
+  user-select: none;
+  touch-action: manipulation;
+
+  &.has-photos { aspect-ratio: 1 / 1; }
+  &.postcard { aspect-ratio: 4 / 3; }
+
+  picture, picture img { display: block; width: 100%; height: 100%; }
+  picture img { object-fit: cover; }
+}
+
+.post-slides {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
+}
+
+.post-counter {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 3px 9px;
+  border-radius: $border-radius-pill;
+  background: rgba(4, 41, 64, 0.6);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.post-nav {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  color: $navy-800;
+  box-shadow: 0 2px 8px rgba(4, 41, 64, 0.25);
+  transform: translateY(-50%);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+
+  &.prev { left: 10px; }
+  &.next { right: 10px; }
+  .post-media:hover &, &:focus-visible { opacity: 1; }
+}
+
+.post-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  transform: translateX(-50%);
+
+  span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); transition: background-color 0.2s ease; }
+  span.active { background: #ffffff; }
+}
+
+// pohlednice: obrázek země s vlajkou, názvem a daty cesty
+.postcard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, rgba(4, 41, 64, 0.75));
+  pointer-events: none;
+}
+
+.postcard-caption {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #ffffff;
+
+  > img { width: 40px; height: 40px; border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 50%; object-fit: cover; }
+  div { display: flex; flex-direction: column; }
+  strong { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; text-shadow: 0 2px 12px rgba(4, 41, 64, 0.5); }
+  span { font-size: 0.85rem; font-weight: 600; opacity: 0.9; }
+}
+
+// srdce po dvojkliku
+.post-burst {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  color: #ffffff;
+  filter: drop-shadow(0 6px 18px rgba(4, 41, 64, 0.45));
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  animation: post-heart 0.9s $ease-spring forwards;
+
+  svg { fill: currentColor; }
+}
+
+@keyframes post-heart {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+  20% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  35% { transform: translate(-50%, -50%) scale(0.95); }
+  70% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -60%) scale(1); opacity: 0; }
+}
+
+// lišta akcí pod fotkou
+.post-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px 0;
+}
+
+.post-action {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: $color-text-dark;
+  cursor: pointer;
+  transition: transform 0.15s $ease-out, color 0.2s ease;
+
+  &:hover { color: $color-text-secondary; }
+  &:active { transform: scale(0.88); }
+  &:focus-visible { outline: 2px solid $color-accent-strong; outline-offset: -2px; }
+
+  &.like.active { color: $azure-500; svg { fill: currentColor; animation: like-pop 0.4s $ease-spring; } }
+}
+
+@keyframes like-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 10px;
+  margin-left: auto;
+  padding-right: 6px;
+  font-size: 0.78rem;
+  color: $color-text-secondary;
+
+  span, a { display: inline-flex; align-items: center; gap: 4px; }
+  a { color: $color-accent-text; font-weight: 600; text-decoration: none; &:hover { text-decoration: underline; } }
+}
+
+.post-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 2px 16px 10px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+
+  p { margin: 0; }
+}
+
+.post-likes {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+
+  .muted { font-weight: 400; color: $color-text-secondary; }
+}
+
+.post-likers {
+  display: inline-flex;
+
+  img { border: 2px solid $color-card-bg; box-sizing: content-box; }
+  img + img { margin-left: -8px; }
+}
+
+.post-caption {
+  white-space: pre-line;
+  word-break: break-word;
+
+  &.clamped {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+.post-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: $color-text-secondary;
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  &:hover { color: $color-text-dark; }
+}
+
+.post-muted { color: $color-text-secondary; }
+
+.post-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li { display: flex; align-items: flex-start; gap: 6px; }
+  p { flex: 1; min-width: 0; word-break: break-word; }
+}
+
+.post-comment-delete {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: $color-text-secondary;
+  cursor: pointer;
+  &:hover { background: color-mix(in srgb, $color-error 12%, transparent); color: $color-error; }
+}
+
+.post-date {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $color-text-secondary;
+}
+
+// pole pro komentář přímo pod příspěvkem
+.post-comment-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 1px solid $color-separator;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 0;
+    border: none;
+    background: none;
+    color: $color-text-dark;
+    font: inherit;
+    font-size: 0.92rem;
+    &:focus { outline: none; }
+    &::placeholder { color: $color-text-secondary; }
+  }
+
+  button {
+    padding: 4px 2px;
+    border: none;
+    background: none;
+    color: $color-accent-text;
+    font: 700 0.9rem $font-family-primary;
+    cursor: pointer;
+    &:disabled { opacity: 0.4; cursor: default; }
+  }
+}
+
+.post-error { margin: 0; padding: 0 16px 10px; font-size: 0.85rem; color: $color-error; }
+
+// --- příspěvek s úspěchy -------------------------------------------------------
+.achievement-tiles {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 4px 14px 16px;
+  list-style: none;
+
+  &.count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  &.count-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 18px 12px;
+    border-radius: $border-radius;
+    background: linear-gradient(145deg, $navy-700, $navy-800);
+    color: #ffffff;
+    text-align: center;
+  }
+
+  &.count-2 li, &.count-3 li { padding: 14px 8px; }
+
+  strong { font-size: 0.95rem; font-weight: 800; line-height: 1.25; }
+  span:not(.achievement-tile-icon) { font-size: 0.82rem; opacity: 0.8; line-height: 1.4; }
+
+  // zbývající úspěchy
+  .achievement-more {
+    justify-content: center;
+    background: $color-accent-soft;
+    color: $color-accent-text;
+
+    strong { font-size: 1.6rem; }
+    span:not(.achievement-tile-icon) {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      font-size: 0.75rem;
+      opacity: 1;
+    }
+  }
+}
+
+.achievement-tile-icon {
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 6px 16px rgba(43, 195, 255, 0.35));
+  animation: tile-pop 0.6s $ease-spring backwards;
+
+  svg { width: 100%; height: 100%; }
+  .count-2 &, .count-3 & { width: 42px; height: 42px; }
+}
+
+@keyframes tile-pop {
+  0% { transform: scale(0.5) rotate(-12deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-post, .post-burst, .post-action.like.active svg, .achievement-tile-icon { animation: none; }
+  .post-burst { display: none; }
+}

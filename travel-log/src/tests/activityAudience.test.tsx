@@ -10,7 +10,11 @@ const friend = { id: 2, username: "pavla", fullName: null, avatarUrl: null, rela
 const stranger = { id: 3, username: "cestovatel", fullName: null, avatarUrl: null, relation: "NONE", requestId: null };
 const trip = (user: typeof friend, countryCode: string, tripId: number) => ({
   type: "TRIP", user, date: "2026-11-20T10:00:00", tripId, countryCode, achievementCode: null,
-  likes: 0, comments: 0, likedByMe: false, commentText: null,
+  likes: 0, comments: 0, likedByMe: false, commentText: null, likers: [], latestComments: [],
+  trip: {
+    id: tripId, country: { isoCode: countryCode, continent: "EU" }, arrivalDate: "2026-11-01", departureDate: "2026-11-05",
+    note: null, transportMode: null, photos: [], entries: [],
+  },
 });
 
 const socialMock = vi.hoisted(() => ({ feed: vi.fn() }));
@@ -38,14 +42,14 @@ describe("Aktivita – přátelé nebo všichni", () => {
 
   test("přepnutí na Vše načte i veřejnou aktivitu cizích cestovatelů a volbu si zapamatuje", async () => {
     renderUi(<FriendsPage />);
-    expect(await screen.findByText("pavla")).toBeInTheDocument();
+    expect((await screen.findAllByText("pavla")).length).toBeGreaterThan(0);
     expect(socialMock.feed).toHaveBeenLastCalledWith("token", "FRIENDS");
     expect(screen.queryByText("cestovatel")).toBeNull();
     // bez veřejného profilu se uložené „všem“ neuplatní
     expect(screen.getByText("Tvoji aktivitu vidí přátelé.")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Vše/ }));
-    expect(await screen.findByText("cestovatel")).toBeInTheDocument();
+    expect((await screen.findAllByText("cestovatel")).length).toBeGreaterThan(0);
     expect(socialMock.feed).toHaveBeenLastCalledWith("token", "ALL");
     expect(screen.getByRole("button", { name: /Vše/ })).toHaveAttribute("aria-pressed", "true");
     // jen příspěvek cizího cestovatele je označený jako veřejný

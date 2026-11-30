@@ -1,0 +1,142 @@
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { LanguageProvider } from "../context/LanguageContext";
+import FeedPost from "../components/FeedPost";
+import FriendsPage from "../pages/FriendsPage";
+import { dateRange, timeAgo } from "../utils/timeAgo";
+import type { FeedItem, Person } from "../services/socialApi";
+
+const person = (id: number, username: string): Person =>
+  ({ id, username, fullName: null, avatarUrl: null, relation: "FRIEND", requestId: null });
+const ema = person(2, "ema");
+const ota = person(3, "ota");
+
+const tripItem = (overrides: Partial<FeedItem> = {}): FeedItem => ({
+  type: "TRIP", user: ema, date: "2026-11-20T10:00:00", tripId: 7, countryCode: "no", achievementCode: null,
+  likes: 1, comments: 3, likedByMe: false, commentText: null,
+  likers: [ota],
+  latestComments: [
+    { authorId: 3, username: "ota", text: "Nádhera!", createdAt: "2026-11-21T10:00:00" },
+    { authorId: 2, username: "ema", text: "Díky!", createdAt: "2026-11-21T11:00:00" },
+  ],
+  trip: {
+    id: 7, country: { isoCode: "no", continent: "EU" }, arrivalDate: "2025-06-01", departureDate: "2025-06-08",
+    note: "Fjordy a Trolltunga", transportMode: "CAR",
+    photos: [
+      { id: 1, url: "/api/files/a.jpg", caption: null, createdAt: "2025-06-02T10:00:00", entryId: null },
+      { id: 2, url: "/api/files/b.jpg", caption: null, createdAt: "2025-06-03T10:00:00", entryId: null },
+    ],
+    entries: [{ id: 5, entryDate: "2025-06-02", title: "Trolltunga", text: null, mood: "TIRED", placeName: null, latitude: null, longitude: null }],
+  },
+  ...overrides,
+});
+
+const reactions = (likes: number, likedByMe: boolean, comments: { id: number; author: Person; text: string; canDelete: boolean }[]) => ({
+  likes, likedByMe, mine: false, likers: likedByMe ? [person(1, "ja"), ota] : [ota],
+  comments: comments.map((c) => ({ ...c, createdAt: "2026-11-21T10:00:00" })),
+  newlyUnlocked: [],
+});
+const THREAD = [
+  { id: 10, author: person(4, "iva"), text: "První!", canDelete: false },
+  { id: 11, author: ota, text: "Nádhera!", canDelete: false },
+  { id: 12, author: ema, text: "Díky!", canDelete: false },
+];
+
+const api = vi.hoisted(() => ({ get: vi.fn(), like: vi.fn(), unlike: vi.fn(), comment: vi.fn(), deleteComment: vi.fn() }));
+const social = vi.hoisted(() => ({ feed: vi.fn() }));
+vi.mock("../services/reactionsApi", () => ({ reactionsApi: api, COMMENT_MAX_LENGTH: 500 }));
+vi.mock("../services/socialApi", () => ({ socialApi: social }));
+vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ token: "token", user: { username: "ja" } }) }));
+vi.mock("../context/SettingsContext", () => ({ useSettings: () => ({ settings: { language: "cs", profileVisibility: "FRIENDS", activityAudience: "FRIENDS" } }) }));
+vi.mock("../context/AchievementToastContext", () => ({ useAchievementToast: () => ({ showAchievement: vi.fn() }) }));
+vi.mock("../context/FriendsContext", () => ({ useFriends: () => ({ incomingRequests: 0 }) }));
+vi.mock("../context/AlertToastContext", () => ({ useAlertToast: () => ({ showAlert: vi.fn() }) }));
+
+const renderUi = (ui: React.ReactNode) => render(<LanguageProvider><MemoryRouter>{ui}</MemoryRouter></LanguageProvider>);
+
+describe("Příspěvek cesty v Aktivitě", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  test("ukáže galerii, popisek, lajkující a poslední komentáře", () => {
+    renderUi(<FeedPost item={tripItem()} />);
+    expect(screen.getByText("1/2")).toBeInTheDocument();
+    expect(screen.getByText("Fjordy a Trolltunga")).toBeInTheDocument();
+    expect(screen.getByText("Líbí se uživateli ota")).toBeInTheDocument();
+    expect(screen.getByText("Nádhera!")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Zobrazit všechny komentáře (3)" })).toBeInTheDocument();
+    expect(screen.getByText("8 dní")).toBeInTheDocument();
+    expect(screen.getByText("1 zápisek")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Otevřít cestu" })).toHaveAttribute("href", "/trips/7");
+  });
+
+  test("dvojklik na fotku dá lajk hned a druhý dvojklik ho nezruší", async () => {
+    api.like.mockResolvedValue(reactions(2, true, THREAD));
+    const { container } = renderUi(<FeedPost item={tripItem()} />);
+    fireEvent.doubleClick(container.querySelector(".post-media")!);
+    expect(screen.getByRole("button", { name: "Zrušit lajk" })).toHaveAttribute("aria-pressed", "true");
+    expect(container.querySelector(".post-burst")).not.toBeNull();
+    await waitFor(() => expect(screen.getByText("Líbí se uživateli ja a 1 dalšímu")).toBeInTheDocument());
+    fireEvent.doubleClick(container.querySelector(".post-media")!);
+    expect(api.like).toHaveBeenCalledTimes(1);
+    expect(api.unlike).not.toHaveBeenCalled();
+  });
+
+  test("nepovedený lajk se vrátí zpět", async () => {
+    api.like.mockRejectedValue(new Error("offline"));
+    renderUi(<FeedPost item={tripItem()} />);
+    fireEvent.click(screen.getByRole("button", { name: "To se mi líbí" }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "To se mi líbí" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("načte celé vlákno a nový komentář se ukáže pod příspěvkem", async () => {
+    api.get.mockResolvedValue(reactions(1, false, THREAD));
+    api.comment.mockResolvedValue(reactions(1, false, [...THREAD, { id: 13, author: person(1, "ja"), text: "Taky chci!", canDelete: true }]));
+    renderUi(<FeedPost item={tripItem()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Zobrazit všechny komentáře (3)" }));
+    expect(await screen.findByText("První!")).toBeInTheDocument();
+
+    const input = screen.getByPlaceholderText("Přidat komentář…");
+    fireEvent.change(input, { target: { value: "Taky chci!" } });
+    fireEvent.click(screen.getByRole("button", { name: "Odeslat" }));
+    expect(await screen.findByText("Taky chci!")).toBeInTheDocument();
+    expect(api.comment).toHaveBeenCalledWith("token", 7, "Taky chci!");
+    expect(input).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Smazat komentář" })).toBeInTheDocument();
+  });
+
+  test("cesta bez fotek se ukáže jako pohlednice s názvem země a daty", () => {
+    const item = tripItem({ trip: { ...tripItem().trip!, photos: [] } });
+    const { container } = renderUi(<FeedPost item={item} />);
+    expect(container.querySelector(".post-media.postcard")).not.toBeNull();
+    expect(screen.getAllByText("Norsko").length).toBeGreaterThan(0);
+  });
+});
+
+describe("Aktivita – proud příspěvků", () => {
+  test("kroužky cestovatelů, novinky u mých cest a po sobě jdoucí úspěchy jako jeden příspěvek", async () => {
+    const achievement = (code: string) => ({ ...tripItem(), type: "ACHIEVEMENT" as const, tripId: null, countryCode: null, achievementCode: code, trip: null });
+    social.feed.mockResolvedValue([
+      tripItem(),
+      { ...tripItem(), type: "LIKE", user: ota, tripId: 99, countryCode: "it", trip: null },
+      achievement("first_step"),
+      achievement("high_five"),
+    ]);
+    renderUi(<FriendsPage />);
+    expect(await screen.findByRole("navigation", { name: "Nedávné cesty" })).toBeInTheDocument();
+    expect(screen.getByText("Novinky u tvých cest")).toBeInTheDocument();
+    expect(screen.getByText("získal(a) 2 úspěchy")).toBeInTheDocument();
+    expect(document.querySelectorAll(".feed-post")).toHaveLength(2);
+  });
+});
+
+describe("Relativní čas a rozsah dat", () => {
+  test("formátuje čas příspěvku a dny cesty", () => {
+    const now = new Date("2026-11-30T12:00:00");
+    expect(timeAgo("2026-11-30T09:00:00", "cs", now)).toBe("před 3 hodinami");
+    expect(timeAgo("2026-11-28T12:00:00", "cs", now)).toBe("předevčírem");
+    expect(timeAgo("2026-09-01T12:00:00", "cs", now)).toBe("1. září 2026");
+    expect(dateRange("2026-10-10", "2026-10-24", "cs")).toMatch(/10.*24.*2026/);
+  });
+});

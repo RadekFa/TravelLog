@@ -1,20 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Globe, Heart, MessageCircle, Search, Users } from "lucide-react";
+import { Globe, Search, Users } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import Leaderboard from "../components/Leaderboard";
 import BottomMenu from "../components/BottomMenu";
 import PersonAvatar from "../components/PersonAvatar";
-import TripReactions from "../components/TripReactions";
+import FeedPost from "../components/FeedPost";
+import { AchievementPost, FeedNews, FeedStories } from "../components/FeedExtras";
 import FriendActionButton from "../components/FriendActionButton";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useFriends } from "../context/FriendsContext";
 import { useSettings } from "../context/SettingsContext";
 import { socialApi, type FeedItem, type FeedScope, type FriendRequests, type Person } from "../services/socialApi";
-import { countryFlag } from "../utils/countryAssets";
 import { effectiveAudience } from "../utils/activityAudience";
-import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import "../styles/pagesStyles/FriendsPage.scss";
 
 const TABS = ["activity", "leaderboard", "friends", "requests", "find"] as const;
@@ -92,11 +91,27 @@ const FeedToolbar: React.FC<{ scope: FeedScope; onChange: (scope: FeedScope) => 
   );
 };
 
+// proud příspěvků: cesty jako karty, po sobě jdoucí úspěchy jednoho cestovatele jako jeden příspěvek
+type Post = { kind: "trip"; item: FeedItem } | { kind: "achievements"; items: FeedItem[] };
+
+const toPosts = (items: FeedItem[]): Post[] => {
+  const posts: Post[] = [];
+  for (const item of items) {
+    if (item.type === "TRIP" && item.trip) posts.push({ kind: "trip", item });
+    if (item.type !== "ACHIEVEMENT") continue;
+    const last = posts[posts.length - 1];
+    if (last?.kind === "achievements" && last.items[0].user.id === item.user.id) last.items.push(item);
+    else posts.push({ kind: "achievements", items: [item] });
+  }
+  return posts;
+};
+
 const ActivityTab: React.FC = () => {
   const { token } = useAuth();
   const { t } = useLanguage();
   const [scope, setScope] = useState<FeedScope>(readScope);
   const [feed] = useLoad<FeedItem[]>(() => socialApi.feed(token, scope), [token, scope]);
+  const [highlighted, setHighlighted] = useState<number | null>(null);
 
   const changeScope = (next: FeedScope) => {
     setScope(next);
@@ -107,62 +122,36 @@ const ActivityTab: React.FC = () => {
     }
   };
 
-  return (
-    <>
-      <FeedToolbar scope={scope} onChange={changeScope} />
-      {feed.status !== "ready" ? <StatusMessage state={feed} />
-        : feed.data.length === 0 ? <p className="friends-empty">{t(scope === "ALL" ? 'social.no_activity_all' : 'social.no_activity')}</p>
-        : <FeedList items={feed.data} />}
-    </>
-  );
-};
+  // klepnutí na kroužek posune na příspěvek a krátce ho zvýrazní
+  const openPost = (tripId: number) => {
+    document.getElementById(`post-${tripId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setHighlighted(tripId);
+    window.setTimeout(() => setHighlighted((current) => (current === tripId ? null : current)), 1600);
+  };
 
-const FeedList: React.FC<{ items: FeedItem[] }> = ({ items }) => {
-  const { t, lang } = useLanguage();
+  const items = feed.status === "ready" ? feed.data : [];
+  const news = items.filter((item) => item.type === "LIKE" || item.type === "COMMENT");
+  const posts = toPosts(items);
+  const tripItems = items.filter((item) => item.type === "TRIP" && item.trip);
+
   return (
-    <ul className="feed-list">
-      {items.map((item) => (
-        <li key={`${item.type}-${item.tripId ?? item.achievementCode}-${item.user.id}-${item.date}`} className="feed-item">
-          <Link to={`/users/${item.user.id}`}><PersonAvatar person={item.user} size={44} /></Link>
-          <div className="feed-text">
-            <p>
-              <Link to={`/users/${item.user.id}`} className="feed-user">{item.user.username}</Link>{" "}
-              {item.type === "TRIP" && t('social.feed_trip', { country: t(`countries.${item.countryCode}`) })}
-              {item.type === "ACHIEVEMENT" && t('social.feed_achievement', { achievement: t(`achievements.${item.achievementCode}.title`) })}
-              {item.type === "LIKE" && (
-                <Link to={`/trips/${item.tripId}`} className="feed-trip-link">{t('social.feed_like', { country: t(`countries.${item.countryCode}`) })}</Link>
-              )}
-              {item.type === "COMMENT" && (
-                <Link to={`/trips/${item.tripId}`} className="feed-trip-link">{t('social.feed_comment', { country: t(`countries.${item.countryCode}`) })}</Link>
-              )}
-            </p>
-            {item.type === "COMMENT" && item.commentText && <p className="feed-quote">„{item.commentText}“</p>}
-            <span className="feed-date">
-              {new Date(item.date).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" })}
-              {/* aktivita cestovatele, který není přítel (sdílí ji se všemi) */}
-              {(item.type === "TRIP" || item.type === "ACHIEVEMENT") && item.user.relation !== "FRIEND" && (
-                <span className="feed-public"><Globe size={12} aria-hidden /> {t('social.feed_public')}</span>
-              )}
-            </span>
-            {item.type === "TRIP" && item.tripId && (
-              <TripReactions tripId={item.tripId} initialLikes={item.likes} initialComments={item.comments} initialLiked={item.likedByMe} />
-            )}
-          </div>
-          {item.type === "LIKE" || item.type === "COMMENT" ? (
-            <span className={`feed-reaction-icon ${item.type.toLowerCase()}`}>
-              {item.type === "LIKE" ? <Heart size={18} /> : <MessageCircle size={18} />}
-            </span>
-          ) : item.type === "TRIP" ? (
-            <img className="feed-flag" src={countryFlag(item.countryCode!)} alt="" />
-          ) : (
-            <span
-              className="feed-achievement-icon"
-              dangerouslySetInnerHTML={{ __html: achievementIcons[item.achievementCode!] ?? fallbackAchievementIcon }}
-            />
+    <div className="feed-column">
+      <FeedToolbar scope={scope} onChange={changeScope} />
+      {feed.status !== "ready" ? <StatusMessage state={feed} /> : (
+        <>
+          <FeedStories trips={tripItems} onOpen={openPost} />
+          <FeedNews items={news} />
+          {posts.length === 0 && (
+            <p className="friends-empty">{t(scope === "ALL" ? 'social.no_activity_all' : 'social.no_activity')}</p>
           )}
-        </li>
-      ))}
-    </ul>
+          <div className="feed-posts">
+            {posts.map((post) => post.kind === "trip"
+              ? <FeedPost key={`trip-${post.item.tripId}`} item={post.item} highlighted={highlighted === post.item.tripId} />
+              : <AchievementPost key={`ach-${post.items[0].user.id}-${post.items[0].date}`} items={post.items} />)}
+          </div>
+        </>
+      )}
+    </div>
   );
 };
 

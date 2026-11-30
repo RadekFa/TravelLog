@@ -17,6 +17,10 @@ public interface TripCommentRepository extends JpaRepository<TripComment, Long> 
     @Query("SELECT c FROM TripComment c JOIN FETCH c.user WHERE c.visit.id = :visitId ORDER BY c.createdAt ASC, c.id ASC")
     List<TripComment> findByVisitIdOldestFirst(@Param("visitId") Long visitId);
 
+    // komentáře více cest od nejnovějších (náhled vlákna v přehledu Aktivita)
+    @Query("SELECT c FROM TripComment c JOIN FETCH c.user WHERE c.visit.id IN :visitIds ORDER BY c.createdAt DESC, c.id DESC")
+    List<TripComment> findByVisitIdsNewestFirst(@Param("visitIds") Collection<Long> visitIds);
+
     @Query("SELECT c.visit.id, COUNT(c) FROM TripComment c WHERE c.visit.id IN :visitIds GROUP BY c.visit.id")
     List<Object[]> countByVisitIds(@Param("visitIds") Collection<Long> visitIds);
 

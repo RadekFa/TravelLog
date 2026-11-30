@@ -21,6 +21,10 @@ public interface TripLikeRepository extends JpaRepository<TripLike, Long> {
     @Query("SELECT l FROM TripLike l JOIN FETCH l.user WHERE l.visit.id = :visitId ORDER BY l.createdAt DESC")
     List<TripLike> findByVisitIdNewestFirst(@Param("visitId") Long visitId);
 
+    // lajky více cest od nejnovějších (náhled lajkujících v přehledu Aktivita)
+    @Query("SELECT l FROM TripLike l JOIN FETCH l.user WHERE l.visit.id IN :visitIds ORDER BY l.createdAt DESC, l.id DESC")
+    List<TripLike> findByVisitIdsNewestFirst(@Param("visitIds") Collection<Long> visitIds);
+
     @Query("SELECT l.visit.id, COUNT(l) FROM TripLike l WHERE l.visit.id IN :visitIds GROUP BY l.visit.id")
     List<Object[]> countByVisitIds(@Param("visitIds") Collection<Long> visitIds);
 
