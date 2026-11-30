@@ -9,6 +9,8 @@ export interface TripComment {
   text: string;
   createdAt: string;
   canDelete: boolean;
+  canEdit?: boolean;  // jen autor
+  edited?: boolean;   // komentář byl upravený
 }
 
 export interface TripReactions {
@@ -39,6 +41,10 @@ export const reactionsApi = {
   comment: (token: string | null, tripId: number, text: string) => request(token, `${tripId}/comments`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
   }),
+  editComment: (token: string | null, tripId: number, commentId: number, text: string) =>
+    request(token, `${tripId}/comments/${commentId}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+    }),
   deleteComment: (token: string | null, tripId: number, commentId: number) =>
     request(token, `${tripId}/comments/${commentId}`, { method: 'DELETE' }),
 };

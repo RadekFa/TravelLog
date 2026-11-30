@@ -98,6 +98,21 @@ public class TripReactionService {
     }
 
     @Transactional
+    public TripReactionsDto editComment(String email, Long tripId, Long commentId, String text) {
+        User me = findUser(email);
+        UserVisitedCountry trip = findVisibleTrip(me, tripId);
+        TripComment comment = commentRepository.findById(commentId)
+                .filter(c -> c.getVisit().getId().equals(trip.getId()))
+                .orElseThrow(() -> new NotFoundException("Comment not found"));
+        if (!comment.getUser().getId().equals(me.getId())) {
+            throw new ForbiddenException("You can only edit your own comments");
+        }
+        comment.edit(text.strip());
+        commentRepository.flush();
+        return summary(me, trip, List.of());
+    }
+
+    @Transactional
     public TripReactionsDto deleteComment(String email, Long tripId, Long commentId) {
         User me = findUser(email);
         UserVisitedCountry trip = findVisibleTrip(me, tripId);
@@ -115,10 +130,12 @@ public class TripReactionService {
     }
 
     private TripReactionsDto summary(User me, UserVisitedCountry trip, List<AchievementDto> unlocked) {
+        // reakce zablokovaných účtů a uživatelů zablokovaných vůči přihlášenému se nezobrazují
+        Set<Long> hidden = people.hiddenFrom(me);
         List<TripLike> likes = likeRepository.findByVisitIdNewestFirst(trip.getId()).stream()
-                .filter(l -> !l.getUser().isBlocked()).toList();
+                .filter(l -> !l.getUser().isBlocked() && !hidden.contains(l.getUser().getId())).toList();
         List<TripComment> comments = commentRepository.findByVisitIdOldestFirst(trip.getId()).stream()
-                .filter(c -> !c.getUser().isBlocked()).toList();
+                .filter(c -> !c.getUser().isBlocked() && !hidden.contains(c.getUser().getId())).toList();
 
         // osoby jedním převodem (vztahy a nastavení soukromí se načtou jednou)
         Set<User> users = new LinkedHashSet<>();
@@ -134,7 +151,8 @@ public class TripReactionService {
                 isOwner(me, trip),
                 likes.stream().limit(LIKERS_SHOWN).map(l -> persons.get(l.getUser().getId())).toList(),
                 comments.stream().map(c -> new TripReactionsDto.Comment(c.getId(), persons.get(c.getUser().getId()),
-                        c.getText(), c.getCreatedAt(), canDelete(me, trip, c))).toList(),
+                        c.getText(), c.getCreatedAt(), canDelete(me, trip, c),
+                        c.getUser().getId().equals(me.getId()), c.getEditedAt() != null)).toList(),
                 unlocked);
     }
 

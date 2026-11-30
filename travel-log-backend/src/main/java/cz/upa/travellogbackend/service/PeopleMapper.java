@@ -1,5 +1,8 @@
 package cz.upa.travellogbackend.service;
 
+import java.util.Set;
+import java.util.HashSet;
+import cz.upa.travellogbackend.repository.UserBlockRepository;
 import cz.upa.travellogbackend.dto.PersonDto;
 import cz.upa.travellogbackend.model.Friendship;
 import cz.upa.travellogbackend.model.FriendshipStatus;
@@ -28,12 +31,30 @@ public class PeopleMapper {
     private final FriendshipRepository friendshipRepository;
     private final UserSettingRepository settingRepository;
     private final FileUrlSigner signer;
+    private final UserBlockRepository blockRepository;
 
     public PeopleMapper(FriendshipRepository friendshipRepository, UserSettingRepository settingRepository,
-                        FileUrlSigner signer) {
+                        FileUrlSigner signer, UserBlockRepository blockRepository) {
         this.friendshipRepository = friendshipRepository;
         this.settingRepository = settingRepository;
         this.signer = signer;
+        this.blockRepository = blockRepository;
+    }
+
+    // uživatelé, které viewer zablokoval, a ti, kdo zablokovali jeho (navzájem se nevidí)
+    public Set<Long> hiddenFrom(User viewer) {
+        Set<Long> hidden = new HashSet<>(blockRepository.findBlockedIds(viewer.getId()));
+        hidden.addAll(blockRepository.findBlockerIds(viewer.getId()));
+        return hidden;
+    }
+
+    // koho viewer sám zablokoval
+    public Set<Long> blockedBy(User viewer) {
+        return new HashSet<>(blockRepository.findBlockedIds(viewer.getId()));
+    }
+
+    public boolean isBlockedBetween(User a, User b) {
+        return blockRepository.existsBetween(a.getId(), b.getId());
     }
 
     public PersonDto toPerson(User viewer, User user) {
@@ -43,13 +64,19 @@ public class PeopleMapper {
     public List<PersonDto> toPeople(User viewer, Collection<User> users) {
         Map<Long, Friendship> relations = relationsOf(viewer);
         Map<Long, UserSetting> settings = settingsOf(users);
+        Set<Long> blockedByMe = new HashSet<>(blockRepository.findBlockedIds(viewer.getId()));
+        Set<Long> blockingMe = new HashSet<>(blockRepository.findBlockerIds(viewer.getId()));
         return users.stream()
-                .map(user -> toPerson(viewer, user, relations.get(user.getId()), settings.get(user.getId())))
+                .map(user -> toPerson(viewer, user, relations.get(user.getId()), settings.get(user.getId()),
+                        blockedByMe.contains(user.getId()), blockingMe.contains(user.getId())))
                 .toList();
     }
 
     // smí viewer vidět profil (mapu, statistiky, cesty) uživatele owner?
     public boolean canView(User viewer, User owner) {
+        if (!viewer.getId().equals(owner.getId()) && isBlockedBetween(viewer, owner)) {
+            return false;
+        }
         Friendship relation = friendshipRepository.findBetween(viewer.getId(), owner.getId()).orElse(null);
         UserSetting setting = settingRepository.findByUserId(owner.getId()).orElse(null);
         return canView(viewer, owner, relation, setting);
@@ -74,8 +101,9 @@ public class PeopleMapper {
         return visibility.allows(viewer.getId().equals(owner.getId()), areFriends);
     }
 
-    private PersonDto toPerson(User viewer, User user, Friendship relation, UserSetting setting) {
-        boolean visible = canView(viewer, user, relation, setting);
+    private PersonDto toPerson(User viewer, User user, Friendship relation, UserSetting setting,
+                               boolean blockedByMe, boolean blockingMe) {
+        boolean visible = !blockedByMe && !blockingMe && canView(viewer, user, relation, setting);
         String avatarUrl = visible && setting != null && setting.getProfilePhotoPath() != null
                 ? signer.signedUrl(setting.getProfilePhotoPath())
                 : null;
@@ -91,6 +119,10 @@ public class PeopleMapper {
                         ? PersonDto.Relation.REQUEST_SENT
                         : PersonDto.Relation.REQUEST_RECEIVED;
             }
+        }
+        if (blockedByMe) {
+            type = PersonDto.Relation.BLOCKED;
+            requestId = null;
         }
         return new PersonDto(user.getId(), user.getUsername(), user.getFullName(), avatarUrl, type, requestId);
     }

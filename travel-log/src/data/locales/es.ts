@@ -984,7 +984,12 @@ const es = {
     reply_placeholder: "Responde a tus amigos…",
     send: "Enviar comentario",
     delete_comment: "Eliminar comentario",
-    failed: "Algo salió mal, inténtalo de nuevo."
+    failed: "Algo salió mal, inténtalo de nuevo.",
+    edit_comment: "Editar comentario",
+    save_edit: "Guardar cambios",
+    cancel_edit: "Cancelar edición",
+    edited: "editado",
+    delete_confirm: "¿Eliminar el comentario?"
   },
   budget: {
     title: "Presupuesto",
@@ -1243,6 +1248,18 @@ const es = {
     name_track_expenses: "Bajo control",
     name_record_trip: "Nuevo viaje",
     name_new_country: "Nuevo país"
+  },
+  blocking: {
+    title: "Viajeros bloqueados",
+    empty: "No has bloqueado a nadie.",
+    block: "Bloquear",
+    unblock: "Desbloquear",
+    blocked_label: "Bloqueado",
+    confirm: "¿Bloquear a {name}? Se cancelará la amistad y ninguno verá el perfil, los viajes, la actividad ni los comentarios del otro.",
+    blocked_toast: "{name} ha sido bloqueado.",
+    unblocked: "{name} ha sido desbloqueado.",
+    profile_title: "Viajero bloqueado",
+    profile_text: "Has bloqueado a {name}. Verás su perfil y sus viajes de nuevo cuando lo desbloquees."
   },
   continents: {
     EU: "Europa",

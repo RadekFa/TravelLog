@@ -26,7 +26,9 @@ public record FeedItemDto(
         List<CommentPreview> latestComments
 ) {
     // komentář v náhledu příspěvku (celé vlákno se načítá zvlášť)
-    public record CommentPreview(PersonDto author, String text, LocalDateTime createdAt) {}
+    // komentář v náhledu: upravený (edited), smí ho upravit (canEdit = autor) nebo smazat (autor, administrátor)
+    public record CommentPreview(Long id, PersonDto author, String text, LocalDateTime createdAt,
+                                 boolean edited, boolean canEdit, boolean canDelete) {}
 
     public enum Type { TRIP, ACHIEVEMENT, LIKE, COMMENT }
 

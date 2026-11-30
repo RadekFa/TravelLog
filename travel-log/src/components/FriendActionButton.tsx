@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Check, Clock, UserCheck, UserMinus, UserPlus, X } from "lucide-react";
+import { Ban, Check, Clock, UserCheck, UserMinus, UserPlus, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useFriends } from "../context/FriendsContext";
@@ -73,6 +73,16 @@ const FriendActionButton: React.FC<Props> = ({ person, onChange, allowRemove = f
             onClick={() => run(async () => { await socialApi.deleteRequest(token, person.requestId!); return withoutRelation(); })}
           >
             <X size={16} /> {t('social.decline')}
+          </button>
+        </div>
+      );
+
+    case 'BLOCKED':
+      return (
+        <div className="friend-action-group">
+          <span className="friend-action-status"><Ban size={16} /> {t('blocking.blocked_label')}</span>
+          <button className="friend-action subtle" disabled={busy} onClick={() => run(() => socialApi.unblock(token, person.id))}>
+            {t('blocking.unblock')}
           </button>
         </div>
       );

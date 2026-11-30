@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Heart, MessageCircle, Send, X } from "lucide-react";
+import { Heart, MessageCircle, Send } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import { COMMENT_MAX_LENGTH, reactionsApi, type TripReactions as Reactions } from "../services/reactionsApi";
 import PersonAvatar from "./PersonAvatar";
+import { CommentActions, CommentEditForm } from "./CommentControls";
 import "../styles/componentsStyles/TripReactions.scss";
 
 interface Props {
@@ -30,6 +31,7 @@ const TripReactions: React.FC<Props> = ({ tripId, variant = 'feed', initialLikes
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [pop, setPop] = useState(0);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   // vlákno se načte až při rozbalení (ve feedu) nebo hned (v detailu cesty)
   useEffect(() => {
@@ -124,19 +126,26 @@ const TripReactions: React.FC<Props> = ({ tripId, variant = 'feed', initialLikes
               {data.comments.map((comment) => (
                 <li key={comment.id}>
                   <Link to={`/users/${comment.author.id}`}><PersonAvatar person={comment.author} size={30} /></Link>
-                  <div className="reaction-bubble">
-                    <p>
-                      <Link to={`/users/${comment.author.id}`} className="reaction-author">{comment.author.username}</Link>
-                      <span className="reaction-time">{timeOf(comment.createdAt)}</span>
-                    </p>
-                    <p className="reaction-text">{comment.text}</p>
-                  </div>
-                  {comment.canDelete && (
-                    <button type="button" className="reaction-delete" disabled={busy}
-                            onClick={() => run(() => reactionsApi.deleteComment(token, tripId, comment.id))}
-                            aria-label={t('reactions.delete_comment')}>
-                      <X size={14} />
-                    </button>
+                  {editingId === comment.id ? (
+                    <CommentEditForm initial={comment.text} busy={busy} onCancel={() => setEditingId(null)}
+                                     onSave={async (newText) => {
+                                       if (await run(() => reactionsApi.editComment(token, tripId, comment.id, newText))) setEditingId(null);
+                                     }} />
+                  ) : (
+                    <>
+                      <div className="reaction-bubble">
+                        <p>
+                          <Link to={`/users/${comment.author.id}`} className="reaction-author">{comment.author.username}</Link>
+                          <span className="reaction-time">
+                            {timeOf(comment.createdAt)}{comment.edited && <> · {t('reactions.edited')}</>}
+                          </span>
+                        </p>
+                        <p className="reaction-text">{comment.text}</p>
+                      </div>
+                      <CommentActions canEdit={!!comment.canEdit} canDelete={comment.canDelete} busy={busy}
+                                      onEdit={() => setEditingId(comment.id)}
+                                      onDelete={() => run(() => reactionsApi.deleteComment(token, tripId, comment.id))} />
+                    </>
                   )}
                 </li>
               ))}

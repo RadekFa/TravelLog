@@ -3,7 +3,7 @@
 import { API_URL } from '../config/api';
 import type { Trip } from '../context/TripContext';
 
-export type Relation = 'NONE' | 'FRIEND' | 'REQUEST_SENT' | 'REQUEST_RECEIVED';
+export type Relation = 'NONE' | 'FRIEND' | 'REQUEST_SENT' | 'REQUEST_RECEIVED' | 'BLOCKED';
 export type ProfileVisibility = 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
 // komu se zobrazuje moje aktivita; všem jen s veřejným profilem
 export type ActivityAudience = 'ONLY_ME' | 'FRIENDS' | 'EVERYONE';
@@ -66,9 +66,13 @@ export interface TripView {
 
 // komentář v náhledu příspěvku (celé vlákno se načítá přes reactionsApi)
 export interface CommentPreview {
+  id?: number;
   author: Person;
   text: string;
   createdAt: string;
+  edited?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
 }
 
 const request = async <T>(token: string | null, path: string, init: RequestInit = {}): Promise<T> => {
@@ -105,6 +109,10 @@ export const socialApi = {
   search: (token: string | null, query: string) =>
     request<Person[]>(token, `profiles/search?q=${encodeURIComponent(query)}`),
   profile: (token: string | null, userId: number) => request<Profile>(token, `profiles/${userId}`),
+  // blokování cestovatelů
+  blocked: (token: string | null) => request<Person[]>(token, 'blocks'),
+  block: (token: string | null, userId: number) => request<Person>(token, `blocks/${userId}`, { method: 'PUT' }),
+  unblock: (token: string | null, userId: number) => request<Person>(token, `blocks/${userId}`, { method: 'DELETE' }),
   // cesta jiného cestovatele pro detail cesty jen pro čtení
   trip: (token: string | null, tripId: number) => request<TripView>(token, `profiles/trips/${tripId}`),
 };

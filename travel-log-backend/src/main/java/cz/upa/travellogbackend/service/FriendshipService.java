@@ -50,6 +50,10 @@ public class FriendshipService {
             throw new IllegalArgumentException("You cannot send a friend request to yourself");
         }
         User target = findTraveler(targetUserId);
+        // mezi zablokovanými uživateli žádost nejde (důvod se druhé straně neprozrazuje)
+        if (people.isBlockedBetween(me, target)) {
+            throw new IllegalArgumentException("Friend request is not possible");
+        }
 
         friendshipRepository.findBetween(me.getId(), target.getId()).ifPresentOrElse(existing -> {
             // druhá strana už žádost poslala: naše žádost ji přijme

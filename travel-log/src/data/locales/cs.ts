@@ -984,7 +984,12 @@ const cs = {
     reply_placeholder: "Odpověz přátelům…",
     send: "Odeslat komentář",
     delete_comment: "Smazat komentář",
-    failed: "Akce se nepodařila, zkus to znovu."
+    failed: "Akce se nepodařila, zkus to znovu.",
+    edit_comment: "Upravit komentář",
+    save_edit: "Uložit úpravu",
+    cancel_edit: "Zrušit úpravu",
+    edited: "upraveno",
+    delete_confirm: "Smazat komentář?"
   },
   budget: {
     title: "Rozpočet",
@@ -1243,6 +1248,18 @@ const cs = {
     name_track_expenses: "Pod kontrolou",
     name_record_trip: "Nová cesta",
     name_new_country: "Nový stát"
+  },
+  blocking: {
+    title: "Zablokovaní cestovatelé",
+    empty: "Nikoho jsi nezablokoval(a).",
+    block: "Zablokovat",
+    unblock: "Odblokovat",
+    blocked_label: "Zablokováno",
+    confirm: "Zablokovat uživatele {name}? Zruší se přátelství a navzájem neuvidíte profil, cesty, aktivitu ani komentáře.",
+    blocked_toast: "Uživatel {name} je zablokovaný.",
+    unblocked: "Uživatel {name} je odblokovaný.",
+    profile_title: "Cestovatel je zablokovaný",
+    profile_text: "Uživatele {name} jsi zablokoval(a). Jeho profil a cesty uvidíš znovu po odblokování."
   },
   continents: {
     EU: "Evropa",

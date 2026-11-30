@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Globe, Heart, MessageCircle, NotebookPen, Send, Volume2, VolumeX, X,
+  ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Globe, Heart, MessageCircle, NotebookPen, Send, Volume2, VolumeX,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -16,9 +16,13 @@ import { countryFlag, countryImage } from "../utils/countryAssets";
 import { daysBetween } from "../utils/tripStatus";
 import { dateRange, timeAgo } from "../utils/timeAgo";
 import PersonAvatar from "./PersonAvatar";
+import { CommentActions, CommentEditForm } from "./CommentControls";
 import "../styles/componentsStyles/FeedPost.scss";
 
-const toPreview = (comment: TripComment): CommentPreview => ({ author: comment.author, text: comment.text, createdAt: comment.createdAt });
+const toPreview = (comment: TripComment): CommentPreview => ({
+  id: comment.id, author: comment.author, text: comment.text, createdAt: comment.createdAt,
+  edited: comment.edited, canEdit: comment.canEdit, canDelete: comment.canDelete,
+});
 
 // hlavička příspěvku: kdo, co udělal a kdy
 export const PostHeader: React.FC<{ user: Person; action: React.ReactNode; date: string }> = ({ user, action, date }) => {
@@ -159,6 +163,7 @@ const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean }> = ({ item, h
   const [error, setError] = useState(false);
   const [burst, setBurst] = useState(0);
   const [captionOpen, setCaptionOpen] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // stav ze serveru po každé akci (počty, lajkující, vlákno) a oznámení nově získaných úspěchů
@@ -286,25 +291,29 @@ const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean }> = ({ item, h
         {threadOpen && thread === null && !error && <p className="tp-muted">{t('reactions.loading')}</p>}
         {shownComments.length > 0 && (
           <ul className="tp-comments">
-            {shownComments.map((comment, i) => {
-              const full = threadOpen ? thread?.[i] : undefined;
-              return (
-                <li key={full?.id ?? `${comment.author.id}-${comment.createdAt}`}>
-                  <Link to={`/users/${comment.author.id}`}><PersonAvatar person={comment.author} size={28} /></Link>
-                  <p className="tp-bubble">
-                    <Link to={`/users/${comment.author.id}`} className="tp-name">{comment.author.username}</Link>
-                    {comment.text}
-                  </p>
-                  {full?.canDelete && (
-                    <button type="button" className="tp-comment-delete" disabled={busy}
-                            onClick={() => run(() => reactionsApi.deleteComment(token, trip.id, full.id))}
-                            aria-label={t('reactions.delete_comment')}>
-                      <X size={13} />
-                    </button>
-                  )}
-                </li>
-              );
-            })}
+            {shownComments.map((comment) => (
+              <li key={comment.id ?? `${comment.author.id}-${comment.createdAt}`}>
+                <Link to={`/users/${comment.author.id}`}><PersonAvatar person={comment.author} size={28} /></Link>
+                {comment.id !== undefined && editingId === comment.id ? (
+                  <CommentEditForm initial={comment.text} busy={busy} onCancel={() => setEditingId(null)}
+                                   onSave={async (newText) => {
+                                     if (await run(() => reactionsApi.editComment(token, trip.id, comment.id!, newText))) setEditingId(null);
+                                   }} />
+                ) : (
+                  <>
+                    <p className="tp-bubble">
+                      <Link to={`/users/${comment.author.id}`} className="tp-name">{comment.author.username}</Link>
+                      <span>{comment.text}{comment.edited && <span className="comment-edited"> · {t('reactions.edited')}</span>}</span>
+                    </p>
+                    {comment.id !== undefined && (
+                      <CommentActions canEdit={!!comment.canEdit} canDelete={!!comment.canDelete} busy={busy}
+                                      onEdit={() => setEditingId(comment.id!)}
+                                      onDelete={() => run(() => reactionsApi.deleteComment(token, trip.id, comment.id!))} />
+                    )}
+                  </>
+                )}
+              </li>
+            ))}
           </ul>
         )}
         {threadOpen && thread !== null && commentCount > 2 && (

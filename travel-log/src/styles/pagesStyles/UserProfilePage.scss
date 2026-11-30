@@ -161,3 +161,22 @@
     padding: 70px 20px 22px;
   }
 }
+
+// akce v tmavé hlavičce profilu: přátelství a zablokování v jedné řadě, světlé na navy pozadí
+.user-profile-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .friend-action:not(.primary) {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+
+    &:hover:not(:disabled) { border-color: $azure-300; background: rgba(255, 255, 255, 0.18); }
+  }
+
+  .friend-action-status:not(.friend) { color: rgba(255, 255, 255, 0.8); }
+}

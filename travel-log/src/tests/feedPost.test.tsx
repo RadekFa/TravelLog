@@ -44,7 +44,7 @@ const THREAD = [
   { id: 12, author: ema, text: "Díky!", canDelete: false },
 ];
 
-const api = vi.hoisted(() => ({ get: vi.fn(), like: vi.fn(), unlike: vi.fn(), comment: vi.fn(), deleteComment: vi.fn() }));
+const api = vi.hoisted(() => ({ get: vi.fn(), like: vi.fn(), unlike: vi.fn(), comment: vi.fn(), deleteComment: vi.fn(), editComment: vi.fn() }));
 const social = vi.hoisted(() => ({ feed: vi.fn() }));
 vi.mock("../services/reactionsApi", () => ({ reactionsApi: api, COMMENT_MAX_LENGTH: 500 }));
 vi.mock("../services/socialApi", () => ({ socialApi: social }));
@@ -117,6 +117,32 @@ describe("Příspěvek cesty v Aktivitě", () => {
     fireEvent.click(screen.getByRole("button", { name: "Zapnout zvuk" }));
     expect(video.muted).toBe(false);
     expect(screen.getByRole("button", { name: "Vypnout zvuk" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("vlastní komentář jde upravit přímo pod příspěvkem a označí se jako upravený", async () => {
+    const me = person(1, "ja");
+    const item = tripItem({ comments: 1, latestComments: [{ id: 21, author: me, text: "Krása", createdAt: "2026-11-21T10:00:00", canEdit: true, canDelete: true }] });
+    api.editComment.mockResolvedValue({ ...reactions(1, false, []), comments: [
+      { id: 21, author: me, text: "Krása!", createdAt: "2026-11-21T10:00:00", canDelete: true, canEdit: true, edited: true },
+    ] });
+    renderUi(<FeedPost item={item} />);
+    fireEvent.click(screen.getByRole("button", { name: "Upravit komentář" }));
+    const input = screen.getByRole("textbox", { name: "Upravit komentář" });
+    fireEvent.change(input, { target: { value: "Krása!" } });
+    fireEvent.click(screen.getByRole("button", { name: "Uložit úpravu" }));
+    expect(await screen.findByText("Krása!")).toBeInTheDocument();
+    expect(api.editComment).toHaveBeenCalledWith("token", 7, 21, "Krása!");
+    expect(screen.getByText(/upraveno/)).toBeInTheDocument();
+    // smazání se nejdřív potvrzuje
+    fireEvent.click(screen.getByRole("button", { name: "Smazat komentář" }));
+    expect(screen.getByText("Smazat komentář?")).toBeInTheDocument();
+    expect(api.deleteComment).not.toHaveBeenCalled();
+  });
+
+  test("cizí komentář nejde upravit ani smazat", () => {
+    renderUi(<FeedPost item={tripItem()} />);
+    expect(screen.queryByRole("button", { name: "Upravit komentář" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Smazat komentář" })).toBeNull();
   });
 
   test("cesta bez fotek se ukáže jako pohlednice s názvem země a daty", () => {

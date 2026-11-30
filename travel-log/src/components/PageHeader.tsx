@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { canGoBack } from '../utils/navigation';
 
 interface PageHeaderProps {
   title: React.ReactNode;
@@ -11,18 +12,20 @@ interface PageHeaderProps {
   actions?: React.ReactNode;
   // zobrazí odkaz zpět; true = o krok zpět v historii, řetězec = konkrétní adresa
   back?: boolean | string;
+  // kam se vrátit, když v historii aplikace není kam (stránka otevřená přímo odkazem)
+  fallback?: string;
 }
 
 // jednotná hlavička stránek: velký nadpis ve stylu iOS, volitelný popisek a akce
-const PageHeader: React.FC<PageHeaderProps> = ({ title, eyebrow, subtitle, actions, back }) => {
+const PageHeader: React.FC<PageHeaderProps> = ({ title, eyebrow, subtitle, actions, back, fallback = '/map' }) => {
   const navigate = useNavigate();
   const { t } = useLanguage();
 
   const goBack = () => {
     if (typeof back === 'string') navigate(back);
     // při přímém otevření odkazu není kam se vracet
-    else if (window.history.length > 1) navigate(-1);
-    else navigate('/map');
+    else if (canGoBack()) navigate(-1);
+    else navigate(fallback);
   };
 
   return (

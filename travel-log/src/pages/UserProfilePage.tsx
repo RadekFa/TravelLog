@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { startedTrips } from "../utils/tripStatus";
-import { CalendarDays, ChevronLeft, Lock } from "lucide-react";
+import { Ban, CalendarDays, ChevronLeft, Lock } from "lucide-react";
 import BottomMenu from "../components/BottomMenu";
 import PersonAvatar from "../components/PersonAvatar";
 import FriendActionButton from "../components/FriendActionButton";
+import ConfirmPopover from "../components/ConfirmPopover";
+import { useAlertToast } from "../context/AlertToastContext";
 import SimpleWorldMap from "../components/SimpleWorldMap";
 import PhotoLightbox from "../components/PhotoLightbox";
 import FriendCompare from "../components/FriendCompare";
@@ -57,6 +59,7 @@ const UserProfilePage: React.FC = () => {
   const navigate = useNavigate();
   const { token, user } = useAuth();
   const { t, plural, lang } = useLanguage();
+  const { showAlert } = useAlertToast();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [failed, setFailed] = useState(false);
   const [lightbox, setLightbox] = useState<{ trip: Trip; index: number } | null>(null);
@@ -78,6 +81,16 @@ const UserProfilePage: React.FC = () => {
   const updatePerson = (changed: Person) => {
     setProfile({ ...profile, user: changed });
     setReloadKey((key) => key + 1);
+  };
+
+  // zablokování zruší přátelství a skryje obsah profilu (profil se načte znovu)
+  const blockPerson = async () => {
+    try {
+      updatePerson(await socialApi.block(token, person.id));
+      showAlert(t('blocking.blocked_toast', { name: person.username }), 'success');
+    } catch {
+      showAlert(t('social.action_failed'), 'error');
+    }
   };
 
   const trips = profile.trips ?? [];
@@ -104,6 +117,18 @@ const UserProfilePage: React.FC = () => {
         </div>
         <div className="user-profile-actions">
           <FriendActionButton person={person} onChange={updatePerson} allowRemove />
+          {person.relation !== "BLOCKED" && (
+            <ConfirmPopover
+              message={t('blocking.confirm', { name: person.username })} confirmLabel={t('blocking.block')} cancelLabel={t('social.no')}
+              align="end" onConfirm={() => blockPerson()}
+              renderTrigger={(toggle, open) => (
+                <button className="friend-action subtle" onClick={toggle} aria-expanded={open}
+                        title={t('blocking.block')} aria-label={t('blocking.block')}>
+                  <Ban size={16} />
+                </button>
+              )}
+            />
+          )}
         </div>
       </header>
 
@@ -111,7 +136,12 @@ const UserProfilePage: React.FC = () => {
         {!profile.visible ? (
           <section className="card user-profile-card user-profile-locked">
             <Lock size={36} />
-            {person.relation === "FRIEND" ? (
+            {person.relation === "BLOCKED" ? (
+              <>
+                <h2>{t('blocking.profile_title')}</h2>
+                <p>{t('blocking.profile_text', { name: person.username })}</p>
+              </>
+            ) : person.relation === "FRIEND" ? (
               <>
                 <h2>{t('profile_view.private_title')}</h2>
                 <p>{t('profile_view.private_text', { name: person.username })}</p>

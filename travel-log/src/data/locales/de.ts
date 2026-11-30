@@ -984,7 +984,12 @@ const de = {
     reply_placeholder: "Antworte deinen Freunden…",
     send: "Kommentar senden",
     delete_comment: "Kommentar löschen",
-    failed: "Das hat nicht geklappt, versuch es noch einmal."
+    failed: "Das hat nicht geklappt, versuch es noch einmal.",
+    edit_comment: "Kommentar bearbeiten",
+    save_edit: "Änderung speichern",
+    cancel_edit: "Bearbeiten abbrechen",
+    edited: "bearbeitet",
+    delete_confirm: "Kommentar löschen?"
   },
   budget: {
     title: "Budget",
@@ -1243,6 +1248,18 @@ const de = {
     name_track_expenses: "Alles im Griff",
     name_record_trip: "Neue Reise",
     name_new_country: "Neues Land"
+  },
+  blocking: {
+    title: "Blockierte Reisende",
+    empty: "Du hast niemanden blockiert.",
+    block: "Blockieren",
+    unblock: "Entsperren",
+    blocked_label: "Blockiert",
+    confirm: "{name} blockieren? Die Freundschaft endet und ihr seht gegenseitig weder Profil, Reisen, Aktivität noch Kommentare.",
+    blocked_toast: "{name} wurde blockiert.",
+    unblocked: "{name} wurde entsperrt.",
+    profile_title: "Reisende:r blockiert",
+    profile_text: "Du hast {name} blockiert. Profil und Reisen siehst du nach dem Entsperren wieder."
   },
   continents: {
     EU: "Europa",

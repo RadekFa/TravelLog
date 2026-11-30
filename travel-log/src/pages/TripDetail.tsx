@@ -22,6 +22,7 @@ import { coverPhoto, countMedia, MAX_VIDEO_MB, MEDIA_ACCEPT, MediaTooLargeError,
 import MediaThumb from "../components/MediaThumb";
 import { API_URL } from "../config/api";
 import { diaryProgress } from "../utils/diary";
+import { canGoBack } from "../utils/navigation";
 import "../styles/pagesStyles/TripDetail.scss";
 
 // stejný limit hlídá backend (app.storage.max-photos-per-trip)
@@ -138,7 +139,7 @@ const TripDetail: React.FC = () => {
         <div className="trip-hero-shade" />
 
         <div className="trip-hero-top">
-          <button className="icon-btn icon-btn-glass" onClick={() => (readOnly ? navigate(-1) : navigate('/profile'))} aria-label={t('trip_detail.back')}>
+          <button className="icon-btn icon-btn-glass" onClick={() => (canGoBack() ? navigate(-1) : navigate(readOnly ? '/friends' : '/profile'))} aria-label={t('trip_detail.back')}>
             <ChevronLeft size={22} />
           </button>
           <div className="trip-actions">

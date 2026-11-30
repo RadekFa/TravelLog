@@ -22,6 +22,7 @@ import { capitalLocations } from "../data/capitalLocations";
 import { distanceKm } from "../utils/geo";
 import { formatCompact } from "../utils/format";
 import { coverPhoto } from "../utils/media";
+import { canGoBack } from "../utils/navigation";
 import { API_URL } from '../config/api';
 import "../styles/pagesStyles/CountryDetail.scss";
 
@@ -186,7 +187,7 @@ const CountryDetail = () => {
           <div className="country-hero-shade" />
 
           <div className="country-hero-top">
-            <button type="button" className="icon-btn icon-btn-glass" onClick={() => window.history.length > 1 ? navigate(-1) : navigate('/countries')}
+            <button type="button" className="icon-btn icon-btn-glass" onClick={() => canGoBack() ? navigate(-1) : navigate('/countries')}
                     aria-label={t('detail_page.back_to_list')}>
               <ChevronLeft size={22} />
             </button>

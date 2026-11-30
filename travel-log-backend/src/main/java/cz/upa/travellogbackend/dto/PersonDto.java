@@ -17,6 +17,7 @@ public record PersonDto(
         NONE,             // žádný vztah, lze poslat žádost
         FRIEND,           // přátelé
         REQUEST_SENT,     // přihlášený uživatel poslal žádost, čeká se na odpověď
-        REQUEST_RECEIVED  // tento uživatel poslal žádost přihlášenému
+        REQUEST_RECEIVED, // tento uživatel poslal žádost přihlášenému
+        BLOCKED           // přihlášený uživatel tohoto uživatele zablokoval
     }
 }

@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 /*
 komentář u cesty; psát může vlastník cesty i každý, kdo smí cestu vidět
-smazat ho může autor, vlastník cesty a administrátor
+upravit ho může jen autor, smazat autor, vlastník cesty a administrátor
 */
 @Entity
 @Table(name = "trip_comments")
@@ -30,6 +30,10 @@ public class TripComment {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    // čas poslední úpravy (null = komentář nebyl upravený)
+    @Column(name = "edited_at")
+    private LocalDateTime editedAt;
+
     public TripComment() {}
 
     public TripComment(UserVisitedCountry visit, User user, String text) {
@@ -43,4 +47,11 @@ public class TripComment {
     public User getUser() { return user; }
     public String getText() { return text; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getEditedAt() { return editedAt; }
+
+    // úprava textu komentáře autorem
+    public void edit(String newText) {
+        this.text = newText;
+        this.editedAt = LocalDateTime.now();
+    }
 }

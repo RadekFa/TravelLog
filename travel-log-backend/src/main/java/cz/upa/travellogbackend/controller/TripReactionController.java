@@ -41,6 +41,13 @@ public class TripReactionController {
         return reactionService.comment(auth.getName(), tripId, request.text());
     }
 
+    // úprava vlastního komentáře
+    @PutMapping("/comments/{commentId}")
+    public TripReactionsDto editComment(@PathVariable Long tripId, @PathVariable Long commentId,
+                                        @Valid @RequestBody TripReactionsDto.CommentRequest request, Authentication auth) {
+        return reactionService.editComment(auth.getName(), tripId, commentId, request.text());
+    }
+
     @DeleteMapping("/comments/{commentId}")
     public TripReactionsDto deleteComment(@PathVariable Long tripId, @PathVariable Long commentId, Authentication auth) {
         return reactionService.deleteComment(auth.getName(), tripId, commentId);

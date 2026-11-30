@@ -984,7 +984,12 @@ const en = {
     reply_placeholder: "Reply to your friends…",
     send: "Send comment",
     delete_comment: "Delete comment",
-    failed: "Something went wrong, please try again."
+    failed: "Something went wrong, please try again.",
+    edit_comment: "Edit comment",
+    save_edit: "Save changes",
+    cancel_edit: "Cancel editing",
+    edited: "edited",
+    delete_confirm: "Delete this comment?"
   },
   budget: {
     title: "Budget",
@@ -1243,6 +1248,18 @@ const en = {
     name_track_expenses: "In control",
     name_record_trip: "New trip",
     name_new_country: "New country"
+  },
+  blocking: {
+    title: "Blocked travellers",
+    empty: "You haven't blocked anyone.",
+    block: "Block",
+    unblock: "Unblock",
+    blocked_label: "Blocked",
+    confirm: "Block {name}? Your friendship ends and neither of you will see the other's profile, trips, activity or comments.",
+    blocked_toast: "{name} has been blocked.",
+    unblocked: "{name} has been unblocked.",
+    profile_title: "Traveller blocked",
+    profile_text: "You blocked {name}. You'll see their profile and trips again after unblocking."
   },
   continents: {
     EU: "Europe",

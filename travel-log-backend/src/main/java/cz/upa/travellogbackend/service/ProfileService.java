@@ -84,7 +84,12 @@ public class ProfileService {
             return List.of();
         }
         User me = findUser(email);
-        List<User> found = userRepository.searchTravelers(trimmed, me.getId(), PageRequest.of(0, SEARCH_LIMIT));
+        // kdo přihlášeného zablokoval, se mu ve hledání neukáže
+        Set<Long> blockingMe = new HashSet<>(people.hiddenFrom(me));
+        blockingMe.removeAll(people.blockedBy(me));
+        List<User> found = userRepository.searchTravelers(trimmed, me.getId(), PageRequest.of(0, SEARCH_LIMIT)).stream()
+                .filter(u -> !blockingMe.contains(u.getId()))
+                .toList();
         return people.toPeople(me, found);
     }
 
@@ -137,7 +142,10 @@ public class ProfileService {
                 .collect(Collectors.toMap(f -> f.otherThan(me).getId(), Function.identity()));
 
         // přátelé, jejichž soukromí dovoluje profil vidět a kteří aktivitu nesdílí „jen sobě“
+        // zablokovaní uživatelé (v obou směrech) se v přehledu neukazují vůbec
+        Set<Long> hidden = people.hiddenFrom(me);
         List<User> visibleFriends = friends.stream()
+                .filter(friend -> !hidden.contains(friend.getId()))
                 .filter(friend -> people.canView(me, friend, relations.get(friend.getId()), settings.get(friend.getId())))
                 .filter(friend -> settings.get(friend.getId()) == null
                         || settings.get(friend.getId()).getActivityAudience() != ActivityAudience.ONLY_ME)
@@ -146,16 +154,17 @@ public class ProfileService {
         Map<Long, User> authors = new java.util.LinkedHashMap<>();
         visibleFriends.forEach(friend -> authors.put(friend.getId(), friend));
         if (scope == FeedScope.ALL) {
-            settingRepository.findSharingWithEveryone(me.getId())
+            settingRepository.findSharingWithEveryone(me.getId()).stream()
+                    .filter(s -> !hidden.contains(s.getUser().getId()))
                     .forEach(s -> authors.putIfAbsent(s.getUser().getId(), s.getUser()));
         }
         PageRequest page = PageRequest.of(0, FEED_LIMIT);
 
         // reakce ostatních na moje cesty (lajky a komentáře), bez zablokovaných účtů
         List<TripLike> likesOnMine = likeRepository.findRecentOnTripsOf(me.getId(), page).stream()
-                .filter(l -> !l.getUser().isBlocked()).toList();
+                .filter(l -> !l.getUser().isBlocked() && !hidden.contains(l.getUser().getId())).toList();
         List<TripComment> commentsOnMine = commentRepository.findRecentOnTripsOf(me.getId(), page).stream()
-                .filter(c -> !c.getUser().isBlocked()).toList();
+                .filter(c -> !c.getUser().isBlocked() && !hidden.contains(c.getUser().getId())).toList();
 
         Set<User> involved = new LinkedHashSet<>(authors.values());
         likesOnMine.forEach(l -> involved.add(l.getUser()));
@@ -177,7 +186,7 @@ public class ProfileService {
         Map<Long, List<User>> likersByTrip = new HashMap<>();
         if (!tripIds.isEmpty()) {
             likeRepository.findByVisitIdsNewestFirst(tripIds).stream()
-                    .filter(l -> !l.getUser().isBlocked())
+                    .filter(l -> !l.getUser().isBlocked() && !hidden.contains(l.getUser().getId()))
                     .forEach(l -> {
                         List<User> list = likersByTrip.computeIfAbsent(l.getVisit().getId(), id -> new ArrayList<>());
                         if (list.size() < PREVIEW_LIKERS) list.add(l.getUser());
@@ -186,7 +195,7 @@ public class ProfileService {
         Map<Long, List<TripComment>> commentsByTrip = new HashMap<>();
         if (!tripIds.isEmpty()) {
             commentRepository.findByVisitIdsNewestFirst(tripIds).stream()
-                    .filter(c -> !c.getUser().isBlocked())
+                    .filter(c -> !c.getUser().isBlocked() && !hidden.contains(c.getUser().getId()))
                     .forEach(c -> {
                         List<TripComment> list = commentsByTrip.computeIfAbsent(c.getVisit().getId(), id -> new ArrayList<>());
                         if (list.size() < PREVIEW_COMMENTS) list.add(0, c);
@@ -204,7 +213,9 @@ public class ProfileService {
                         likeCounts.getOrDefault(v.getId(), 0L), commentCounts.getOrDefault(v.getId(), 0L), likedByMe.contains(v.getId()),
                         likersByTrip.getOrDefault(v.getId(), List.of()).stream().map(u -> likerPersons.get(u.getId())).toList(),
                         commentsByTrip.getOrDefault(v.getId(), List.of()).stream()
-                                .map(c -> new FeedItemDto.CommentPreview(likerPersons.get(c.getUser().getId()), c.getText(), c.getCreatedAt()))
+                                .map(c -> new FeedItemDto.CommentPreview(c.getId(), likerPersons.get(c.getUser().getId()), c.getText(),
+                                        c.getCreatedAt(), c.getEditedAt() != null, c.getUser().getId().equals(me.getId()),
+                                        c.getUser().getId().equals(me.getId()) || "ROLE_ADMIN".equals(me.getRole())))
                                 .toList()));
         Stream<FeedItemDto> achievements = friendIds.isEmpty() ? Stream.empty() : userAchievementRepository.findRecentByUserIds(friendIds, page).stream()
                 .map(ua -> FeedItemDto.achievement(persons.get(ua.getUser().getId()), ua.getEarnedAt(), ua.getAchievement().getCode()));

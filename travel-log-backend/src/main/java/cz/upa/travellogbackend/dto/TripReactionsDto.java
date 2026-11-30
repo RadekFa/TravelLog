@@ -18,8 +18,9 @@ public record TripReactionsDto(
         List<Comment> comments,
         List<AchievementDto> newlyUnlocked
 ) {
-    // canDelete: autor komentáře, vlastník cesty nebo administrátor
-    public record Comment(Long id, PersonDto author, String text, LocalDateTime createdAt, boolean canDelete) {}
+    // canDelete: autor komentáře, vlastník cesty nebo administrátor; canEdit: jen autor; edited: komentář byl upravený
+    public record Comment(Long id, PersonDto author, String text, LocalDateTime createdAt, boolean canDelete,
+                          boolean canEdit, boolean edited) {}
 
     public record CommentRequest(@NotBlank @Size(max = 500, message = "Comment must be at most 500 characters") String text) {}
 }

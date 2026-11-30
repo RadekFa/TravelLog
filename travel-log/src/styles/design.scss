@@ -536,3 +536,84 @@
   backdrop-filter: blur(4px);
   pointer-events: none;
 }
+
+// --- ovládání komentářů (Aktivita i detail cesty) ------------------------------
+.comment-actions {
+  display: inline-flex;
+  gap: 2px;
+  flex-shrink: 0;
+  margin-top: 3px;
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+
+  li:hover &, &:focus-within { opacity: 1; }
+}
+
+.comment-action {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: $color-text-secondary;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  &:hover:not(:disabled) { background: $color-accent-soft; color: $color-accent-text; }
+  &.danger:hover:not(:disabled) { background: color-mix(in srgb, $color-error 12%, transparent); color: $color-error; }
+  &.confirm { background: $color-accent-strong; color: $color-navy; }
+  &:disabled { opacity: 0.4; cursor: default; }
+}
+
+.comment-edit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 1px solid $color-accent-strong;
+    border-radius: $border-radius-pill;
+    background: $color-card-bg;
+    color: $color-text-dark;
+    font: 400 0.88rem $font-family-primary;
+    box-shadow: 0 0 0 3px $color-accent-soft;
+    &:focus { outline: none; }
+  }
+}
+
+.comment-edited { font-size: 0.75rem; color: $color-text-secondary; }
+
+// --- zablokovaní uživatelé v nastavení ----------------------------------------
+.settings-group .card.blocked-users {
+  padding: 6px 16px;
+
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
+  li + li { border-top: 1px solid $color-separator; }
+}
+
+.blocked-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: $color-text-dark;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.blocked-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 0.9rem;
+  color: $color-text-secondary;
+}

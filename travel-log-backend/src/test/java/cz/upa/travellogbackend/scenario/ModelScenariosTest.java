@@ -387,6 +387,61 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-16 Blokování a úprava komentářů: zablokovaný nevidí profil ani cesty, přátelství se zruší; komentář upraví jen autor")
+    void ms16_blockingAndCommentEdits() {
+        Traveler ada = register("ada");
+        Traveler bob = register("bob");
+        assertEquals(200, api.post("/api/friends/requests", bob.token(), Map.of("userId", ada.id())).status());
+        long requestId = api.get("/api/friends/requests", ada.token()).json().get("incoming").get(0).get("id").asLong();
+        api.post("/api/friends/requests/" + requestId + "/accept", ada.token(), "{}");
+        api.put("/api/settings/update", ada.token(), settings("cs", false, 20, "PUBLIC"));
+        long tripId = addTrip(ada, "es", "2025-04-01", "2025-04-06", "Andalusie").json().get("visit").get("id").asLong();
+        String trip = "/api/trips/" + tripId;
+
+        // komentář upraví jen jeho autor; upravený komentář je označený
+        JsonNode comment = api.post(trip + "/comments", bob.token(), Map.of("text", "Krása")).json().get("comments").get(0);
+        long commentId = comment.get("id").asLong();
+        assertTrue(comment.get("canEdit").asBoolean());
+        assertFalse(comment.get("edited").asBoolean());
+        JsonNode edited = api.put(trip + "/comments/" + commentId, bob.token(), Map.of("text", " Krása! ")).json().get("comments").get(0);
+        assertEquals("Krása!", edited.get("text").asString());
+        assertTrue(edited.get("edited").asBoolean());
+        assertEquals(403, api.put(trip + "/comments/" + commentId, ada.token(), Map.of("text", "Přepsáno")).status());
+        assertEquals(400, api.put(trip + "/comments/" + commentId, bob.token(), Map.of("text", " ")).status());
+        JsonNode ownerView = api.get(trip + "/reactions", ada.token()).json().get("comments").get(0);
+        assertFalse(ownerView.get("canEdit").asBoolean());
+        assertTrue(ownerView.get("canDelete").asBoolean());
+        // náhled v přehledu nese id a příznaky komentáře
+        for (JsonNode item : api.get("/api/friends/feed", bob.token()).json()) {
+            if ("TRIP".equals(item.get("type").asString())) {
+                JsonNode preview = item.get("latestComments").get(0);
+                assertEquals(commentId, preview.get("id").asLong());
+                assertTrue(preview.get("edited").asBoolean());
+                assertTrue(preview.get("canEdit").asBoolean());
+            }
+        }
+
+        // zablokování zruší přátelství a navzájem skryje profil, cesty, reakce i hledání
+        JsonNode blocked = api.put("/api/blocks/" + bob.id(), ada.token(), Map.of()).json();
+        assertEquals("BLOCKED", blocked.get("relation").asString());
+        assertEquals(0, api.get("/api/friends", ada.token()).json().size());
+        assertFalse(api.get("/api/profiles/" + ada.id(), bob.token()).json().get("visible").asBoolean());
+        assertEquals(403, api.get(trip + "/reactions", bob.token()).status());
+        assertEquals(403, api.put(trip + "/like", bob.token(), Map.of()).status());
+        assertEquals(400, api.post("/api/friends/requests", bob.token(), Map.of("userId", ada.id())).status());
+        assertEquals(0, api.get(trip + "/reactions", ada.token()).json().get("comments").size());
+        assertEquals(0, api.get("/api/profiles/search?q=" + ada.username(), bob.token()).json().size());
+        assertFalse(containsCode(api.get("/api/friends/feed?scope=ALL", bob.token()).json(), "countryCode", "es"));
+        assertEquals(400, api.put("/api/blocks/" + ada.id(), ada.token(), Map.of()).status());
+
+        // seznam zablokovaných a odblokování (přátelství se samo neobnoví)
+        assertEquals(bob.username(), api.get("/api/blocks", ada.token()).json().get(0).get("username").asString());
+        assertEquals("NONE", api.delete("/api/blocks/" + bob.id(), ada.token()).json().get("relation").asString());
+        assertEquals(1, api.get(trip + "/reactions", ada.token()).json().get("comments").size());
+        assertTrue(api.get("/api/profiles/" + ada.id(), bob.token()).json().get("visible").asBoolean());
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");

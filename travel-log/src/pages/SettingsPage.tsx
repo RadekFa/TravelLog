@@ -12,6 +12,7 @@ import CelebrationSetting from "../components/CelebrationSetting";
 import About from "../components/About";
 import AccountSettings from "../components/AccountSettings";
 
+import BlockedUsers from "../components/BlockedUsers";
 import "../styles/pagesStyles/SettingsPage.scss";
 
 const SettingsPage = () => {
@@ -27,12 +28,14 @@ const SettingsPage = () => {
   return (
     <div className="settings-page">
       <div className="page settings-layout">
-        <PageHeader title={t('settings.title')} back="/profile" />
+        {/* zpět tam, odkud uživatel do nastavení přišel (např. z Aktivity), jinak na profil */}
+        <PageHeader title={t('settings.title')} back fallback="/profile" />
 
         <TravelGoalSetting />
         <Preferences />
         <HomeCountrySetting />
         <CelebrationSetting />
+        <BlockedUsers />
         <AccountSettings />
         <About />
 
