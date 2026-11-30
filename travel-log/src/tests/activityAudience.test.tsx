@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { LanguageProvider } from "../context/LanguageContext";
 import FriendsPage from "../pages/FriendsPage";
 import Preferences from "../components/Preferences";
+import { effectiveAudience } from "../utils/activityAudience";
 
 const friend = { id: 2, username: "pavla", fullName: null, avatarUrl: null, relation: "FRIEND", requestId: null };
 const stranger = { id: 3, username: "cestovatel", fullName: null, avatarUrl: null, relation: "NONE", requestId: null };
@@ -71,5 +72,23 @@ describe("Nastavení – komu se zobrazí moje aktivita", () => {
     expect(publicSelect.value).toBe("EVERYONE");
     fireEvent.change(publicSelect, { target: { value: "FRIENDS" } });
     await waitFor(() => expect(settingsState.updateSettings).toHaveBeenCalledWith({ activityAudience: "FRIENDS" }));
+  });
+
+  test("jen mně jde zvolit vždy; se soukromým profilem je to jediná možnost", () => {
+    settingsState.settings.profileVisibility = "PRIVATE";
+    renderUi(<Preferences />);
+    const select = screen.getByLabelText("Komu se zobrazí moje aktivita") as HTMLSelectElement;
+    expect(select.value).toBe("ONLY_ME");
+    expect(screen.getByRole("option", { name: "Jen mně" })).toBeEnabled();
+    expect(screen.getByRole("option", { name: "Přátelům" })).toBeDisabled();
+    expect(screen.getByRole("option", { name: "Všem" })).toBeDisabled();
+    expect(screen.getByText("Se soukromým profilem vidíš svou aktivitu jen ty.")).toBeInTheDocument();
+  });
+
+  test("efektivní sdílení odpovídá pravidlům backendu", () => {
+    expect(effectiveAudience("PUBLIC", "EVERYONE")).toBe("EVERYONE");
+    expect(effectiveAudience("FRIENDS", "EVERYONE")).toBe("FRIENDS");
+    expect(effectiveAudience("PUBLIC", "ONLY_ME")).toBe("ONLY_ME");
+    expect(effectiveAudience("PRIVATE", "FRIENDS")).toBe("ONLY_ME");
   });
 });

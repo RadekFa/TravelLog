@@ -45,7 +45,10 @@ const en = {
     audience_label: "Who sees my activity",
     audience_FRIENDS: "Friends",
     audience_EVERYONE: "Everyone",
-    audience_needs_public: "Sharing with everyone requires a public profile."
+    audience_needs_public: "Sharing with everyone requires a public profile.",
+    audience_ONLY_ME: "Only me",
+    audience_only_me_hint: "Your trips stay visible on your profile as set above.",
+    audience_private_profile: "With a private profile, only you see your activity."
   },
   user_stats: {
     countries_visited: "Countries Visited",
@@ -537,7 +540,8 @@ const en = {
     my_activity_EVERYONE: "Your activity is visible to everyone.",
     change: "Change",
     feed_public: "public",
-    no_activity_all: "No activity yet. Here you'll see friends and travellers who share their trips with everyone."
+    no_activity_all: "No activity yet. Here you'll see friends and travellers who share their trips with everyone.",
+    my_activity_ONLY_ME: "Nobody else sees your activity."
   },
   profile_view: {
     back: "Back",

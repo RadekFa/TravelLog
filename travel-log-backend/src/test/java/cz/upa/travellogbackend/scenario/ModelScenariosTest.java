@@ -368,6 +368,14 @@ class ModelScenariosTest extends ScenarioTestBase {
         // nastavení bez sdílení aktivity ho nezmění
         api.put("/api/settings/update", cestovatel.token(), settings("cs", false, 20, "PUBLIC"));
         assertEquals("EVERYONE", api.get("/api/settings", cestovatel.token()).json().get("activityAudience").asString());
+
+        // „jen mně“: aktivitu nevidí ani přátelé, profil s cestou ale zůstává přístupný
+        Map<String, Object> onlyMe = new java.util.HashMap<>(settings("cs", false, 20, "FRIENDS"));
+        onlyMe.put("activityAudience", "ONLY_ME");
+        assertEquals(200, api.put("/api/settings/update", pavla.token(), onlyMe).status());
+        assertFalse(containsCode(api.get("/api/friends/feed", tom.token()).json(), "countryCode", "it"));
+        assertFalse(containsCode(api.get("/api/friends/feed?scope=ALL", tom.token()).json(), "countryCode", "it"));
+        assertTrue(api.get("/api/profiles/" + pavla.id(), tom.token()).json().get("visible").asBoolean());
     }
 
     @Test

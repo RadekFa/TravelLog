@@ -4,6 +4,7 @@ import cz.upa.travellogbackend.dto.FeedItemDto;
 import cz.upa.travellogbackend.dto.PersonDto;
 import cz.upa.travellogbackend.dto.ProfileDto;
 import cz.upa.travellogbackend.exception.NotFoundException;
+import cz.upa.travellogbackend.model.ActivityAudience;
 import cz.upa.travellogbackend.model.FeedScope;
 import cz.upa.travellogbackend.model.Friendship;
 import cz.upa.travellogbackend.model.TripComment;
@@ -117,8 +118,11 @@ public class ProfileService {
         Map<Long, Friendship> relations = friendships.stream()
                 .collect(Collectors.toMap(f -> f.otherThan(me).getId(), Function.identity()));
 
+        // přátelé, jejichž soukromí dovoluje profil vidět a kteří aktivitu nesdílí „jen sobě“
         List<User> visibleFriends = friends.stream()
                 .filter(friend -> people.canView(me, friend, relations.get(friend.getId()), settings.get(friend.getId())))
+                .filter(friend -> settings.get(friend.getId()) == null
+                        || settings.get(friend.getId()).getActivityAudience() != ActivityAudience.ONLY_ME)
                 .toList();
         // autoři cest a úspěchů v přehledu: viditelní přátelé, v rozsahu ALL i ti, kdo sdílí se všemi
         Map<Long, User> authors = new java.util.LinkedHashMap<>();

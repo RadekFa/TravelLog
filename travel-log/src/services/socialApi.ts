@@ -6,7 +6,7 @@ import type { Trip } from '../context/TripContext';
 export type Relation = 'NONE' | 'FRIEND' | 'REQUEST_SENT' | 'REQUEST_RECEIVED';
 export type ProfileVisibility = 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
 // komu se zobrazuje moje aktivita; všem jen s veřejným profilem
-export type ActivityAudience = 'FRIENDS' | 'EVERYONE';
+export type ActivityAudience = 'ONLY_ME' | 'FRIENDS' | 'EVERYONE';
 // rozsah přehledu Aktivita: jen přátelé, nebo i cestovatelé sdílející se všemi
 export type FeedScope = 'FRIENDS' | 'ALL';
 

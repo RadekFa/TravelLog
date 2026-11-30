@@ -45,7 +45,10 @@ const cs = {
     audience_label: "Komu se zobrazí moje aktivita",
     audience_FRIENDS: "Přátelům",
     audience_EVERYONE: "Všem",
-    audience_needs_public: "Sdílet se všemi jde jen s veřejným profilem."
+    audience_needs_public: "Sdílet se všemi jde jen s veřejným profilem.",
+    audience_ONLY_ME: "Jen mně",
+    audience_only_me_hint: "Cesty zůstanou vidět na profilu podle nastavení výše.",
+    audience_private_profile: "Se soukromým profilem vidíš svou aktivitu jen ty."
   },
   user_stats: {
     countries_visited: "Navštívené země",
@@ -537,7 +540,8 @@ const cs = {
     my_activity_EVERYONE: "Tvoji aktivitu vidí všichni.",
     change: "Změnit",
     feed_public: "veřejné",
-    no_activity_all: "Zatím žádná aktivita. Tady uvidíš přátele i cestovatele, kteří své cesty sdílí se všemi."
+    no_activity_all: "Zatím žádná aktivita. Tady uvidíš přátele i cestovatele, kteří své cesty sdílí se všemi.",
+    my_activity_ONLY_ME: "Tvoji aktivitu nikdo jiný nevidí."
   },
   profile_view: {
     back: "Zpět",

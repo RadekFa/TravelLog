@@ -3,14 +3,19 @@ import { useLanguage } from "../context/LanguageContext";
 import LanguageSelect from "./LanguageSelect";
 import type { ActivityAudience, ProfileVisibility } from "../services/socialApi";
 import { Bell, Globe, Lock, Moon, Share2 } from "lucide-react";
+import { effectiveAudience } from "../utils/activityAudience";
 import "../styles/componentsStyles/Preferences.scss";
 
 const Preferences = () => {
   const { settings, updateSettings } = useSettings();
   const { t } = useLanguage();
-  // se všemi jde sdílet jen s veřejným profilem, jinak platí „přátelům“ (stejně to vyhodnocuje backend)
+  // se všemi jde sdílet jen s veřejným profilem, se soukromým profilem aktivitu nevidí nikdo
   const isPublic = settings.profileVisibility === 'PUBLIC';
-  const audience: ActivityAudience = isPublic ? settings.activityAudience : 'FRIENDS';
+  const isPrivate = settings.profileVisibility === 'PRIVATE';
+  const audience = effectiveAudience(settings.profileVisibility, settings.activityAudience);
+  const audienceHint = isPrivate ? 'settings.audience_private_profile'
+    : audience === 'ONLY_ME' ? 'settings.audience_only_me_hint'
+    : !isPublic ? 'settings.audience_needs_public' : null;
 
   return (
     <section className="settings-group">
@@ -80,7 +85,7 @@ const Preferences = () => {
           <span className="pref-icon tone-soft"><Share2 size={17} /></span>
           <span className="pref-text">
             <span id="audience-label">{t('settings.audience_label')}</span>
-            {!isPublic && <small className="pref-hint">{t('settings.audience_needs_public')}</small>}
+            {audienceHint && <small className="pref-hint">{t(audienceHint)}</small>}
           </span>
         </div>
         <select
@@ -88,7 +93,8 @@ const Preferences = () => {
           onChange={(e) => updateSettings({ activityAudience: e.target.value as ActivityAudience })}
           aria-labelledby="audience-label"
         >
-          <option value="FRIENDS">{t('settings.audience_FRIENDS')}</option>
+          <option value="ONLY_ME">{t('settings.audience_ONLY_ME')}</option>
+          <option value="FRIENDS" disabled={isPrivate}>{t('settings.audience_FRIENDS')}</option>
           <option value="EVERYONE" disabled={!isPublic}>{t('settings.audience_EVERYONE')}</option>
         </select>
       </div>

@@ -78,7 +78,10 @@ const de = {
     audience_label: "Wer meine Aktivität sieht",
     audience_FRIENDS: "Freunde",
     audience_EVERYONE: "Alle",
-    audience_needs_public: "Mit allen teilen geht nur mit öffentlichem Profil."
+    audience_needs_public: "Mit allen teilen geht nur mit öffentlichem Profil.",
+    audience_ONLY_ME: "Nur ich",
+    audience_only_me_hint: "Deine Reisen bleiben im Profil wie oben eingestellt sichtbar.",
+    audience_private_profile: "Mit privatem Profil siehst nur du deine Aktivität."
   },
   progress_bar: {
     goal_title: "Reiseziel",
@@ -537,7 +540,8 @@ const de = {
     my_activity_EVERYONE: "Deine Aktivität sehen alle.",
     change: "Ändern",
     feed_public: "öffentlich",
-    no_activity_all: "Noch keine Aktivität. Hier siehst du Freunde und Reisende, die ihre Reisen mit allen teilen."
+    no_activity_all: "Noch keine Aktivität. Hier siehst du Freunde und Reisende, die ihre Reisen mit allen teilen.",
+    my_activity_ONLY_ME: "Niemand sonst sieht deine Aktivität."
   },
   profile_view: {
     back: "Zurück",

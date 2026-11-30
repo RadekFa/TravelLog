@@ -13,6 +13,7 @@ import { useFriends } from "../context/FriendsContext";
 import { useSettings } from "../context/SettingsContext";
 import { socialApi, type FeedItem, type FeedScope, type FriendRequests, type Person } from "../services/socialApi";
 import { countryFlag } from "../utils/countryAssets";
+import { effectiveAudience } from "../utils/activityAudience";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import "../styles/pagesStyles/FriendsPage.scss";
 
@@ -71,7 +72,7 @@ const readScope = (): FeedScope => {
 const FeedToolbar: React.FC<{ scope: FeedScope; onChange: (scope: FeedScope) => void }> = ({ scope, onChange }) => {
   const { t } = useLanguage();
   const { settings } = useSettings();
-  const sharesWithEveryone = settings.profileVisibility === "PUBLIC" && settings.activityAudience === "EVERYONE";
+  const audience = effectiveAudience(settings.profileVisibility, settings.activityAudience);
   return (
     <div className="feed-toolbar">
       <div className="segmented feed-scope" role="group" aria-label={t('social.feed_scope')}>
@@ -84,7 +85,7 @@ const FeedToolbar: React.FC<{ scope: FeedScope; onChange: (scope: FeedScope) => 
         ))}
       </div>
       <Link to="/settings" className="feed-sharing">
-        {t(sharesWithEveryone ? 'social.my_activity_EVERYONE' : 'social.my_activity_FRIENDS')}
+        {t(`social.my_activity_${audience}`)}
         <span>{t('social.change')}</span>
       </Link>
     </div>
