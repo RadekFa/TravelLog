@@ -46,7 +46,7 @@
   justify-content: center;
   min-height: 0;
 
-  img {
+  img, video {
     max-width: 100%;
     max-height: calc(100vh - 160px);
     object-fit: contain;

@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { Check, ImagePlus, Search, X } from "lucide-react";
+import { Check, ImagePlus, Play, Search, X } from "lucide-react";
 import "../styles/componentsStyles/AddTripModal.scss";
 import { useTrips, TRANSPORT_MODES, type TransportMode } from "../context/TripContext";
 import { useAlertToast } from "../context/AlertToastContext";
 import { transportIcons } from "../data/transport";
 import { celebrate } from "../utils/celebrations";
-import { prepareImageForUpload, UnsupportedImageError } from "../utils/image";
+import { UnsupportedImageError } from "../utils/image";
+import { isVideoFile, MEDIA_ACCEPT, MediaTooLargeError, prepareMediaForUpload } from "../utils/media";
 import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
 import { useWishlist } from "../context/WishlistContext";
@@ -118,9 +119,9 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId, initialCou
           const prepared: Blob[] = [];
           for (const photo of photos) {
             try {
-              prepared.push(await prepareImageForUpload(photo.file));
+              prepared.push(await prepareMediaForUpload(photo.file));
             } catch (err) {
-              if (!(err instanceof UnsupportedImageError)) throw err;
+              if (!(err instanceof UnsupportedImageError) && !(err instanceof MediaTooLargeError)) throw err;
             }
           }
           if (prepared.length > 0) await uploadPhotos(tripId, prepared);
@@ -245,7 +246,9 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId, initialCou
             <div className="sheet-photos">
               {photos.map((photo, index) => (
                 <div key={photo.preview} className="sheet-photo">
-                  <img src={photo.preview} alt="" />
+                  {isVideoFile(photo.file)
+                    ? <><video className="media-video" src={`${photo.preview}#t=0.1`} preload="metadata" muted playsInline /><span className="media-play" aria-hidden><Play size={12} fill="currentColor" /></span></>
+                    : <img src={photo.preview} alt="" />}
                   <button type="button" onClick={() => removePhoto(index)} aria-label={t('add_trip.remove_photo')}>
                     <X size={14} />
                   </button>
@@ -255,7 +258,7 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId, initialCou
                 <label className="sheet-photo-add">
                   <ImagePlus size={24} />
                   <span>{t('add_trip.add_photos')}</span>
-                  <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple
+                  <input ref={photoInputRef} type="file" accept={MEDIA_ACCEPT} multiple
                          onChange={(e) => addPhotos(e.target.files)} />
                 </label>
               )}

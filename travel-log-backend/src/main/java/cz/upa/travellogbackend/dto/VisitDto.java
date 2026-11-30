@@ -39,7 +39,8 @@ public record VisitDto(
     public record Expense(Long id, ExpenseCategory category, BigDecimal amount, String currency, String note, LocalDateTime createdAt) {}
 
     // entryId: zápisek deníku, ke kterému fotka patří (null = jen v galerii cesty)
-    public record Photo(Long id, String url, String caption, LocalDateTime createdAt, Long entryId) {}
+    // médium cesty: fotka, nebo video (video = true)
+    public record Photo(Long id, String url, String caption, LocalDateTime createdAt, Long entryId, boolean video) {}
 
     public record Entry(Long id, LocalDate entryDate, String title, String text, EntryMood mood,
                         String placeName, BigDecimal latitude, BigDecimal longitude) {}

@@ -3,6 +3,7 @@ package cz.upa.travellogbackend.controller;
 import cz.upa.travellogbackend.storage.FileStorageService;
 import cz.upa.travellogbackend.storage.FileUrlSigner;
 import cz.upa.travellogbackend.storage.ImageType;
+import cz.upa.travellogbackend.storage.VideoType;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,8 +51,10 @@ public class FileController {
             return ResponseEntity.notFound().build();
         }
 
-        MediaType type = ImageType.fromExtension(relativePath)
-                .map(t -> MediaType.parseMediaType(t.getContentType()))
+        // u videa Spring sám vyřídí požadavky na část souboru (hlavička Range), takže jde video přetáčet
+        MediaType type = ImageType.fromExtension(relativePath).map(ImageType::getContentType)
+                .or(() -> VideoType.fromExtension(relativePath).map(VideoType::getContentType))
+                .map(MediaType::parseMediaType)
                 .orElse(MediaType.APPLICATION_OCTET_STREAM);
 
         return ResponseEntity.ok()

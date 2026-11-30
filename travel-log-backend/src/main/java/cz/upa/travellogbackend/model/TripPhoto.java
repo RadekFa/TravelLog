@@ -48,6 +48,8 @@ public class TripPhoto {
     public String getFilePath() { return filePath; }
     public void setFilePath(String filePath) { this.filePath = filePath; }
     public String getContentType() { return contentType; }
+    // galerie cesty obsahuje fotky i videa; rozlišují se typem obsahu
+    public boolean isVideo() { return contentType != null && contentType.startsWith("video/"); }
     public void setContentType(String contentType) { this.contentType = contentType; }
     public long getSizeBytes() { return sizeBytes; }
     public void setSizeBytes(long sizeBytes) { this.sizeBytes = sizeBytes; }

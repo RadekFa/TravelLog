@@ -6,7 +6,7 @@ import { MOODS, moodIcons, type Mood } from "../data/moods";
 import { searchPlaces, type PlaceSuggestion } from "../services/geocodingApi";
 import { tripDayList } from "../utils/diary";
 import { fromIsoDate } from "../utils/date";
-import { API_URL } from "../config/api";
+import MediaThumb from "./MediaThumb";
 import "../styles/componentsStyles/AddTripModal.scss";
 import "../styles/componentsStyles/TripDiary.scss";
 
@@ -187,7 +187,7 @@ const DiaryEntryModal: React.FC<Props> = ({ trip, entry, initialDate, onClose, o
                     <button key={photo.id} type="button" className={`diary-photo-option${selected ? ' selected' : ''}`}
                             aria-pressed={selected} onClick={() => togglePhoto(photo.id)}
                             title={elsewhere ? t('trip_diary.photo_elsewhere') : undefined}>
-                      <img src={`${API_URL}${photo.url}`} alt={photo.caption || t('trip_detail.photo_alt')} loading="lazy" />
+                      <MediaThumb photo={photo} alt={photo.caption || t('trip_detail.photo_alt')} />
                       {selected && <span className="diary-photo-check"><Check size={14} strokeWidth={3} /></span>}
                       {elsewhere && <span className="diary-photo-elsewhere" />}
                     </button>

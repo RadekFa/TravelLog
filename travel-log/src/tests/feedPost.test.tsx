@@ -5,6 +5,7 @@ import { LanguageProvider } from "../context/LanguageContext";
 import FeedPost from "../components/FeedPost";
 import FriendsPage from "../pages/FriendsPage";
 import { dateRange, timeAgo } from "../utils/timeAgo";
+import { countMedia, coverPhoto, isVideoFile, MediaTooLargeError, prepareMediaForUpload } from "../utils/media";
 import type { FeedItem, Person } from "../services/socialApi";
 
 const person = (id: number, username: string): Person =>
@@ -17,8 +18,8 @@ const tripItem = (overrides: Partial<FeedItem> = {}): FeedItem => ({
   likes: 1, comments: 3, likedByMe: false, commentText: null,
   likers: [ota],
   latestComments: [
-    { authorId: 3, username: "ota", text: "Nádhera!", createdAt: "2026-11-21T10:00:00" },
-    { authorId: 2, username: "ema", text: "Díky!", createdAt: "2026-11-21T11:00:00" },
+    { author: ota, text: "Nádhera!", createdAt: "2026-11-21T10:00:00" },
+    { author: ema, text: "Díky!", createdAt: "2026-11-21T11:00:00" },
   ],
   trip: {
     id: 7, country: { isoCode: "no", continent: "EU" }, arrivalDate: "2025-06-01", departureDate: "2025-06-08",
@@ -65,7 +66,7 @@ describe("Příspěvek cesty v Aktivitě", () => {
     expect(screen.getByText("Líbí se uživateli ota")).toBeInTheDocument();
     expect(screen.getByText("Nádhera!")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Zobrazit všechny komentáře (3)" })).toBeInTheDocument();
-    expect(screen.getByText("8 dní")).toBeInTheDocument();
+    expect(document.querySelector(".tp-when")).toHaveTextContent("8 dní");
     expect(screen.getByText("1 zápisek")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Otevřít cestu" })).toHaveAttribute("href", "/trips/7");
   });
@@ -73,11 +74,11 @@ describe("Příspěvek cesty v Aktivitě", () => {
   test("dvojklik na fotku dá lajk hned a druhý dvojklik ho nezruší", async () => {
     api.like.mockResolvedValue(reactions(2, true, THREAD));
     const { container } = renderUi(<FeedPost item={tripItem()} />);
-    fireEvent.doubleClick(container.querySelector(".post-media")!);
+    fireEvent.doubleClick(container.querySelector(".tp-media")!);
     expect(screen.getByRole("button", { name: "Zrušit lajk" })).toHaveAttribute("aria-pressed", "true");
-    expect(container.querySelector(".post-burst")).not.toBeNull();
+    expect(container.querySelector(".tp-burst")).not.toBeNull();
     await waitFor(() => expect(screen.getByText("Líbí se uživateli ja a 1 dalšímu")).toBeInTheDocument());
-    fireEvent.doubleClick(container.querySelector(".post-media")!);
+    fireEvent.doubleClick(container.querySelector(".tp-media")!);
     expect(api.like).toHaveBeenCalledTimes(1);
     expect(api.unlike).not.toHaveBeenCalled();
   });
@@ -106,10 +107,22 @@ describe("Příspěvek cesty v Aktivitě", () => {
     expect(screen.getByRole("button", { name: "Smazat komentář" })).toBeInTheDocument();
   });
 
+  test("video v galerii se přehrává ve feedu se ztlumeným zvukem, který jde zapnout", () => {
+    const base = tripItem().trip!;
+    const item = tripItem({ trip: { ...base, photos: [{ ...base.photos[0], id: 9, url: "/api/files/clip.mp4", video: true }] } });
+    const { container } = renderUi(<FeedPost item={item} />);
+    const video = container.querySelector(".tp-video video") as HTMLVideoElement;
+    expect(video).not.toBeNull();
+    expect(video.muted).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Zapnout zvuk" }));
+    expect(video.muted).toBe(false);
+    expect(screen.getByRole("button", { name: "Vypnout zvuk" })).toHaveAttribute("aria-pressed", "true");
+  });
+
   test("cesta bez fotek se ukáže jako pohlednice s názvem země a daty", () => {
     const item = tripItem({ trip: { ...tripItem().trip!, photos: [] } });
     const { container } = renderUi(<FeedPost item={item} />);
-    expect(container.querySelector(".post-media.postcard")).not.toBeNull();
+    expect(container.querySelector(".tp-media.postcard")).not.toBeNull();
     expect(screen.getAllByText("Norsko").length).toBeGreaterThan(0);
   });
 });
@@ -126,8 +139,8 @@ describe("Aktivita – proud příspěvků", () => {
     renderUi(<FriendsPage />);
     expect(await screen.findByRole("navigation", { name: "Nedávné cesty" })).toBeInTheDocument();
     expect(screen.getByText("Novinky u tvých cest")).toBeInTheDocument();
-    expect(screen.getByText("získal(a) 2 úspěchy")).toBeInTheDocument();
-    expect(document.querySelectorAll(".feed-post")).toHaveLength(2);
+    expect(screen.getByText(/získal\(a\) 2 úspěchy/)).toBeInTheDocument();
+    expect(document.querySelectorAll(".trip-post")).toHaveLength(2);
   });
 });
 
@@ -138,5 +151,26 @@ describe("Relativní čas a rozsah dat", () => {
     expect(timeAgo("2026-11-28T12:00:00", "cs", now)).toBe("předevčírem");
     expect(timeAgo("2026-09-01T12:00:00", "cs", now)).toBe("1. září 2026");
     expect(dateRange("2026-10-10", "2026-10-24", "cs")).toMatch(/10.*24.*2026/);
+  });
+});
+
+describe("Fotky a videa cesty", () => {
+  const photo = (id: number, video = false) => ({ id, url: `/f/${id}`, caption: null, createdAt: "2026-01-01T10:00:00", entryId: null, video });
+
+  test("titulní obrázek je první fotka, videa se počítají zvlášť", () => {
+    expect(coverPhoto([photo(1, true), photo(2), photo(3)])?.id).toBe(2);
+    expect(coverPhoto([photo(1, true)])).toBeNull();
+    expect(countMedia([photo(1, true), photo(2), photo(3)])).toEqual({ photos: 2, videos: 1 });
+  });
+
+  test("video se rozpozná podle typu i přípony a nad 100 MB se odmítne", async () => {
+    expect(isVideoFile(new File(["x"], "clip.bin", { type: "video/mp4" }))).toBe(true);
+    expect(isVideoFile(new File(["x"], "IMG_1234.MOV", { type: "" }))).toBe(true);
+    expect(isVideoFile(new File(["x"], "photo.jpg", { type: "image/jpeg" }))).toBe(false);
+    const small = new File(["x"], "clip.mp4", { type: "video/mp4" });
+    expect(await prepareMediaForUpload(small)).toBe(small);
+    const big = new File(["x"], "big.mp4", { type: "video/mp4" });
+    Object.defineProperty(big, "size", { value: 101 * 1024 * 1024 });
+    await expect(prepareMediaForUpload(big)).rejects.toBeInstanceOf(MediaTooLargeError);
   });
 });

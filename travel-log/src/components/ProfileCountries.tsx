@@ -8,6 +8,7 @@ import { transportIcons } from "../data/transport";
 import { diaryProgress } from "../utils/diary";
 import { countryFlag, countryImage } from "../utils/countryAssets";
 import { daysBetween, plannedTrips, startedTrips, todayIso, tripStatus } from "../utils/tripStatus";
+import { coverPhoto } from "../utils/media";
 import { API_URL } from "../config/api";
 import AddTripModal from "./AddTripModal";
 import ConfirmPopover from "./ConfirmPopover";
@@ -46,8 +47,8 @@ const ProfileCountries = () => {
     return (
       <li key={trip.id} className={`trip-photo-card status-${status}`} style={{ animationDelay: `${Math.min(index, 12) * 0.04}s` }}>
         <Link to={`/trips/${trip.id}`} className="trip-photo-link" aria-label={`${t('trip_detail.open')}: ${name}`}>
-          {trip.photos[0]
-            ? <img src={`${API_URL}${trip.photos[0].url}`} alt="" loading="lazy" />
+          {coverPhoto(trip.photos)
+            ? <img src={`${API_URL}${coverPhoto(trip.photos)!.url}`} alt="" loading="lazy" />
             : (
               <picture>
                 <source srcSet={countryImage(iso, 'avif')} type="image/avif" />

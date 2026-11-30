@@ -9,7 +9,7 @@ import { XP_RULES } from "../services/gamificationApi";
 import { celebrate } from "../utils/celebrations";
 import { fromIsoDate } from "../utils/date";
 import { DIARY_MIN_DAYS, diaryProgress, diaryStops, distinctPlaces, dominantMood, entriesByDay, tripDayList, type DiaryStop } from "../utils/diary";
-import { API_URL } from "../config/api";
+import MediaThumb from "./MediaThumb";
 import ConfirmPopover from "./ConfirmPopover";
 import DiaryEntryModal from "./DiaryEntryModal";
 import DiaryMap from "./DiaryMap";
@@ -261,7 +261,7 @@ const TripDiary: React.FC<Props> = ({ trip, onOpenPhoto }) => {
                           <div className="diary-entry-photos">
                             {photos.map((photo) => (
                               <button key={photo.id} type="button" onClick={() => onOpenPhoto(photo.id)}>
-                                <img src={`${API_URL}${photo.url}`} alt={photo.caption || t('trip_detail.photo_alt')} loading="lazy" />
+                                <MediaThumb photo={photo} alt={photo.caption || t('trip_detail.photo_alt')} />
                               </button>
                             ))}
                           </div>

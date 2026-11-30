@@ -5,6 +5,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { useAlertToast } from "../context/AlertToastContext";
 import { adminApi, type ModerationNote, type ModerationPhoto, type PageResponse } from "../services/adminApi";
 import ConfirmPopover from './ConfirmPopover';
+import MediaThumb from "./MediaThumb";
 import { API_URL } from "../config/api";
 import "../styles/componentsStyles/AdminPanels.scss";
 
@@ -63,7 +64,7 @@ const AdminModeration: React.FC = () => {
           {photos.items.map((photo) => (
             <figure key={photo.id} className="moderation-photo">
               <a href={`${API_URL}${photo.url}`} target="_blank" rel="noreferrer">
-                <img src={`${API_URL}${photo.url}`} alt={photo.caption ?? ""} loading="lazy" />
+                <MediaThumb photo={{ ...photo, entryId: null }} alt={photo.caption ?? ""} />
               </a>
               <figcaption>
                 <strong>{photo.owner.username}</strong> · {t(`countries.${photo.countryCode}`)}

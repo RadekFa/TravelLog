@@ -19,6 +19,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useLanguage } from '../context/LanguageContext';
+import { coverPhoto } from "../utils/media";
 import { API_URL } from '../config/api';
 import { tripDays } from '../utils/format';
 import '../styles/pagesStyles/MainPage.scss';
@@ -134,7 +135,7 @@ const MainPage: React.FC = () => {
                             <TripCard key={trip.id} to={`/trips/${trip.id}`} isoCode={trip.country.isoCode}
                                       arrivalDate={trip.arrivalDate} departureDate={trip.departureDate}
                                       photoCount={trip.photos.length} transportMode={trip.transportMode}
-                                      coverUrl={trip.photos[0] ? `${API_URL}${trip.photos[0].url}` : null} />
+                                      coverUrl={coverPhoto(trip.photos) ? `${API_URL}${coverPhoto(trip.photos)!.url}` : null} />
                         ))}
                     </div>
                 ) : (

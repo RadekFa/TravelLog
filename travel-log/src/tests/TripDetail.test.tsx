@@ -85,7 +85,7 @@ describe("Detail cesty", () => {
     tripsMock.trips = [trip({ note: null, photos: [] })];
     renderAt('/trips/5');
     expect(screen.getByText(/Zatím bez poznámek/)).toBeInTheDocument();
-    expect(screen.getByText('Zatím žádné fotky.')).toBeInTheDocument();
+    expect(screen.getByText('Zatím žádné fotky ani videa.')).toBeInTheDocument();
   });
 
   test("prázdný deník nabídne první zápisek a body za něj", () => {

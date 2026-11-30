@@ -46,7 +46,7 @@ public final class AdminDtos {
 
     // fotka k moderaci; url je podepsaný odkaz, admin k fotkám přistupuje bez ohledu na soukromí
     public record ModerationPhoto(Long id, String url, String caption, LocalDateTime createdAt,
-                                  Long tripId, String countryCode, Owner owner) {}
+                                  Long tripId, String countryCode, Owner owner, boolean video) {}
 
     public record ModerationNote(Long tripId, String note, String countryCode, LocalDateTime createdAt, Owner owner) {}
 

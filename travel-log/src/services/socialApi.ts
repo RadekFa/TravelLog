@@ -60,8 +60,7 @@ export interface FeedItem {
 
 // komentář v náhledu příspěvku (celé vlákno se načítá přes reactionsApi)
 export interface CommentPreview {
-  authorId: number;
-  username: string;
+  author: Person;
   text: string;
   createdAt: string;
 }

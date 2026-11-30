@@ -4,7 +4,9 @@ import { Heart, MessageCircle } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import type { FeedItem } from "../services/socialApi";
-import { countryFlag } from "../utils/countryAssets";
+import { countryFlag, countryImage } from "../utils/countryAssets";
+import { coverPhoto } from "../utils/media";
+import { API_URL } from "../config/api";
 import { timeAgo } from "../utils/timeAgo";
 import PersonAvatar from "./PersonAvatar";
 import { PostHeader } from "./FeedPost";
@@ -19,11 +21,11 @@ export const AchievementPost: React.FC<{ items: FeedItem[] }> = ({ items }) => {
   const shown = items.length > MAX_TILES ? items.slice(0, MAX_TILES - 1) : items;
   const hidden = items.slice(shown.length);
   return (
-    <article className="feed-post card achievement-post">
+    <article className="trip-post card achievement-post">
       <PostHeader
         user={first.user}
         date={first.date}
-        subtitle={items.length === 1 ? t('social.post_achievement') : plural('social.post_achievements', items.length)}
+        action={items.length === 1 ? t('social.post_achievement') : plural('social.post_achievements', items.length)}
       />
       <ul className={`achievement-tiles count-${Math.min(items.length, MAX_TILES)}`}>
         {shown.map((item) => (
@@ -45,26 +47,31 @@ export const AchievementPost: React.FC<{ items: FeedItem[] }> = ({ items }) => {
   );
 };
 
-// kroužky cestovatelů s nedávnými cestami; klepnutí posune na jejich příspěvek
+// pás mini pohlednic s posledními cestami cestovatelů; klepnutí posune na jejich příspěvek
 export const FeedStories: React.FC<{ trips: FeedItem[]; onOpen: (tripId: number) => void }> = ({ trips, onOpen }) => {
   const { t } = useLanguage();
   const seen = new Set<number>();
   const latest = trips.filter((item) => !seen.has(item.user.id) && seen.add(item.user.id));
   if (latest.length === 0) return null;
   return (
-    <nav className="feed-stories" aria-label={t('social.stories_label')}>
+    <nav className="feed-strip" aria-label={t('social.stories_label')}>
       <ul>
-        {latest.map((item) => (
-          <li key={item.user.id}>
-            <button type="button" onClick={() => onOpen(item.tripId!)}>
-              <span className="story-ring">
-                <PersonAvatar person={item.user} size={58} />
-                <img className="story-flag" src={countryFlag(item.countryCode!)} alt="" />
-              </span>
-              <span className="story-name">{item.user.username}</span>
-            </button>
-          </li>
-        ))}
+        {latest.map((item, i) => {
+          const iso = item.countryCode!;
+          const cover = item.trip ? coverPhoto(item.trip.photos) : null;
+          return (
+            <li key={item.user.id} style={{ animationDelay: `${i * 0.05}s` }}>
+              <button type="button" onClick={() => onOpen(item.tripId!)}>
+                <img className="strip-cover" src={cover ? `${API_URL}${cover.url}` : countryImage(iso, "jpg")} alt="" loading="lazy" />
+                <span className="strip-avatar"><PersonAvatar person={item.user} size={30} /></span>
+                <span className="strip-text">
+                  <strong>{item.user.username}</strong>
+                  <span><img src={countryFlag(iso)} alt="" /> {t(`countries.${iso}`)}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

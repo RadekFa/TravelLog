@@ -21,6 +21,7 @@ import { countryCentroids } from "../data/countryCentroids";
 import { capitalLocations } from "../data/capitalLocations";
 import { distanceKm } from "../utils/geo";
 import { formatCompact } from "../utils/format";
+import { coverPhoto } from "../utils/media";
 import { API_URL } from '../config/api';
 import "../styles/pagesStyles/CountryDetail.scss";
 
@@ -256,7 +257,7 @@ const CountryDetail = () => {
             {visits.map((trip) => (
               <TripCard key={trip.id} to={`/trips/${trip.id}`} isoCode={iso} arrivalDate={trip.arrivalDate}
                         departureDate={trip.departureDate} photoCount={trip.photos.length} transportMode={trip.transportMode}
-                        coverUrl={trip.photos[0] ? `${API_URL}${trip.photos[0].url}` : null} />
+                        coverUrl={coverPhoto(trip.photos) ? `${API_URL}${coverPhoto(trip.photos)!.url}` : null} />
             ))}
           </div>
         ) : (

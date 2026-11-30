@@ -37,6 +37,17 @@ class ApiClient {
         return send(request(path, token).GET());
     }
 
+    // GET s hlavičkou Range (část souboru, např. přetáčení videa); vrací i hlavičku Content-Range
+    Response getRange(String path, String range) {
+        try {
+            HttpResponse<String> response = http.send(request(path, null).header("Range", range).GET().build(),
+                    HttpResponse.BodyHandlers.ofString());
+            return new Response(response.statusCode(), response.headers().firstValue("Content-Range").orElse(""));
+        } catch (Exception e) {
+            throw new IllegalStateException("Request failed", e);
+        }
+    }
+
     Response delete(String path, String token) {
         return send(request(path, token).DELETE());
     }

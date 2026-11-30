@@ -36,6 +36,8 @@ public class VisitService {
     private final FileStorageService storage;
     private final VisitMapper mapper;
     private final int maxPhotosPerTrip;
+    private final long maxImageBytes;
+    private final long maxVideoBytes;
 
     public VisitService(UserVisitedCountryRepository visitRepository,
                         UserRepository userRepository,
@@ -43,7 +45,9 @@ public class VisitService {
                         AchievementService achievementService,
                         FileStorageService storage,
                         VisitMapper mapper,
-                        @Value("${app.storage.max-photos-per-trip}") int maxPhotosPerTrip) {
+                        @Value("${app.storage.max-photos-per-trip}") int maxPhotosPerTrip,
+                        @Value("${app.storage.max-image-mb}") long maxImageMb,
+                        @Value("${app.storage.max-video-mb}") long maxVideoMb) {
         this.visitRepository = visitRepository;
         this.userRepository = userRepository;
         this.countryRepository = countryRepository;
@@ -51,6 +55,8 @@ public class VisitService {
         this.storage = storage;
         this.mapper = mapper;
         this.maxPhotosPerTrip = maxPhotosPerTrip;
+        this.maxImageBytes = maxImageMb * 1024 * 1024;
+        this.maxVideoBytes = maxVideoMb * 1024 * 1024;
     }
 
     // výsledek uložení cesty: cesta a úspěchy, které uživatel touto změnou získal
@@ -97,11 +103,12 @@ public class VisitService {
         if (visit.getPhotos().size() + files.size() > maxPhotosPerTrip) {
             throw new IllegalArgumentException("A trip can have at most " + maxPhotosPerTrip + " photos");
         }
+        // fotky i videa (galerie cesty); formát a velikost hlídá úložiště
         for (MultipartFile file : files) {
-            FileStorageService.StoredFile stored = storage.storeImage(file, visitDirectory(visit));
+            FileStorageService.StoredMedia stored = storage.storeMedia(file, visitDirectory(visit), maxImageBytes, maxVideoBytes);
             TripPhoto photo = new TripPhoto();
             photo.setFilePath(stored.path());
-            photo.setContentType(stored.type().getContentType());
+            photo.setContentType(stored.contentType());
             photo.setSizeBytes(stored.size());
             visit.addPhoto(photo);
         }

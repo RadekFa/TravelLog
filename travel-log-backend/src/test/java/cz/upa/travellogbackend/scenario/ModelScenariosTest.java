@@ -213,6 +213,7 @@ class ModelScenariosTest extends ScenarioTestBase {
                 JsonNode latest = item.get("latestComments");
                 assertEquals(2, latest.size());
                 assertEquals("Nádherné fotky!", latest.get(0).get("text").asString());
+                assertEquals(ota.username(), latest.get(0).get("author").get("username").asString());
                 assertEquals("Díky, příště pojedeme spolu", latest.get(1).get("text").asString());
             }
         }
@@ -426,7 +427,21 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertEquals(200, api.get(url, null).status());
         assertEquals(403, api.get(url.replaceAll("sig=[^&]+", "sig=forged"), null).status());
 
-        // soubor, který není obrázek, se odmítne
+        // video (MP4) se uloží jako médium cesty a jde přehrávat po částech (přetáčení)
+        byte[] mp4 = new byte[4096];
+        byte[] mp4Header = {0, 0, 0, 0x18, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm'};
+        System.arraycopy(mp4Header, 0, mp4, 0, mp4Header.length);
+        ApiClient.Response withVideo = api.upload("/api/visits/" + tripId + "/photos", jana.token(), "files", "clip.mp4", "video/mp4", mp4);
+        assertEquals(200, withVideo.status(), withVideo.body());
+        JsonNode video = withVideo.json().get("photos").get(1);
+        assertTrue(video.get("video").asBoolean());
+        assertFalse(withVideo.json().get("photos").get(0).get("video").asBoolean());
+        ApiClient.Response part = api.getRange(video.get("url").asString(), "bytes=0-99");
+        assertEquals(206, part.status());
+        assertEquals("bytes 0-99/4096", part.body());
+        assertEquals(200, api.delete("/api/visits/" + tripId + "/photos/" + video.get("id").asLong(), jana.token()).status());
+
+        // soubor, který není obrázek ani video, se odmítne
         ApiClient.Response notImage = api.upload("/api/visits/" + tripId + "/photos", jana.token(), "files", "virus.jpg", "image/jpeg",
                 "not an image".getBytes(StandardCharsets.UTF_8));
         assertEquals(400, notImage.status());

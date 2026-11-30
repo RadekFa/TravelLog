@@ -168,27 +168,29 @@ public class ProfileService {
                         if (list.size() < PREVIEW_LIKERS) list.add(l.getUser());
                     });
         }
-        Map<Long, List<FeedItemDto.CommentPreview>> commentsByTrip = new HashMap<>();
+        Map<Long, List<TripComment>> commentsByTrip = new HashMap<>();
         if (!tripIds.isEmpty()) {
             commentRepository.findByVisitIdsNewestFirst(tripIds).stream()
                     .filter(c -> !c.getUser().isBlocked())
                     .forEach(c -> {
-                        List<FeedItemDto.CommentPreview> list = commentsByTrip.computeIfAbsent(c.getVisit().getId(), id -> new ArrayList<>());
-                        if (list.size() < PREVIEW_COMMENTS) {
-                            list.add(0, new FeedItemDto.CommentPreview(c.getUser().getId(), c.getUser().getUsername(), c.getText(), c.getCreatedAt()));
-                        }
+                        List<TripComment> list = commentsByTrip.computeIfAbsent(c.getVisit().getId(), id -> new ArrayList<>());
+                        if (list.size() < PREVIEW_COMMENTS) list.add(0, c);
                     });
         }
-        Set<User> likerUsers = new LinkedHashSet<>();
-        likersByTrip.values().forEach(likerUsers::addAll);
-        Map<Long, PersonDto> likerPersons = likerUsers.isEmpty() ? Map.of() : people.toPeople(me, new ArrayList<>(likerUsers)).stream()
+        // lajkující a autoři komentářů v náhledu (avatar podle jejich soukromí)
+        Set<User> previewUsers = new LinkedHashSet<>();
+        likersByTrip.values().forEach(previewUsers::addAll);
+        commentsByTrip.values().forEach(list -> list.forEach(c -> previewUsers.add(c.getUser())));
+        Map<Long, PersonDto> likerPersons = previewUsers.isEmpty() ? Map.of() : people.toPeople(me, new ArrayList<>(previewUsers)).stream()
                 .collect(Collectors.toMap(PersonDto::id, Function.identity()));
 
         Stream<FeedItemDto> trips = friendTrips.stream()
                 .map(v -> FeedItemDto.trip(persons.get(v.getUser().getId()), v.getCreatedAt(), visitMapper.toPublicDto(v),
                         likeCounts.getOrDefault(v.getId(), 0L), commentCounts.getOrDefault(v.getId(), 0L), likedByMe.contains(v.getId()),
                         likersByTrip.getOrDefault(v.getId(), List.of()).stream().map(u -> likerPersons.get(u.getId())).toList(),
-                        commentsByTrip.getOrDefault(v.getId(), List.of())));
+                        commentsByTrip.getOrDefault(v.getId(), List.of()).stream()
+                                .map(c -> new FeedItemDto.CommentPreview(likerPersons.get(c.getUser().getId()), c.getText(), c.getCreatedAt()))
+                                .toList()));
         Stream<FeedItemDto> achievements = friendIds.isEmpty() ? Stream.empty() : userAchievementRepository.findRecentByUserIds(friendIds, page).stream()
                 .map(ua -> FeedItemDto.achievement(persons.get(ua.getUser().getId()), ua.getEarnedAt(), ua.getAchievement().getCode()));
         Stream<FeedItemDto> likes = likesOnMine.stream()

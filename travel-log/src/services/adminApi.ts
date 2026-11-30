@@ -68,6 +68,7 @@ export interface ModerationPhoto {
   tripId: number;
   countryCode: string;
   owner: Owner;
+  video?: boolean;
 }
 
 export interface ModerationNote {

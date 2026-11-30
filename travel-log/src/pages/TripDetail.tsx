@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Camera, CalendarClock, CalendarDays, ChevronLeft, Globe, ImagePlus, NotebookPen, Pencil, Route as RouteIcon } from "lucide-react";
+import { Camera, CalendarClock, CalendarDays, ChevronLeft, Globe, ImagePlus, NotebookPen, Pencil, Route as RouteIcon, Video } from "lucide-react";
 import BottomMenu from "../components/BottomMenu";
 import AddTripModal from "../components/AddTripModal";
 import PhotoLightbox from "../components/PhotoLightbox";
@@ -14,7 +14,9 @@ import { useTrips } from "../context/TripContext";
 import { useLanguage } from "../context/LanguageContext";
 import { transportIcons } from "../data/transport";
 import { countryFlag, countryImage } from "../utils/countryAssets";
-import { prepareImageForUpload, UnsupportedImageError } from "../utils/image";
+import { UnsupportedImageError } from "../utils/image";
+import { coverPhoto, countMedia, MAX_VIDEO_MB, MEDIA_ACCEPT, MediaTooLargeError, prepareMediaForUpload } from "../utils/media";
+import MediaThumb from "../components/MediaThumb";
 import { API_URL } from "../config/api";
 import { diaryProgress } from "../utils/diary";
 import "../styles/pagesStyles/TripDetail.scss";
@@ -48,6 +50,8 @@ const TripDetail: React.FC = () => {
   const TransportIcon = trip.transportMode ? transportIcons[trip.transportMode] : null;
   const days = Math.round((new Date(trip.departureDate).getTime() - new Date(trip.arrivalDate).getTime()) / DAY_MS) + 1;
   const diary = diaryProgress(trip);
+  const cover = coverPhoto(trip.photos);
+  const media = countMedia(trip.photos);
   const status = tripStatus(trip);
 
   const handleFiles = async (fileList: FileList | null) => {
@@ -65,10 +69,11 @@ const TripDetail: React.FC = () => {
       const prepared: Blob[] = [];
       for (const file of files) {
         try {
-          prepared.push(await prepareImageForUpload(file));
+          prepared.push(await prepareMediaForUpload(file));
         } catch (err) {
-          if (!(err instanceof UnsupportedImageError)) throw err;
-          setError(t('trip_detail.unsupported', { name: file.name }));
+          if (err instanceof MediaTooLargeError) setError(t('trip_detail.video_too_large', { name: file.name, max: MAX_VIDEO_MB }));
+          else if (err instanceof UnsupportedImageError) setError(t('trip_detail.unsupported', { name: file.name }));
+          else throw err;
         }
       }
       if (prepared.length > 0) {
@@ -100,8 +105,8 @@ const TripDetail: React.FC = () => {
     <div className="trip-detail-page">
       <div className="page">
       <section className="trip-hero fade-in-up">
-        {trip.photos[0]
-          ? <img className="trip-hero-image" src={`${API_URL}${trip.photos[0].url}`} alt="" />
+        {cover
+          ? <img className="trip-hero-image" src={`${API_URL}${cover.url}`} alt="" />
           : (
             <picture>
               <source srcSet={countryImage(trip.country.isoCode, 'avif')} type="image/avif" />
@@ -136,7 +141,8 @@ const TripDetail: React.FC = () => {
             </p>
             <div className="trip-badges">
               <span className="chip chip-glass">{plural('trip_detail.days', days)}</span>
-              <span className="chip chip-glass"><Camera size={14} /> {plural('trip_detail.photos', trip.photos.length)}</span>
+              <span className="chip chip-glass"><Camera size={14} /> {plural('trip_detail.photos', media.photos)}</span>
+              {media.videos > 0 && <span className="chip chip-glass"><Video size={14} /> {plural('trip_detail.videos', media.videos)}</span>}
               {status === 'planned'
                 ? <span className="chip chip-glass"><CalendarClock size={14} /> {plural('planned.chip_in_days', daysBetween(todayIso(), trip.arrivalDate))}</span>
                 : <span className="chip chip-glass"><NotebookPen size={14} /> {t('trip_diary.hero_progress', { described: diary.described, days: diary.days })}</span>}
@@ -192,7 +198,7 @@ const TripDetail: React.FC = () => {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept={MEDIA_ACCEPT}
               multiple
               disabled={uploading}
               onChange={(e) => handleFiles(e.target.files)}
@@ -205,7 +211,7 @@ const TripDetail: React.FC = () => {
             <div className="photo-grid">
               {trip.photos.map((photo, index) => (
                 <button key={photo.id} className="photo-thumb" onClick={() => setLightboxIndex(index)}>
-                  <img src={`${API_URL}${photo.url}`} alt={photo.caption || t('trip_detail.photo_alt')} loading="lazy" />
+                  <MediaThumb photo={photo} alt={photo.caption || t('trip_detail.photo_alt')} />
                   {photo.caption && <span className="photo-caption">{photo.caption}</span>}
                 </button>
               ))}

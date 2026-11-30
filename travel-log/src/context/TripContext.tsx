@@ -14,6 +14,8 @@ export interface TripPhoto {
   createdAt: string;
   // zápisek deníku, ke kterému fotka patří (null = jen v galerii cesty)
   entryId: number | null;
+  // galerie cesty obsahuje fotky i videa
+  video?: boolean;
 }
 
 export type { Mood };
@@ -253,7 +255,8 @@ export const TripProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const uploadPhotos = async (tripId: number, files: Blob[]) => {
     const form = new FormData();
-    files.forEach((file, index) => form.append("files", file, `photo-${index}.jpg`));
+    // video si ponechá původní název, zmenšená fotka je vždy JPEG (formát stejně určuje server podle obsahu)
+    files.forEach((file, index) => form.append("files", file, file instanceof File ? file.name : `photo-${index}.jpg`));
     await tripRequest(`${tripId}/photos`, { method: "POST", body: form });
   };
 

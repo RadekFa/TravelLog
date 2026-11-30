@@ -26,7 +26,7 @@ public record FeedItemDto(
         List<CommentPreview> latestComments
 ) {
     // komentář v náhledu příspěvku (celé vlákno se načítá zvlášť)
-    public record CommentPreview(Long authorId, String username, String text, LocalDateTime createdAt) {}
+    public record CommentPreview(PersonDto author, String text, LocalDateTime createdAt) {}
 
     public enum Type { TRIP, ACHIEVEMENT, LIKE, COMMENT }
 

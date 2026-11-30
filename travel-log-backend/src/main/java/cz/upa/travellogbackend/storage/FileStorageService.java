@@ -52,6 +52,29 @@ public class FileStorageService {
         }
     }
 
+    // médium cesty: obrázek (nejvýš maxImageBytes) nebo video (nejvýš maxVideoBytes); formát podle obsahu souboru
+    public StoredMedia storeMedia(MultipartFile file, String directory, long maxImageBytes, long maxVideoBytes) {
+        byte[] header = readHeader(file);
+        Optional<ImageType> image = ImageType.detect(header);
+        Optional<VideoType> video = image.isPresent() ? Optional.empty() : VideoType.detect(header);
+        if (image.isEmpty() && video.isEmpty()) {
+            throw new IllegalArgumentException("Unsupported file format");
+        }
+        if (image.isPresent() && file.getSize() > maxImageBytes) {
+            throw new IllegalArgumentException("Image is too large");
+        }
+        if (video.isPresent() && file.getSize() > maxVideoBytes) {
+            throw new IllegalArgumentException("Video is too large");
+        }
+        String extension = image.map(ImageType::getExtension).orElseGet(() -> video.get().getExtension());
+        String contentType = image.map(ImageType::getContentType).orElseGet(() -> video.get().getContentType());
+        try (InputStream in = file.getInputStream()) {
+            return new StoredMedia(write(in, extension, directory), contentType, file.getSize(), video.isPresent());
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not store file", e);
+        }
+    }
+
     // varianta pro obrázek, který už je v paměti (např. převod dat z databáze)
     public StoredFile storeImage(byte[] content, String directory) {
         ImageType type = ImageType.detect(Arrays.copyOf(content, Math.min(content.length, 12)))
@@ -64,13 +87,17 @@ public class FileStorageService {
     }
 
     private StoredFile store(InputStream in, ImageType type, long size, String directory) throws IOException {
-        String relativePath = directory + "/" + UUID.randomUUID() + "." + type.getExtension();
+        return new StoredFile(write(in, type.getExtension(), directory), type, size);
+    }
+
+    private String write(InputStream in, String extension, String directory) throws IOException {
+        String relativePath = directory + "/" + UUID.randomUUID() + "." + extension;
         Path target = resolve(relativePath);
         Files.createDirectories(target.getParent());
         Files.copy(in, target);
         // pokud se transakce s DB záznamem nepovede, soubor po sobě uklidíme
         runAfterRollback(() -> deleteQuietly(relativePath));
-        return new StoredFile(relativePath, type, size);
+        return relativePath;
     }
 
     public Resource load(String relativePath) {
@@ -130,8 +157,12 @@ public class FileStorageService {
     }
 
     private Optional<ImageType> detectImageType(MultipartFile file) {
+        return ImageType.detect(readHeader(file));
+    }
+
+    private byte[] readHeader(MultipartFile file) {
         try (InputStream in = file.getInputStream()) {
-            return ImageType.detect(in.readNBytes(12));
+            return in.readNBytes(12);
         } catch (IOException e) {
             throw new UncheckedIOException("Could not read uploaded file", e);
         }
@@ -148,4 +179,7 @@ public class FileStorageService {
 
     // výsledek uložení: cesta pro DB, rozpoznaný formát a velikost
     public record StoredFile(String path, ImageType type, long size) {}
+
+    // uložené médium cesty (obrázek nebo video)
+    public record StoredMedia(String path, String contentType, long size, boolean video) {}
 }

@@ -86,7 +86,9 @@ const PhotoLightbox: React.FC<Props> = ({ photos, index, onIndexChange, onClose,
               <ChevronLeft size={28} />
             </button>
           )}
-          <img src={`${API_URL}${photo.url}`} alt={photo.caption || t('trip_detail.photo_alt')} />
+          {photo.video
+            ? <video key={photo.id} src={`${API_URL}${photo.url}`} controls autoPlay playsInline aria-label={photo.caption || t('trip_detail.video_alt')} />
+            : <img src={`${API_URL}${photo.url}`} alt={photo.caption || t('trip_detail.photo_alt')} />}
           {hasNext && (
             <button className="lightbox-nav next" onClick={() => onIndexChange(index + 1)} aria-label={t('trip_detail.next')}>
               <ChevronRight size={28} />

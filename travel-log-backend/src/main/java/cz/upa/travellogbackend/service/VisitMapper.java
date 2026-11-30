@@ -35,7 +35,7 @@ public class VisitMapper {
     private VisitDto toDto(UserVisitedCountry visit, boolean withRoute) {
         List<VisitDto.Photo> photos = visit.getPhotos().stream()
                 .map(p -> new VisitDto.Photo(p.getId(), signer.signedUrl(p.getFilePath()), p.getCaption(), p.getCreatedAt(),
-                        p.getEntry() == null ? null : p.getEntry().getId()))
+                        p.getEntry() == null ? null : p.getEntry().getId(), p.isVideo()))
                 .toList();
         List<VisitDto.Entry> entries = visit.getEntries().stream()
                 .map(e -> new VisitDto.Entry(e.getId(), e.getEntryDate(), e.getTitle(), e.getText(), e.getMood(),

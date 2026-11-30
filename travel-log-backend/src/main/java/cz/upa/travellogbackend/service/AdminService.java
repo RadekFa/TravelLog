@@ -162,7 +162,8 @@ public class AdminService {
     public PageResponse<AdminDtos.ModerationPhoto> getRecentPhotos(int page, int size) {
         return PageResponse.of(photoRepository.findRecent(pageRequest(page, size)), photo -> new AdminDtos.ModerationPhoto(
                 photo.getId(), signer.signedUrl(photo.getFilePath()), photo.getCaption(), photo.getCreatedAt(),
-                photo.getVisit().getId(), photo.getVisit().getCountry().getIsoCode(), owner(photo.getVisit().getUser())));
+                photo.getVisit().getId(), photo.getVisit().getCountry().getIsoCode(), owner(photo.getVisit().getUser()),
+                photo.isVideo()));
     }
 
     @Transactional

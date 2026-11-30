@@ -14,7 +14,7 @@ import type { Trip } from "../context/TripContext";
 import { socialApi, type Person, type Profile } from "../services/socialApi";
 import { countryFlag } from "../utils/countryAssets";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
-import { API_URL } from "../config/api";
+import MediaThumb from "../components/MediaThumb";
 import "../styles/pagesStyles/UserProfilePage.scss";
 
 // počet náhledů fotek na kartě cesty, další se otevřou v prohlížeči
@@ -40,7 +40,7 @@ const TripCard: React.FC<{ trip: Trip; onOpenPhoto: (index: number) => void }> =
         <div className="trip-card-photos">
           {trip.photos.slice(0, VISIBLE_THUMBNAILS).map((photo, index) => (
             <button key={photo.id} onClick={() => onOpenPhoto(index)} className="trip-card-thumb">
-              <img src={`${API_URL}${photo.url}`} alt={photo.caption || t('trip_detail.photo_alt')} loading="lazy" />
+              <MediaThumb photo={photo} alt={photo.caption || t('trip_detail.photo_alt')} />
               {index === VISIBLE_THUMBNAILS - 1 && hidden > 0 && (
                 <span className="more-photos">{t('profile_view.more_photos', { count: hidden })}</span>
               )}
