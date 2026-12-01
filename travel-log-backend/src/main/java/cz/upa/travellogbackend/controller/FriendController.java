@@ -13,6 +13,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -35,16 +38,18 @@ public class FriendController {
     }
 
     // nové cesty a úspěchy přátel; scope=ALL přidá i cestovatele, kteří aktivitu sdílí se všemi
+    // po stránkách: before = datum posledního načteného příspěvku (bez něj první stránka)
     @GetMapping("/feed")
     public List<FeedItemDto> getFeed(Authentication auth,
-                                     @RequestParam(defaultValue = "FRIENDS") FeedScope scope) {
-        return profileService.getFeed(auth.getName(), scope);
+                                     @RequestParam(defaultValue = "FRIENDS") FeedScope scope,
+                                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime before) {
+        return profileService.getFeed(auth.getName(), scope, before);
     }
 
-    // moje vlastní aktivita a komu se zobrazuje
+    // moje vlastní aktivita a komu se zobrazuje (po stránkách stejně jako přehled)
     @GetMapping("/feed/mine")
-    public MyActivityDto getMyActivity(Authentication auth) {
-        return profileService.getMyActivity(auth.getName());
+    public MyActivityDto getMyActivity(Authentication auth, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime before) {
+        return profileService.getMyActivity(auth.getName(), before);
     }
 
     @GetMapping("/requests")

@@ -447,6 +447,28 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertFalse(containsCode(api.get("/api/friends/feed", tom.token()).json(), "countryCode", "it"));
         assertFalse(containsCode(api.get("/api/friends/feed?scope=ALL", tom.token()).json(), "countryCode", "it"));
         assertTrue(api.get("/api/profiles/" + pavla.id(), tom.token()).json().get("visible").asBoolean());
+
+        // přehled se načítá po stránkách: 20 nejnovějších, další stránka naváže kurzorem before bez opakování
+        List<String> more = List.of("at", "be", "ch", "de", "dk", "ee", "fi", "gr", "hr", "hu", "ie",
+                "is", "lt", "lu", "lv", "mt", "nl", "no", "pl", "ro", "se", "si");
+        for (int i = 0; i < more.size(); i++) {
+            LocalDate from = LocalDate.of(2023, 1, 1).plusDays(i * 10L);
+            assertEquals(200, addTrip(cestovatel, more.get(i), from.toString(), from.plusDays(2).toString(), null).status());
+        }
+        JsonNode first = api.get("/api/friends/feed?scope=ALL", tom.token()).json();
+        assertEquals(20, first.size());
+        JsonNode second = api.get("/api/friends/feed?scope=ALL&before=" + first.get(19).get("date").asString(), tom.token()).json();
+        assertEquals(3, second.size());
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        for (JsonNode item : first) seen.add(item.get("tripId").asLong());
+        for (JsonNode item : second) assertTrue(seen.add(item.get("tripId").asLong()), "pages do not overlap");
+        assertTrue(second.get(0).get("date").asString().compareTo(first.get(19).get("date").asString()) < 0);
+        assertEquals(0, api.get("/api/friends/feed?scope=ALL&before=" + second.get(2).get("date").asString(), tom.token()).json().size());
+        JsonNode mine = api.get("/api/friends/feed/mine", cestovatel.token()).json().get("items");
+        assertEquals(20, mine.size());
+        assertEquals(3, api.get("/api/friends/feed/mine?before=" + mine.get(19).get("date").asString(), cestovatel.token())
+                .json().get("items").size());
+        assertEquals(400, api.get("/api/friends/feed?before=vcera", tom.token()).status());
     }
 
     @Test

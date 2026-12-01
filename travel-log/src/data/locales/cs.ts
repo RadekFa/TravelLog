@@ -574,7 +574,11 @@ const cs = {
     post_sound_on: "Zapnout zvuk",
     post_sound_off: "Vypnout zvuk",
     post_menu: "Možnosti příspěvku",
-    tab_mine: "Moje aktivita"
+    tab_mine: "Moje aktivita",
+    load_more: "Načíst starší",
+    loading_more: "Načítám starší příspěvky…",
+    load_more_failed: "Starší příspěvky se nepodařilo načíst.",
+    feed_end: "To je všechno – starší příspěvky už nejsou."
   },
   profile_view: {
     back: "Zpět",
@@ -1378,6 +1382,24 @@ const cs = {
     valid_until: "Platí do {date}",
     copy: "Zkopírovat kód",
     copied: "Kód je zkopírovaný."
+  },
+  rewards_card: {
+    title: "Dnešní odměny",
+    text: "Každý den tu čekají míle navíc – vyzvedni si je.",
+    text_claimable: "Dnes máš co vyzvednout!",
+    all_done: "Pro dnešek máš vše vyzvednuto. Zítra zase!",
+    miles_short: "mil",
+    checkin_ready: "Čeká {miles}",
+    checkin_done: "Vyzvednuto",
+    spins_one: "Zbývá {count} točení",
+    spins_few: "Zbývají {count} točení",
+    spins_many: "Zbývá {count} točení",
+    spins_other: "Zbývá {count} točení",
+    wheel_done: "Další točení zítra",
+    quests_ready: "Splněno – vyzvedni",
+    quests_progress: "Vyzvednuto {done} z {total}",
+    cta: "Otevřít odměny",
+    cta_claim: "Vyzvednout odměny"
   },
   continents: {
     EU: "Evropa",

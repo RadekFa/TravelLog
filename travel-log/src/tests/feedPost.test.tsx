@@ -202,6 +202,25 @@ describe("Aktivita – proud příspěvků", () => {
     expect(document.querySelectorAll(".achievement-post")).toHaveLength(2);
     expect(screen.getByText("Konečně!")).toHaveClass("achievement-note");
   });
+
+  test("po celé stránce nabídne starší příspěvky a dočte je od data posledního", async () => {
+    const page = Array.from({ length: 20 }, (_, i) => tripItem({ tripId: 100 + i, date: `2026-11-${String(30 - i).padStart(2, "0")}T10:00:00` }));
+    social.feed.mockReset();
+    social.feed.mockResolvedValueOnce(page).mockResolvedValueOnce([tripItem({ tripId: 99, date: "2026-10-01T10:00:00" })]);
+    renderUi(<FriendsPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Načíst starší" }));
+    expect(await screen.findByText("To je všechno – starší příspěvky už nejsou.")).toBeInTheDocument();
+    expect(social.feed).toHaveBeenLastCalledWith("token", "FRIENDS", "2026-11-11T10:00:00");
+    expect(document.querySelectorAll(".trip-post")).toHaveLength(21);
+  });
+
+  test("kratší první stránka rovnou ukáže konec proudu", async () => {
+    social.feed.mockReset();
+    social.feed.mockResolvedValue([tripItem()]);
+    renderUi(<FriendsPage />);
+    expect(await screen.findByText("To je všechno – starší příspěvky už nejsou.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Načíst starší" })).toBeNull();
+  });
 });
 
 describe("Moje aktivita", () => {

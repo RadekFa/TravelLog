@@ -26,6 +26,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -47,7 +48,8 @@ public class ProfileService {
 
     private static final int SEARCH_LIMIT = 20;
     // položky přehledu; úspěchy jednoho cestovatele se ve frontendu slučují do jednoho příspěvku
-    private static final int FEED_LIMIT = 60;
+    // příspěvků na jednu stránku přehledu; další stránka se načte kurzorem before (datum posledního příspěvku)
+    static final int FEED_PAGE = 20;
     private static final int PREVIEW_LIKERS = 3;
     private static final int PREVIEW_COMMENTS = 2;
 
@@ -137,7 +139,7 @@ public class ProfileService {
     // nové cesty a úspěchy přátel, jejichž soukromí to dovoluje, od nejnovějších;
     // v rozsahu ALL navíc aktivita cestovatelů, kteří ji sdílí se všemi (veřejný profil + sdílení se všemi)
     @Transactional(readOnly = true)
-    public List<FeedItemDto> getFeed(String email, FeedScope scope) {
+    public List<FeedItemDto> getFeed(String email, FeedScope scope, LocalDateTime before) {
         User me = findUser(email);
         List<Friendship> friendships = friendshipRepository.findAllOfUser(me.getId(), FriendshipStatus.ACCEPTED);
         List<User> friends = friendships.stream().map(f -> f.otherThan(me)).toList();
@@ -162,7 +164,7 @@ public class ProfileService {
                     .filter(s -> !hidden.contains(s.getUser().getId()))
                     .forEach(s -> authors.putIfAbsent(s.getUser().getId(), s.getUser()));
         }
-        PageRequest page = PageRequest.of(0, FEED_LIMIT);
+        PageRequest page = PageRequest.of(0, FEED_PAGE);
 
         // reakce ostatních na moje cesty nejsou v přehledu, ale v upozorněních (NotificationService)
         Set<User> involved = new LinkedHashSet<>(authors.values());
@@ -173,21 +175,21 @@ public class ProfileService {
                 .collect(Collectors.toMap(PersonDto::id, Function.identity()));
         List<Long> friendIds = List.copyOf(authors.keySet());
 
-        List<UserVisitedCountry> friendTrips = friendIds.isEmpty() ? List.of() : visitRepository.findRecentByUserIds(friendIds, page);
+        List<UserVisitedCountry> friendTrips = friendIds.isEmpty() ? List.of() : visitRepository.findRecentByUserIds(friendIds, before, page);
         List<cz.upa.travellogbackend.model.UserAchievement> shared = friendIds.isEmpty() ? List.of()
-                : userAchievementRepository.findRecentSharedByUserIds(friendIds, page);
+                : userAchievementRepository.findRecentSharedByUserIds(friendIds, before, page);
         return buildItems(me, hidden, friendTrips, shared, persons);
     }
 
     // moje aktivita: vlastní cesty a sdílené úspěchy, jak je vidí ostatní, a komu se skutečně zobrazují
     @Transactional(readOnly = true)
-    public MyActivityDto getMyActivity(String email) {
+    public MyActivityDto getMyActivity(String email, LocalDateTime before) {
         User me = findUser(email);
         Set<Long> hidden = people.hiddenFrom(me);
-        PageRequest page = PageRequest.of(0, FEED_LIMIT);
+        PageRequest page = PageRequest.of(0, FEED_PAGE);
         Map<Long, PersonDto> persons = Map.of(me.getId(), people.toPerson(me, me));
-        List<FeedItemDto> items = buildItems(me, hidden, visitRepository.findRecentByUserIds(List.of(me.getId()), page),
-                userAchievementRepository.findRecentSharedByUserIds(List.of(me.getId()), page), persons);
+        List<FeedItemDto> items = buildItems(me, hidden, visitRepository.findRecentByUserIds(List.of(me.getId()), before, page),
+                userAchievementRepository.findRecentSharedByUserIds(List.of(me.getId()), before, page), persons);
         UserSetting setting = settingRepository.findByUserId(me.getId()).orElse(null);
         long friends = friendshipRepository.countOfUser(me.getId(), FriendshipStatus.ACCEPTED);
         return new MyActivityDto(effectiveAudience(setting), friends, items);
@@ -209,9 +211,10 @@ public class ProfileService {
     }
 
     // příspěvky z cest a sdílených úspěchů s počty reakcí, lajkujícími a náhledem komentářů, od nejnovějších
+    // oba zdroje vrací nejvýš stránku záznamů starších než kurzor; po sloučení se vezme nejnovějších FEED_PAGE,
+    // takže nic novějšího než poslední vrácený příspěvek nechybí a další stránka naváže přes before
     private List<FeedItemDto> buildItems(User me, Set<Long> hidden, List<UserVisitedCountry> tripList,
                                          List<cz.upa.travellogbackend.model.UserAchievement> shared, Map<Long, PersonDto> persons) {
-        PageRequest page = PageRequest.of(0, FEED_LIMIT);
         List<UserVisitedCountry> friendTrips = tripList;
         List<Long> tripIds = friendTrips.stream().map(UserVisitedCountry::getId).toList();
         Map<Long, Long> likeCounts = tripIds.isEmpty() ? Map.of() : toCounts(likeRepository.countByVisitIds(tripIds));
@@ -271,7 +274,7 @@ public class ProfileService {
                         ua.getShareNote()));
         return Stream.of(trips, achievements).flatMap(Function.identity())
                 .sorted(Comparator.comparing(FeedItemDto::date).reversed())
-                .limit(FEED_LIMIT)
+                .limit(FEED_PAGE)
                 .toList();
     }
 

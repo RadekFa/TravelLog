@@ -574,7 +574,11 @@ const de = {
     post_sound_on: "Ton einschalten",
     post_sound_off: "Ton ausschalten",
     post_menu: "Beitragsoptionen",
-    tab_mine: "Meine Aktivität"
+    tab_mine: "Meine Aktivität",
+    load_more: "Ältere laden",
+    loading_more: "Ältere Beiträge werden geladen…",
+    load_more_failed: "Ältere Beiträge konnten nicht geladen werden.",
+    feed_end: "Das ist alles – ältere Beiträge gibt es nicht."
   },
   profile_view: {
     back: "Zurück",
@@ -1378,6 +1382,24 @@ const de = {
     valid_until: "Gültig bis {date}",
     copy: "Code kopieren",
     copied: "Code kopiert."
+  },
+  rewards_card: {
+    title: "Heutige Belohnungen",
+    text: "Jeden Tag warten Extrameilen auf dich – hol sie dir.",
+    text_claimable: "Heute gibt es etwas abzuholen!",
+    all_done: "Für heute hast du alles abgeholt. Bis morgen!",
+    miles_short: "Mi",
+    checkin_ready: "{miles} warten",
+    checkin_done: "Abgeholt",
+    spins_one: "Noch {count} Dreh",
+    spins_other: "Noch {count} Drehs",
+    wheel_done: "Nächster Dreh morgen",
+    quests_ready: "Erfüllt – abholen",
+    quests_progress: "{done} von {total} abgeholt",
+    cta: "Belohnungen öffnen",
+    cta_claim: "Belohnungen abholen",
+    spins_few: "Noch {count} Drehs",
+    spins_many: "Noch {count} Drehs"
   },
   continents: {
     EU: "Europa",

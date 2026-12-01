@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { LanguageProvider } from "../context/LanguageContext";
 import RewardsPage from "../pages/RewardsPage";
+import RewardsCard from "../components/RewardsCard";
 import CommentThread from "../components/CommentThread";
 import type { RewardsOverview } from "../services/rewardsApi";
 
@@ -94,5 +95,40 @@ describe("Zmínka v odpovědi", () => {
       </LanguageProvider>
     );
     expect(screen.getByRole("link", { name: "@carlos5" })).toHaveAttribute("href", "/users/6");
+  });
+});
+
+describe("Karta Dnešní odměny na hlavní stránce", () => {
+  beforeEach(() => vi.clearAllMocks());
+  const renderCard = () => render(<LanguageProvider><MemoryRouter><RewardsCard /></MemoryRouter></LanguageProvider>);
+
+  test("ukáže míle a co je dnes k vyzvednutí, odkaz vede do Odměn", async () => {
+    api.overview.mockResolvedValue(overview());
+    renderCard();
+    expect(await screen.findByText("Dnes máš co vyzvednout!")).toBeInTheDocument();
+    expect(screen.getByText("Čeká 20 mil")).toBeInTheDocument();
+    expect(screen.getByText("Zbývá 1 točení")).toBeInTheDocument();
+    expect(screen.getByText("Splněno – vyzvedni")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Vyzvednout odměny/ })).toHaveAttribute("href", "/rewards");
+  });
+
+  test("když je vše vyzvednuté, přeje hezký den a nabídne jen otevření Odměn", async () => {
+    api.overview.mockResolvedValue(overview({
+      claimable: false,
+      checkin: { claimedToday: true, streak: 3, day: 3, rewards: [10, 15, 20, 25, 30, 40, 60] },
+      wheel: { spinsLeft: 0, segments: [5, 10, 15, 20, 30, 50, 100, 0] },
+      quests: overview().quests.map((q) => ({ ...q, completed: true, claimed: true })),
+    }));
+    renderCard();
+    expect(await screen.findByText("Pro dnešek máš vše vyzvednuto. Zítra zase!")).toBeInTheDocument();
+    expect(screen.getByText("Vyzvednuto 3 z 3")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Otevřít odměny/ })).toBeInTheDocument();
+  });
+
+  test("bez dat (chyba serveru) se karta nezobrazí", async () => {
+    api.overview.mockRejectedValue(new Error("HTTP 500"));
+    const { container } = renderCard();
+    await waitFor(() => expect(api.overview).toHaveBeenCalled());
+    expect(container.querySelector(".rewards-card")).toBeNull();
   });
 });

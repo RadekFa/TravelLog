@@ -106,9 +106,12 @@ const request = async <T>(token: string | null, path: string, init: RequestInit 
 
 export const socialApi = {
   friends: (token: string | null) => request<Person[]>(token, 'friends'),
-  feed: (token: string | null, scope: FeedScope = 'FRIENDS') => request<FeedItem[]>(token, `friends/feed?scope=${scope}`),
+  // po stránkách: before = datum posledního načteného příspěvku (bez něj první stránka)
+  feed: (token: string | null, scope: FeedScope = 'FRIENDS', before?: string) =>
+    request<FeedItem[]>(token, `friends/feed?scope=${scope}${before ? `&before=${encodeURIComponent(before)}` : ''}`),
   // vlastní příspěvky a komu se zobrazují
-  myActivity: (token: string | null) => request<MyActivity>(token, 'friends/feed/mine'),
+  myActivity: (token: string | null, before?: string) =>
+    request<MyActivity>(token, `friends/feed/mine${before ? `?before=${encodeURIComponent(before)}` : ''}`),
   requests: (token: string | null) => request<FriendRequests>(token, 'friends/requests'),
   incomingCount: (token: string | null) => request<{ incoming: number }>(token, 'friends/requests/count'),
   sendRequest: (token: string | null, userId: number) =>

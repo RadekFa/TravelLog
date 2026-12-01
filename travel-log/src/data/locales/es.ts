@@ -574,7 +574,11 @@ const es = {
     post_sound_on: "Activar sonido",
     post_sound_off: "Silenciar",
     post_menu: "Opciones de la publicación",
-    tab_mine: "Mi actividad"
+    tab_mine: "Mi actividad",
+    load_more: "Cargar anteriores",
+    loading_more: "Cargando publicaciones anteriores…",
+    load_more_failed: "No se pudieron cargar las publicaciones anteriores.",
+    feed_end: "Eso es todo: no hay publicaciones anteriores."
   },
   profile_view: {
     back: "Atrás",
@@ -1378,6 +1382,24 @@ const es = {
     valid_until: "Válido hasta {date}",
     copy: "Copiar código",
     copied: "Código copiado."
+  },
+  rewards_card: {
+    title: "Recompensas de hoy",
+    text: "Cada día te esperan millas extra: recógelas.",
+    text_claimable: "¡Hoy tienes algo que recoger!",
+    all_done: "Hoy ya lo has recogido todo. ¡Hasta mañana!",
+    miles_short: "mi",
+    checkin_ready: "Te esperan {miles}",
+    checkin_done: "Recogido",
+    spins_one: "Queda {count} giro",
+    spins_other: "Quedan {count} giros",
+    wheel_done: "Próximo giro mañana",
+    quests_ready: "Cumplido: recoge",
+    quests_progress: "Recogido {done} de {total}",
+    cta: "Abrir recompensas",
+    cta_claim: "Recoger recompensas",
+    spins_few: "Quedan {count} giros",
+    spins_many: "Quedan {count} giros"
   },
   continents: {
     EU: "Europa",

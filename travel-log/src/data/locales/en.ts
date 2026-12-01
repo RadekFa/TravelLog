@@ -574,7 +574,11 @@ const en = {
     post_sound_on: "Turn sound on",
     post_sound_off: "Turn sound off",
     post_menu: "Post options",
-    tab_mine: "My activity"
+    tab_mine: "My activity",
+    load_more: "Load older",
+    loading_more: "Loading older posts…",
+    load_more_failed: "Older posts could not be loaded.",
+    feed_end: "That's everything – there are no older posts."
   },
   profile_view: {
     back: "Back",
@@ -1378,6 +1382,24 @@ const en = {
     valid_until: "Valid until {date}",
     copy: "Copy code",
     copied: "Code copied."
+  },
+  rewards_card: {
+    title: "Today's rewards",
+    text: "Extra miles are waiting every day – collect them.",
+    text_claimable: "You have something to collect today!",
+    all_done: "You've collected everything for today. See you tomorrow!",
+    miles_short: "mi",
+    checkin_ready: "{miles} waiting",
+    checkin_done: "Collected",
+    spins_one: "{count} spin left",
+    spins_other: "{count} spins left",
+    wheel_done: "Next spin tomorrow",
+    quests_ready: "Done – collect",
+    quests_progress: "Collected {done} of {total}",
+    cta: "Open rewards",
+    cta_claim: "Collect rewards",
+    spins_few: "{count} spins left",
+    spins_many: "{count} spins left"
   },
   continents: {
     EU: "Europe",

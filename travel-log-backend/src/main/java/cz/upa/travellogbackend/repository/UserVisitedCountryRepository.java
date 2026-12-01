@@ -51,7 +51,9 @@ public interface UserVisitedCountryRepository extends JpaRepository<UserVisitedC
            "FROM UserVisitedCountry v WHERE v.user.id IN :userIds AND v.arrivalDate <= :today GROUP BY v.user.id")
     List<Object[]> summarizeStartedByUserIds(@Param("userIds") Collection<Long> userIds, @Param("today") LocalDate today);
 
-    // nejnovější zaznamenané cesty vybraných uživatelů (přehled aktivity přátel)
-    @Query("SELECT v FROM UserVisitedCountry v WHERE v.user.id IN :userIds ORDER BY v.createdAt DESC")
-    List<UserVisitedCountry> findRecentByUserIds(@Param("userIds") Collection<Long> userIds, Pageable pageable);
+    // nejnovější zaznamenané cesty vybraných uživatelů (přehled aktivity přátel); before = zapsané dřív (další stránka)
+    @Query("SELECT v FROM UserVisitedCountry v WHERE v.user.id IN :userIds AND (:before IS NULL OR v.createdAt < :before)"
+            + " ORDER BY v.createdAt DESC")
+    List<UserVisitedCountry> findRecentByUserIds(@Param("userIds") Collection<Long> userIds,
+                                                 @Param("before") java.time.LocalDateTime before, Pageable pageable);
 }

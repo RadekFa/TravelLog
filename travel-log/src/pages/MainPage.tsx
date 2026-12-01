@@ -13,6 +13,7 @@ import TripCard from '../components/TripCard';
 import TripCountdown from '../components/TripCountdown';
 import OnThisDay from '../components/OnThisDay';
 import ChallengesCard from '../components/ChallengesCard';
+import RewardsCard from '../components/RewardsCard';
 import { plannedTrips, startedTrips, tripStatus } from '../utils/tripStatus';
 import { useTrips } from '../context/TripContext';
 import { useAuth } from '../context/AuthContext';
@@ -96,6 +97,7 @@ const MainPage: React.FC = () => {
 
                 {spotlight && <TripCountdown trip={spotlight} />}
                 <OnThisDay />
+                <RewardsCard />
                 <ChallengesCard />
 
                 <div className="home-grid fade-in-up">

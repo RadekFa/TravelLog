@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Globe, Search, Users } from "lucide-react";
 import PageHeader from "../components/PageHeader";
@@ -8,6 +8,7 @@ import PersonAvatar from "../components/PersonAvatar";
 import FeedPost from "../components/FeedPost";
 import { AchievementPost, FeedStories } from "../components/FeedExtras";
 import FriendActionButton from "../components/FriendActionButton";
+import FeedLoadMore, { type FeedPaging } from "../components/FeedLoadMore";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useFriends } from "../context/FriendsContext";
@@ -15,6 +16,7 @@ import { useSettings } from "../context/SettingsContext";
 import { socialApi, type FeedItem, type FeedScope, type FriendRequests, type MyActivity, type Person } from "../services/socialApi";
 import { AUDIENCE_ICONS } from "../data/audience";
 import { effectiveAudience } from "../utils/activityAudience";
+import { FEED_PAGE } from "../utils/feedPaging";
 import "../styles/pagesStyles/FriendsPage.scss";
 
 const TABS = ["activity", "mine", "leaderboard", "friends", "requests", "find"] as const;
@@ -95,17 +97,36 @@ const FeedToolbar: React.FC<{ scope: FeedScope; onChange: (scope: FeedScope) => 
 // proud příspěvků: cesty a sdílené úspěchy, každý jako samostatný příspěvek
 type Post = { kind: "trip"; item: FeedItem } | { kind: "achievement"; item: FeedItem };
 
+const postKey = (item: FeedItem) => item.type === "TRIP" ? `trip-${item.tripId}` : `ach-${item.user.id}-${item.achievementCode}`;
+
+// dočítání starších příspěvků: kurzor je datum posledního načteného, duplicity se zahodí
+const useFeedPaging = (items: FeedItem[] | null, fetchPage: (before: string) => Promise<FeedItem[]>,
+                       append: (more: FeedItem[]) => void) => {
+  const [paging, setPaging] = useState<FeedPaging>("idle");
+  const loadMore = useCallback(async () => {
+    if (!items || items.length === 0 || paging === "loading" || paging === "done") return;
+    setPaging("loading");
+    try {
+      const more = await fetchPage(items[items.length - 1].date);
+      const known = new Set(items.map(postKey));
+      append(more.filter((item) => !known.has(postKey(item))));
+      setPaging(more.length < FEED_PAGE ? "done" : "idle");
+    } catch {
+      setPaging("error");
+    }
+  }, [items, paging, fetchPage, append]);
+  // první stránka kratší než celá stránka znamená, že starší příspěvky nejsou
+  const effective: FeedPaging = items && items.length < FEED_PAGE && paging === "idle" ? "done" : paging;
+  return { paging: effective, loadMore };
+};
+
 const toPosts = (items: FeedItem[]): Post[] => items.flatMap((item): Post[] =>
   item.type === "TRIP" && item.trip ? [{ kind: "trip", item }]
     : item.type === "ACHIEVEMENT" ? [{ kind: "achievement", item }]
     : []);
 
 const ActivityTab: React.FC = () => {
-  const { token } = useAuth();
-  const { t } = useLanguage();
   const [scope, setScope] = useState<FeedScope>(readScope);
-  const [feed, setFeed] = useLoad<FeedItem[]>(() => socialApi.feed(token, scope), [token, scope]);
-  const [highlighted, setHighlighted] = useState<number | null>(null);
 
   const changeScope = (next: FeedScope) => {
     setScope(next);
@@ -115,6 +136,25 @@ const ActivityTab: React.FC = () => {
       // úložiště prohlížeče není dostupné; volba platí jen do obnovení stránky
     }
   };
+
+  return (
+    <div className="feed-column">
+      <FeedToolbar scope={scope} onChange={changeScope} />
+      {/* změna rozsahu načte proud znovu od začátku (včetně stránkování) */}
+      <ActivityFeed key={scope} scope={scope} />
+    </div>
+  );
+};
+
+const ActivityFeed: React.FC<{ scope: FeedScope }> = ({ scope }) => {
+  const { token } = useAuth();
+  const { t } = useLanguage();
+  const [feed, setFeed] = useLoad<FeedItem[]>(() => socialApi.feed(token, scope), [token, scope]);
+  const [highlighted, setHighlighted] = useState<number | null>(null);
+  const fetchPage = useCallback((before: string) => socialApi.feed(token, scope, before), [token, scope]);
+  const append = useCallback((more: FeedItem[]) => setFeed((current) =>
+    current.status === "ready" ? { status: "ready", data: [...current.data, ...more] } : current), [setFeed]);
+  const { paging, loadMore } = useFeedPaging(feed.status === "ready" ? feed.data : null, fetchPage, append);
 
   // klepnutí na kroužek posune na příspěvek a krátce ho zvýrazní
   const openPost = (tripId: number) => {
@@ -130,25 +170,23 @@ const ActivityTab: React.FC = () => {
 
   const items = feed.status === "ready" ? feed.data : [];
   const posts = toPosts(items);
-  const tripItems = items.filter((item) => item.type === "TRIP" && item.trip);
+  // kroužky nahoře ukazují jen čerstvé cesty z první stránky, ne cesty dočtené při posouvání
+  const tripItems = items.slice(0, FEED_PAGE).filter((item) => item.type === "TRIP" && item.trip);
 
+  if (feed.status !== "ready") return <StatusMessage state={feed} />;
   return (
-    <div className="feed-column">
-      <FeedToolbar scope={scope} onChange={changeScope} />
-      {feed.status !== "ready" ? <StatusMessage state={feed} /> : (
-        <>
-          <FeedStories trips={tripItems} onOpen={openPost} />
-          {posts.length === 0 && (
-            <p className="friends-empty">{t(scope === "ALL" ? 'social.no_activity_all' : 'social.no_activity')}</p>
-          )}
-          <div className="feed-posts">
-            {posts.map((post) => post.kind === "trip"
-              ? <FeedPost key={`trip-${post.item.tripId}`} item={post.item} highlighted={highlighted === post.item.tripId} onBlocked={removeAuthor} />
-              : <AchievementPost key={`ach-${post.item.user.id}-${post.item.achievementCode}`} item={post.item} onBlocked={removeAuthor} />)}
-          </div>
-        </>
+    <>
+      <FeedStories trips={tripItems} onOpen={openPost} />
+      {posts.length === 0 && (
+        <p className="friends-empty">{t(scope === "ALL" ? 'social.no_activity_all' : 'social.no_activity')}</p>
       )}
-    </div>
+      <div className="feed-posts">
+        {posts.map((post) => post.kind === "trip"
+          ? <FeedPost key={`trip-${post.item.tripId}`} item={post.item} highlighted={highlighted === post.item.tripId} onBlocked={removeAuthor} />
+          : <AchievementPost key={postKey(post.item)} item={post.item} onBlocked={removeAuthor} />)}
+      </div>
+      {posts.length > 0 && <FeedLoadMore paging={paging} onLoad={loadMore} />}
+    </>
   );
 };
 
@@ -156,7 +194,11 @@ const ActivityTab: React.FC = () => {
 const MyActivityTab: React.FC = () => {
   const { token } = useAuth();
   const { t, plural } = useLanguage();
-  const [mine] = useLoad<MyActivity>(() => socialApi.myActivity(token), [token]);
+  const [mine, setMine] = useLoad<MyActivity>(() => socialApi.myActivity(token), [token]);
+  const fetchPage = useCallback(async (before: string) => (await socialApi.myActivity(token, before)).items, [token]);
+  const append = useCallback((more: FeedItem[]) => setMine((current) =>
+    current.status === "ready" ? { status: "ready", data: { ...current.data, items: [...current.data.items, ...more] } } : current), [setMine]);
+  const { paging, loadMore } = useFeedPaging(mine.status === "ready" ? mine.data.items : null, fetchPage, append);
 
   if (mine.status !== "ready") return <StatusMessage state={mine} />;
   const { audience, friends, items } = mine.data;
@@ -179,9 +221,10 @@ const MyActivityTab: React.FC = () => {
         <div className="feed-posts">
           {posts.map((post) => post.kind === "trip"
             ? <FeedPost key={`trip-${post.item.tripId}`} item={post.item} audience={audience} />
-            : <AchievementPost key={`ach-${post.item.achievementCode}`} item={post.item} audience={audience} />)}
+            : <AchievementPost key={postKey(post.item)} item={post.item} audience={audience} />)}
         </div>
       )}
+      {posts.length > 0 && <FeedLoadMore paging={paging} onLoad={loadMore} />}
     </div>
   );
 };

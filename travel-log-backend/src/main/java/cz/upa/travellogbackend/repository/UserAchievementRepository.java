@@ -28,9 +28,11 @@ public interface UserAchievementRepository extends JpaRepository<UserAchievement
     @Query("SELECT ua.user.id, COUNT(ua) FROM UserAchievement ua WHERE ua.user.id IN :userIds GROUP BY ua.user.id")
     List<Object[]> countByUserIds(@Param("userIds") Collection<Long> userIds);
 
-    // nejnověji sdílené úspěchy vybraných uživatelů (přehled Aktivita ukazuje jen sdílené)
-    @Query("SELECT ua FROM UserAchievement ua WHERE ua.user.id IN :userIds AND ua.sharedAt IS NOT NULL ORDER BY ua.sharedAt DESC")
-    List<UserAchievement> findRecentSharedByUserIds(@Param("userIds") Collection<Long> userIds, Pageable pageable);
+    // nejnověji sdílené úspěchy vybraných uživatelů (přehled Aktivita ukazuje jen sdílené); before = sdílené dřív (další stránka)
+    @Query("SELECT ua FROM UserAchievement ua WHERE ua.user.id IN :userIds AND ua.sharedAt IS NOT NULL"
+            + " AND (:before IS NULL OR ua.sharedAt < :before) ORDER BY ua.sharedAt DESC")
+    List<UserAchievement> findRecentSharedByUserIds(@Param("userIds") Collection<Long> userIds,
+                                                    @Param("before") java.time.LocalDateTime before, Pageable pageable);
 
     java.util.Optional<UserAchievement> findByUserIdAndAchievementCode(Long userId, String code);
 }
