@@ -41,6 +41,9 @@ export interface Achievement {
   currentValue: number;
   earnedAt: string | null;
   holdersPercent: number;
+  // sdílení do Aktivity (null = nesdílený)
+  sharedAt?: string | null;
+  shareNote?: string | null;
 }
 
 // bodové hodnoty aktivit (stejné jako GamificationService na backendu)
@@ -94,4 +97,21 @@ export const gamificationApi = {
   level: (token: string | null) => get<Level>(token, 'gamification/level'),
   leaderboard: (token: string | null) => get<LeaderboardEntry[]>(token, 'gamification/leaderboard'),
   achievements: (token: string | null) => get<Achievement[]>(token, 'achievements'),
+  // sdílení úspěchu do Aktivity s volitelným popiskem; vrací aktuální seznam úspěchů
+  share: async (token: string | null, code: string, note: string): Promise<Achievement[]> => {
+    const response = await fetch(`${API_URL}/api/achievements/${code}/share`, {
+      method: 'PUT',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ note }),
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  },
+  unshare: async (token: string | null, code: string): Promise<Achievement[]> => {
+    const response = await fetch(`${API_URL}/api/achievements/${code}/share`, {
+      method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` },
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  },
 };

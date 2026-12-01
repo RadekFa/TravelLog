@@ -29,6 +29,13 @@ public class UserAchievement {
     @Column(name = "earned_at", nullable = false)
     private LocalDateTime earnedAt = LocalDateTime.now();
 
+    // sdílení do přehledu Aktivita (null = úspěch vidí jen jeho majitel)
+    @Column(name = "shared_at")
+    private LocalDateTime sharedAt;
+
+    @Column(name = "share_note", length = 280)
+    private String shareNote;
+
     public UserAchievement() {}
 
     public UserAchievement(User user, Achievement achievement) {
@@ -44,4 +51,17 @@ public class UserAchievement {
     public void setAchievement(Achievement achievement) { this.achievement = achievement; }
     public LocalDateTime getEarnedAt() { return earnedAt; }
     public void setEarnedAt(LocalDateTime earnedAt) { this.earnedAt = earnedAt; }
+    public LocalDateTime getSharedAt() { return sharedAt; }
+    public String getShareNote() { return shareNote; }
+
+    // sdílení úspěchu; při úpravě popisku zůstává původní čas sdílení
+    public void share(String note) {
+        if (sharedAt == null) sharedAt = LocalDateTime.now();
+        shareNote = note;
+    }
+
+    public void unshare() {
+        sharedAt = null;
+        shareNote = null;
+    }
 }

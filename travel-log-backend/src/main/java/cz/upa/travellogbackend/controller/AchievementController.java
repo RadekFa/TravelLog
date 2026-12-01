@@ -46,4 +46,23 @@ public class AchievementController {
 
         return ResponseEntity.ok(achievementService.getAchievementsForUser(user.getId()));
     }
+
+    // popisek ke sdílení úspěchu (nepovinný)
+    public record ShareRequest(String note) {}
+
+    // sdílení získaného úspěchu do přehledu Aktivita
+    @PutMapping("/{code}/share")
+    public List<AchievementDto> share(@PathVariable String code, @RequestBody(required = false) ShareRequest request, Principal principal) {
+        return achievementService.share(findUser(principal).getId(), code, request == null ? null : request.note());
+    }
+
+    @DeleteMapping("/{code}/share")
+    public List<AchievementDto> unshare(@PathVariable String code, Principal principal) {
+        return achievementService.unshare(findUser(principal).getId(), code);
+    }
+
+    private User findUser(Principal principal) {
+        return userRepository.findByEmail(principal.getName())
+                .orElseThrow(() -> new RuntimeException("User with email " + principal.getName() + " not found"));
+    }
 }

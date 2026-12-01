@@ -55,6 +55,8 @@ export interface FeedItem {
   trip?: Trip | null;
   likers?: Person[];
   latestComments?: CommentPreview[];
+  // u sdíleného úspěchu popisek autora
+  note?: string | null;
 }
 
 // cesta jiného cestovatele s autorem (detail cesty jen pro čtení)

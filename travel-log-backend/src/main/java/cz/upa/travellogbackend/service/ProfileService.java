@@ -226,8 +226,9 @@ public class ProfileService {
                                         previewLikes.getOrDefault(c.getId(), List.of()).stream().anyMatch(l -> l.getUser().getId().equals(me.getId())),
                                         replyCounts.getOrDefault(c.getId(), 0L)))
                                 .toList()));
-        Stream<FeedItemDto> achievements = friendIds.isEmpty() ? Stream.empty() : userAchievementRepository.findRecentByUserIds(friendIds, page).stream()
-                .map(ua -> FeedItemDto.achievement(persons.get(ua.getUser().getId()), ua.getEarnedAt(), ua.getAchievement().getCode()));
+        Stream<FeedItemDto> achievements = friendIds.isEmpty() ? Stream.empty() : userAchievementRepository.findRecentSharedByUserIds(friendIds, page).stream()
+                .map(ua -> FeedItemDto.achievement(persons.get(ua.getUser().getId()), ua.getSharedAt(), ua.getAchievement().getCode(),
+                        ua.getShareNote()));
         return Stream.of(trips, achievements).flatMap(Function.identity())
                 .sorted(Comparator.comparing(FeedItemDto::date).reversed())
                 .limit(FEED_LIMIT)

@@ -188,7 +188,9 @@ const cs = {
     visited_times_one: "Navštíveno {count}×",
     visited_times_few: "Navštíveno {count}×",
     visited_times_many: "Navštíveno {count}×",
-    visited_times_other: "Navštíveno {count}×"
+    visited_times_other: "Navštíveno {count}×",
+    home_title: "{name} je tvůj domov",
+    home_text: "Výlety po vlastní zemi si můžeš zapisovat taky – v deníku i ve statistikách se počítají jako každá jiná cesta."
   },
   achievement_toast: {
     unlocked: "Nový úspěch!"
@@ -567,10 +569,6 @@ const cs = {
     post_prev_photo: "Předchozí fotka",
     post_next_photo: "Další fotka",
     post_achievement: "získal(a) nový úspěch",
-    post_achievements_one: "získal(a) {count} úspěch",
-    post_achievements_few: "získal(a) {count} úspěchy",
-    post_achievements_many: "získal(a) {count} úspěchu",
-    post_achievements_other: "získal(a) {count} úspěchů",
     stories_label: "Nedávné cesty",
     post_added: "přidal(a) cestu",
     post_sound_on: "Zapnout zvuk",
@@ -782,7 +780,18 @@ const cs = {
     rarity_legendary: "Legendární",
     holders: "Má {percent} % cestovatelů",
     unlocked: "Získáno",
-    category_diary: "Deník"
+    category_diary: "Deník",
+    share: "Sdílet",
+    shared: "Sdíleno",
+    share_aria: "Sdílet úspěch {name} do Aktivity",
+    shared_edit: "Upravit sdílení úspěchu {name}",
+    share_hint: "Úspěch se ukáže přátelům v Aktivitě. Můžeš k němu připsat, co pro tebe znamená.",
+    share_shared_hint: "Úspěch je sdílený v Aktivitě. Můžeš upravit popisek, nebo sdílení zrušit.",
+    share_note_label: "Popisek (nepovinný)",
+    share_note_placeholder: "Např. Konečně celá Skandinávie!",
+    share_confirm: "Sdílet do Aktivity",
+    share_save: "Uložit popisek",
+    unshare: "Zrušit sdílení"
   },
   home: {
     settings_title: "Domov",
@@ -1280,7 +1289,9 @@ const cs = {
     COMMENT_REPLY: "ti odpověděl(a) na komentář u cesty: {country}",
     COMMENT_LIKE: "se líbí tvůj komentář u cesty: {country}",
     FRIEND_REQUEST: "ti poslal(a) žádost o přátelství",
-    FRIEND_ACCEPTED: "přijal(a) tvou žádost o přátelství"
+    FRIEND_ACCEPTED: "přijal(a) tvou žádost o přátelství",
+    section_new: "Nové",
+    section_earlier: "Dříve"
   },
   continents: {
     EU: "Evropa",

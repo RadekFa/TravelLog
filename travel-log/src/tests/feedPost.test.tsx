@@ -191,18 +191,16 @@ describe("Příspěvek cesty v Aktivitě", () => {
 });
 
 describe("Aktivita – proud příspěvků", () => {
-  test("pás posledních cest a po sobě jdoucí úspěchy jako jeden příspěvek; reakce na mé cesty tu nejsou", async () => {
-    const achievement = (code: string) => ({ ...tripItem(), type: "ACHIEVEMENT" as const, tripId: null, countryCode: null, achievementCode: code, trip: null });
-    social.feed.mockResolvedValue([
-      tripItem(),
-      achievement("first_step"),
-      achievement("high_five"),
-    ]);
+  test("pás posledních cest a každý sdílený úspěch jako samostatný příspěvek s popiskem", async () => {
+    const achievement = (code: string, note: string | null) => ({ ...tripItem(), type: "ACHIEVEMENT" as const, tripId: null, countryCode: null,
+      achievementCode: code, trip: null, note });
+    social.feed.mockResolvedValue([tripItem(), achievement("first_step", "Konečně!"), achievement("high_five", null)]);
     renderUi(<FriendsPage />);
     expect(await screen.findByRole("navigation", { name: "Nedávné cesty" })).toBeInTheDocument();
     expect(screen.queryByText("Novinky u tvých cest")).toBeNull();
-    expect(screen.getByText(/získal\(a\) 2 úspěchy/)).toBeInTheDocument();
-    expect(document.querySelectorAll(".trip-post")).toHaveLength(2);
+    expect(document.querySelectorAll(".trip-post")).toHaveLength(3);
+    expect(document.querySelectorAll(".achievement-post")).toHaveLength(2);
+    expect(screen.getByText("Konečně!")).toHaveClass("achievement-note");
   });
 });
 

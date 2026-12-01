@@ -188,7 +188,9 @@ const es = {
     visited_times_one: "Visitado {count} vez",
     visited_times_few: "Visitado {count} veces",
     visited_times_many: "Visitado {count} veces",
-    visited_times_other: "Visitado {count} veces"
+    visited_times_other: "Visitado {count} veces",
+    home_title: "{name} es tu hogar",
+    home_text: "También puedes registrar viajes por tu propio país: cuentan en el diario y en las estadísticas como cualquier otro viaje."
   },
   achievement_toast: {
     unlocked: "¡Logro desbloqueado!"
@@ -567,10 +569,6 @@ const es = {
     post_prev_photo: "Foto anterior",
     post_next_photo: "Foto siguiente",
     post_achievement: "consiguió un nuevo logro",
-    post_achievements_one: "consiguió {count} logro",
-    post_achievements_few: "consiguió {count} logros",
-    post_achievements_many: "consiguió {count} logros",
-    post_achievements_other: "consiguió {count} logros",
     stories_label: "Viajes recientes",
     post_added: "añadió un viaje",
     post_sound_on: "Activar sonido",
@@ -782,7 +780,18 @@ const es = {
     rarity_legendary: "Legendario",
     holders: "Lo tiene el {percent} % de los viajeros",
     unlocked: "Obtenido",
-    category_diary: "Diario"
+    category_diary: "Diario",
+    share: "Compartir",
+    shared: "Compartido",
+    share_aria: "Compartir el logro {name} en Actividad",
+    shared_edit: "Editar cómo se comparte {name}",
+    share_hint: "Tus amigos verán el logro en Actividad. Puedes añadir lo que significa para ti.",
+    share_shared_hint: "El logro está compartido en Actividad. Puedes editar el texto o dejar de compartirlo.",
+    share_note_label: "Texto (opcional)",
+    share_note_placeholder: "Por ejemplo: ¡Por fin toda Escandinavia!",
+    share_confirm: "Compartir en Actividad",
+    share_save: "Guardar texto",
+    unshare: "Dejar de compartir"
   },
   home: {
     settings_title: "Hogar",
@@ -1280,7 +1289,9 @@ const es = {
     COMMENT_REPLY: "respondió a tu comentario en el viaje: {country}",
     COMMENT_LIKE: "le gusta tu comentario en el viaje: {country}",
     FRIEND_REQUEST: "te envió una solicitud de amistad",
-    FRIEND_ACCEPTED: "aceptó tu solicitud de amistad"
+    FRIEND_ACCEPTED: "aceptó tu solicitud de amistad",
+    section_new: "Nuevas",
+    section_earlier: "Anteriores"
   },
   continents: {
     EU: "Europa",

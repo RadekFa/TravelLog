@@ -82,11 +82,14 @@
 }
 
 .reaction-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   margin-top: 10px;
   animation: fade-in-up 0.3s $ease-out both;
 }
 
-.reaction-empty { margin: 0 0 10px; font-size: 0.88rem; color: $color-text-secondary; }
+.reaction-empty { margin: 0; font-size: 0.88rem; color: $color-text-secondary; }
 
 .reaction-comments {
   display: flex;

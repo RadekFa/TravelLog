@@ -188,7 +188,9 @@ const en = {
     visited_times_one: "Visited {count}×",
     visited_times_few: "Visited {count}×",
     visited_times_many: "Visited {count}×",
-    visited_times_other: "Visited {count}×"
+    visited_times_other: "Visited {count}×",
+    home_title: "{name} is your home",
+    home_text: "You can log trips around your own country too – they count in your diary and stats like any other trip."
   },
   achievement_toast: {
     unlocked: "Achievement unlocked!"
@@ -567,10 +569,6 @@ const en = {
     post_prev_photo: "Previous photo",
     post_next_photo: "Next photo",
     post_achievement: "earned a new achievement",
-    post_achievements_one: "earned {count} achievement",
-    post_achievements_few: "earned {count} achievements",
-    post_achievements_many: "earned {count} achievements",
-    post_achievements_other: "earned {count} achievements",
     stories_label: "Recent trips",
     post_added: "added a trip",
     post_sound_on: "Turn sound on",
@@ -782,7 +780,18 @@ const en = {
     rarity_legendary: "Legendary",
     holders: "{percent} % of travellers have it",
     unlocked: "Earned",
-    category_diary: "Diary"
+    category_diary: "Diary",
+    share: "Share",
+    shared: "Shared",
+    share_aria: "Share the achievement {name} to Activity",
+    shared_edit: "Edit sharing of {name}",
+    share_hint: "Your friends will see the achievement in Activity. You can add what it means to you.",
+    share_shared_hint: "The achievement is shared in Activity. You can edit the caption or stop sharing.",
+    share_note_label: "Caption (optional)",
+    share_note_placeholder: "E.g. Finally all of Scandinavia!",
+    share_confirm: "Share to Activity",
+    share_save: "Save caption",
+    unshare: "Stop sharing"
   },
   home: {
     settings_title: "Home",
@@ -1280,7 +1289,9 @@ const en = {
     COMMENT_REPLY: "replied to your comment on the trip: {country}",
     COMMENT_LIKE: "liked your comment on the trip: {country}",
     FRIEND_REQUEST: "sent you a friend request",
-    FRIEND_ACCEPTED: "accepted your friend request"
+    FRIEND_ACCEPTED: "accepted your friend request",
+    section_new: "New",
+    section_earlier: "Earlier"
   },
   continents: {
     EU: "Europe",

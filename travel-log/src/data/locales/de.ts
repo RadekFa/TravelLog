@@ -188,7 +188,9 @@ const de = {
     visited_times_one: "{count}× besucht",
     visited_times_few: "{count}× besucht",
     visited_times_many: "{count}× besucht",
-    visited_times_other: "{count}× besucht"
+    visited_times_other: "{count}× besucht",
+    home_title: "{name} ist dein Zuhause",
+    home_text: "Reisen im eigenen Land kannst du auch eintragen – im Tagebuch und in der Statistik zählen sie wie jede andere Reise."
   },
   achievement_toast: {
     unlocked: "Erfolg freigeschaltet!"
@@ -567,10 +569,6 @@ const de = {
     post_prev_photo: "Vorheriges Foto",
     post_next_photo: "Nächstes Foto",
     post_achievement: "hat einen neuen Erfolg erreicht",
-    post_achievements_one: "hat {count} Erfolg erreicht",
-    post_achievements_few: "hat {count} Erfolge erreicht",
-    post_achievements_many: "hat {count} Erfolge erreicht",
-    post_achievements_other: "hat {count} Erfolge erreicht",
     stories_label: "Neueste Reisen",
     post_added: "hat eine Reise hinzugefügt",
     post_sound_on: "Ton einschalten",
@@ -782,7 +780,18 @@ const de = {
     rarity_legendary: "Legendär",
     holders: "{percent} % der Reisenden haben ihn",
     unlocked: "Erreicht",
-    category_diary: "Tagebuch"
+    category_diary: "Tagebuch",
+    share: "Teilen",
+    shared: "Geteilt",
+    share_aria: "Erfolg {name} in Aktivität teilen",
+    shared_edit: "Teilen von {name} bearbeiten",
+    share_hint: "Deine Freunde sehen den Erfolg in der Aktivität. Du kannst schreiben, was er dir bedeutet.",
+    share_shared_hint: "Der Erfolg ist in der Aktivität geteilt. Du kannst den Text ändern oder das Teilen beenden.",
+    share_note_label: "Text (optional)",
+    share_note_placeholder: "Z. B. Endlich ganz Skandinavien!",
+    share_confirm: "In Aktivität teilen",
+    share_save: "Text speichern",
+    unshare: "Nicht mehr teilen"
   },
   home: {
     settings_title: "Zuhause",
@@ -1280,7 +1289,9 @@ const de = {
     COMMENT_REPLY: "hat auf deinen Kommentar geantwortet: {country}",
     COMMENT_LIKE: "gefällt dein Kommentar zur Reise: {country}",
     FRIEND_REQUEST: "hat dir eine Freundschaftsanfrage geschickt",
-    FRIEND_ACCEPTED: "hat deine Freundschaftsanfrage angenommen"
+    FRIEND_ACCEPTED: "hat deine Freundschaftsanfrage angenommen",
+    section_new: "Neu",
+    section_earlier: "Früher"
   },
   continents: {
     EU: "Europa",

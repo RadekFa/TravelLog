@@ -28,7 +28,9 @@ public interface UserAchievementRepository extends JpaRepository<UserAchievement
     @Query("SELECT ua.user.id, COUNT(ua) FROM UserAchievement ua WHERE ua.user.id IN :userIds GROUP BY ua.user.id")
     List<Object[]> countByUserIds(@Param("userIds") Collection<Long> userIds);
 
-    // nejnověji získané úspěchy vybraných uživatelů (přehled aktivity přátel)
-    @Query("SELECT ua FROM UserAchievement ua WHERE ua.user.id IN :userIds ORDER BY ua.earnedAt DESC")
-    List<UserAchievement> findRecentByUserIds(@Param("userIds") Collection<Long> userIds, Pageable pageable);
+    // nejnověji sdílené úspěchy vybraných uživatelů (přehled Aktivita ukazuje jen sdílené)
+    @Query("SELECT ua FROM UserAchievement ua WHERE ua.user.id IN :userIds AND ua.sharedAt IS NOT NULL ORDER BY ua.sharedAt DESC")
+    List<UserAchievement> findRecentSharedByUserIds(@Param("userIds") Collection<Long> userIds, Pageable pageable);
+
+    java.util.Optional<UserAchievement> findByUserIdAndAchievementCode(Long userId, String code);
 }

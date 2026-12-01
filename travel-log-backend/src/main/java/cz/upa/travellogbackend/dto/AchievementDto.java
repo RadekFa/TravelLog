@@ -16,6 +16,9 @@ public class AchievementDto {
     private LocalDateTime earnedAt;
     // podíl uživatelů, kteří úspěch získali (v procentech), pro zobrazení vzácnosti
     private double holdersPercent;
+    // sdílení do přehledu Aktivita (jen u vlastních úspěchů)
+    private LocalDateTime sharedAt;
+    private String shareNote;
 
     public AchievementDto(String code, String type, boolean unlocked,
                           int requirementValue, int currentValue, LocalDateTime earnedAt, double holdersPercent) {
@@ -36,4 +39,9 @@ public class AchievementDto {
     public int getCurrentValue() { return currentValue; }
     public LocalDateTime getEarnedAt() { return earnedAt; }
     public double getHoldersPercent() { return holdersPercent; }
+
+    public LocalDateTime getSharedAt() { return sharedAt; }
+    public void setSharedAt(LocalDateTime sharedAt) { this.sharedAt = sharedAt; }
+    public String getShareNote() { return shareNote; }
+    public void setShareNote(String shareNote) { this.shareNote = shareNote; }
 }

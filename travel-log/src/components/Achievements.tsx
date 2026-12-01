@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Lock } from "lucide-react";
+import { Check, Lock, Share2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTrips } from "../context/TripContext";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import { categoryOf, gamificationApi, rarityOf, type Achievement, type AchievementCategory } from "../services/gamificationApi";
+import ShareAchievementDialog from "./ShareAchievementDialog";
 import '../styles/componentsStyles/Achievements.scss';
 
 type Filter = 'all' | 'unlocked' | 'locked';
@@ -23,6 +24,8 @@ const Achievements = () => {
   const [filter, setFilter] = useState<Filter>('all');
   const [category, setCategory] = useState<AchievementCategory | 'all'>('all');
   const [isExpanded, setIsExpanded] = useState(false);
+  // úspěch, který uživatel právě sdílí do Aktivity
+  const [sharing, setSharing] = useState<Achievement | null>(null);
   const { token } = useAuth();
   const { trips } = useTrips();
   const { t, lang } = useLanguage();
@@ -82,6 +85,15 @@ const Achievements = () => {
           const rarity = rarityOf(a.holdersPercent);
           return (
             <article key={a.code} className={`achievement-card card ${a.unlocked ? "unlocked" : "locked"} rarity-${rarity}`}>
+              {a.unlocked && (
+                <button type="button" className={`achievement-share${a.sharedAt ? " shared" : ""}`} onClick={() => setSharing(a)}
+                        aria-label={a.sharedAt ? t('achievements_ui.shared_edit', { name: t(`achievements.${a.code}.title`) })
+                          : t('achievements_ui.share_aria', { name: t(`achievements.${a.code}.title`) })}
+                        title={a.sharedAt ? t('achievements_ui.shared') : t('achievements_ui.share')}>
+                  {a.sharedAt ? <Check size={14} strokeWidth={3} /> : <Share2 size={14} />}
+                  <span>{a.sharedAt ? t('achievements_ui.shared') : t('achievements_ui.share')}</span>
+                </button>
+              )}
               <div className="achievement-medal">
                 <div className="icon-container" dangerouslySetInnerHTML={{ __html: achievementIcons[a.code] ?? fallbackAchievementIcon }} />
                 {!a.unlocked && <span className="medal-lock"><Lock size={12} strokeWidth={3} /></span>}
@@ -110,6 +122,15 @@ const Achievements = () => {
           );
         })}
       </div>
+
+      {sharing && (
+        <ShareAchievementDialog
+          achievement={sharing}
+          onClose={() => setSharing(null)}
+          onShare={async (note) => setAchievements(await gamificationApi.share(token, sharing.code, note))}
+          onUnshare={async () => setAchievements(await gamificationApi.unshare(token, sharing.code))}
+        />
+      )}
 
       {visible.length > COLLAPSED_COUNT && (
         <div className="footer-action">

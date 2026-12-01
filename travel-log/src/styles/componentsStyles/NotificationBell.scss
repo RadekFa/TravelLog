@@ -70,7 +70,18 @@
     h2 { margin: 0; font-size: 1.05rem; font-weight: 800; }
   }
 
-  ul { margin: 0; padding: 6px; overflow-y: auto; list-style: none; }
+  .notif-list { padding: 4px 6px 6px; overflow-y: auto; }
+
+  h3 {
+    margin: 8px 12px 4px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $color-text-secondary;
+  }
+
+  ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
 
   li a {
     position: relative;
@@ -86,8 +97,12 @@
     &:hover, &:focus-visible { outline: none; background: color-mix(in srgb, $color-text-dark 5%, transparent); }
   }
 
-  li.unread a { background: $color-accent-soft; }
-  li.unread a:hover { background: color-mix(in srgb, $azure-500 20%, transparent); }
+  // nepřečtené: lehce modré pozadí a azurový proužek vlevo
+  li.unread a {
+    background: color-mix(in srgb, $azure-500 14%, transparent);
+    box-shadow: inset 3px 0 0 $azure-500;
+  }
+  li.unread a:hover { background: color-mix(in srgb, $azure-500 22%, transparent); }
 }
 
 .notif-avatar { position: relative; flex-shrink: 0; display: flex; }
@@ -133,8 +148,8 @@
 
 .notif-dot {
   position: absolute;
-  top: 50%;
-  left: 3px;
+  top: 12px;
+  right: 10px;
   width: 6px;
   height: 6px;
   border-radius: 50%;

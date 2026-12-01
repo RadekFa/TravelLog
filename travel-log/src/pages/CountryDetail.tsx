@@ -143,6 +143,7 @@ const CountryDetail = () => {
 
   const iso = country.isoCode;
   // vzdálenost od domovské země (vzdušnou čarou mezi středy států)
+  const isHome = settings.homeCountry === iso;
   const homeCentroid = settings.homeCountry ? countryCentroids[settings.homeCountry] : undefined;
   const homeDistance = homeCentroid && countryCentroids[iso] && settings.homeCountry !== iso
     ? Math.round(distanceKm(homeCentroid, countryCentroids[iso]))
@@ -192,7 +193,8 @@ const CountryDetail = () => {
               <ChevronLeft size={22} />
             </button>
             <div className="country-hero-actions">
-              <WishButton isoCode={iso} variant="glass" />
+              {/* domov se na seznam přání nedává */}
+              {!isHome && <WishButton isoCode={iso} variant="glass" />}
               <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
                 <Plus size={18} strokeWidth={2.5} /> {t('main_page.add_trip')}
               </button>
@@ -206,7 +208,7 @@ const CountryDetail = () => {
               <h1>{name}</h1>
               <div className="country-hero-meta">
                 <span><MapPin size={15} /> {capital}</span>
-                {iso === settings.homeCountry && <span className="chip chip-glass"><House size={13} /> {t('home.your_home')}</span>}
+                {isHome && <span className="chip chip-glass"><House size={13} /> {t('home.your_home')}</span>}
                 {homeDistance !== null && <span className="country-hero-distance"><House size={15} /> {t('home.distance', { km: homeDistance.toLocaleString(lang) })}</span>}
                 {wishItems.some((w) => w.countryCode === iso && w.fulfilled) && (
                   <span className="chip chip-glass"><Sparkles size={13} /> {t('wishlist.dream_come_true')}</span>
@@ -216,7 +218,7 @@ const CountryDetail = () => {
                 )}
                 {pastVisits.length > 0
                   ? <span className="chip chip-glass visited-chip"><Check size={13} strokeWidth={3} /> {plural('detail_page.visited_times', pastVisits.length)}</span>
-                  : !nextPlanned && <span className="chip chip-glass">{t('detail_page.not_visited')}</span>}
+                  : !nextPlanned && !isHome && <span className="chip chip-glass">{t('detail_page.not_visited')}</span>}
               </div>
             </div>
           </div>
@@ -264,8 +266,9 @@ const CountryDetail = () => {
         ) : (
           <div className="card visits-empty">
             <div>
-              <h3>{t('detail_page.not_visited_title', { name })}</h3>
-              <p>{t('detail_page.not_visited_text')}</p>
+              {/* domovská země „nechybí“ – výlety po ní se dají zapsat jako každá jiná cesta */}
+              <h3>{t(isHome ? 'detail_page.home_title' : 'detail_page.not_visited_title', { name })}</h3>
+              <p>{t(isHome ? 'detail_page.home_text' : 'detail_page.not_visited_text')}</p>
             </div>
             <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
               <Plus size={18} strokeWidth={2.5} /> {t('main_page.add_trip')}

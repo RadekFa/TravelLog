@@ -513,6 +513,41 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-18 Sdílení úspěchu: do Aktivity jen sdílené úspěchy s popiskem, sdílení jde upravit a zrušit")
+    void ms18_achievementSharing() {
+        Traveler hana = register("hana");
+        Traveler ivo = register("ivo");
+        api.post("/api/friends/requests", ivo.token(), Map.of("userId", hana.id()));
+        long requestId = api.get("/api/friends/requests", hana.token()).json().get("incoming").get(0).get("id").asLong();
+        api.post("/api/friends/requests/" + requestId + "/accept", hana.token(), "{}");
+        addTrip(hana, "pl", "2025-03-01", "2025-03-03", null);
+
+        // získaný úspěch se sám do Aktivity nedostane
+        assertTrue(isUnlocked(api.get("/api/achievements", hana.token()).json(), "first_step"));
+        assertFalse(containsCode(api.get("/api/friends/feed", ivo.token()).json(), "type", "ACHIEVEMENT"));
+
+        // sdílení s popiskem; nezískaný úspěch sdílet nejde, příliš dlouhý popisek se odmítne
+        JsonNode shared = api.put("/api/achievements/first_step/share", hana.token(), Map.of("note", " Konečně! ")).json();
+        for (JsonNode a : shared) {
+            if ("first_step".equals(a.get("code").asString())) {
+                assertFalse(a.get("sharedAt").isNull());
+                assertEquals("Konečně!", a.get("shareNote").asString());
+            }
+        }
+        assertEquals(400, api.put("/api/achievements/globetrotter/share", hana.token(), Map.of()).status());
+        assertEquals(400, api.put("/api/achievements/first_step/share", hana.token(), Map.of("note", "x".repeat(281))).status());
+        JsonNode feed = api.get("/api/friends/feed", ivo.token()).json();
+        assertTrue(containsCode(feed, "achievementCode", "first_step"));
+        assertTrue(containsCode(feed, "note", "Konečně!"));
+
+        // úprava popisku a zrušení sdílení
+        api.put("/api/achievements/first_step/share", hana.token(), Map.of("note", "Polsko!"));
+        assertTrue(containsCode(api.get("/api/friends/feed", ivo.token()).json(), "note", "Polsko!"));
+        api.delete("/api/achievements/first_step/share", hana.token());
+        assertFalse(containsCode(api.get("/api/friends/feed", ivo.token()).json(), "type", "ACHIEVEMENT"));
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");

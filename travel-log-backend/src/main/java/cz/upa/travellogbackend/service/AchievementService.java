@@ -67,6 +67,8 @@ public class AchievementService {
     static final int MIN_PACKING_ITEMS = 5;
 
     // počty z kvízu a výzev (samostatně, aby se souhrn nerozrůstal o další parametry)
+    static final int SHARE_NOTE_MAX = 280;
+
     record Extras(long quizRounds, long quizPerfect, long quizCorrect, long challenges, long videos) {
         static final Extras NONE = new Extras(0, 0, 0, 0, 0);
     }
@@ -138,13 +140,41 @@ public class AchievementService {
         syncAchievements(user);
 
         Progress progress = loadProgress(userId);
-        Map<String, LocalDateTime> earned = userAchievementRepository.findByUserId(userId).stream()
-                .collect(Collectors.toMap(ua -> ua.getAchievement().getCode(), UserAchievement::getEarnedAt));
+        Map<String, UserAchievement> earned = userAchievementRepository.findByUserId(userId).stream()
+                .collect(Collectors.toMap(ua -> ua.getAchievement().getCode(), Function.identity()));
         Map<String, Double> rarity = holdersPercentByCode();
 
         return achievementRepository.findAll().stream()
-                .map(a -> toDto(a, calculateProgress(a, progress), earned.get(a.getCode()), rarity.getOrDefault(a.getCode(), 0.0)))
+                .map(a -> {
+                    UserAchievement ua = earned.get(a.getCode());
+                    AchievementDto dto = toDto(a, calculateProgress(a, progress), ua == null ? null : ua.getEarnedAt(),
+                            rarity.getOrDefault(a.getCode(), 0.0));
+                    if (ua != null) {
+                        dto.setSharedAt(ua.getSharedAt());
+                        dto.setShareNote(ua.getShareNote());
+                    }
+                    return dto;
+                })
                 .collect(Collectors.toList());
+    }
+
+    // sdílení získaného úspěchu do přehledu Aktivita s volitelným popiskem (opakovaně = úprava popisku)
+    @Transactional
+    public List<AchievementDto> share(Long userId, String code, String note) {
+        UserAchievement earned = userAchievementRepository.findByUserIdAndAchievementCode(userId, code)
+                .orElseThrow(() -> new IllegalArgumentException("Only an earned achievement can be shared"));
+        String text = note == null || note.isBlank() ? null : note.strip();
+        if (text != null && text.length() > SHARE_NOTE_MAX) {
+            throw new IllegalArgumentException("Share note must be at most " + SHARE_NOTE_MAX + " characters");
+        }
+        earned.share(text);
+        return getAchievementsForUser(userId);
+    }
+
+    @Transactional
+    public List<AchievementDto> unshare(Long userId, String code) {
+        userAchievementRepository.findByUserIdAndAchievementCode(userId, code).ifPresent(UserAchievement::unshare);
+        return getAchievementsForUser(userId);
     }
 
     // srovná uložené úspěchy se stavem dat a vrátí ty, které uživatel právě získal

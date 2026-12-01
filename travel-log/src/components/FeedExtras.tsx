@@ -8,39 +8,26 @@ import { API_URL } from "../config/api";
 import PersonAvatar from "./PersonAvatar";
 import { PostHeader, PostMenu } from "./FeedPost";
 
-const MAX_TILES = 3;
-
-// úspěchy jednoho cestovatele získané po sobě jako jeden příspěvek
-export const AchievementPost: React.FC<{ items: FeedItem[]; onBlocked?: (userId: number) => void }> = ({ items, onBlocked }) => {
-  const { t, plural } = useLanguage();
-  const first = items[0];
-  // víc než tři úspěchy: dvě dlaždice a zbytek jako „+N“
-  const shown = items.length > MAX_TILES ? items.slice(0, MAX_TILES - 1) : items;
-  const hidden = items.slice(shown.length);
+// sdílený úspěch jako příspěvek: velká dlaždice s ikonou a popisek, který k němu autor napsal
+export const AchievementPost: React.FC<{ item: FeedItem; onBlocked?: (userId: number) => void }> = ({ item, onBlocked }) => {
+  const { t } = useLanguage();
   return (
     <article className="trip-post card achievement-post">
       <PostHeader
-        user={first.user}
-        date={first.date}
-        action={items.length === 1 ? t('social.post_achievement') : plural('social.post_achievements', items.length)}
-        menu={<PostMenu user={first.user} onBlocked={onBlocked} />}
+        user={item.user}
+        date={item.date}
+        action={t('social.post_achievement')}
+        menu={<PostMenu user={item.user} onBlocked={onBlocked} />}
       />
-      <ul className={`achievement-tiles count-${Math.min(items.length, MAX_TILES)}`}>
-        {shown.map((item) => (
-          <li key={item.achievementCode}>
-            <span className="achievement-tile-icon"
-                  dangerouslySetInnerHTML={{ __html: achievementIcons[item.achievementCode!] ?? fallbackAchievementIcon }} />
-            <strong>{t(`achievements.${item.achievementCode}.title`)}</strong>
-            {items.length === 1 && <span>{t(`achievements.${item.achievementCode}.description`)}</span>}
-          </li>
-        ))}
-        {hidden.length > 0 && (
-          <li className="achievement-more" title={hidden.map((item) => t(`achievements.${item.achievementCode}.title`)).join(", ")}>
-            <strong>+{hidden.length}</strong>
-            <span>{hidden.map((item) => t(`achievements.${item.achievementCode}.title`)).join(", ")}</span>
-          </li>
-        )}
-      </ul>
+      <div className="achievement-tiles count-1">
+        <div className="achievement-tile">
+          <span className="achievement-tile-icon"
+                dangerouslySetInnerHTML={{ __html: achievementIcons[item.achievementCode!] ?? fallbackAchievementIcon }} />
+          <strong>{t(`achievements.${item.achievementCode}.title`)}</strong>
+          <span>{t(`achievements.${item.achievementCode}.description`)}</span>
+        </div>
+      </div>
+      {item.note && <p className="achievement-note">{item.note}</p>}
     </article>
   );
 };

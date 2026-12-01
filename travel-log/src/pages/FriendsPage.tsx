@@ -91,20 +91,13 @@ const FeedToolbar: React.FC<{ scope: FeedScope; onChange: (scope: FeedScope) => 
   );
 };
 
-// proud příspěvků: cesty jako karty, po sobě jdoucí úspěchy jednoho cestovatele jako jeden příspěvek
-type Post = { kind: "trip"; item: FeedItem } | { kind: "achievements"; items: FeedItem[] };
+// proud příspěvků: cesty a sdílené úspěchy, každý jako samostatný příspěvek
+type Post = { kind: "trip"; item: FeedItem } | { kind: "achievement"; item: FeedItem };
 
-const toPosts = (items: FeedItem[]): Post[] => {
-  const posts: Post[] = [];
-  for (const item of items) {
-    if (item.type === "TRIP" && item.trip) posts.push({ kind: "trip", item });
-    if (item.type !== "ACHIEVEMENT") continue;
-    const last = posts[posts.length - 1];
-    if (last?.kind === "achievements" && last.items[0].user.id === item.user.id) last.items.push(item);
-    else posts.push({ kind: "achievements", items: [item] });
-  }
-  return posts;
-};
+const toPosts = (items: FeedItem[]): Post[] => items.flatMap((item): Post[] =>
+  item.type === "TRIP" && item.trip ? [{ kind: "trip", item }]
+    : item.type === "ACHIEVEMENT" ? [{ kind: "achievement", item }]
+    : []);
 
 const ActivityTab: React.FC = () => {
   const { token } = useAuth();
@@ -150,7 +143,7 @@ const ActivityTab: React.FC = () => {
           <div className="feed-posts">
             {posts.map((post) => post.kind === "trip"
               ? <FeedPost key={`trip-${post.item.tripId}`} item={post.item} highlighted={highlighted === post.item.tripId} onBlocked={removeAuthor} />
-              : <AchievementPost key={`ach-${post.items[0].user.id}-${post.items[0].date}`} items={post.items} onBlocked={removeAuthor} />)}
+              : <AchievementPost key={`ach-${post.item.user.id}-${post.item.achievementCode}`} item={post.item} onBlocked={removeAuthor} />)}
           </div>
         </>
       )}

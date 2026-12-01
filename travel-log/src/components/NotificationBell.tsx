@@ -115,7 +115,15 @@ const NotificationBell: React.FC = () => {
           ) : items.length === 0 ? (
             <p className="notif-empty"><Bell size={22} aria-hidden /> {t('notifications.empty')}</p>
           ) : (
-            <ul>{items.map((item, i) => <NotificationItem key={`${item.type}-${item.actor.id}-${item.date}-${i}`} item={item} onOpen={close} />)}</ul>
+            <div className="notif-list">
+              {([["new", items.filter((n) => n.unread)], ["earlier", items.filter((n) => !n.unread)]] as const).map(([section, list]) =>
+                list.length > 0 && (
+                  <section key={section}>
+                    <h3>{t(`notifications.section_${section}`)}</h3>
+                    <ul>{list.map((item, i) => <NotificationItem key={`${item.type}-${item.actor.id}-${item.date}-${i}`} item={item} onOpen={close} />)}</ul>
+                  </section>
+                ))}
+            </div>
           )}
         </div>,
         document.body,
