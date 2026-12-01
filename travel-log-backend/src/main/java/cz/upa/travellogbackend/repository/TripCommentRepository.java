@@ -28,7 +28,12 @@ public interface TripCommentRepository extends JpaRepository<TripComment, Long> 
     @Query("SELECT COUNT(c) FROM TripComment c WHERE c.user.id = :userId AND c.visit.user.id <> :userId")
     long countWrittenOnOthers(@Param("userId") Long userId);
 
-    // nejnovější komentáře ostatních k cestám uživatele (upozornění ve feedu)
+    // nejnovější odpovědi ostatních na komentáře uživatele (upozornění)
+    @Query("SELECT c FROM TripComment c JOIN FETCH c.user JOIN FETCH c.visit v JOIN FETCH v.country " +
+           "WHERE c.replyTo.id = :userId AND c.user.id <> :userId ORDER BY c.createdAt DESC")
+    List<TripComment> findRecentRepliesTo(@Param("userId") Long userId, Pageable pageable);
+
+    // nejnovější komentáře ostatních k cestám uživatele (upozornění)
     @Query("SELECT c FROM TripComment c JOIN FETCH c.user JOIN FETCH c.visit v JOIN FETCH v.country " +
            "WHERE v.user.id = :ownerId AND c.user.id <> :ownerId ORDER BY c.createdAt DESC")
     List<TripComment> findRecentOnTripsOf(@Param("ownerId") Long ownerId, Pageable pageable);

@@ -18,6 +18,7 @@ export interface ThreadComment {
   canDelete?: boolean;
   edited?: boolean;
   parentId?: number | null;
+  replyTo?: string | null;
   likes?: number;
   likedByMe?: boolean;
 }
@@ -61,7 +62,10 @@ const CommentItem: React.FC<Omit<Props, "comments" | "hiddenReplies" | "onShowRe
         ) : (
           <div className={`citem-bubble${menu.length ? " has-menu" : ""}`}>
             <Link to={`/users/${comment.author.id}`} className="citem-name">{comment.author.username}</Link>
-            <p className="citem-text">{comment.text}</p>
+            <p className="citem-text">
+              {comment.parentId && comment.replyTo && <span className="citem-mention">@{comment.replyTo} </span>}
+              {comment.text}
+            </p>
             {menu.length > 0 && (
               <ActionMenu items={menu} label={t('reactions.more_actions')} className="citem-menu" iconSize={16} />
             )}

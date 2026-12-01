@@ -1,13 +1,10 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { Heart, MessageCircle } from "lucide-react";
+import React from "react";
 import { useLanguage } from "../context/LanguageContext";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import type { FeedItem } from "../services/socialApi";
 import { countryFlag, countryImage } from "../utils/countryAssets";
 import { coverPhoto } from "../utils/media";
 import { API_URL } from "../config/api";
-import { timeAgo } from "../utils/timeAgo";
 import PersonAvatar from "./PersonAvatar";
 import { PostHeader, PostMenu } from "./FeedPost";
 
@@ -75,44 +72,5 @@ export const FeedStories: React.FC<{ trips: FeedItem[]; onOpen: (tripId: number)
         })}
       </ul>
     </nav>
-  );
-};
-
-const NEWS_VISIBLE = 3;
-
-// lajky a komentáře ostatních u mých cest (mimo proud příspěvků)
-export const FeedNews: React.FC<{ items: FeedItem[] }> = ({ items }) => {
-  const { t, lang } = useLanguage();
-  const [expanded, setExpanded] = useState(false);
-  if (items.length === 0) return null;
-  const shown = expanded ? items : items.slice(0, NEWS_VISIBLE);
-  return (
-    <section className="feed-news card">
-      <h2><Heart size={16} aria-hidden /> {t('social.news_title')}</h2>
-      <ul>
-        {shown.map((item) => (
-          <li key={`${item.type}-${item.tripId}-${item.user.id}-${item.date}`}>
-            <Link to={`/users/${item.user.id}`} className="news-avatar">
-              <PersonAvatar person={item.user} size={36} />
-              <span className={`news-badge ${item.type.toLowerCase()}`}>
-                {item.type === "LIKE" ? <Heart size={10} /> : <MessageCircle size={10} />}
-              </span>
-            </Link>
-            <Link to={`/trips/${item.tripId}`} className="news-text">
-              <strong>{item.user.username}</strong>{" "}
-              {t(item.type === "LIKE" ? 'social.feed_like' : 'social.feed_comment', { country: t(`countries.${item.countryCode}`) })}
-              {item.commentText && <span className="news-quote">„{item.commentText}“</span>}
-              <time dateTime={item.date}>{timeAgo(item.date, lang)}</time>
-            </Link>
-            <img className="news-flag" src={countryFlag(item.countryCode!)} alt="" />
-          </li>
-        ))}
-      </ul>
-      {items.length > NEWS_VISIBLE && (
-        <button type="button" className="post-link" onClick={() => setExpanded(!expanded)}>
-          {expanded ? t('social.news_less') : t('social.news_more', { count: items.length - NEWS_VISIBLE })}
-        </button>
-      )}
-    </section>
   );
 };

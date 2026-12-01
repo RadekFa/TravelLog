@@ -198,9 +198,11 @@ class ModelScenariosTest extends ScenarioTestBase {
         // vlastník svou cestu nelajkuje, ale odpovídá; ve feedu vidí reakce přítele
         assertEquals(400, api.put(trip + "/like", ema.token(), Map.of()).status());
         api.post(trip + "/comments", ema.token(), Map.of("text", "Díky, příště pojedeme spolu"));
-        JsonNode emaFeed = api.get("/api/friends/feed", ema.token()).json();
-        assertTrue(containsCode(emaFeed, "type", "LIKE"));
-        assertTrue(containsCode(emaFeed, "commentText", "Nádherné fotky!"));
+        // reakce přítele dostane vlastník cesty jako upozornění (ne v přehledu Aktivita)
+        JsonNode emaNotifications = api.get("/api/notifications", ema.token()).json().get("items");
+        assertTrue(containsCode(emaNotifications, "type", "TRIP_LIKE"));
+        assertTrue(containsCode(emaNotifications, "text", "Nádherné fotky!"));
+        assertFalse(containsCode(api.get("/api/friends/feed", ema.token()).json(), "type", "LIKE"));
         // feed přítele nese počty reakcí u cesty a náhled příspěvku (cesta, lajkující, poslední komentáře)
         for (JsonNode item : api.get("/api/friends/feed", ota.token()).json()) {
             if ("TRIP".equals(item.get("type").asString())) {
@@ -429,6 +431,7 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertTrue(thread.get(0).get("parentId").isNull());
         assertEquals(commentId, thread.get(1).get("parentId").asLong());
         assertEquals(commentId, thread.get(2).get("parentId").asLong(), "reply to a reply belongs to the same top-level comment");
+        assertEquals(ada.username(), thread.get(2).get("replyTo").asString(), "reply to a reply is addressed to its author");
         JsonNode liked = api.put(trip + "/comments/" + commentId + "/like", ada.token(), Map.of()).json().get("comments").get(0);
         assertEquals(1, liked.get("likes").asLong());
         assertTrue(liked.get("likedByMe").asBoolean());
@@ -463,6 +466,50 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertTrue(api.get("/api/profiles/" + ada.id(), bob.token()).json().get("visible").asBoolean());
         // smazání komentáře odstraní i odpovědi
         assertEquals(0, api.delete(trip + "/comments/" + commentId, bob.token()).json().get("comments").size());
+    }
+
+    @Test
+    @DisplayName("MS-17 Upozornění: reakce na cesty a komentáře, žádosti o přátelství, počet nepřečtených a jejich přečtení")
+    void ms17_notifications() {
+        Traveler eva = register("eva");
+        Traveler filip = register("filip");
+        Traveler gita = register("gita");
+        // žádost o přátelství a její přijetí
+        api.post("/api/friends/requests", filip.token(), Map.of("userId", eva.id()));
+        JsonNode evaStart = api.get("/api/notifications", eva.token()).json();
+        assertEquals("FRIEND_REQUEST", evaStart.get("items").get(0).get("type").asString());
+        assertTrue(evaStart.get("items").get(0).get("requestId").asLong() > 0);
+        long requestId = api.get("/api/friends/requests", eva.token()).json().get("incoming").get(0).get("id").asLong();
+        api.post("/api/friends/requests/" + requestId + "/accept", eva.token(), "{}");
+        assertEquals("FRIEND_ACCEPTED", api.get("/api/notifications", filip.token()).json().get("items").get(0).get("type").asString());
+        api.put("/api/settings/update", eva.token(), settings("cs", false, 20, "PUBLIC"));
+
+        // reakce na cestu a komentáře; přečtení vynuluje počet, nová reakce ho zase zvýší
+        long tripId = addTrip(eva, "hr", "2025-07-01", "2025-07-08", "Jadran").json().get("visit").get("id").asLong();
+        String trip = "/api/trips/" + tripId;
+        assertEquals(204, api.post("/api/notifications/seen", eva.token(), "{}").status());
+        assertEquals(0, api.get("/api/notifications", eva.token()).json().get("unread").asLong());
+        api.put(trip + "/like", filip.token(), Map.of());
+        long gitaComment = api.post(trip + "/comments", gita.token(), Map.of("text", "Kde jste spali?")).json().get("comments").get(0).get("id").asLong();
+        long evaReply = api.post(trip + "/comments", eva.token(), Map.of("text", "V kempu u moře", "parentId", gitaComment))
+                .json().get("comments").get(1).get("id").asLong();
+        api.post(trip + "/comments", gita.token(), Map.of("text", "Díky!", "parentId", evaReply));
+        api.put(trip + "/comments/" + evaReply + "/like", gita.token(), Map.of());
+
+        JsonNode eva2 = api.get("/api/notifications", eva.token()).json();
+        assertEquals(4, eva2.get("unread").asLong());
+        List<String> types = new java.util.ArrayList<>();
+        eva2.get("items").forEach(n -> { if (n.get("unread").asBoolean()) types.add(n.get("type").asString()); });
+        assertEquals(List.of("COMMENT_LIKE", "COMMENT_REPLY", "TRIP_COMMENT", "TRIP_LIKE"), types);
+        // gita dostane upozornění na odpověď na svůj komentář
+        assertTrue(containsCode(api.get("/api/notifications", gita.token()).json().get("items"), "type", "COMMENT_REPLY"));
+        api.post("/api/notifications/seen", eva.token(), "{}");
+        assertEquals(0, api.get("/api/notifications", eva.token()).json().get("unread").asLong());
+
+        // zablokovaný uživatel z upozornění zmizí
+        api.put("/api/blocks/" + gita.id(), eva.token(), Map.of());
+        assertFalse(containsCode(api.get("/api/notifications", eva.token()).json().get("items"), "text", "Kde jste spali?"));
+        assertEquals(401, api.get("/api/notifications", null).status());
     }
 
     @Test

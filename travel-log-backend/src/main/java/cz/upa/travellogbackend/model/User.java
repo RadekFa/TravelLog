@@ -47,6 +47,9 @@ public class User {
     @Column(name = "blocked_at") // Okamžik zablokování účtu administrátorem; null = aktivní účet
     private LocalDateTime blockedAt;
 
+    @Column(name = "notifications_seen_at") // Kdy uživatel naposledy otevřel upozornění; null = nikdy
+    private LocalDateTime notificationsSeenAt;
+
     @Formula("(SELECT COUNT(DISTINCT v.country_code) FROM user_visited_countries v WHERE v.user_id = id)") // Počet unikátních zemí spočítaný přímo v DB
     private int visitedCountriesCount; // Slouží pro přehled uživatelů v administraci
 
@@ -83,6 +86,8 @@ public class User {
     public void setBlockedAt(LocalDateTime blockedAt) { this.blockedAt = blockedAt; }
     @JsonIgnore
     public boolean isBlocked() { return blockedAt != null; }
+    public LocalDateTime getNotificationsSeenAt() { return notificationsSeenAt; }
+    public void setNotificationsSeenAt(LocalDateTime notificationsSeenAt) { this.notificationsSeenAt = notificationsSeenAt; }
     public int getRegistrationYear() { return createdAt.getYear(); } // Odvozený rok registrace pro frontend a statistiky
     public int getVisitedCountriesCount() { return visitedCountriesCount; }
     public UserSetting getSettings() { return settings; }

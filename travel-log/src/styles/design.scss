@@ -722,6 +722,7 @@
 }
 
 .citem-text { margin: 0; white-space: pre-line; word-break: break-word; }
+.citem-mention { font-weight: 700; color: $color-accent-text; }
 
 .citem-menu.action-menu-trigger {
   position: absolute;

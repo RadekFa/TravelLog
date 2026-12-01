@@ -10,7 +10,7 @@ const friend = { id: 2, username: "pavla", fullName: null, avatarUrl: null, rela
 const stranger = { id: 3, username: "cestovatel", fullName: null, avatarUrl: null, relation: "NONE", requestId: null };
 const trip = (user: typeof friend, countryCode: string, tripId: number) => ({
   type: "TRIP", user, date: "2026-11-20T10:00:00", tripId, countryCode, achievementCode: null,
-  likes: 0, comments: 0, likedByMe: false, commentText: null, likers: [], latestComments: [],
+  likes: 0, comments: 0, likedByMe: false, likers: [], latestComments: [],
   trip: {
     id: tripId, country: { isoCode: countryCode, continent: "EU" }, arrivalDate: "2026-11-01", departureDate: "2026-11-05",
     note: null, transportMode: null, photos: [], entries: [],

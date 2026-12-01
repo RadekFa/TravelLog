@@ -35,6 +35,11 @@ public class TripComment {
     @JoinColumn(name = "parent_id")
     private TripComment parent;
 
+    // komu odpověď míří (autor komentáře nebo odpovědi, na kterou uživatel odpověděl)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reply_to_user_id")
+    private User replyTo;
+
     // čas poslední úpravy (null = komentář nebyl upravený)
     @Column(name = "edited_at")
     private LocalDateTime editedAt;
@@ -47,9 +52,10 @@ public class TripComment {
         this.text = text;
     }
 
-    public TripComment(UserVisitedCountry visit, User user, String text, TripComment parent) {
+    public TripComment(UserVisitedCountry visit, User user, String text, TripComment parent, User replyTo) {
         this(visit, user, text);
         this.parent = parent;
+        this.replyTo = replyTo;
     }
 
     public Long getId() { return id; }
@@ -59,6 +65,7 @@ public class TripComment {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getEditedAt() { return editedAt; }
     public TripComment getParent() { return parent; }
+    public User getReplyTo() { return replyTo; }
 
     // úprava textu komentáře autorem
     public void edit(String newText) {

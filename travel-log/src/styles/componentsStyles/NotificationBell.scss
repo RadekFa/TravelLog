@@ -1,0 +1,172 @@
+@use '../variables.scss' as *;
+
+// zvoneček vpravo nahoře (pevně na všech stránkách po přihlášení)
+.notif-bell {
+  position: fixed;
+  z-index: 1100;
+  top: 14px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid color-mix(in srgb, $color-text-dark 8%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, $color-card-bg 82%, transparent);
+  color: $color-text-dark;
+  box-shadow: $box-shadow-light;
+  backdrop-filter: blur(14px);
+  cursor: pointer;
+  transition: transform 0.2s $ease-out, box-shadow 0.2s ease, background-color 0.2s ease;
+
+  &:hover { transform: translateY(-1px); box-shadow: $box-shadow; }
+  &.open { background: $color-card-bg; color: $color-accent-text; }
+  &:focus-visible { outline: 2px solid $color-accent-strong; outline-offset: 2px; }
+}
+
+// počet nepřečtených v červeném kruhu
+.notif-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid $color-background;
+  border-radius: 10px;
+  background: $color-error;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  animation: notif-pop 0.35s $ease-spring;
+}
+
+@keyframes notif-pop {
+  0% { transform: scale(0.3); }
+  100% { transform: scale(1); }
+}
+
+.notif-panel {
+  position: fixed;
+  z-index: 1150;
+  top: 68px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  width: min(400px, calc(100vw - 32px));
+  max-height: min(70vh, 620px);
+  overflow: hidden;
+  border-radius: 20px;
+  background: $color-background-elevated;
+  box-shadow: 0 18px 48px rgba(4, 41, 64, 0.25), 0 0 0 1px $color-border;
+  text-align: left;
+  animation: confirm-in 0.18s $ease-out both;
+
+  header {
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid $color-separator;
+    h2 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+  }
+
+  ul { margin: 0; padding: 6px; overflow-y: auto; list-style: none; }
+
+  li a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    color: $color-text-dark;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+
+    &:hover, &:focus-visible { outline: none; background: color-mix(in srgb, $color-text-dark 5%, transparent); }
+  }
+
+  li.unread a { background: $color-accent-soft; }
+  li.unread a:hover { background: color-mix(in srgb, $azure-500 20%, transparent); }
+}
+
+.notif-avatar { position: relative; flex-shrink: 0; display: flex; }
+
+.notif-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid $color-background-elevated;
+  border-radius: 50%;
+  background: $navy-700;
+  color: #ffffff;
+
+  &.type-trip_like, &.type-comment_like { background: $azure-500; color: $navy-800; svg { fill: currentColor; } }
+  &.type-friend_request, &.type-friend_accepted { background: $color-accent-strong; color: $navy-800; }
+}
+
+.notif-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.88rem;
+  line-height: 1.35;
+
+  strong { font-weight: 800; }
+  time { font-size: 0.75rem; color: $color-text-secondary; }
+}
+
+.notif-quote {
+  overflow: hidden;
+  color: $color-text-secondary;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notif-flag { width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
+
+.notif-dot {
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $azure-500;
+  transform: translateY(-50%);
+}
+
+.notif-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 34px 20px;
+  color: $color-text-secondary;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+// kde obsah stránky sahá až k pravému okraji, má zvoneček vlastní pruh nad stránkou (nepřekryje tlačítka v hlavičkách)
+@media (max-width: 1239px) {
+  .app-theme-container { padding-top: 58px; }
+  .notif-bell { top: 8px; }
+  .notif-panel { top: 62px; }
+}
+
+@media (max-width: 520px) {
+  .app-theme-container { padding-top: 54px; }
+  .notif-bell { top: 6px; right: 10px; width: 42px; height: 42px; }
+  .notif-panel { top: 56px; right: 10px; width: calc(100vw - 20px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notif-count, .notif-panel { animation: none; }
+}

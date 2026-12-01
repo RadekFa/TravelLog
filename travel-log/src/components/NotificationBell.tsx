@@ -1,0 +1,127 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
+import { Bell, Heart, MessageCircle, Reply, UserCheck, UserPlus, type LucideIcon } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
+import { notificationsApi, type AppNotification, type NotificationType } from "../services/notificationsApi";
+import { countryFlag } from "../utils/countryAssets";
+import { useDismiss } from "../utils/floating";
+import { timeAgo } from "../utils/timeAgo";
+import PersonAvatar from "./PersonAvatar";
+import "../styles/componentsStyles/NotificationBell.scss";
+
+// jak často se v pozadí zjišťuje počet nepřečtených
+const POLL_MS = 60_000;
+
+const ICONS: Record<NotificationType, LucideIcon> = {
+  TRIP_LIKE: Heart,
+  TRIP_COMMENT: MessageCircle,
+  COMMENT_REPLY: Reply,
+  COMMENT_LIKE: Heart,
+  FRIEND_REQUEST: UserPlus,
+  FRIEND_ACCEPTED: UserCheck,
+};
+
+// kam upozornění vede
+const targetOf = (n: AppNotification) =>
+  n.type === "FRIEND_REQUEST" ? "/friends?tab=requests"
+    : n.type === "FRIEND_ACCEPTED" ? `/users/${n.actor.id}`
+    : `/trips/${n.tripId}`;
+
+const NotificationItem: React.FC<{ item: AppNotification; onOpen: () => void }> = ({ item, onOpen }) => {
+  const { t, lang } = useLanguage();
+  const Icon = ICONS[item.type];
+  const country = item.countryCode ? t(`countries.${item.countryCode}`) : "";
+  return (
+    <li className={item.unread ? "unread" : undefined}>
+      <Link to={targetOf(item)} onClick={onOpen}>
+        <span className="notif-avatar">
+          <PersonAvatar person={item.actor} size={40} />
+          <span className={`notif-badge type-${item.type.toLowerCase()}`}><Icon size={11} /></span>
+        </span>
+        <span className="notif-text">
+          <span><strong>{item.actor.username}</strong> {t(`notifications.${item.type}`, { country })}</span>
+          {item.text && <span className="notif-quote">„{item.text}“</span>}
+          <time dateTime={item.date}>{timeAgo(item.date, lang)}</time>
+        </span>
+        {item.countryCode && <img className="notif-flag" src={countryFlag(item.countryCode)} alt="" />}
+        {item.unread && <span className="notif-dot" aria-label={t('notifications.unread')} />}
+      </Link>
+    </li>
+  );
+};
+
+// zvoneček vpravo nahoře na všech stránkách: počet nepřečtených a po otevření všechna upozornění
+const NotificationBell: React.FC = () => {
+  const { token } = useAuth();
+  const { t } = useLanguage();
+  const [unread, setUnread] = useState(0);
+  const [items, setItems] = useState<AppNotification[] | null>(null);
+  const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // počet nepřečtených: hned, pak pravidelně a po návratu do okna
+  useEffect(() => {
+    if (!token) return;
+    let ignore = false;
+    const refresh = () => notificationsApi.get(token)
+      .then((data) => { if (!ignore) setUnread(data.unread); })
+      .catch(() => { /* počet se zkusí znovu při dalším obnovení */ });
+    refresh();
+    const timer = window.setInterval(refresh, POLL_MS);
+    window.addEventListener("focus", refresh);
+    return () => {
+      ignore = true;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [token]);
+
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, [buttonRef, panelRef], close);
+
+  // otevření načte upozornění a označí je jako přečtená (zvýraznění nových zůstane do zavření panelu)
+  const toggle = async () => {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    setOpen(true);
+    try {
+      const data = await notificationsApi.get(token);
+      setItems(data.items);
+      if (data.unread > 0) await notificationsApi.markSeen(token);
+      setUnread(0);
+    } catch {
+      setItems((current) => current ?? []);
+    }
+  };
+
+  return (
+    <>
+      <button ref={buttonRef} type="button" className={`notif-bell${open ? " open" : ""}`} onClick={toggle}
+              aria-expanded={open} aria-haspopup="dialog"
+              aria-label={unread > 0 ? t('notifications.bell_unread', { count: unread }) : t('notifications.title')}>
+        <Bell size={20} />
+        {unread > 0 && <span className="notif-count" aria-hidden>{unread > 9 ? "9+" : unread}</span>}
+      </button>
+      {open && createPortal(
+        <div ref={panelRef} className="notif-panel" role="dialog" aria-label={t('notifications.title')}>
+          <header><h2>{t('notifications.title')}</h2></header>
+          {items === null ? (
+            <p className="notif-empty">{t('social.loading')}</p>
+          ) : items.length === 0 ? (
+            <p className="notif-empty"><Bell size={22} aria-hidden /> {t('notifications.empty')}</p>
+          ) : (
+            <ul>{items.map((item, i) => <NotificationItem key={`${item.type}-${item.actor.id}-${item.date}-${i}`} item={item} onOpen={close} />)}</ul>
+          )}
+        </div>,
+        document.body,
+      )}
+    </>
+  );
+};
+
+export default NotificationBell;

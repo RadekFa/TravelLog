@@ -6,7 +6,7 @@ import Leaderboard from "../components/Leaderboard";
 import BottomMenu from "../components/BottomMenu";
 import PersonAvatar from "../components/PersonAvatar";
 import FeedPost from "../components/FeedPost";
-import { AchievementPost, FeedNews, FeedStories } from "../components/FeedExtras";
+import { AchievementPost, FeedStories } from "../components/FeedExtras";
 import FriendActionButton from "../components/FriendActionButton";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -135,7 +135,6 @@ const ActivityTab: React.FC = () => {
   };
 
   const items = feed.status === "ready" ? feed.data : [];
-  const news = items.filter((item) => item.type === "LIKE" || item.type === "COMMENT");
   const posts = toPosts(items);
   const tripItems = items.filter((item) => item.type === "TRIP" && item.trip);
 
@@ -145,7 +144,6 @@ const ActivityTab: React.FC = () => {
       {feed.status !== "ready" ? <StatusMessage state={feed} /> : (
         <>
           <FeedStories trips={tripItems} onOpen={openPost} />
-          <FeedNews items={news} />
           {posts.length === 0 && (
             <p className="friends-empty">{t(scope === "ALL" ? 'social.no_activity_all' : 'social.no_activity')}</p>
           )}

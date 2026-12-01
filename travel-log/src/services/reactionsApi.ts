@@ -12,6 +12,7 @@ export interface TripComment {
   canEdit?: boolean;  // jen autor
   edited?: boolean;   // komentář byl upravený
   parentId?: number | null; // odpověď na komentář (vlákno do jedné úrovně)
+  replyTo?: string | null;  // komu odpověď míří (uživatelské jméno)
   likes?: number;
   likedByMe?: boolean;
 }

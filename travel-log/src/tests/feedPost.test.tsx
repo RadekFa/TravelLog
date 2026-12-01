@@ -15,7 +15,7 @@ const ota = person(3, "ota");
 
 const tripItem = (overrides: Partial<FeedItem> = {}): FeedItem => ({
   type: "TRIP", user: ema, date: "2026-11-20T10:00:00", tripId: 7, countryCode: "no", achievementCode: null,
-  likes: 1, comments: 3, likedByMe: false, commentText: null,
+  likes: 1, comments: 3, likedByMe: false,
   likers: [ota],
   latestComments: [
     { id: 31, author: ota, text: "Nádhera!", createdAt: "2026-11-21T10:00:00", replies: 0 },
@@ -191,17 +191,16 @@ describe("Příspěvek cesty v Aktivitě", () => {
 });
 
 describe("Aktivita – proud příspěvků", () => {
-  test("kroužky cestovatelů, novinky u mých cest a po sobě jdoucí úspěchy jako jeden příspěvek", async () => {
+  test("pás posledních cest a po sobě jdoucí úspěchy jako jeden příspěvek; reakce na mé cesty tu nejsou", async () => {
     const achievement = (code: string) => ({ ...tripItem(), type: "ACHIEVEMENT" as const, tripId: null, countryCode: null, achievementCode: code, trip: null });
     social.feed.mockResolvedValue([
       tripItem(),
-      { ...tripItem(), type: "LIKE", user: ota, tripId: 99, countryCode: "it", trip: null },
       achievement("first_step"),
       achievement("high_five"),
     ]);
     renderUi(<FriendsPage />);
     expect(await screen.findByRole("navigation", { name: "Nedávné cesty" })).toBeInTheDocument();
-    expect(screen.getByText("Novinky u tvých cest")).toBeInTheDocument();
+    expect(screen.queryByText("Novinky u tvých cest")).toBeNull();
     expect(screen.getByText(/získal\(a\) 2 úspěchy/)).toBeInTheDocument();
     expect(document.querySelectorAll(".trip-post")).toHaveLength(2);
   });

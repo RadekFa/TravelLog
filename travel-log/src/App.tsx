@@ -10,6 +10,7 @@ import ScrollToTop from './components/ScrollToTop';
 import { AlertToastProvider } from './context/AlertToastContext';
 import { FriendsProvider } from './context/FriendsContext';
 import { WishlistProvider } from './context/WishlistContext';
+import NotificationBell from './components/NotificationBell';
 
 const WelcomeScreen = lazy(() => import('./pages/WelcomeScreen'));
 const MainPage = lazy(() => import('./pages/MainPage'));
@@ -39,6 +40,8 @@ const ThemeWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 
   return (
     <div className={`app-theme-container ${themeClass}`} style={{ minHeight: '100vh' }}>
+      {/* upozornění vpravo nahoře na všech stránkách po přihlášení */}
+      <NotificationBell />
       {children}
     </div>
   );

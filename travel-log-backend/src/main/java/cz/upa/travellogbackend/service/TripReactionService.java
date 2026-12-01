@@ -103,11 +103,13 @@ public class TripReactionService {
         User me = findUser(email);
         UserVisitedCountry trip = findVisibleTrip(me, tripId);
         TripComment parent = null;
+        User replyTo = null;
         if (parentId != null) {
             parent = findVisibleComment(me, trip, parentId);
+            replyTo = parent.getUser();
             if (parent.getParent() != null) parent = parent.getParent();
         }
-        commentRepository.save(new TripComment(trip, me, text.strip(), parent));
+        commentRepository.save(new TripComment(trip, me, text.strip(), parent, replyTo));
         commentRepository.flush();
         List<AchievementDto> unlocked = achievementService.syncAchievements(me);
         return summary(me, trip, unlocked);
@@ -202,6 +204,7 @@ public class TripReactionService {
                         c.getText(), c.getCreatedAt(), canDelete(me, trip, c),
                         c.getUser().getId().equals(me.getId()), c.getEditedAt() != null,
                         c.getParent() == null ? null : c.getParent().getId(),
+                        c.getReplyTo() == null ? null : c.getReplyTo().getUsername(),
                         commentLikes.getOrDefault(c.getId(), List.of()).size(),
                         commentLikes.getOrDefault(c.getId(), List.of()).stream().anyMatch(l -> l.getUser().getId().equals(me.getId()))))
                         .toList(),

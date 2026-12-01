@@ -133,7 +133,7 @@ public class ProfileService {
         return new ProfileDto.TripView(people.toPerson(me, owner), visitMapper.toPublicDto(trip));
     }
 
-    // nové cesty a úspěchy přátel, jejichž soukromí to dovoluje, a reakce ostatních na moje cesty, od nejnovějších;
+    // nové cesty a úspěchy přátel, jejichž soukromí to dovoluje, od nejnovějších;
     // v rozsahu ALL navíc aktivita cestovatelů, kteří ji sdílí se všemi (veřejný profil + sdílení se všemi)
     @Transactional(readOnly = true)
     public List<FeedItemDto> getFeed(String email, FeedScope scope) {
@@ -163,15 +163,8 @@ public class ProfileService {
         }
         PageRequest page = PageRequest.of(0, FEED_LIMIT);
 
-        // reakce ostatních na moje cesty (lajky a komentáře), bez zablokovaných účtů
-        List<TripLike> likesOnMine = likeRepository.findRecentOnTripsOf(me.getId(), page).stream()
-                .filter(l -> !l.getUser().isBlocked() && !hidden.contains(l.getUser().getId())).toList();
-        List<TripComment> commentsOnMine = commentRepository.findRecentOnTripsOf(me.getId(), page).stream()
-                .filter(c -> !c.getUser().isBlocked() && !hidden.contains(c.getUser().getId())).toList();
-
+        // reakce ostatních na moje cesty nejsou v přehledu, ale v upozorněních (NotificationService)
         Set<User> involved = new LinkedHashSet<>(authors.values());
-        likesOnMine.forEach(l -> involved.add(l.getUser()));
-        commentsOnMine.forEach(c -> involved.add(c.getUser()));
         if (involved.isEmpty()) {
             return List.of();
         }
@@ -235,14 +228,7 @@ public class ProfileService {
                                 .toList()));
         Stream<FeedItemDto> achievements = friendIds.isEmpty() ? Stream.empty() : userAchievementRepository.findRecentByUserIds(friendIds, page).stream()
                 .map(ua -> FeedItemDto.achievement(persons.get(ua.getUser().getId()), ua.getEarnedAt(), ua.getAchievement().getCode()));
-        Stream<FeedItemDto> likes = likesOnMine.stream()
-                .map(l -> FeedItemDto.reaction(FeedItemDto.Type.LIKE, persons.get(l.getUser().getId()), l.getCreatedAt(),
-                        l.getVisit().getId(), l.getVisit().getCountry().getIsoCode(), null));
-        Stream<FeedItemDto> comments = commentsOnMine.stream()
-                .map(c -> FeedItemDto.reaction(FeedItemDto.Type.COMMENT, persons.get(c.getUser().getId()), c.getCreatedAt(),
-                        c.getVisit().getId(), c.getVisit().getCountry().getIsoCode(), c.getText()));
-
-        return Stream.of(trips, achievements, likes, comments).flatMap(Function.identity())
+        return Stream.of(trips, achievements).flatMap(Function.identity())
                 .sorted(Comparator.comparing(FeedItemDto::date).reversed())
                 .limit(FEED_LIMIT)
                 .toList();

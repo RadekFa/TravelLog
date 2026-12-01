@@ -42,7 +42,7 @@ export interface Profile {
 
 // položka aktivity: cesta nebo úspěch přítele, nebo reakce jiného uživatele na moji cestu (LIKE, COMMENT)
 export interface FeedItem {
-  type: 'TRIP' | 'ACHIEVEMENT' | 'LIKE' | 'COMMENT';
+  type: 'TRIP' | 'ACHIEVEMENT';
   user: Person;
   date: string;
   tripId: number | null;
@@ -51,7 +51,6 @@ export interface FeedItem {
   likes?: number;
   comments?: number;
   likedByMe?: boolean;
-  commentText?: string | null;
   // jen u cesty: samotná cesta, první lajkující a poslední komentáře pro náhled příspěvku
   trip?: Trip | null;
   likers?: Person[];
