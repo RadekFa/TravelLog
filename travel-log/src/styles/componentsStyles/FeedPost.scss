@@ -635,3 +635,19 @@
   .trip-post, .tp-burst, .tp-burst::before, .tp-react.like.active svg, .achievement-tile-icon, .feed-strip li, .tp-comments li { animation: none; }
   .tp-burst { display: none; }
 }
+
+// u vlastního příspěvku: kdo ho vidí
+.tp-audience {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: $border-radius-pill;
+  background: $color-accent-soft;
+  color: $color-accent-text;
+  font-size: 0.72rem;
+  font-weight: 700;
+
+  &.audience-only_me { background: color-mix(in srgb, $color-text-dark 7%, transparent); color: $color-text-secondary; }
+}

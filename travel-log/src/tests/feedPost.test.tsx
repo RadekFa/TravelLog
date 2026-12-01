@@ -48,7 +48,7 @@ const api = vi.hoisted(() => ({
   get: vi.fn(), like: vi.fn(), unlike: vi.fn(), comment: vi.fn(), deleteComment: vi.fn(), editComment: vi.fn(),
   likeComment: vi.fn(), unlikeComment: vi.fn(),
 }));
-const social = vi.hoisted(() => ({ feed: vi.fn(), block: vi.fn() }));
+const social = vi.hoisted(() => ({ feed: vi.fn(), block: vi.fn(), myActivity: vi.fn() }));
 vi.mock("../services/reactionsApi", () => ({ reactionsApi: api, COMMENT_MAX_LENGTH: 500 }));
 vi.mock("../services/socialApi", () => ({ socialApi: social }));
 vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ token: "token", user: { username: "ja" } }) }));
@@ -201,6 +201,23 @@ describe("Aktivita – proud příspěvků", () => {
     expect(document.querySelectorAll(".trip-post")).toHaveLength(3);
     expect(document.querySelectorAll(".achievement-post")).toHaveLength(2);
     expect(screen.getByText("Konečně!")).toHaveClass("achievement-note");
+  });
+});
+
+describe("Moje aktivita", () => {
+  test("ukáže, kdo aktivitu vidí, a vlastní příspěvky se štítkem bez lajku a nabídky", async () => {
+    const me = { ...ema, id: 1, username: "ja", relation: "NONE" as const };
+    social.myActivity.mockResolvedValue({ audience: "FRIENDS", friends: 9, items: [
+      tripItem({ user: me }),
+      { ...tripItem({ user: me }), type: "ACHIEVEMENT", tripId: null, countryCode: null, achievementCode: "first_step", trip: null, note: "Konečně!" },
+    ] });
+    render(<LanguageProvider><MemoryRouter initialEntries={["/friends?tab=mine"]}><FriendsPage /></MemoryRouter></LanguageProvider>);
+    expect(await screen.findByText("Tvoji aktivitu vidí 9 přátel")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Změnit" })).toHaveAttribute("href", "/settings");
+    expect(screen.getAllByText("Vidí přátelé")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Možnosti příspěvku" })).toBeNull();
+    expect(screen.getByRole("button", { name: "To se mi líbí" })).toBeDisabled();
+    expect(screen.queryByText("veřejné")).toBeNull();
   });
 });
 

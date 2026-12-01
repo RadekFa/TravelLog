@@ -573,7 +573,8 @@ const cs = {
     post_added: "přidal(a) cestu",
     post_sound_on: "Zapnout zvuk",
     post_sound_off: "Vypnout zvuk",
-    post_menu: "Možnosti příspěvku"
+    post_menu: "Možnosti příspěvku",
+    tab_mine: "Moje aktivita"
   },
   profile_view: {
     back: "Zpět",
@@ -1292,6 +1293,24 @@ const cs = {
     FRIEND_ACCEPTED: "přijal(a) tvou žádost o přátelství",
     section_new: "Nové",
     section_earlier: "Dříve"
+  },
+  my_activity: {
+    title_FRIENDS_one: "Tvoji aktivitu vidí {count} přítel",
+    title_FRIENDS_few: "Tvoji aktivitu vidí {count} přátelé",
+    title_FRIENDS_many: "Tvoji aktivitu vidí {count} přítele",
+    title_FRIENDS_other: "Tvoji aktivitu vidí {count} přátel",
+    title_EVERYONE: "Tvoji aktivitu vidí všichni cestovatelé",
+    title_ONLY_ME: "Tvoji aktivitu vidíš jen ty",
+    text_FRIENDS: "Nové cesty a sdílené úspěchy se ukazují tvým přátelům v jejich Aktivitě.",
+    text_EVERYONE: "Kromě přátel tě uvidí i ostatní v Aktivitě pod „Vše“ – máš veřejný profil a sdílení se všemi.",
+    text_ONLY_ME: "Do Aktivity ostatních se nic nedostane. Cesty zůstávají na profilu podle jeho soukromí.",
+    change: "Změnit",
+    badge_FRIENDS: "Vidí přátelé",
+    badge_EVERYONE: "Vidí všichni",
+    badge_ONLY_ME: "Vidíš jen ty",
+    badge_title: "Kdo tento příspěvek vidí v Aktivitě",
+    own_like: "Vlastní cestu lajkovat nejde",
+    empty: "Zatím tu nic není. Přidej cestu nebo sdílej některý ze svých úspěchů."
   },
   continents: {
     EU: "Evropa",

@@ -1,6 +1,7 @@
 package cz.upa.travellogbackend.service;
 
 import cz.upa.travellogbackend.dto.FeedItemDto;
+import cz.upa.travellogbackend.dto.MyActivityDto;
 import cz.upa.travellogbackend.dto.PersonDto;
 import cz.upa.travellogbackend.dto.ProfileDto;
 import cz.upa.travellogbackend.exception.ForbiddenException;
@@ -173,6 +174,45 @@ public class ProfileService {
         List<Long> friendIds = List.copyOf(authors.keySet());
 
         List<UserVisitedCountry> friendTrips = friendIds.isEmpty() ? List.of() : visitRepository.findRecentByUserIds(friendIds, page);
+        List<cz.upa.travellogbackend.model.UserAchievement> shared = friendIds.isEmpty() ? List.of()
+                : userAchievementRepository.findRecentSharedByUserIds(friendIds, page);
+        return buildItems(me, hidden, friendTrips, shared, persons);
+    }
+
+    // moje aktivita: vlastní cesty a sdílené úspěchy, jak je vidí ostatní, a komu se skutečně zobrazují
+    @Transactional(readOnly = true)
+    public MyActivityDto getMyActivity(String email) {
+        User me = findUser(email);
+        Set<Long> hidden = people.hiddenFrom(me);
+        PageRequest page = PageRequest.of(0, FEED_LIMIT);
+        Map<Long, PersonDto> persons = Map.of(me.getId(), people.toPerson(me, me));
+        List<FeedItemDto> items = buildItems(me, hidden, visitRepository.findRecentByUserIds(List.of(me.getId()), page),
+                userAchievementRepository.findRecentSharedByUserIds(List.of(me.getId()), page), persons);
+        UserSetting setting = settingRepository.findByUserId(me.getId()).orElse(null);
+        long friends = friendshipRepository.countOfUser(me.getId(), FriendshipStatus.ACCEPTED);
+        return new MyActivityDto(effectiveAudience(setting), friends, items);
+    }
+
+    // komu se aktivita skutečně zobrazí (stejně jako v přehledu ostatních):
+    // se soukromým profilem nikomu, se všemi jen s veřejným profilem
+    static ActivityAudience effectiveAudience(UserSetting setting) {
+        if (setting == null) return ActivityAudience.FRIENDS;
+        if (setting.getProfileVisibility() == cz.upa.travellogbackend.model.ProfileVisibility.PRIVATE
+                || setting.getActivityAudience() == ActivityAudience.ONLY_ME) {
+            return ActivityAudience.ONLY_ME;
+        }
+        if (setting.getActivityAudience() == ActivityAudience.EVERYONE
+                && setting.getProfileVisibility() == cz.upa.travellogbackend.model.ProfileVisibility.PUBLIC) {
+            return ActivityAudience.EVERYONE;
+        }
+        return ActivityAudience.FRIENDS;
+    }
+
+    // příspěvky z cest a sdílených úspěchů s počty reakcí, lajkujícími a náhledem komentářů, od nejnovějších
+    private List<FeedItemDto> buildItems(User me, Set<Long> hidden, List<UserVisitedCountry> tripList,
+                                         List<cz.upa.travellogbackend.model.UserAchievement> shared, Map<Long, PersonDto> persons) {
+        PageRequest page = PageRequest.of(0, FEED_LIMIT);
+        List<UserVisitedCountry> friendTrips = tripList;
         List<Long> tripIds = friendTrips.stream().map(UserVisitedCountry::getId).toList();
         Map<Long, Long> likeCounts = tripIds.isEmpty() ? Map.of() : toCounts(likeRepository.countByVisitIds(tripIds));
         Map<Long, Long> commentCounts = tripIds.isEmpty() ? Map.of() : toCounts(commentRepository.countByVisitIds(tripIds));
@@ -226,7 +266,7 @@ public class ProfileService {
                                         previewLikes.getOrDefault(c.getId(), List.of()).stream().anyMatch(l -> l.getUser().getId().equals(me.getId())),
                                         replyCounts.getOrDefault(c.getId(), 0L)))
                                 .toList()));
-        Stream<FeedItemDto> achievements = friendIds.isEmpty() ? Stream.empty() : userAchievementRepository.findRecentSharedByUserIds(friendIds, page).stream()
+        Stream<FeedItemDto> achievements = shared.stream()
                 .map(ua -> FeedItemDto.achievement(persons.get(ua.getUser().getId()), ua.getSharedAt(), ua.getAchievement().getCode(),
                         ua.getShareNote()));
         return Stream.of(trips, achievements).flatMap(Function.identity())

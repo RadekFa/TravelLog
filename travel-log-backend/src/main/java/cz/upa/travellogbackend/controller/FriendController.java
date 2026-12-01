@@ -1,6 +1,7 @@
 package cz.upa.travellogbackend.controller;
 
 import cz.upa.travellogbackend.dto.FeedItemDto;
+import cz.upa.travellogbackend.dto.MyActivityDto;
 import cz.upa.travellogbackend.model.FeedScope;
 import cz.upa.travellogbackend.dto.FriendRequestCreate;
 import cz.upa.travellogbackend.dto.FriendRequestsDto;
@@ -38,6 +39,12 @@ public class FriendController {
     public List<FeedItemDto> getFeed(Authentication auth,
                                      @RequestParam(defaultValue = "FRIENDS") FeedScope scope) {
         return profileService.getFeed(auth.getName(), scope);
+    }
+
+    // moje vlastní aktivita a komu se zobrazuje
+    @GetMapping("/feed/mine")
+    public MyActivityDto getMyActivity(Authentication auth) {
+        return profileService.getMyActivity(auth.getName());
     }
 
     @GetMapping("/requests")

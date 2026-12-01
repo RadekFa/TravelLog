@@ -573,7 +573,8 @@ const de = {
     post_added: "hat eine Reise hinzugefügt",
     post_sound_on: "Ton einschalten",
     post_sound_off: "Ton ausschalten",
-    post_menu: "Beitragsoptionen"
+    post_menu: "Beitragsoptionen",
+    tab_mine: "Meine Aktivität"
   },
   profile_view: {
     back: "Zurück",
@@ -1292,6 +1293,24 @@ const de = {
     FRIEND_ACCEPTED: "hat deine Freundschaftsanfrage angenommen",
     section_new: "Neu",
     section_earlier: "Früher"
+  },
+  my_activity: {
+    title_FRIENDS_one: "{count} Freund sieht deine Aktivität",
+    title_FRIENDS_few: "{count} Freunde sehen deine Aktivität",
+    title_FRIENDS_many: "{count} Freunde sehen deine Aktivität",
+    title_FRIENDS_other: "{count} Freunde sehen deine Aktivität",
+    title_EVERYONE: "Alle Reisenden sehen deine Aktivität",
+    title_ONLY_ME: "Nur du siehst deine Aktivität",
+    text_FRIENDS: "Neue Reisen und geteilte Erfolge erscheinen in der Aktivität deiner Freunde.",
+    text_EVERYONE: "Neben deinen Freunden sehen dich auch andere unter „Alle“ – dein Profil ist öffentlich und mit allen geteilt.",
+    text_ONLY_ME: "Nichts gelangt in die Aktivität anderer. Deine Reisen bleiben im Profil gemäß dessen Privatsphäre.",
+    change: "Ändern",
+    badge_FRIENDS: "Sehen Freunde",
+    badge_EVERYONE: "Sehen alle",
+    badge_ONLY_ME: "Nur du",
+    badge_title: "Wer diesen Beitrag in der Aktivität sieht",
+    own_like: "Eigene Reisen kannst du nicht liken",
+    empty: "Noch nichts da. Füge eine Reise hinzu oder teile einen deiner Erfolge."
   },
   continents: {
     EU: "Europa",

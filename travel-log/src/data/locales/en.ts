@@ -573,7 +573,8 @@ const en = {
     post_added: "added a trip",
     post_sound_on: "Turn sound on",
     post_sound_off: "Turn sound off",
-    post_menu: "Post options"
+    post_menu: "Post options",
+    tab_mine: "My activity"
   },
   profile_view: {
     back: "Back",
@@ -1292,6 +1293,24 @@ const en = {
     FRIEND_ACCEPTED: "accepted your friend request",
     section_new: "New",
     section_earlier: "Earlier"
+  },
+  my_activity: {
+    title_FRIENDS_one: "{count} friend sees your activity",
+    title_FRIENDS_few: "{count} friends see your activity",
+    title_FRIENDS_many: "{count} friends see your activity",
+    title_FRIENDS_other: "{count} friends see your activity",
+    title_EVERYONE: "Every traveller sees your activity",
+    title_ONLY_ME: "Only you see your activity",
+    text_FRIENDS: "New trips and shared achievements appear in your friends' Activity.",
+    text_EVERYONE: "Besides your friends, others see you under “Everyone” in Activity – your profile is public and shared with everyone.",
+    text_ONLY_ME: "Nothing reaches other people's Activity. Your trips stay on your profile according to its privacy.",
+    change: "Change",
+    badge_FRIENDS: "Friends see this",
+    badge_EVERYONE: "Everyone sees this",
+    badge_ONLY_ME: "Only you",
+    badge_title: "Who sees this post in Activity",
+    own_like: "You can't like your own trip",
+    empty: "Nothing here yet. Add a trip or share one of your achievements."
   },
   continents: {
     EU: "Europe",

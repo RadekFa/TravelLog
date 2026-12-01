@@ -1,7 +1,7 @@
 import React from "react";
 import { useLanguage } from "../context/LanguageContext";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
-import type { FeedItem } from "../services/socialApi";
+import type { ActivityAudience, FeedItem } from "../services/socialApi";
 import { countryFlag, countryImage } from "../utils/countryAssets";
 import { coverPhoto } from "../utils/media";
 import { API_URL } from "../config/api";
@@ -9,7 +9,7 @@ import PersonAvatar from "./PersonAvatar";
 import { PostHeader, PostMenu } from "./FeedPost";
 
 // sdílený úspěch jako příspěvek: velká dlaždice s ikonou a popisek, který k němu autor napsal
-export const AchievementPost: React.FC<{ item: FeedItem; onBlocked?: (userId: number) => void }> = ({ item, onBlocked }) => {
+export const AchievementPost: React.FC<{ item: FeedItem; onBlocked?: (userId: number) => void; audience?: ActivityAudience }> = ({ item, onBlocked, audience }) => {
   const { t } = useLanguage();
   return (
     <article className="trip-post card achievement-post">
@@ -17,6 +17,7 @@ export const AchievementPost: React.FC<{ item: FeedItem; onBlocked?: (userId: nu
         user={item.user}
         date={item.date}
         action={t('social.post_achievement')}
+        audience={audience}
         menu={<PostMenu user={item.user} onBlocked={onBlocked} />}
       />
       <div className="achievement-tiles count-1">

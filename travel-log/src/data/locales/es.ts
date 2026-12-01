@@ -573,7 +573,8 @@ const es = {
     post_added: "añadió un viaje",
     post_sound_on: "Activar sonido",
     post_sound_off: "Silenciar",
-    post_menu: "Opciones de la publicación"
+    post_menu: "Opciones de la publicación",
+    tab_mine: "Mi actividad"
   },
   profile_view: {
     back: "Atrás",
@@ -1292,6 +1293,24 @@ const es = {
     FRIEND_ACCEPTED: "aceptó tu solicitud de amistad",
     section_new: "Nuevas",
     section_earlier: "Anteriores"
+  },
+  my_activity: {
+    title_FRIENDS_one: "Tu actividad la ve {count} amigo",
+    title_FRIENDS_few: "Tu actividad la ven {count} amigos",
+    title_FRIENDS_many: "Tu actividad la ven {count} amigos",
+    title_FRIENDS_other: "Tu actividad la ven {count} amigos",
+    title_EVERYONE: "Tu actividad la ven todos los viajeros",
+    title_ONLY_ME: "Tu actividad solo la ves tú",
+    text_FRIENDS: "Tus viajes nuevos y logros compartidos aparecen en la Actividad de tus amigos.",
+    text_EVERYONE: "Además de tus amigos, te verán otros en Actividad en «Todo»: tu perfil es público y compartes con todos.",
+    text_ONLY_ME: "Nada llega a la Actividad de los demás. Tus viajes siguen en tu perfil según su privacidad.",
+    change: "Cambiar",
+    badge_FRIENDS: "Lo ven tus amigos",
+    badge_EVERYONE: "Lo ven todos",
+    badge_ONLY_ME: "Solo tú",
+    badge_title: "Quién ve esta publicación en Actividad",
+    own_like: "No puedes dar me gusta a tu propio viaje",
+    empty: "Aún no hay nada. Añade un viaje o comparte uno de tus logros."
   },
   continents: {
     EU: "Europa",

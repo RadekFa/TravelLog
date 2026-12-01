@@ -65,6 +65,13 @@ export interface TripView {
   trip: Trip;
 }
 
+// moje aktivita: vlastní příspěvky, vyhodnocené publikum a počet přátel
+export interface MyActivity {
+  audience: ActivityAudience;
+  friends: number;
+  items: FeedItem[];
+}
+
 // komentář v náhledu příspěvku (celé vlákno se načítá přes reactionsApi)
 export interface CommentPreview {
   id?: number;
@@ -100,6 +107,8 @@ const request = async <T>(token: string | null, path: string, init: RequestInit 
 export const socialApi = {
   friends: (token: string | null) => request<Person[]>(token, 'friends'),
   feed: (token: string | null, scope: FeedScope = 'FRIENDS') => request<FeedItem[]>(token, `friends/feed?scope=${scope}`),
+  // vlastní příspěvky a komu se zobrazují
+  myActivity: (token: string | null) => request<MyActivity>(token, 'friends/feed/mine'),
   requests: (token: string | null) => request<FriendRequests>(token, 'friends/requests'),
   incomingCount: (token: string | null) => request<{ incoming: number }>(token, 'friends/requests/count'),
   sendRequest: (token: string | null, userId: number) =>

@@ -11,7 +11,8 @@ import type { TripPhoto } from "../context/TripContext";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import { transportIcons } from "../data/transport";
 import { COMMENT_MAX_LENGTH, reactionsApi, type TripComment, type TripReactions } from "../services/reactionsApi";
-import type { CommentPreview, FeedItem, Person } from "../services/socialApi";
+import type { ActivityAudience, CommentPreview, FeedItem, Person } from "../services/socialApi";
+import AudienceBadge from "./AudienceBadge";
 import { countryFlag, countryImage } from "../utils/countryAssets";
 import { daysBetween } from "../utils/tripStatus";
 import { dateRange, timeAgo } from "../utils/timeAgo";
@@ -55,7 +56,8 @@ export const PostMenu: React.FC<{ user: Person; onBlocked?: (userId: number) => 
 };
 
 // hlavička příspěvku: kdo, co udělal a kdy; vpravo nabídka „⋯“
-export const PostHeader: React.FC<{ user: Person; action: React.ReactNode; date: string; menu?: React.ReactNode }> = ({ user, action, date, menu }) => {
+// u vlastního příspěvku (audience) místo „veřejné“ a nabídky štítek, kdo příspěvek vidí
+export const PostHeader: React.FC<{ user: Person; action: React.ReactNode; date: string; menu?: React.ReactNode; audience?: ActivityAudience }> = ({ user, action, date, menu, audience }) => {
   const { t, lang } = useLanguage();
   return (
     <header className="tp-head">
@@ -64,8 +66,12 @@ export const PostHeader: React.FC<{ user: Person; action: React.ReactNode; date:
         <Link to={`/users/${user.id}`} className="tp-name">{user.username}</Link>
         <span>{action} · <time dateTime={date}>{timeAgo(date, lang)}</time></span>
       </p>
-      {user.relation !== "FRIEND" && <span className="tp-public"><Globe size={12} aria-hidden /> {t('social.feed_public')}</span>}
-      {menu}
+      {audience ? <AudienceBadge audience={audience} /> : (
+        <>
+          {user.relation !== "FRIEND" && <span className="tp-public"><Globe size={12} aria-hidden /> {t('social.feed_public')}</span>}
+          {menu}
+        </>
+      )}
     </header>
   );
 };
@@ -176,7 +182,9 @@ const PostMedia: React.FC<{ item: FeedItem; onDoubleLike: () => void; burst: num
 };
 
 // příspěvek s cestou: média, popisek, odkaz na deník, „perforace“ a reakce
-const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean; onBlocked?: (userId: number) => void }> = ({ item, highlighted, onBlocked }) => {
+// audience je vyplněné u vlastního příspěvku (Moje aktivita): bez lajku vlastní cesty a bez nabídky
+const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean; onBlocked?: (userId: number) => void; audience?: ActivityAudience }> = ({ item, highlighted, onBlocked, audience }) => {
+  const mine = audience !== undefined;
   const { token } = useAuth();
   const { t, plural } = useLanguage();
   const { showAchievement } = useAchievementToast();
@@ -241,6 +249,7 @@ const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean; onBlocked?: (u
 
   // dvojklik na média lajk jen přidá, srdce se ukáže vždy
   const doubleLike = () => {
+    if (mine) return;
     setBurst(Date.now());
     if (!liked && !busy) toggleLike();
   };
@@ -281,7 +290,7 @@ const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean; onBlocked?: (u
 
   return (
     <article id={`post-${trip.id}`} className={`trip-post card${highlighted ? " highlighted" : ""}`}>
-      <PostHeader user={item.user} date={item.date} action={t('social.post_added')}
+      <PostHeader user={item.user} date={item.date} action={t('social.post_added')} audience={audience}
                   menu={<PostMenu user={item.user} onBlocked={onBlocked} />} />
 
       <PostMedia item={item} onDoubleLike={doubleLike} burst={burst} />
@@ -307,8 +316,9 @@ const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean; onBlocked?: (u
       <div className="tp-perforation" aria-hidden />
 
       <div className="tp-reactions">
-        <button type="button" className={`tp-react like${liked ? " active" : ""}`} onClick={toggleLike} disabled={busy}
-                aria-pressed={liked} aria-label={liked ? t('reactions.unlike') : t('reactions.like')}>
+        <button type="button" className={`tp-react like${liked ? " active" : ""}`} onClick={toggleLike} disabled={busy || mine}
+                aria-pressed={liked} aria-label={liked ? t('reactions.unlike') : t('reactions.like')}
+                title={mine ? t('my_activity.own_like') : undefined}>
           <Heart size={17} /> <span>{likes}</span>
         </button>
         <button type="button" className={`tp-react${threadOpen ? " open" : ""}`} aria-label={t('reactions.comments_toggle')}

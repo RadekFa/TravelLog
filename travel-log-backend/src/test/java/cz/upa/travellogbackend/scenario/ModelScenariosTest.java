@@ -540,6 +540,16 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertTrue(containsCode(feed, "achievementCode", "first_step"));
         assertTrue(containsCode(feed, "note", "Konečně!"));
 
+        // moje aktivita: vlastní cesta i sdílený úspěch, komu se zobrazuje a počet přátel
+        JsonNode mine = api.get("/api/friends/feed/mine", hana.token()).json();
+        assertEquals("FRIENDS", mine.get("audience").asString());
+        assertEquals(1, mine.get("friends").asLong());
+        assertTrue(containsCode(mine.get("items"), "countryCode", "pl"));
+        assertTrue(containsCode(mine.get("items"), "achievementCode", "first_step"));
+        api.put("/api/settings/update", hana.token(), settings("cs", false, 20, "PRIVATE"));
+        assertEquals("ONLY_ME", api.get("/api/friends/feed/mine", hana.token()).json().get("audience").asString());
+        api.put("/api/settings/update", hana.token(), settings("cs", false, 20, "FRIENDS"));
+
         // úprava popisku a zrušení sdílení
         api.put("/api/achievements/first_step/share", hana.token(), Map.of("note", "Polsko!"));
         assertTrue(containsCode(api.get("/api/friends/feed", ivo.token()).json(), "note", "Polsko!"));

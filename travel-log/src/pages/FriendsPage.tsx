@@ -12,11 +12,12 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useFriends } from "../context/FriendsContext";
 import { useSettings } from "../context/SettingsContext";
-import { socialApi, type FeedItem, type FeedScope, type FriendRequests, type Person } from "../services/socialApi";
+import { socialApi, type FeedItem, type FeedScope, type FriendRequests, type MyActivity, type Person } from "../services/socialApi";
+import { AUDIENCE_ICONS } from "../data/audience";
 import { effectiveAudience } from "../utils/activityAudience";
 import "../styles/pagesStyles/FriendsPage.scss";
 
-const TABS = ["activity", "leaderboard", "friends", "requests", "find"] as const;
+const TABS = ["activity", "mine", "leaderboard", "friends", "requests", "find"] as const;
 type Tab = typeof TABS[number];
 
 // stav načítání dat jedné záložky
@@ -151,6 +152,40 @@ const ActivityTab: React.FC = () => {
   );
 };
 
+// moje aktivita: komu se zobrazuje a vlastní příspěvky tak, jak je vidí ostatní
+const MyActivityTab: React.FC = () => {
+  const { token } = useAuth();
+  const { t, plural } = useLanguage();
+  const [mine] = useLoad<MyActivity>(() => socialApi.myActivity(token), [token]);
+
+  if (mine.status !== "ready") return <StatusMessage state={mine} />;
+  const { audience, friends, items } = mine.data;
+  const Icon = AUDIENCE_ICONS[audience];
+  const posts = toPosts(items);
+
+  return (
+    <div className="feed-column">
+      <section className={`card my-audience audience-${audience.toLowerCase()}`}>
+        <span className="my-audience-icon"><Icon size={22} aria-hidden /></span>
+        <div>
+          <h2>{audience === "FRIENDS" ? plural('my_activity.title_FRIENDS', friends) : t(`my_activity.title_${audience}`)}</h2>
+          <p>{t(`my_activity.text_${audience}`)}</p>
+        </div>
+        <Link to="/settings" className="btn btn-sm btn-ghost">{t('my_activity.change')}</Link>
+      </section>
+      {posts.length === 0 ? (
+        <p className="friends-empty">{t('my_activity.empty')}</p>
+      ) : (
+        <div className="feed-posts">
+          {posts.map((post) => post.kind === "trip"
+            ? <FeedPost key={`trip-${post.item.tripId}`} item={post.item} audience={audience} />
+            : <AchievementPost key={`ach-${post.item.achievementCode}`} item={post.item} audience={audience} />)}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const FriendsTab: React.FC = () => {
   const { token } = useAuth();
   const { t } = useLanguage();
@@ -277,6 +312,7 @@ const FriendsPage: React.FC = () => {
 
         <section className="friends-panel fade-in-up" role="tabpanel" key={tab}>
           {tab === "activity" && <ActivityTab />}
+          {tab === "mine" && <MyActivityTab />}
           {tab === "leaderboard" && <Leaderboard />}
           {tab === "friends" && <FriendsTab />}
           {tab === "requests" && <RequestsTab />}

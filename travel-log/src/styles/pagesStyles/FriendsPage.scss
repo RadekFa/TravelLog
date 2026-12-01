@@ -97,3 +97,36 @@
   &:hover span { text-decoration: underline; }
 }
 
+
+// moje aktivita: komu se zobrazuje
+.my-audience {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  text-align: left;
+
+  h2 { margin: 0; font-size: 1rem; font-weight: 800; }
+  p { margin: 2px 0 0; font-size: 0.86rem; line-height: 1.4; color: $color-text-secondary; }
+  > div { flex: 1; min-width: 0; }
+  .btn { flex-shrink: 0; }
+}
+
+.my-audience-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, $azure-400, $azure-500);
+  color: $navy-800;
+
+  .audience-only_me & { background: color-mix(in srgb, $color-text-dark 8%, transparent); color: $color-text-secondary; }
+  .audience-everyone & { background: linear-gradient(135deg, $navy-700, $navy-800); color: $azure-300; }
+}
+
+@media (max-width: 520px) {
+  .my-audience { flex-wrap: wrap; }
+}
