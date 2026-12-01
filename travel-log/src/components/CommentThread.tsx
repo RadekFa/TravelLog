@@ -19,6 +19,7 @@ export interface ThreadComment {
   edited?: boolean;
   parentId?: number | null;
   replyTo?: string | null;
+  replyToId?: number | null;
   likes?: number;
   likedByMe?: boolean;
 }
@@ -63,7 +64,10 @@ const CommentItem: React.FC<Omit<Props, "comments" | "hiddenReplies" | "onShowRe
           <div className={`citem-bubble${menu.length ? " has-menu" : ""}`}>
             <Link to={`/users/${comment.author.id}`} className="citem-name">{comment.author.username}</Link>
             <p className="citem-text">
-              {comment.parentId && comment.replyTo && <span className="citem-mention">@{comment.replyTo} </span>}
+              {/* „@jméno“ vede na profil toho, komu odpověď míří */}
+              {comment.parentId && comment.replyTo && (comment.replyToId
+                ? <><Link to={`/users/${comment.replyToId}`} className="citem-mention">@{comment.replyTo}</Link>{" "}</>
+                : <span className="citem-mention">@{comment.replyTo} </span>)}
               {comment.text}
             </p>
             {menu.length > 0 && (

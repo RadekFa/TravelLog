@@ -557,6 +557,77 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertFalse(containsCode(api.get("/api/friends/feed", ivo.token()).json(), "type", "ACHIEVEMENT"));
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    cz.upa.travellogbackend.repository.MileTransactionRepository mileTransactions;
+
+    @Test
+    @DisplayName("MS-19 Odměny: denní odměna se sérií, kolo štěstí, denní úkoly s bonusem a nákup v obchodě za míle")
+    void ms19_rewards() {
+        Traveler jan = register("jan");
+        Traveler kamila = register("kamila");
+        api.put("/api/settings/update", kamila.token(), settings("cs", false, 20, "PUBLIC"));
+        long kamilaTrip = addTrip(kamila, "it", "2025-05-01", "2025-05-05", "Řím").json().get("visit").get("id").asLong();
+
+        JsonNode start = api.get("/api/rewards", jan.token()).json();
+        assertEquals(0, start.get("balance").asLong());
+        assertTrue(start.get("claimable").asBoolean());
+        assertEquals(1, start.get("checkin").get("day").asInt());
+        assertEquals(3, start.get("quests").size());
+
+        // denní odměna jednou denně
+        JsonNode checked = api.post("/api/rewards/checkin", jan.token(), "{}").json();
+        assertEquals(10, checked.get("balance").asLong());
+        assertTrue(checked.get("checkin").get("claimedToday").asBoolean());
+        assertEquals(1, checked.get("checkin").get("streak").asInt());
+        assertEquals(400, api.post("/api/rewards/checkin", jan.token(), "{}").status());
+
+        // kolo štěstí: jedno točení denně, výhra z výsečí kola
+        JsonNode spin = api.post("/api/rewards/wheel/spin", jan.token(), "{}").json();
+        int won = spin.get("amount").asInt();
+        assertEquals(won, spin.get("overview").get("wheel").get("segments").get(spin.get("segment").asInt()).asInt());
+        assertEquals(10 + won, spin.get("overview").get("balance").asLong());
+        assertEquals(400, api.post("/api/rewards/wheel/spin", jan.token(), "{}").status());
+
+        // nesplněný úkol vyzvednout nejde; po splnění všech činností dne jdou vyzvednout všechny tři a bonus
+        String firstQuest = start.get("quests").get(0).get("code").asString();
+        assertEquals(400, api.post("/api/rewards/quests/" + firstQuest + "/claim", jan.token(), "{}").status());
+        long ownTrip = addTrip(jan, "fr", "2025-06-01", "2025-06-03", null).json().get("visit").get("id").asLong();
+        api.put("/api/trips/" + kamilaTrip + "/like", jan.token(), Map.of());
+        api.post("/api/trips/" + kamilaTrip + "/comments", jan.token(), Map.of("text", "Krása"));
+        api.post("/api/quiz/results", jan.token(), Map.of("mode", "FLAGS", "score", 7, "total", 10));
+        api.post("/api/visits/" + ownTrip + "/entries", jan.token(), Map.of("entryDate", "2025-06-01", "title", "Paříž"));
+        api.put("/api/wishlist/JP", jan.token(), Map.of());
+        api.upload("/api/visits/" + ownTrip + "/photos", jan.token(), "files", "a.jpg", "image/jpeg", JPEG);
+        long before = api.get("/api/rewards", jan.token()).json().get("balance").asLong();
+        for (JsonNode quest : start.get("quests")) {
+            ApiClient.Response claimed = api.post("/api/rewards/quests/" + quest.get("code").asString() + "/claim", jan.token(), "{}");
+            assertEquals(200, claimed.status(), claimed.body());
+        }
+        assertEquals(400, api.post("/api/rewards/quests/" + firstQuest + "/claim", jan.token(), "{}").status());
+        JsonNode bonus = api.post("/api/rewards/quests/bonus/claim", jan.token(), "{}").json();
+        assertEquals(before + 3 * 20 + 30, bonus.get("balance").asLong());
+        assertTrue(bonus.get("questBonus").get("claimed").asBoolean());
+        assertFalse(bonus.get("claimable").asBoolean());
+
+        // obchod: na drahou odměnu míle nestačí; extra točení přidá točení, kupon dostane kód a platnost
+        assertEquals(400, api.post("/api/rewards/shop/lounge/buy", jan.token(), "{}").status());
+        assertEquals(404, api.post("/api/rewards/shop/unknown/buy", jan.token(), "{}").status());
+        JsonNode extra = api.post("/api/rewards/shop/extra_spin/buy", jan.token(), "{}").json();
+        assertEquals(1, extra.get("wheel").get("spinsLeft").asInt());
+        assertEquals(200, api.post("/api/rewards/wheel/spin", jan.token(), "{}").status());
+        cz.upa.travellogbackend.model.User janUser = userRepository.findById(jan.id()).orElseThrow();
+        mileTransactions.save(new cz.upa.travellogbackend.model.MileTransaction(janUser, 1000,
+                cz.upa.travellogbackend.model.MileTransaction.Reason.QUEST, "test-grant"));
+        long rich = api.get("/api/rewards", jan.token()).json().get("balance").asLong();
+        JsonNode bought = api.post("/api/rewards/shop/flight_10/buy", jan.token(), "{}").json();
+        assertEquals(rich - 550, bought.get("balance").asLong());
+        JsonNode voucher = bought.get("purchases").get(0);
+        assertEquals("flight_10", voucher.get("code").asString());
+        assertTrue(voucher.get("voucherCode").asString().matches("TL-[A-Z0-9]{8}"));
+        assertFalse(voucher.get("validUntil").isNull());
+        assertEquals(401, api.get("/api/rewards", null).status());
+    }
+
     @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {

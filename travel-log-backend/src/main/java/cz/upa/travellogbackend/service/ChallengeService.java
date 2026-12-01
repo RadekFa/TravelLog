@@ -149,8 +149,8 @@ public class ChallengeService {
         return code + "@" + periodStart;
     }
 
-    // pokrok výzvy = počet záznamů vzniklých v období [from, to)
-    private long progress(Long userId, Metric metric, LocalDate from, LocalDate to) {
+    // pokrok výzvy = počet záznamů vzniklých v období [from, to); používají ho i denní úkoly (RewardService)
+    long progress(Long userId, Metric metric, LocalDate from, LocalDate to) {
         String jpql = switch (metric) {
             case DIARY_ENTRIES -> "SELECT COUNT(e) FROM TripEntry e WHERE e.visit.user.id = :u AND e.createdAt >= :from AND e.createdAt < :to";
             case PHOTOS -> "SELECT COUNT(p) FROM TripPhoto p WHERE p.visit.user.id = :u AND p.contentType LIKE 'image/%' "

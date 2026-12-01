@@ -11,6 +11,7 @@ import { AlertToastProvider } from './context/AlertToastContext';
 import { FriendsProvider } from './context/FriendsContext';
 import { WishlistProvider } from './context/WishlistContext';
 import NotificationBell from './components/NotificationBell';
+import MilesChip from './components/MilesChip';
 
 const WelcomeScreen = lazy(() => import('./pages/WelcomeScreen'));
 const MainPage = lazy(() => import('./pages/MainPage'));
@@ -27,6 +28,7 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const PassportPage = lazy(() => import('./pages/PassportPage'));
 const QuizPage = lazy(() => import('./pages/QuizPage'));
+const RewardsPage = lazy(() => import('./pages/RewardsPage'));
 
 const PageLoader = () => (
   <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
@@ -41,6 +43,7 @@ const ThemeWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => 
   return (
     <div className={`app-theme-container ${themeClass}`} style={{ minHeight: '100vh' }}>
       {/* upozornění vpravo nahoře na všech stránkách po přihlášení */}
+      <MilesChip />
       <NotificationBell />
       {children}
     </div>
@@ -88,6 +91,7 @@ const AppContent: React.FC = () => {
         <Route path="/settings" element={<ProtectedRoute><ThemeWrapper><SettingsPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ThemeWrapper><ProfilePage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/quiz" element={<ProtectedRoute><ThemeWrapper><QuizPage /></ThemeWrapper></ProtectedRoute>} />
+        <Route path="/rewards" element={<ProtectedRoute><ThemeWrapper><RewardsPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/passport" element={<ProtectedRoute><ThemeWrapper><PassportPage /></ThemeWrapper></ProtectedRoute>} />
 
         <Route

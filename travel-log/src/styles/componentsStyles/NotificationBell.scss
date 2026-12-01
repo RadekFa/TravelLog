@@ -24,6 +24,45 @@
   &:focus-visible { outline: 2px solid $color-accent-strong; outline-offset: 2px; }
 }
 
+// štítek se stavem mílí vlevo od zvonečku (odkaz na Odměny)
+.miles-chip {
+  position: fixed;
+  z-index: 1100;
+  top: 14px;
+  right: 72px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 16px 0 13px;
+  border: 1px solid color-mix(in srgb, $color-text-dark 8%, transparent);
+  border-radius: $border-radius-pill;
+  background: color-mix(in srgb, $color-card-bg 82%, transparent);
+  color: $color-text-dark;
+  font: 800 0.92rem $font-family-primary;
+  text-decoration: none;
+  box-shadow: $box-shadow-light;
+  backdrop-filter: blur(14px);
+  transition: transform 0.2s $ease-out, box-shadow 0.2s ease;
+
+  svg { color: #d9a400; }
+  &:hover { transform: translateY(-1px); box-shadow: $box-shadow; }
+  &:focus-visible { outline: 2px solid $color-accent-strong; outline-offset: 2px; }
+}
+
+// dnes je co vyzvednout
+.miles-dot {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid $color-background;
+  border-radius: 50%;
+  background: $color-error;
+  animation: notif-pop 0.35s $ease-spring;
+}
+
 // počet nepřečtených v červeném kruhu
 .notif-count {
   position: absolute;
@@ -172,13 +211,14 @@
 // kde obsah stránky sahá až k pravému okraji, má zvoneček vlastní pruh nad stránkou (nepřekryje tlačítka v hlavičkách)
 @media (max-width: 1239px) {
   .app-theme-container { padding-top: 58px; }
-  .notif-bell { top: 8px; }
+  .notif-bell, .miles-chip { top: 8px; }
   .notif-panel { top: 62px; }
 }
 
 @media (max-width: 520px) {
   .app-theme-container { padding-top: 54px; }
   .notif-bell { top: 6px; right: 10px; width: 42px; height: 42px; }
+  .miles-chip { top: 6px; right: 60px; height: 42px; padding: 0 13px 0 11px; }
   .notif-panel { top: 56px; right: 10px; width: calc(100vw - 20px); }
 }
 

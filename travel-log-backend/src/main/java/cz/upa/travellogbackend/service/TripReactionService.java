@@ -205,6 +205,7 @@ public class TripReactionService {
                         c.getUser().getId().equals(me.getId()), c.getEditedAt() != null,
                         c.getParent() == null ? null : c.getParent().getId(),
                         c.getReplyTo() == null ? null : c.getReplyTo().getUsername(),
+                        c.getReplyTo() == null ? null : c.getReplyTo().getId(),
                         commentLikes.getOrDefault(c.getId(), List.of()).size(),
                         commentLikes.getOrDefault(c.getId(), List.of()).stream().anyMatch(l -> l.getUser().getId().equals(me.getId()))))
                         .toList(),
