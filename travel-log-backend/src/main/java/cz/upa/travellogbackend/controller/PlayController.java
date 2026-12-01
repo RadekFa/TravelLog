@@ -28,9 +28,17 @@ public class PlayController {
         return quizService.getStats(auth.getName());
     }
 
-    @PostMapping("/quiz/results")
-    public QuizDtos.ResultResponse saveQuizResult(@Valid @RequestBody QuizDtos.ResultRequest request, Authentication auth) {
-        return quizService.saveResult(auth.getName(), request);
+    // nové kolo kvízu: otázky vybere server
+    @PostMapping("/quiz/rounds")
+    public QuizDtos.Round startQuizRound(@Valid @RequestBody QuizDtos.StartRequest request, Authentication auth) {
+        return quizService.startRound(auth.getName(), request.mode());
+    }
+
+    // odpověď na aktuální otázku kola; server ji vyhodnotí a po poslední otázce uloží výsledek
+    @PostMapping("/quiz/rounds/{id}/answers")
+    public QuizDtos.AnswerResponse answerQuiz(@PathVariable Long id, @Valid @RequestBody QuizDtos.AnswerRequest request,
+                                              Authentication auth) {
+        return quizService.answer(auth.getName(), id, request);
     }
 
     // přehled výzev; zároveň uloží nově splněné výzvy (vrací je v newlyCompleted)

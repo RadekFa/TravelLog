@@ -1,11 +1,15 @@
 package cz.upa.travellogbackend.scenario;
 
+import cz.upa.travellogbackend.model.QuizRound;
+import cz.upa.travellogbackend.repository.QuizRoundRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -25,6 +29,29 @@ class ModelScenariosTest extends ScenarioTestBase {
         byte[] header = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0x10, 'J', 'F', 'I', 'F', 0, 1};
         System.arraycopy(header, 0, data, 0, header.length);
         return data;
+    }
+
+    @Autowired
+    QuizRoundRepository quizRoundRepository;
+
+    // odehraje kolo kvízu přes API: prvních `correct` otázek zodpoví správně, zbytek špatně; vrátí poslední odpověď
+    private ApiClient.Response playQuiz(Traveler who, String mode, int correct) {
+        JsonNode round = api.post("/api/quiz/rounds", who.token(), Map.of("mode", mode)).json();
+        String answers = "/api/quiz/rounds/" + round.get("id").asLong() + "/answers";
+        JsonNode questions = round.get("questions");
+        ApiClient.Response last = null;
+        for (int i = 0; i < questions.size(); i++) {
+            String subject = questions.get(i).get("isoCode").asString();
+            String choice = subject;
+            if (i >= correct) {
+                for (JsonNode option : questions.get(i).get("options")) {
+                    if (!option.asString().equals(subject)) { choice = option.asString(); break; }
+                }
+            }
+            last = api.post(answers, who.token(), Map.of("index", i, "answer", choice));
+            assertEquals(200, last.status(), last.body());
+        }
+        return last;
     }
 
     private Map<String, Object> settings(String language, boolean dark, int goal, String visibility) {
@@ -302,18 +329,52 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
-    @DisplayName("MS-14 Kvíz a výzvy: výsledky kol, úspěchy, týdenní výzva splněná z aktivity a body")
+    @DisplayName("MS-14 Kvíz a výzvy: kola řízená serverem, úspěchy, týdenní výzva splněná z aktivity a body")
     void ms14_quizAndChallenges() {
         Traveler zoe = register("zoe");
-        // neplatný výsledek (víc bodů než otázek, málo otázek) se odmítne
-        assertEquals(400, api.post("/api/quiz/results", zoe.token(), Map.of("mode", "FLAGS", "score", 11, "total", 10)).status());
-        assertEquals(400, api.post("/api/quiz/results", zoe.token(), Map.of("mode", "FLAGS", "score", 2, "total", 3)).status());
+        Traveler ota = register("ota");
+        // kolo sestaví server: 10 různých států, každá otázka se čtyřmi možnostmi a limitem 15 s
+        ApiClient.Response started = api.post("/api/quiz/rounds", zoe.token(), Map.of("mode", "FLAGS"));
+        assertEquals(200, started.status(), started.body());
+        JsonNode round = started.json();
+        JsonNode questions = round.get("questions");
+        assertEquals(10, questions.size());
+        assertEquals(15, round.get("secondsPerQuestion").asInt());
+        assertEquals(4, questions.get(0).get("options").size());
+        assertEquals(400, api.post("/api/quiz/rounds", zoe.token(), Map.of("mode", "HISTORY")).status());
+        long roundId = round.get("id").asLong();
+        String answers = "/api/quiz/rounds/" + roundId + "/answers";
 
-        ApiClient.Response perfect = api.post("/api/quiz/results", zoe.token(), Map.of("mode", "CAPITALS", "score", 10, "total", 10));
-        assertEquals(200, perfect.status(), perfect.body());
+        // cizí kolo neexistuje; odpovídá se jen na aktuální otázku, popořadě a každou jen jednou
+        assertEquals(404, api.post(answers, ota.token(), Map.of("index", 0, "answer", "cz")).status());
+        assertEquals(400, api.post(answers, zoe.token(), Map.of("index", 1, "answer", "cz")).status());
+        String firstAnswer = questions.get(0).get("isoCode").asString();
+        JsonNode first = api.post(answers, zoe.token(), Map.of("index", 0, "answer", firstAnswer)).json();
+        assertTrue(first.get("correct").asBoolean());
+        assertEquals(1, first.get("score").asInt());
+        assertFalse(first.get("finished").asBoolean());
+        assertEquals(400, api.post(answers, zoe.token(), Map.of("index", 0, "answer", firstAnswer)).status());
+
+        // po vypršení limitu se ani správná volba nezapočítá (začátek otázky se posune přímo v databázi)
+        QuizRound stored = quizRoundRepository.findById(roundId).orElseThrow();
+        stored.setQuestionStartedAt(LocalDateTime.now().minusSeconds(30));
+        quizRoundRepository.save(stored);
+        String secondAnswer = questions.get(1).get("isoCode").asString();
+        JsonNode late = api.post(answers, zoe.token(), Map.of("index", 1, "answer", secondAnswer)).json();
+        assertFalse(late.get("correct").asBoolean());
+        assertTrue(late.get("timedOut").asBoolean());
+        assertEquals(secondAnswer, late.get("correctAnswer").asString());
+        assertEquals(1, late.get("score").asInt());
+
+        // nové kolo zahodí nedohrané; nedohrané kolo se do statistik nepočítá
+        ApiClient.Response perfect = playQuiz(zoe, "CAPITALS", 10);
+        assertEquals(404, api.post(answers, zoe.token(), Map.of("index", 2, "answer", "cz")).status());
+        assertTrue(perfect.json().get("finished").asBoolean());
+        assertEquals(10, perfect.json().get("score").asInt());
+        assertEquals(1, perfect.json().get("stats").get("rounds").asLong());
         assertTrue(containsCode(perfect.json().get("newlyUnlocked"), "code", "quiz_rookie"));
         assertTrue(containsCode(perfect.json().get("newlyUnlocked"), "code", "flawless"));
-        api.post("/api/quiz/results", zoe.token(), Map.of("mode", "MIXED", "score", 6, "total", 10));
+        playQuiz(zoe, "MIXED", 6);
         JsonNode stats = api.get("/api/quiz/stats", zoe.token()).json();
         assertEquals(2, stats.get("rounds").asLong());
         assertEquals(16, stats.get("totalCorrect").asLong());
@@ -594,7 +655,7 @@ class ModelScenariosTest extends ScenarioTestBase {
         long ownTrip = addTrip(jan, "fr", "2025-06-01", "2025-06-03", null).json().get("visit").get("id").asLong();
         api.put("/api/trips/" + kamilaTrip + "/like", jan.token(), Map.of());
         api.post("/api/trips/" + kamilaTrip + "/comments", jan.token(), Map.of("text", "Krása"));
-        api.post("/api/quiz/results", jan.token(), Map.of("mode", "FLAGS", "score", 7, "total", 10));
+        playQuiz(jan, "FLAGS", 7);
         api.post("/api/visits/" + ownTrip + "/entries", jan.token(), Map.of("entryDate", "2025-06-01", "title", "Paříž"));
         api.put("/api/wishlist/JP", jan.token(), Map.of());
         api.upload("/api/visits/" + ownTrip + "/photos", jan.token(), "files", "a.jpg", "image/jpeg", JPEG);

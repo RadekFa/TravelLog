@@ -1229,7 +1229,8 @@ const en = {
     change_mode: "Other mode",
     review: "Remember these",
     learn: "About →",
-    perfect_stamp: "Flawless"
+    perfect_stamp: "Flawless",
+    error: "The quiz could not be loaded right now. Please try again."
   },
   challenges: {
     title: "Challenges",

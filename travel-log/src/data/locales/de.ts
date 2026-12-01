@@ -1229,7 +1229,8 @@ const de = {
     change_mode: "Anderer Modus",
     review: "Merk dir diese",
     learn: "Zum Land →",
-    perfect_stamp: "Fehlerfrei"
+    perfect_stamp: "Fehlerfrei",
+    error: "Das Quiz konnte gerade nicht geladen werden. Bitte versuche es erneut."
   },
   challenges: {
     title: "Herausforderungen",

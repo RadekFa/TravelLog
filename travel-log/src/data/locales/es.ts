@@ -1229,7 +1229,8 @@ const es = {
     change_mode: "Otro modo",
     review: "Recuerda estos",
     learn: "Sobre el país →",
-    perfect_stamp: "Perfecto"
+    perfect_stamp: "Perfecto",
+    error: "No se pudo cargar el cuestionario. Inténtalo de nuevo."
   },
   challenges: {
     title: "Retos",

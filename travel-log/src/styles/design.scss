@@ -138,6 +138,8 @@
 
   &.btn-primary { background: $color-accent-strong; color: $color-navy; }
   &.btn-primary:hover:not(:disabled) { background: #4fcdff; }
+  // v tmavém režimu by průhledné modré tlačítko s tmavým textem splývalo – vypnuté je tlumená plocha s čitelným textem
+  [data-theme="dark"] &.btn-primary:disabled { background: $color-card-muted; color: $color-text-secondary; opacity: 1; }
   &.btn-dark { background: $color-navy; color: #ffffff; }
   [data-theme="dark"] &.btn-dark { background: #ffffff; color: $color-navy; }
   &.btn-secondary { background: $color-accent-soft; color: $color-accent-text; }

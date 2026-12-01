@@ -7,9 +7,8 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
-import { loadCountries, type CountryInfo } from "../services/countriesCache";
-import { playApi, type QuizMode, type QuizStats } from "../services/playApi";
-import { buildQuestions, pointsFor, QUESTIONS_PER_ROUND, SECONDS_PER_QUESTION, type QuizQuestion } from "../utils/quiz";
+import { playApi, type QuizAnswerResult, type QuizMode, type QuizStats } from "../services/playApi";
+import { pointsFor, QUESTIONS_PER_ROUND, SECONDS_PER_QUESTION, type QuizQuestion } from "../utils/quiz";
 import { countryFlag } from "../utils/countryAssets";
 import { celebrate } from "../utils/celebrations";
 import "../styles/pagesStyles/QuizPage.scss";
@@ -25,25 +24,29 @@ const MODES: { mode: QuizMode; icon: typeof Flag }[] = [
 ];
 
 // zeměpisný kvíz: kolo 10 otázek (vlajky, hlavní města, mix) s časovým limitem, sérií a body
+// otázky vybírá a odpovědi vyhodnocuje server (počítá skóre i čas), stránka jen zobrazuje průběh
 const QuizPage: React.FC = () => {
   const { token } = useAuth();
   const { t, plural, lang } = useLanguage();
   const { showAchievement } = useAchievementToast();
-  const [countries, setCountries] = useState<CountryInfo[]>([]);
   const [stats, setStats] = useState<QuizStats | null>(null);
   const [phase, setPhase] = useState<Phase>('start');
   const [mode, setMode] = useState<QuizMode>('MIXED');
+  const [roundId, setRoundId] = useState<number | null>(null);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
+  const [starting, setStarting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [timeLeft, setTimeLeft] = useState(SECONDS_PER_QUESTION);
   const [locked, setLocked] = useState(false);
   // odpověď na aktuální otázku, než se přejde na další (zvýraznění správné a chybné možnosti)
-  const [pending, setPending] = useState<{ chosen: string | null; correct: boolean } | null>(null);
+  const [pending, setPending] = useState<{ chosen: string | null; correct: boolean; correctAnswer: string } | null>(null);
   const deadline = useRef(0);
   const timers = useRef<number[]>([]);
+  // brání dvojímu odeslání odpovědi (klik a vypršení času ve stejnou chvíli); server by druhou odmítl
+  const answeringRef = useRef(false);
 
   useEffect(() => {
-    loadCountries(token).then(setCountries).catch((err) => console.error('Countries load failed:', err));
     playApi.quizStats(token).then(setStats).catch(() => { /* statistika není nutná */ });
   }, [token]);
   useEffect(() => () => timers.current.forEach((id) => clearTimeout(id)), []);
@@ -58,40 +61,46 @@ const QuizPage: React.FC = () => {
   const score = answers.filter((a) => a.correct).length;
   const points = answers.reduce((sum, a) => sum + a.points, 0);
 
-  const finish = useCallback(async (final: Answer[]) => {
+  // konec kola: výsledek už uložil server, stránka převezme statistiku a nové úspěchy
+  const finish = useCallback((result: QuizAnswerResult) => {
     setPhase('done');
-    const correct = final.filter((a) => a.correct).length;
-    if (correct === final.length) celebrate({ country: t('quiz.perfect_stamp'), label: t('quiz.title'), date: `${correct}/${final.length}` });
-    try {
-      const result = await playApi.saveQuiz(token, mode, correct, final.length);
-      setStats(result.stats);
-      result.newlyUnlocked.forEach((a) => showAchievement({
-        code: a.code, title: t(`achievements.${a.code}.title`), svgIcon: achievementIcons[a.code] ?? fallbackAchievementIcon,
-      }));
-    } catch (err) {
-      console.error('Quiz result save failed:', err);
-    }
-  }, [mode, token, t, showAchievement]);
+    if (result.score === result.total) celebrate({ country: t('quiz.perfect_stamp'), label: t('quiz.title'), date: `${result.score}/${result.total}` });
+    if (result.stats) setStats(result.stats);
+    result.newlyUnlocked.forEach((a) => showAchievement({
+      code: a.code, title: t(`achievements.${a.code}.title`), svgIcon: achievementIcons[a.code] ?? fallbackAchievementIcon,
+    }));
+  }, [t, showAchievement]);
 
-  const answer = useCallback((choice: string | null) => {
-    if (!question || locked) return;
+  const answer = useCallback(async (choice: string | null) => {
+    if (!question || roundId === null || answeringRef.current) return;
+    answeringRef.current = true;
     setLocked(true);
-    const correct = choice === question.isoCode;
     const secondsLeft = Math.max(0, (deadline.current - Date.now()) / 1000);
-    const next = [...answers, { chosen: choice, correct, points: pointsFor(correct, secondsLeft, correct ? streak + 1 : 0) }];
+    let result: QuizAnswerResult;
+    try {
+      result = await playApi.answerQuiz(token, roundId, index, choice);
+    } catch (err) {
+      console.error('Quiz answer failed:', err);
+      answeringRef.current = false;
+      setError(t('quiz.error'));
+      setPhase('start');
+      return;
+    }
+    const next = [...answers, { chosen: choice, correct: result.correct, points: pointsFor(result.correct, secondsLeft, result.correct ? streak + 1 : 0) }];
     timers.current.push(window.setTimeout(() => {
       setAnswers(next);
       setPending(null);
       setLocked(false);
-      if (next.length >= questions.length) finish(next);
+      answeringRef.current = false;
+      if (result.finished) finish(result);
       else {
         deadline.current = Date.now() + SECONDS_PER_QUESTION * 1000;
         setTimeLeft(SECONDS_PER_QUESTION);
       }
     }, FEEDBACK_MS));
-    // okamžitá zpětná vazba: odpověď se zobrazí hned, další otázka po krátké pauze
-    setPending({ chosen: choice, correct });
-  }, [question, locked, answers, streak, questions.length, finish]);
+    // okamžitá zpětná vazba: vyhodnocení serveru se zobrazí hned, další otázka po krátké pauze
+    setPending({ chosen: choice, correct: result.correct, correctAnswer: result.correctAnswer });
+  }, [question, roundId, token, index, answers, streak, finish, t]);
 
   // odpočet času na otázku; po vypršení se otázka počítá jako chybná
   useEffect(() => {
@@ -104,16 +113,31 @@ const QuizPage: React.FC = () => {
     return () => clearInterval(timer);
   }, [phase, locked, answer]);
 
-  const start = useCallback((selected: QuizMode) => {
+  // nové kolo: otázky vybere server
+  const start = useCallback(async (selected: QuizMode) => {
     setMode(selected);
-    setQuestions(buildQuestions(countries, selected));
-    setAnswers([]);
-    setPending(null);
-    setLocked(false);
-    deadline.current = Date.now() + SECONDS_PER_QUESTION * 1000;
-    setTimeLeft(SECONDS_PER_QUESTION);
-    setPhase('playing');
-  }, [countries]);
+    setStarting(true);
+    setError(null);
+    try {
+      const round = await playApi.startQuiz(token, selected);
+      timers.current.forEach((id) => clearTimeout(id));
+      answeringRef.current = false;
+      setRoundId(round.id);
+      setQuestions(round.questions);
+      setAnswers([]);
+      setPending(null);
+      setLocked(false);
+      deadline.current = Date.now() + SECONDS_PER_QUESTION * 1000;
+      setTimeLeft(SECONDS_PER_QUESTION);
+      setPhase('playing');
+    } catch (err) {
+      console.error('Quiz start failed:', err);
+      setError(t('quiz.error'));
+      setPhase('start');
+    } finally {
+      setStarting(false);
+    }
+  }, [token, t]);
 
   const optionLabel = (iso: string, kind: QuizQuestion['kind']) => kind === 'capital' ? t(`capitals.${iso}`) : t(`countries.${iso}`);
 
@@ -135,7 +159,7 @@ const QuizPage: React.FC = () => {
             )}
             <div className="quiz-modes">
               {MODES.map(({ mode: m, icon: Icon }, i) => (
-                <button key={m} type="button" className="quiz-mode card" onClick={() => start(m)} disabled={countries.length < 8}
+                <button key={m} type="button" className="quiz-mode card" onClick={() => start(m)} disabled={starting}
                         style={{ animationDelay: `${i * 0.08}s` }}>
                   <span className="quiz-mode-icon"><Icon size={28} /></span>
                   <strong>{t(`quiz.mode_${m}`)}</strong>
@@ -144,6 +168,7 @@ const QuizPage: React.FC = () => {
                 </button>
               ))}
             </div>
+            {error && <p className="quiz-error" role="alert">{error}</p>}
             <p className="quiz-rules"><Timer size={15} /> {t('quiz.rules', { count: QUESTIONS_PER_ROUND, seconds: SECONDS_PER_QUESTION })}</p>
           </>
         )}
@@ -182,7 +207,7 @@ const QuizPage: React.FC = () => {
             <div className="quiz-options">
               {question.options.map((iso, i) => {
                 const state = pending
-                  ? iso === question.isoCode ? 'right' : iso === pending.chosen ? 'wrong' : 'dim'
+                  ? iso === pending.correctAnswer ? 'right' : iso === pending.chosen ? 'wrong' : 'dim'
                   : '';
                 return (
                   <button key={iso} type="button" className={`quiz-option ${state}`} disabled={locked} onClick={() => answer(iso)}>
@@ -208,7 +233,7 @@ const QuizPage: React.FC = () => {
             <h2>{t(score === questions.length ? 'quiz.result_perfect' : score >= 7 ? 'quiz.result_great' : score >= 4 ? 'quiz.result_ok' : 'quiz.result_low')}</h2>
             <p className="quiz-result-points"><Trophy size={16} /> {plural('quiz.points', points)}</p>
             <div className="quiz-result-actions">
-              <button type="button" className="btn btn-primary" onClick={() => start(mode)}><RotateCcw size={16} /> {t('quiz.again')}</button>
+              <button type="button" className="btn btn-primary" onClick={() => start(mode)} disabled={starting}><RotateCcw size={16} /> {t('quiz.again')}</button>
               <button type="button" className="btn btn-secondary" onClick={() => setPhase('start')}>{t('quiz.change_mode')}</button>
             </div>
             {answers.some((a) => !a.correct) && (

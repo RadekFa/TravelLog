@@ -208,8 +208,8 @@
   text-align: center;
 }
 
-// kde obsah stránky sahá až k pravému okraji, má zvoneček vlastní pruh nad stránkou (nepřekryje tlačítka v hlavičkách)
-@media (max-width: 1239px) {
+// kde obsah stránky (max. 1180 px) sahá pod zvoneček a míle, mají vlastní pruh nad stránkou (nepřekryjí tlačítka v hlavičkách)
+@media (max-width: 1439px) {
   .app-theme-container { padding-top: 58px; }
   .notif-bell, .miles-chip { top: 8px; }
   .notif-panel { top: 62px; }

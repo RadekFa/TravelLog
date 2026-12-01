@@ -1229,7 +1229,8 @@ const cs = {
     change_mode: "Jiný režim",
     review: "Tohle si zapamatuj",
     learn: "O státu →",
-    perfect_stamp: "Bez chyby"
+    perfect_stamp: "Bez chyby",
+    error: "Kvíz se teď nepodařilo načíst. Zkus to prosím znovu."
   },
   challenges: {
     title: "Výzvy",

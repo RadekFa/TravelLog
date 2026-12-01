@@ -1,6 +1,7 @@
 // Hravé funkce: zeměpisný kvíz a týdenní/měsíční výzvy.
 import { API_URL } from '../config/api';
 import type { UnlockedAchievement } from '../context/TripContext';
+import type { QuizQuestion } from '../utils/quiz';
 
 export type QuizMode = 'FLAGS' | 'CAPITALS' | 'MIXED';
 
@@ -9,6 +10,26 @@ export interface QuizStats {
   perfectRounds: number;
   totalCorrect: number;
   bestPercent: number;
+}
+
+// kolo kvízu sestavené serverem
+export interface QuizRound {
+  id: number;
+  secondsPerQuestion: number;
+  questions: QuizQuestion[];
+}
+
+// vyhodnocení odpovědi serverem; po poslední otázce i statistika a nově získané úspěchy
+export interface QuizAnswerResult {
+  correct: boolean;
+  correctAnswer: string;
+  timedOut: boolean;
+  answered: number;
+  score: number;
+  total: number;
+  finished: boolean;
+  stats: QuizStats | null;
+  newlyUnlocked: UnlockedAchievement[];
 }
 
 export interface ChallengeItem {
@@ -42,9 +63,12 @@ const request = async <T>(token: string | null, path: string, init: RequestInit 
 
 export const playApi = {
   quizStats: (token: string | null) => request<QuizStats>(token, 'quiz/stats'),
-  saveQuiz: (token: string | null, mode: QuizMode, score: number, total: number) =>
-    request<{ stats: QuizStats; newlyUnlocked: UnlockedAchievement[] }>(token, 'quiz/results', {
-      method: 'POST', body: JSON.stringify({ mode, score, total }),
+  startQuiz: (token: string | null, mode: QuizMode) =>
+    request<QuizRound>(token, 'quiz/rounds', { method: 'POST', body: JSON.stringify({ mode }) }),
+  // answer = ISO kód zvolené možnosti, null = vypršel čas
+  answerQuiz: (token: string | null, roundId: number, index: number, answer: string | null) =>
+    request<QuizAnswerResult>(token, `quiz/rounds/${roundId}/answers`, {
+      method: 'POST', body: JSON.stringify({ index, answer }),
     }),
   challenges: (token: string | null) => request<ChallengeOverview>(token, 'challenges'),
 };
