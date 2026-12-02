@@ -2,6 +2,7 @@
 // Chyby vyhazuje se zprávou ze serveru, aby je stránka mohla zobrazit.
 import { API_URL } from '../config/api';
 import type { Trip } from '../context/TripContext';
+import type { RecapSummary } from './recapApi';
 
 export type Relation = 'NONE' | 'FRIEND' | 'REQUEST_SENT' | 'REQUEST_RECEIVED' | 'BLOCKED';
 export type ProfileVisibility = 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
@@ -42,7 +43,7 @@ export interface Profile {
 
 // položka aktivity: cesta nebo úspěch přítele, nebo reakce jiného uživatele na moji cestu (LIKE, COMMENT)
 export interface FeedItem {
-  type: 'TRIP' | 'ACHIEVEMENT';
+  type: 'TRIP' | 'ACHIEVEMENT' | 'RECAP';
   user: Person;
   date: string;
   tripId: number | null;
@@ -55,8 +56,10 @@ export interface FeedItem {
   trip?: Trip | null;
   likers?: Person[];
   latestComments?: CommentPreview[];
-  // u sdíleného úspěchu popisek autora
+  // u sdíleného úspěchu a shrnutí roku popisek autora
   note?: string | null;
+  // u sdíleného Roku v cestování jeho čísla
+  recap?: RecapSummary | null;
 }
 
 // cesta jiného cestovatele s autorem (detail cesty jen pro čtení)

@@ -1,4 +1,6 @@
 import React from "react";
+import { Link } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import type { ActivityAudience, FeedItem } from "../services/socialApi";
@@ -28,6 +30,40 @@ export const AchievementPost: React.FC<{ item: FeedItem; onBlocked?: (userId: nu
           <span>{t(`achievements.${item.achievementCode}.description`)}</span>
         </div>
       </div>
+      {item.note && <p className="achievement-note">{item.note}</p>}
+    </article>
+  );
+};
+
+// sdílený Rok v cestování: čísla roku a vlajky, klepnutím se otevře celý příběh
+const RECAP_FLAGS = 10;
+export const RecapPost: React.FC<{ item: FeedItem; onBlocked?: (userId: number) => void; audience?: ActivityAudience }> = ({ item, onBlocked, audience }) => {
+  const { t, plural } = useLanguage();
+  const recap = item.recap!;
+  const extra = recap.countryCodes.length - RECAP_FLAGS;
+  return (
+    <article className="trip-post card recap-post">
+      <PostHeader
+        user={item.user}
+        date={item.date}
+        action={t('social.post_recap', { year: recap.year })}
+        audience={audience}
+        menu={<PostMenu user={item.user} onBlocked={onBlocked} />}
+      />
+      <Link to={`/users/${item.user.id}/recap/${recap.year}`} className="recap-post-card">
+        <span className="recap-post-kicker">{t('recap.title')}</span>
+        <strong className="recap-post-year">{recap.year}</strong>
+        <ul className="recap-post-stats">
+          <li><strong>{recap.countries}</strong> {plural('recap.countries', recap.countries)}</li>
+          <li><strong>{recap.daysAbroad}</strong> {plural('recap.days', recap.daysAbroad)}</li>
+          <li><strong>{recap.continents}</strong> {plural('recap.continents_short', recap.continents)}</li>
+        </ul>
+        <ul className="recap-post-flags">
+          {recap.countryCodes.slice(0, RECAP_FLAGS).map((iso) => <li key={iso}><img src={countryFlag(iso)} alt={t(`countries.${iso}`)} /></li>)}
+          {extra > 0 && <li className="more">+{extra}</li>}
+        </ul>
+        <span className="recap-post-cta">{t('recap.watch')} <ChevronRight size={16} aria-hidden /></span>
+      </Link>
       {item.note && <p className="achievement-note">{item.note}</p>}
     </article>
   );

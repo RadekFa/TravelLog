@@ -712,6 +712,63 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-20 Rok v cestování: shrnutí roku z cest, sdílení do Aktivity a kdo sdílené shrnutí uvidí")
+    void ms20_yearRecap() {
+        Traveler ina = register("ina");
+        Traveler kamarad = register("kamarad");
+        Traveler cizi = register("cizinec");
+        assertEquals(200, api.post("/api/friends/requests", kamarad.token(), Map.of("userId", ina.id())).status());
+        long requestId = api.get("/api/friends/requests", ina.token()).json().get("incoming").get(0).get("id").asLong();
+        api.post("/api/friends/requests/" + requestId + "/accept", ina.token(), "{}");
+        int year = LocalDate.now().getYear() - 1;
+        addTrip(ina, "it", (year - 1) + "-05-01", (year - 1) + "-05-04", null);
+        long japan = addTrip(ina, "jp", year + "-07-01", year + "-07-10", null).json().get("visit").get("id").asLong();
+        addTrip(ina, "it", year + "-03-01", year + "-03-03", null);
+        api.put("/api/trips/" + japan + "/like", kamarad.token(), Map.of());
+
+        // shrnutí: 2 státy, z toho Japonsko nové, 13 dní, nejvíc v červenci, nejdelší a nejoblíbenější je Japonsko
+        JsonNode recap = api.get("/api/recap/" + year, ina.token()).json();
+        assertEquals(2, recap.get("trips").asInt());
+        assertEquals(List.of("it", "jp"), List.of(recap.get("countries").get(0).asString(), recap.get("countries").get(1).asString()));
+        assertEquals(1, recap.get("newCountries").size());
+        assertEquals(13, recap.get("daysAbroad").asInt());
+        assertEquals(7, recap.get("topMonth").asInt());
+        assertEquals("jp", recap.get("longestTrip").get("countryCode").asString());
+        assertEquals(1, recap.get("mostLikedTrip").get("likes").asLong());
+        assertEquals(year, recap.get("availableYears").get(0).asInt());
+        assertTrue(recap.get("sharedAt").isNull());
+        assertEquals(400, api.get("/api/recap/" + (LocalDate.now().getYear() + 1), ina.token()).status());
+
+        // nesdílené shrnutí nevidí ani přítel; rok bez cest sdílet nejde
+        assertEquals(404, api.get("/api/recap/users/" + ina.id() + "/" + year, kamarad.token()).status());
+        assertEquals(400, api.put("/api/recap/" + (year - 5) + "/share", ina.token(), Map.of()).status());
+        assertEquals(400, api.put("/api/recap/" + year + "/share", ina.token(), Map.of("note", "x".repeat(281))).status());
+
+        // po sdílení ho přítel vidí v Aktivitě i celé; cizí s profilem jen pro přátele ne
+        JsonNode shared = api.put("/api/recap/" + year + "/share", ina.token(), Map.of("note", "Rok s Japonskem")).json();
+        assertFalse(shared.get("sharedAt").isNull());
+        JsonNode post = null;
+        for (JsonNode item : api.get("/api/friends/feed", kamarad.token()).json()) {
+            if ("RECAP".equals(item.get("type").asString())) post = item;
+        }
+        assertNotNull(post, "shared recap appears in the friend's Activity");
+        assertEquals("Rok s Japonskem", post.get("note").asString());
+        assertEquals(year, post.get("recap").get("year").asInt());
+        assertEquals(2, post.get("recap").get("countries").asInt());
+        assertEquals(13, post.get("recap").get("daysAbroad").asInt());
+        JsonNode friendView = api.get("/api/recap/users/" + ina.id() + "/" + year, kamarad.token()).json();
+        assertFalse(friendView.get("mine").asBoolean());
+        assertEquals(0, friendView.get("availableYears").size());
+        assertEquals(404, api.get("/api/recap/users/" + ina.id() + "/" + year, cizi.token()).status());
+        assertTrue(containsCode(api.get("/api/friends/feed/mine", ina.token()).json().get("items"), "type", "RECAP"));
+
+        // zrušené sdílení z Aktivity zmizí
+        assertTrue(api.delete("/api/recap/" + year + "/share", ina.token()).json().get("sharedAt").isNull());
+        assertFalse(containsCode(api.get("/api/friends/feed", kamarad.token()).json(), "type", "RECAP"));
+        assertEquals(404, api.get("/api/recap/users/" + ina.id() + "/" + year, kamarad.token()).status());
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");

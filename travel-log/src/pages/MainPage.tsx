@@ -14,6 +14,7 @@ import TripCountdown from '../components/TripCountdown';
 import OnThisDay from '../components/OnThisDay';
 import ChallengesCard from '../components/ChallengesCard';
 import RewardsCard from '../components/RewardsCard';
+import RecapBanner from '../components/RecapBanner';
 import { plannedTrips, startedTrips, tripStatus } from '../utils/tripStatus';
 import { useTrips } from '../context/TripContext';
 import { useAuth } from '../context/AuthContext';
@@ -95,6 +96,7 @@ const MainPage: React.FC = () => {
                     </section>
                 )}
 
+                <RecapBanner />
                 {spotlight && <TripCountdown trip={spotlight} />}
                 <OnThisDay />
                 <RewardsCard />
