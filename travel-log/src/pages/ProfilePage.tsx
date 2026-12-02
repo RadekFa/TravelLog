@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Camera, Settings, Sparkles, BookUser, CalendarHeart } from "lucide-react";
+import { Camera, Settings, Sparkles, BookUser } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext"; // Import lokalizace
@@ -194,7 +194,6 @@ const ProfilePage = () => {
             <div className="profile-badges">
               {level && <span className="chip chip-glass profile-rank"><Sparkles size={13} /> {t(`gamification.rank_${level.rank}`)}</span>}
               <Link to="/passport" className="chip chip-glass profile-passport-link"><BookUser size={13} /> {t('passport.title')}</Link>
-              <Link to="/recap" className="chip chip-glass profile-passport-link"><CalendarHeart size={13} /> {t('recap.title')}</Link>
             </div>
           </div>
 

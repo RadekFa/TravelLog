@@ -6,7 +6,7 @@ import Leaderboard from "../components/Leaderboard";
 import BottomMenu from "../components/BottomMenu";
 import PersonAvatar from "../components/PersonAvatar";
 import FeedPost from "../components/FeedPost";
-import { AchievementPost, FeedStories, RecapPost } from "../components/FeedExtras";
+import { AchievementPost, FeedStories } from "../components/FeedExtras";
 import FriendActionButton from "../components/FriendActionButton";
 import FeedLoadMore, { type FeedPaging } from "../components/FeedLoadMore";
 import { useAuth } from "../context/AuthContext";
@@ -100,10 +100,9 @@ const FeedToolbar: React.FC<{ scope: FeedScope; onChange: (scope: FeedScope) => 
 };
 
 // proud příspěvků: cesty a sdílené úspěchy, každý jako samostatný příspěvek
-type Post = { kind: "trip" | "achievement" | "recap"; item: FeedItem };
+type Post = { kind: "trip" | "achievement"; item: FeedItem };
 
-const postKey = (item: FeedItem) => item.type === "TRIP" ? `trip-${item.tripId}`
-  : item.type === "RECAP" ? `recap-${item.user.id}-${item.recap?.year}` : `ach-${item.user.id}-${item.achievementCode}`;
+const postKey = (item: FeedItem) => item.type === "TRIP" ? `trip-${item.tripId}` : `ach-${item.user.id}-${item.achievementCode}`;
 
 // dočítání starších příspěvků: kurzor je datum posledního načteného, duplicity se zahodí
 const useFeedPaging = (items: FeedItem[] | null, fetchPage: (before: string) => Promise<FeedItem[]>,
@@ -129,7 +128,6 @@ const useFeedPaging = (items: FeedItem[] | null, fetchPage: (before: string) => 
 const toPosts = (items: FeedItem[]): Post[] => items.flatMap((item): Post[] =>
   item.type === "TRIP" && item.trip ? [{ kind: "trip", item }]
     : item.type === "ACHIEVEMENT" ? [{ kind: "achievement", item }]
-    : item.type === "RECAP" && item.recap ? [{ kind: "recap", item }]
     : []);
 
 const ActivityTab: React.FC = () => {
@@ -198,7 +196,6 @@ const ActivityFeed: React.FC<{ scope: FeedScope; onShowAll: () => void }> = ({ s
       <div className="feed-posts">
         {posts.map((post) => post.kind === "trip"
           ? <FeedPost key={`trip-${post.item.tripId}`} item={post.item} highlighted={highlighted === post.item.tripId} onBlocked={removeAuthor} />
-          : post.kind === "recap" ? <RecapPost key={postKey(post.item)} item={post.item} onBlocked={removeAuthor} />
           : <AchievementPost key={postKey(post.item)} item={post.item} onBlocked={removeAuthor} />)}
       </div>
       {posts.length > 0 && <FeedLoadMore paging={paging} onLoad={loadMore} />}
@@ -237,7 +234,6 @@ const MyActivityTab: React.FC = () => {
         <div className="feed-posts">
           {posts.map((post) => post.kind === "trip"
             ? <FeedPost key={`trip-${post.item.tripId}`} item={post.item} audience={audience} />
-            : post.kind === "recap" ? <RecapPost key={postKey(post.item)} item={post.item} audience={audience} />
             : <AchievementPost key={postKey(post.item)} item={post.item} audience={audience} />)}
         </div>
       )}

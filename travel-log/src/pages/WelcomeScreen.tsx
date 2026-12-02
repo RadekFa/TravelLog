@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, useInView, useReducedMotion, useScroll, useTransform, animate } from 'framer-motion';
 import { ComposableMap, Geographies, Geography } from 'react-simple-maps';
 import {
-  ArrowDown, Camera, CloudSun, Compass, Gamepad2, Globe2, Languages, Map as MapIcon, NotebookPen, Route, ShieldCheck, Sparkles, Ticket,
+  ArrowDown, Camera, CloudSun, Compass, Gamepad2, Globe2, Languages, Map as MapIcon, NotebookPen, Route, ShieldCheck, Sparkles, BookUser,
   Trophy, Users,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -124,7 +124,7 @@ const WelcomeScreen: React.FC = () => {
     { key: 'routes', icon: Route, tint: 'soft' },
     { key: 'quiz', icon: Gamepad2, tint: 'azure' },
     { key: 'journal', icon: Camera, tint: 'navy', wide: true },
-    { key: 'recap', icon: Ticket, tint: 'navy', wide: true },
+    { key: 'passport', icon: BookUser, tint: 'navy', wide: true },
   ];
 
   // skutečná fakta o aplikaci místo vymyšlených recenzí
@@ -266,10 +266,13 @@ const WelcomeScreen: React.FC = () => {
                     <WeatherIcon condition="clear" size={40} /><strong>27°</strong><span>{t('capitals.gr')}</span>
                   </div>
                 )}
-                {key === 'recap' && (
-                  <div className="bento-pass" aria-hidden="true">
-                    <span><small>{t('welcome.bento_recap_pass')}</small><strong>2026</strong></span>
-                    <span className="bento-pass-route">{['is', 'jp', 'gr'].map((code) => <img key={code} src={countryFlag(code)} alt="" />)}</span>
+                {key === 'passport' && (
+                  <div className="bento-stamps" aria-hidden="true">
+                    {['jp', 'is', 'gr'].map((code, index) => (
+                      <span key={code} className={`bento-stamp stamp-${index}`}>
+                        <small>{t('passport.entry')}</small><strong>{t(`countries.${code}`)}</strong>
+                      </span>
+                    ))}
                   </div>
                 )}
                 {key === 'map' && (

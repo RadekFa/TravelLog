@@ -4,10 +4,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- položka přehledu aktivity: nová cesta (TRIP), získaný úspěch (ACHIEVEMENT) nebo sdílený Rok v cestování (RECAP) přítele či cestovatele sdílejícího se všemi
+ položka přehledu aktivity: nová cesta (TRIP) nebo získaný úspěch (ACHIEVEMENT) přítele či cestovatele sdílejícího se všemi
  u cesty nese počty reakcí a zda je přihlášený uživatel už lajkoval,
  samotnou cestu (fotky, poznámka, deník), první lajkující a poslední komentáře pro náhled příspěvku
- u úspěchu (jen sdíleného) a shrnutí roku nese popisek, který k němu autor napsal; u shrnutí roku i jeho čísla
+ u úspěchu (jen sdíleného) nese popisek, který k němu autor napsal
  (reakce ostatních na vlastní cesty jsou v upozorněních, viz NotificationDto)
  */
 public record FeedItemDto(
@@ -23,8 +23,7 @@ public record FeedItemDto(
         VisitDto trip,
         List<PersonDto> likers,
         List<CommentPreview> latestComments,
-        String note,
-        RecapDto.Summary recap
+        String note
 ) {
     // komentář nejvyšší úrovně v náhledu: upravený (edited), smí ho upravit (canEdit = autor) nebo smazat (autor, administrátor),
     // jeho lajky a počet odpovědí
@@ -32,19 +31,15 @@ public record FeedItemDto(
                                  boolean edited, boolean canEdit, boolean canDelete,
                                  long likes, boolean likedByMe, long replies, List<MentionDto> mentions) {}
 
-    public enum Type { TRIP, ACHIEVEMENT, RECAP }
+    public enum Type { TRIP, ACHIEVEMENT }
 
     public static FeedItemDto trip(PersonDto user, LocalDateTime date, VisitDto trip, long likes, long comments,
                                    boolean likedByMe, List<PersonDto> likers, List<CommentPreview> latestComments) {
         return new FeedItemDto(Type.TRIP, user, date, trip.id(), trip.country().getIsoCode(), null, likes, comments, likedByMe,
-                trip, likers, latestComments, null, null);
+                trip, likers, latestComments, null);
     }
 
     public static FeedItemDto achievement(PersonDto user, LocalDateTime date, String code, String note) {
-        return new FeedItemDto(Type.ACHIEVEMENT, user, date, null, null, code, 0, 0, false, null, List.of(), List.of(), note, null);
-    }
-
-    public static FeedItemDto recap(PersonDto user, LocalDateTime date, RecapDto.Summary recap, String note) {
-        return new FeedItemDto(Type.RECAP, user, date, null, null, null, 0, 0, false, null, List.of(), List.of(), note, recap);
+        return new FeedItemDto(Type.ACHIEVEMENT, user, date, null, null, code, 0, 0, false, null, List.of(), List.of(), note);
     }
 }

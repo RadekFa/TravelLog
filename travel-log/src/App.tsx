@@ -27,7 +27,6 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const PassportPage = lazy(() => import('./pages/PassportPage'));
-const RecapPage = lazy(() => import('./pages/RecapPage'));
 const TripPrintPage = lazy(() => import('./pages/TripPrintPage'));
 const QuizPage = lazy(() => import('./pages/QuizPage'));
 const RewardsPage = lazy(() => import('./pages/RewardsPage'));
@@ -97,11 +96,6 @@ const AppContent: React.FC = () => {
         <Route path="/quiz" element={<ProtectedRoute><ThemeWrapper><QuizPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/rewards" element={<ProtectedRoute><ThemeWrapper><RewardsPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/passport" element={<ProtectedRoute><ThemeWrapper><PassportPage /></ThemeWrapper></ProtectedRoute>} />
-        {/* Rok v cestování: celoobrazovkový příběh bez horních ovládacích prvků */}
-        <Route path="/recap" element={<ProtectedRoute><RecapPage /></ProtectedRoute>} />
-        <Route path="/recap/:year" element={<ProtectedRoute><RecapPage /></ProtectedRoute>} />
-        <Route path="/users/:userId/recap/:year" element={<ProtectedRoute><RecapPage /></ProtectedRoute>} />
-
         <Route
           path="/admin"
           element={

@@ -6,8 +6,6 @@ import cz.upa.travellogbackend.dto.PersonDto;
 import cz.upa.travellogbackend.dto.ProfileDto;
 import cz.upa.travellogbackend.exception.ForbiddenException;
 import cz.upa.travellogbackend.exception.NotFoundException;
-import cz.upa.travellogbackend.model.RecapShare;
-import cz.upa.travellogbackend.repository.RecapShareRepository;
 import cz.upa.travellogbackend.model.ActivityAudience;
 import cz.upa.travellogbackend.model.FeedScope;
 import cz.upa.travellogbackend.model.TripComment;
@@ -62,8 +60,6 @@ public class ProfileService {
     private final TripCommentRepository commentRepository;
     private final UserSettingRepository settingRepository;
     private final cz.upa.travellogbackend.repository.CommentLikeRepository commentLikeRepository;
-    private final RecapShareRepository recapShareRepository;
-    private final RecapService recapService;
     private final MentionService mentionService;
     private final FollowService followService;
 
@@ -73,7 +69,7 @@ public class ProfileService {
                           TripLikeRepository likeRepository, TripCommentRepository commentRepository,
                           UserSettingRepository settingRepository,
                           cz.upa.travellogbackend.repository.CommentLikeRepository commentLikeRepository,
-                          RecapShareRepository recapShareRepository, RecapService recapService, MentionService mentionService,
+                          MentionService mentionService,
                           FollowService followService) {
         this.userRepository = userRepository;
         this.followRepository = followRepository;
@@ -85,8 +81,6 @@ public class ProfileService {
         this.commentRepository = commentRepository;
         this.settingRepository = settingRepository;
         this.commentLikeRepository = commentLikeRepository;
-        this.recapShareRepository = recapShareRepository;
-        this.recapService = recapService;
         this.mentionService = mentionService;
         this.followService = followService;
     }
@@ -198,8 +192,7 @@ public class ProfileService {
         List<UserVisitedCountry> friendTrips = friendIds.isEmpty() ? List.of() : visitRepository.findRecentByUserIds(friendIds, before, page);
         List<cz.upa.travellogbackend.model.UserAchievement> shared = friendIds.isEmpty() ? List.of()
                 : userAchievementRepository.findRecentSharedByUserIds(friendIds, before, page);
-        List<RecapShare> recaps = friendIds.isEmpty() ? List.of() : recapShareRepository.findRecentByUserIds(friendIds, before, page);
-        return buildItems(me, hidden, friendTrips, shared, recaps, persons);
+        return buildItems(me, hidden, friendTrips, shared, persons);
     }
 
     // moje aktivita: vlastní cesty a sdílené úspěchy, jak je vidí ostatní, a komu se skutečně zobrazují
@@ -210,8 +203,7 @@ public class ProfileService {
         PageRequest page = PageRequest.of(0, FEED_PAGE);
         Map<Long, PersonDto> persons = Map.of(me.getId(), people.toPerson(me, me));
         List<FeedItemDto> items = buildItems(me, hidden, visitRepository.findRecentByUserIds(List.of(me.getId()), before, page),
-                userAchievementRepository.findRecentSharedByUserIds(List.of(me.getId()), before, page),
-                recapShareRepository.findRecentByUserIds(List.of(me.getId()), before, page), persons);
+                userAchievementRepository.findRecentSharedByUserIds(List.of(me.getId()), before, page), persons);
         UserSetting setting = settingRepository.findByUserId(me.getId()).orElse(null);
         long followers = followRepository.countByFollowedIdAndStatus(me.getId(), cz.upa.travellogbackend.model.FollowStatus.APPROVED);
         return new MyActivityDto(effectiveAudience(setting), followers, items);
@@ -236,7 +228,7 @@ public class ProfileService {
     // oba zdroje vrací nejvýš stránku záznamů starších než kurzor; po sloučení se vezme nejnovějších FEED_PAGE,
     // takže nic novějšího než poslední vrácený příspěvek nechybí a další stránka naváže přes before
     private List<FeedItemDto> buildItems(User me, Set<Long> hidden, List<UserVisitedCountry> tripList,
-                                         List<cz.upa.travellogbackend.model.UserAchievement> shared, List<RecapShare> recaps,
+                                         List<cz.upa.travellogbackend.model.UserAchievement> shared,
                                          Map<Long, PersonDto> persons) {
         List<UserVisitedCountry> friendTrips = tripList;
         List<Long> tripIds = friendTrips.stream().map(UserVisitedCountry::getId).toList();
@@ -297,10 +289,7 @@ public class ProfileService {
         Stream<FeedItemDto> achievements = shared.stream()
                 .map(ua -> FeedItemDto.achievement(persons.get(ua.getUser().getId()), ua.getSharedAt(), ua.getAchievement().getCode(),
                         ua.getShareNote()));
-        Stream<FeedItemDto> recapItems = recaps.stream()
-                .map(r -> FeedItemDto.recap(persons.get(r.getUser().getId()), r.getSharedAt(),
-                        recapService.summaryOf(r.getUser(), r.getYear()), r.getNote()));
-        return Stream.of(trips, achievements, recapItems).flatMap(Function.identity())
+        return Stream.of(trips, achievements).flatMap(Function.identity())
                 .sorted(Comparator.comparing(FeedItemDto::date).reversed())
                 .limit(FEED_PAGE)
                 .toList();

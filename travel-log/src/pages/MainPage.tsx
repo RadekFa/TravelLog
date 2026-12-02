@@ -14,7 +14,6 @@ import TripCountdown from '../components/TripCountdown';
 import OnThisDay from '../components/OnThisDay';
 import ChallengesCard from '../components/ChallengesCard';
 import RewardsCard from '../components/RewardsCard';
-import RecapBanner from '../components/RecapBanner';
 import HomeOnboarding from '../components/HomeOnboarding';
 import { plannedTrips, startedTrips, tripStatus } from '../utils/tripStatus';
 import { useTrips } from '../context/TripContext';
@@ -157,7 +156,6 @@ const MainPage: React.FC = () => {
                     </>
                 )}
 
-                <RecapBanner />
                 <div className="home-today">
                     <RewardsCard />
                     <ChallengesCard />
