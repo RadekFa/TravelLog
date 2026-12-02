@@ -458,7 +458,8 @@ const es = {
     outcome_BLOCKED: "Bloqueado",
     action_BLOCK_USER: "Bloqueo de usuario",
     action_UNBLOCK_USER: "Desbloqueo de usuario",
-    records_count: "Registros: {count}"
+    records_count: "Registros: {count}",
+    tab_reports: "Denunciados"
   },
   trip_detail: {
     loading: "Cargando viaje…",
@@ -1298,7 +1299,10 @@ const es = {
     FRIEND_REQUEST: "te envió una solicitud de amistad",
     FRIEND_ACCEPTED: "aceptó tu solicitud de amistad",
     section_new: "Nuevas",
-    section_earlier: "Anteriores"
+    section_earlier: "Anteriores",
+    moderator: "Un moderador",
+    MODERATION_COMMENT: "eliminó tu comentario en el viaje {country} tras una denuncia",
+    MODERATION_NOTE: "eliminó la descripción de tu viaje {country} tras una denuncia"
   },
   my_activity: {
     title_FRIENDS_one: "Tu actividad la ve {count} amigo",
@@ -1494,7 +1498,59 @@ const es = {
     banner_text_one: "{count} país, días de viaje, recuerdos y más",
     banner_text_few: "{count} países, días de viaje, recuerdos y más",
     banner_text_many: "{count} países, días de viaje, recuerdos y más",
-    banner_text_other: "{count} países, días de viaje, recuerdos y más"
+    banner_text_other: "{count} países, días de viaje, recuerdos y más",
+    map_new: "primera vez",
+    map_seen: "de nuevo"
+  },
+  report: {
+    menu_TRIP: "Denunciar viaje",
+    menu_COMMENT: "Denunciar comentario",
+    title_TRIP: "Denunciar viaje",
+    title_COMMENT: "Denunciar comentario",
+    hint: "Solo el administrador ve las denuncias. El autor no sabrá quién denunció el contenido.",
+    reason: "¿Qué ocurre?",
+    reason_SPAM: "Spam o publicidad",
+    reason_SPAM_text: "Anuncios no deseados, enlaces fraudulentos, mensajes repetidos",
+    reason_OFFENSIVE: "Ofensivo o de odio",
+    reason_OFFENSIVE_text: "Insultos, amenazas, acoso, discurso de odio",
+    reason_INAPPROPRIATE: "Contenido inapropiado",
+    reason_INAPPROPRIATE_text: "Fotos o texto inapropiados que no pertenecen aquí",
+    reason_PRIVACY: "Violación de la privacidad",
+    reason_PRIVACY_text: "Datos personales o fotos de personas sin consentimiento",
+    reason_OTHER: "Otra cosa",
+    reason_OTHER_text: "Describe abajo qué ocurre",
+    detail: "Detalles adicionales (opcional)",
+    detail_placeholder: "¿Qué tiene de malo el contenido?",
+    submit: "Denunciar",
+    cancel: "Cancelar",
+    thanks: "¡Gracias! Un administrador revisará la denuncia.",
+    failed: "No se pudo enviar la denuncia, inténtalo de nuevo."
+  },
+  admin_reports: {
+    hint: "Contenido denunciado por los viajeros. Lo más denunciado arriba.",
+    filter: "Mostrar denuncias",
+    open: "Pendientes",
+    resolved: "Resueltas",
+    type_TRIP: "Viaje",
+    type_COMMENT: "Comentario",
+    count: "denunciado {count}×",
+    owner_blocked: "bloqueado",
+    missing: "El contenido ya no existe (lo borró el autor).",
+    no_note: "El viaje no tiene descripción: revisa las fotos.",
+    open_trip: "Abrir viaje",
+    keep: "Mantener",
+    remove_TRIP: "Borrar descripción",
+    remove_COMMENT: "Borrar comentario",
+    block: "Bloquear al autor",
+    block_confirm: "¿Bloquear de verdad a @{name}? No podrá iniciar sesión y su contenido se ocultará.",
+    done_KEEP: "El contenido se mantiene, la denuncia está resuelta.",
+    done_REMOVE: "El contenido se eliminó y se avisó al autor.",
+    done_BLOCK_USER: "El autor está bloqueado.",
+    resolution_KEPT: "Mantenido",
+    resolution_REMOVED: "Eliminado",
+    resolution_BLOCKED: "Autor bloqueado",
+    empty: "Nada pendiente. La comunidad está tranquila.",
+    empty_resolved: "Aún no hay nada resuelto."
   },
   continents: {
     EU: "Europa",

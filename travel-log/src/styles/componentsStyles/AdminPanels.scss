@@ -272,3 +272,160 @@
     .admin-login-device, .admin-login-ip { display: none; }
   }
 }
+
+// --- nahlášený obsah --------------------------------------------------------------------
+.admin-reports { display: flex; flex-direction: column; gap: 14px; }
+
+.admin-reports-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.admin-tab-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: $color-error;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.report-empty { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+.report-list { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+
+.report-card {
+  @include card(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-left: 4px solid $color-error;
+  color: $color-text-dark;
+  &.resolved { border-left-color: $color-border; }
+}
+
+.report-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 0.88rem;
+
+  a { color: $color-accent-text; font-weight: 700; text-decoration: none; }
+}
+
+.report-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: $border-radius-pill;
+  background: $color-card-muted;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.report-where {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
+}
+
+.report-blocked { margin-left: 4px; color: $color-error; font-size: 0.78rem; font-style: normal; font-weight: 700; }
+
+.report-count { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: $color-error; font-weight: 700; font-size: 0.82rem; }
+
+.report-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 3px 10px;
+    border-radius: $border-radius-pill;
+    background: color-mix(in srgb, $color-error 12%, transparent);
+    color: $color-error;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+}
+
+.report-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: $border-radius;
+  background: $color-card-muted;
+
+  blockquote { margin: 0; white-space: pre-wrap; word-break: break-word; }
+}
+
+.report-missing { margin: 0; color: $color-text-secondary; font-style: italic; font-size: 0.9rem; }
+
+.report-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li { position: relative; width: 96px; }
+  img, video { display: block; width: 96px; height: 72px; object-fit: cover; border-radius: 10px; }
+}
+
+.report-photo-delete {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(4, 14, 30, 0.7);
+  color: #ffffff;
+  cursor: pointer;
+  &:hover { background: $color-error; }
+}
+
+.report-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: $color-text-secondary;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.report-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  a.admin-btn { text-decoration: none; margin-right: auto; }
+}
+
+.report-resolution {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: $color-text-secondary;
+  &.removed, &.blocked { color: $color-error; }
+}

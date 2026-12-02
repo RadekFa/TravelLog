@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowUpRight, Ban, CalendarDays, ChevronLeft, ChevronRight, Globe, Heart, MessageCircle, NotebookPen, Send, UserRound, Volume2, VolumeX, X,
+  ArrowUpRight, Ban, CalendarDays, Flag, ChevronLeft, ChevronRight, Globe, Heart, MessageCircle, NotebookPen, Send, UserRound, Volume2, VolumeX, X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -21,6 +21,7 @@ import CommentThread, { type ThreadComment } from "./CommentThread";
 import ActionMenu from "./ActionMenu";
 import { useAlertToast } from "../context/AlertToastContext";
 import { socialApi } from "../services/socialApi";
+import ReportDialog from "./ReportDialog";
 import "../styles/componentsStyles/FeedPost.scss";
 
 // náhled: poslední dva komentáře nejvyšší úrovně s počtem odpovědí (odpovědi se ukážou ve vlákně)
@@ -33,10 +34,11 @@ const toPreviews = (comments: TripComment[]): CommentPreview[] => comments
   }));
 
 // nabídka „⋯“ u příspěvku: profil autora a jeho zablokování (příspěvky autora pak z Aktivity zmizí)
-export const PostMenu: React.FC<{ user: Person; onBlocked?: (userId: number) => void }> = ({ user, onBlocked }) => {
+export const PostMenu: React.FC<{ user: Person; onBlocked?: (userId: number) => void; reportTripId?: number }> = ({ user, onBlocked, reportTripId }) => {
   const { token } = useAuth();
   const { t } = useLanguage();
   const { showAlert } = useAlertToast();
+  const [reporting, setReporting] = useState(false);
   const block = async () => {
     try {
       await socialApi.block(token, user.id);
@@ -47,11 +49,15 @@ export const PostMenu: React.FC<{ user: Person; onBlocked?: (userId: number) => 
     }
   };
   return (
-    <ActionMenu label={t('social.post_menu')} className="tp-menu" items={[
-      { key: "profile", label: t('social.view_profile'), icon: UserRound, to: `/users/${user.id}` },
-      { key: "block", label: t('blocking.block_user', { name: user.username }), icon: Ban, danger: true, onSelect: block,
-        confirm: { message: t('blocking.confirm', { name: user.username }), confirmLabel: t('blocking.block') } },
-    ]} />
+    <>
+      <ActionMenu label={t('social.post_menu')} className="tp-menu" items={[
+        { key: "profile", label: t('social.view_profile'), icon: UserRound, to: `/users/${user.id}` },
+        ...(reportTripId ? [{ key: "report", label: t('report.menu_TRIP'), icon: Flag, onSelect: () => setReporting(true) }] : []),
+        { key: "block", label: t('blocking.block_user', { name: user.username }), icon: Ban, danger: true, onSelect: block,
+          confirm: { message: t('blocking.confirm', { name: user.username }), confirmLabel: t('blocking.block') } },
+      ]} />
+      {reporting && reportTripId && <ReportDialog targetType="TRIP" targetId={reportTripId} onClose={() => setReporting(false)} />}
+    </>
   );
 };
 
@@ -291,7 +297,7 @@ const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean; onBlocked?: (u
   return (
     <article id={`post-${trip.id}`} className={`trip-post card${highlighted ? " highlighted" : ""}`}>
       <PostHeader user={item.user} date={item.date} action={t('social.post_added')} audience={audience}
-                  menu={<PostMenu user={item.user} onBlocked={onBlocked} />} />
+                  menu={<PostMenu user={item.user} onBlocked={onBlocked} reportTripId={item.tripId ?? undefined} />} />
 
       <PostMedia item={item} onDoubleLike={doubleLike} burst={burst} />
 

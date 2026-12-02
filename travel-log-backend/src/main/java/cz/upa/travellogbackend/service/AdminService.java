@@ -229,7 +229,7 @@ public class AdminService {
         return target;
     }
 
-    private void audit(String adminEmail, AdminAction.Type type, AdminAction.TargetType targetType, Long targetId, String details) {
+    void audit(String adminEmail, AdminAction.Type type, AdminAction.TargetType targetType, Long targetId, String details) {
         User admin = userRepository.findByEmail(adminEmail)
                 .orElseThrow(() -> new NotFoundException("User not found"));
         actionRepository.save(new AdminAction(admin, type, targetType, targetId, details));

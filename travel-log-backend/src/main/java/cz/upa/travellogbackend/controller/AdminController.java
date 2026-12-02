@@ -2,6 +2,10 @@ package cz.upa.travellogbackend.controller;
 
 import cz.upa.travellogbackend.dto.AdminDtos;
 import cz.upa.travellogbackend.dto.PageResponse;
+import cz.upa.travellogbackend.dto.ReportDtos;
+import cz.upa.travellogbackend.model.ContentReport;
+import cz.upa.travellogbackend.service.ReportService;
+import jakarta.validation.Valid;
 import cz.upa.travellogbackend.service.AdminService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,9 +22,29 @@ import java.util.List;
 public class AdminController {
 
     private final AdminService adminService;
+    private final ReportService reportService;
 
-    public AdminController(AdminService adminService) {
+    public AdminController(AdminService adminService, ReportService reportService) {
         this.adminService = adminService;
+        this.reportService = reportService;
+    }
+
+    // nahlášený obsah: nevyřízený (výchozí), nebo nedávno vyřízený
+    @GetMapping("/reports")
+    public List<ReportDtos.ReportedItem> getReports(@RequestParam(defaultValue = "false") boolean resolved) {
+        return reportService.list(resolved);
+    }
+
+    @GetMapping("/reports/count")
+    public java.util.Map<String, Long> countReports() {
+        return java.util.Map.of("open", reportService.countOpen());
+    }
+
+    @PostMapping("/reports/{targetType}/{targetId}/resolve")
+    public ResponseEntity<Void> resolveReport(@PathVariable ContentReport.TargetType targetType, @PathVariable Long targetId,
+                                              @Valid @RequestBody ReportDtos.ResolveRequest request, Authentication auth) {
+        reportService.resolve(auth.getName(), targetType, targetId, request.action());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/overview")

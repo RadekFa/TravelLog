@@ -458,7 +458,8 @@ const cs = {
     outcome_BLOCKED: "Zablokováno",
     action_BLOCK_USER: "Zablokování uživatele",
     action_UNBLOCK_USER: "Odblokování uživatele",
-    records_count: "Záznamů: {count}"
+    records_count: "Záznamů: {count}",
+    tab_reports: "Nahlášené"
   },
   trip_detail: {
     loading: "Načítám cestu…",
@@ -1298,7 +1299,10 @@ const cs = {
     FRIEND_REQUEST: "ti poslal(a) žádost o přátelství",
     FRIEND_ACCEPTED: "přijal(a) tvou žádost o přátelství",
     section_new: "Nové",
-    section_earlier: "Dříve"
+    section_earlier: "Dříve",
+    moderator: "Moderátor",
+    MODERATION_COMMENT: "po nahlášení odstranil tvůj komentář u cesty {country}",
+    MODERATION_NOTE: "po nahlášení odstranil popisek tvé cesty {country}"
   },
   my_activity: {
     title_FRIENDS_one: "Tvoji aktivitu vidí {count} přítel",
@@ -1494,7 +1498,59 @@ const cs = {
     banner_text_one: "{count} stát, dny na cestách, vzpomínky a víc",
     banner_text_few: "{count} státy, dny na cestách, vzpomínky a víc",
     banner_text_many: "{count} státu, dny na cestách, vzpomínky a víc",
-    banner_text_other: "{count} států, dny na cestách, vzpomínky a víc"
+    banner_text_other: "{count} států, dny na cestách, vzpomínky a víc",
+    map_new: "poprvé",
+    map_seen: "znovu"
+  },
+  report: {
+    menu_TRIP: "Nahlásit cestu",
+    menu_COMMENT: "Nahlásit komentář",
+    title_TRIP: "Nahlásit cestu",
+    title_COMMENT: "Nahlásit komentář",
+    hint: "Nahlášení uvidí jen administrátor. Autor se nedozví, kdo obsah nahlásil.",
+    reason: "Co je špatně?",
+    reason_SPAM: "Spam nebo reklama",
+    reason_SPAM_text: "Nevyžádaná reklama, podvodné odkazy, opakované zprávy",
+    reason_OFFENSIVE: "Urážlivé nebo nenávistné",
+    reason_OFFENSIVE_text: "Urážky, výhrůžky, šikana, nenávistné projevy",
+    reason_INAPPROPRIATE: "Nevhodný obsah",
+    reason_INAPPROPRIATE_text: "Nevhodné fotky nebo text, který sem nepatří",
+    reason_PRIVACY: "Porušení soukromí",
+    reason_PRIVACY_text: "Zveřejněné osobní údaje nebo fotky lidí bez souhlasu",
+    reason_OTHER: "Něco jiného",
+    reason_OTHER_text: "Popiš prosím níže, co je špatně",
+    detail: "Doplňující popis (nepovinný)",
+    detail_placeholder: "Co přesně je na obsahu špatně?",
+    submit: "Nahlásit",
+    cancel: "Zrušit",
+    thanks: "Díky! Nahlášení prověří administrátor.",
+    failed: "Nahlášení se nepodařilo odeslat, zkus to prosím znovu."
+  },
+  admin_reports: {
+    hint: "Obsah, který cestovatelé nahlásili. Nejvíc nahlášený je nahoře.",
+    filter: "Zobrazit nahlášení",
+    open: "Čeká na vyřízení",
+    resolved: "Vyřízené",
+    type_TRIP: "Cesta",
+    type_COMMENT: "Komentář",
+    count: "nahlášeno {count}×",
+    owner_blocked: "zablokovaný",
+    missing: "Obsah už neexistuje (smazal ho autor).",
+    no_note: "Cesta nemá popisek – zkontroluj fotky.",
+    open_trip: "Otevřít cestu",
+    keep: "Ponechat",
+    remove_TRIP: "Smazat popisek",
+    remove_COMMENT: "Smazat komentář",
+    block: "Zablokovat autora",
+    block_confirm: "Opravdu zablokovat účet @{name}? Nebude se moct přihlásit a jeho obsah se skryje.",
+    done_KEEP: "Obsah zůstal, nahlášení je vyřízené.",
+    done_REMOVE: "Obsah je odstraněný, autor dostal upozornění.",
+    done_BLOCK_USER: "Autor je zablokovaný.",
+    resolution_KEPT: "Ponecháno",
+    resolution_REMOVED: "Odstraněno",
+    resolution_BLOCKED: "Autor zablokován",
+    empty: "Nic nečeká na vyřízení. Komunita je v pohodě.",
+    empty_resolved: "Zatím nic vyřízeného."
   },
   continents: {
     EU: "Evropa",

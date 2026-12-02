@@ -768,6 +768,92 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertEquals(404, api.get("/api/recap/users/" + ina.id() + "/" + year, kamarad.token()).status());
     }
 
+    private void befriend(Traveler a, Traveler b) {
+        assertEquals(200, api.post("/api/friends/requests", a.token(), Map.of("userId", b.id())).status());
+        long requestId = api.get("/api/friends/requests", b.token()).json().get("incoming").get(0).get("id").asLong();
+        api.post("/api/friends/requests/" + requestId + "/accept", b.token(), "{}");
+    }
+
+    private JsonNode reportedItem(JsonNode items, String type, long id) {
+        for (JsonNode item : items) {
+            if (type.equals(item.get("targetType").asString()) && item.get("targetId").asLong() == id) return item;
+        }
+        return null;
+    }
+
+    @Test
+    @DisplayName("MS-21 Nahlášení obsahu: cestovatel nahlásí cestu či komentář, administrátor obsah ponechá, odebere nebo zablokuje autora")
+    void ms21_contentReports() {
+        Traveler admin = registerAdmin("moderator");
+        Traveler ada = register("ada");
+        Traveler ota = register("ota");
+        Traveler eva = register("eva");
+        Traveler cizi = register("cizi");
+        befriend(ota, ada);
+        befriend(eva, ada);
+        long tripId = addTrip(ada, "gr", "2025-06-01", "2025-06-05", "Nevhodný popisek").json().get("visit").get("id").asLong();
+        long commentId = api.post("/api/trips/" + tripId + "/comments", ota.token(), Map.of("text", "Kupte levné hodinky!"))
+                .json().get("comments").get(0).get("id").asLong();
+
+        // nahlásit jde jen cizí obsah, který uživatel vidí; opakované nahlášení se nezapočítá
+        Map<String, Object> tripReport = Map.of("targetType", "TRIP", "targetId", tripId, "reason", "OFFENSIVE", "detail", "Urážlivý popisek");
+        assertEquals(204, api.post("/api/reports", ota.token(), tripReport).status());
+        assertEquals(204, api.post("/api/reports", ota.token(), tripReport).status());
+        assertEquals(400, api.post("/api/reports", ada.token(), Map.of("targetType", "TRIP", "targetId", tripId, "reason", "SPAM")).status());
+        assertEquals(404, api.post("/api/reports", cizi.token(), Map.of("targetType", "TRIP", "targetId", tripId, "reason", "SPAM")).status());
+        assertEquals(400, api.post("/api/reports", eva.token(), Map.of("targetType", "TRIP", "targetId", tripId, "reason", "BORING")).status());
+        assertEquals(204, api.post("/api/reports", ada.token(), Map.of("targetType", "COMMENT", "targetId", commentId, "reason", "SPAM")).status());
+        assertEquals(204, api.post("/api/reports", eva.token(), Map.of("targetType", "COMMENT", "targetId", commentId, "reason", "SPAM")).status());
+
+        // fronta administrátora: komentář (2 nahlášení) před cestou (1), běžný uživatel do ní nesmí
+        assertEquals(403, api.get("/api/admin/reports", ada.token()).status());
+        JsonNode open = api.get("/api/admin/reports", admin.token()).json();
+        assertEquals(2, open.size());
+        assertEquals("COMMENT", open.get(0).get("targetType").asString());
+        assertEquals(2, open.get(0).get("reports").asLong());
+        assertEquals(2, open.get(0).get("reasons").get("SPAM").asLong());
+        assertEquals("Kupte levné hodinky!", open.get(0).get("text").asString());
+        JsonNode trip = reportedItem(open, "TRIP", tripId);
+        assertEquals("Nevhodný popisek", trip.get("text").asString());
+        assertEquals("Urážlivý popisek", trip.get("details").get(0).asString());
+        assertEquals(2, api.get("/api/admin/reports/count", admin.token()).json().get("open").asLong());
+
+        // odebraný komentář zmizí a autor dostane upozornění od moderátora
+        assertEquals(204, api.post("/api/admin/reports/COMMENT/" + commentId + "/resolve", admin.token(), Map.of("action", "REMOVE")).status());
+        assertEquals(0, api.get("/api/trips/" + tripId + "/reactions", ada.token()).json().get("comments").size());
+        JsonNode moderation = null;
+        for (JsonNode n : api.get("/api/notifications", ota.token()).json().get("items")) {
+            if ("MODERATION_COMMENT".equals(n.get("type").asString())) moderation = n;
+        }
+        assertNotNull(moderation);
+        assertTrue(moderation.get("actor").isNull());
+        assertEquals("gr", moderation.get("countryCode").asString());
+        assertEquals(404, api.post("/api/admin/reports/COMMENT/" + commentId + "/resolve", admin.token(), Map.of("action", "KEEP")).status());
+
+        // ponechaná cesta zůstane beze změny a přesune se mezi vyřízené
+        assertEquals(204, api.post("/api/admin/reports/TRIP/" + tripId + "/resolve", admin.token(), Map.of("action", "KEEP")).status());
+        assertEquals("Nevhodný popisek", api.get("/api/profiles/trips/" + tripId, ota.token()).json().get("trip").get("note").asString());
+        assertEquals(0, api.get("/api/admin/reports", admin.token()).json().size());
+        assertEquals("KEPT", reportedItem(api.get("/api/admin/reports?resolved=true", admin.token()).json(), "TRIP", tripId)
+                .get("resolution").asString());
+
+        // nové nahlášení cesty: popisek se odebere; při dalším autora moderátor zablokuje
+        api.post("/api/reports", eva.token(), Map.of("targetType", "TRIP", "targetId", tripId, "reason", "INAPPROPRIATE"));
+        assertEquals(204, api.post("/api/admin/reports/TRIP/" + tripId + "/resolve", admin.token(), Map.of("action", "REMOVE")).status());
+        assertTrue(api.get("/api/profiles/trips/" + tripId, ota.token()).json().get("trip").get("note").isNull());
+        assertTrue(containsCode(api.get("/api/notifications", ada.token()).json().get("items"), "type", "MODERATION_NOTE"));
+        long secondTrip = addTrip(ada, "al", "2025-08-01", "2025-08-03", "Další").json().get("visit").get("id").asLong();
+        api.post("/api/reports", ota.token(), Map.of("targetType", "TRIP", "targetId", secondTrip, "reason", "SPAM"));
+        assertEquals(204, api.post("/api/admin/reports/TRIP/" + secondTrip + "/resolve", admin.token(), Map.of("action", "BLOCK_USER")).status());
+        assertNotEquals(200, login(ada.email(), PASSWORD).status());
+
+        JsonNode actions = api.get("/api/admin/actions?size=20", admin.token()).json().get("items");
+        assertTrue(containsCode(actions, "action", "RESOLVE_REPORT"));
+        assertTrue(containsCode(actions, "action", "DELETE_COMMENT"));
+        assertTrue(containsCode(actions, "action", "CLEAR_NOTE"));
+        assertTrue(containsCode(actions, "action", "BLOCK_USER"));
+    }
+
     @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {

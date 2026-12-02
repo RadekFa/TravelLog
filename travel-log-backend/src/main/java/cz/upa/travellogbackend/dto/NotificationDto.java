@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  upozornění pro přihlášeného uživatele (zvoneček v horní liště)
- actor je ten, kdo akci udělal; podle typu je vyplněná cesta (tripId, countryCode) a text komentáře,
+ actor je ten, kdo akci udělal (u zásahu moderátora null); podle typu je vyplněná cesta (tripId, countryCode) a text komentáře,
  u žádosti o přátelství requestId; unread = vzniklo po posledním otevření upozornění
  */
 public record NotificationDto(
@@ -24,7 +24,9 @@ public record NotificationDto(
         COMMENT_REPLY,    // odpověď na můj komentář
         COMMENT_LIKE,     // lajk mého komentáře
         FRIEND_REQUEST,   // nová žádost o přátelství
-        FRIEND_ACCEPTED   // přijetí mé žádosti
+        FRIEND_ACCEPTED,  // přijetí mé žádosti
+        MODERATION_COMMENT, // moderátor po nahlášení smazal můj komentář (actor je null)
+        MODERATION_NOTE     // moderátor po nahlášení smazal popisek mé cesty (actor je null)
     }
 
     // seznam upozornění a počet nepřečtených

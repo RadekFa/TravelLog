@@ -249,6 +249,19 @@
   li { padding: 6px 12px; border-radius: $border-radius-pill; background: var(--recap-accent); color: $navy-900; font-size: 0.85rem; font-weight: 800; }
 }
 
+.recap-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.75);
+
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 4px; }
+  .swatch.new { background: var(--recap-gold); }
+  .swatch.seen { margin-left: 8px; background: var(--recap-accent); }
+}
+
 // obrazovka s fotkou země na pozadí
 .recap-photo-slide {
   justify-content: flex-end;

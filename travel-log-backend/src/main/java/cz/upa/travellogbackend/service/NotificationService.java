@@ -9,7 +9,9 @@ import cz.upa.travellogbackend.model.FriendshipStatus;
 import cz.upa.travellogbackend.model.TripComment;
 import cz.upa.travellogbackend.model.TripLike;
 import cz.upa.travellogbackend.model.User;
+import cz.upa.travellogbackend.model.ContentReport;
 import cz.upa.travellogbackend.repository.CommentLikeRepository;
+import cz.upa.travellogbackend.repository.ContentReportRepository;
 import cz.upa.travellogbackend.repository.FriendshipRepository;
 import cz.upa.travellogbackend.repository.TripCommentRepository;
 import cz.upa.travellogbackend.repository.TripLikeRepository;
@@ -44,19 +46,23 @@ public class NotificationService {
     private final CommentLikeRepository commentLikeRepository;
     private final FriendshipRepository friendshipRepository;
     private final PeopleMapper people;
+    private final ContentReportRepository reportRepository;
 
     public NotificationService(UserRepository userRepository, TripLikeRepository likeRepository,
                                TripCommentRepository commentRepository, CommentLikeRepository commentLikeRepository,
-                               FriendshipRepository friendshipRepository, PeopleMapper people) {
+                               FriendshipRepository friendshipRepository, PeopleMapper people,
+                               ContentReportRepository reportRepository) {
         this.userRepository = userRepository;
         this.likeRepository = likeRepository;
         this.commentRepository = commentRepository;
         this.commentLikeRepository = commentLikeRepository;
         this.friendshipRepository = friendshipRepository;
         this.people = people;
+        this.reportRepository = reportRepository;
     }
 
     // jedna událost před převodem na DTO (osoby se převádějí najednou)
+    // actor je null u upozornění od moderátora (jméno administrátora se uživateli neukazuje)
     private record Event(NotificationDto.Type type, User actor, LocalDateTime date, Long tripId, String countryCode,
                          String text, Long requestId) {}
 
@@ -97,8 +103,17 @@ public class NotificationService {
                     null, null, null, null));
         }
 
+        // obsah, který moderátor po nahlášení odebral (u stejného obsahu jedno upozornění)
+        Set<String> moderated = new java.util.HashSet<>();
+        for (ContentReport report : reportRepository.findRemovedOf(me.getId(), page)) {
+            if (!moderated.add(report.getTargetType() + "-" + report.getTargetId())) continue;
+            events.add(new Event(report.getTargetType() == ContentReport.TargetType.COMMENT
+                    ? NotificationDto.Type.MODERATION_COMMENT : NotificationDto.Type.MODERATION_NOTE,
+                    null, report.getResolvedAt(), report.getTrip().getId(), report.getTrip().getCountry().getIsoCode(), null, null));
+        }
+
         List<Event> visible = events.stream()
-                .filter(e -> !e.actor().isBlocked() && !hidden.contains(e.actor().getId()))
+                .filter(e -> e.actor() == null || (!e.actor().isBlocked() && !hidden.contains(e.actor().getId())))
                 .sorted(Comparator.comparing(Event::date).reversed())
                 .limit(LIMIT)
                 .toList();
@@ -107,13 +122,13 @@ public class NotificationService {
         }
 
         Set<User> actors = new LinkedHashSet<>();
-        visible.forEach(e -> actors.add(e.actor()));
-        Map<Long, PersonDto> persons = people.toPeople(me, new ArrayList<>(actors)).stream()
+        visible.stream().filter(e -> e.actor() != null).forEach(e -> actors.add(e.actor()));
+        Map<Long, PersonDto> persons = actors.isEmpty() ? Map.of() : people.toPeople(me, new ArrayList<>(actors)).stream()
                 .collect(Collectors.toMap(PersonDto::id, Function.identity()));
         LocalDateTime seenAt = me.getNotificationsSeenAt();
 
         List<NotificationDto> items = visible.stream()
-                .map(e -> new NotificationDto(e.type(), persons.get(e.actor().getId()), e.date(), e.tripId(), e.countryCode(),
+                .map(e -> new NotificationDto(e.type(), e.actor() == null ? null : persons.get(e.actor().getId()), e.date(), e.tripId(), e.countryCode(),
                         e.text(), e.requestId(), seenAt == null || e.date().isAfter(seenAt)))
                 .toList();
         return new NotificationDto.Overview(items.stream().filter(NotificationDto::unread).count(), items);

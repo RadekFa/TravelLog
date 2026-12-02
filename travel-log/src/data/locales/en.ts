@@ -458,7 +458,8 @@ const en = {
     outcome_BLOCKED: "Blocked",
     action_BLOCK_USER: "Blocked user",
     action_UNBLOCK_USER: "Unblocked user",
-    records_count: "Records: {count}"
+    records_count: "Records: {count}",
+    tab_reports: "Reported"
   },
   trip_detail: {
     loading: "Loading trip…",
@@ -1298,7 +1299,10 @@ const en = {
     FRIEND_REQUEST: "sent you a friend request",
     FRIEND_ACCEPTED: "accepted your friend request",
     section_new: "New",
-    section_earlier: "Earlier"
+    section_earlier: "Earlier",
+    moderator: "A moderator",
+    MODERATION_COMMENT: "removed your comment on the trip {country} after a report",
+    MODERATION_NOTE: "removed the caption of your trip {country} after a report"
   },
   my_activity: {
     title_FRIENDS_one: "{count} friend sees your activity",
@@ -1494,7 +1498,59 @@ const en = {
     banner_text_one: "{count} country, days on the road, memories and more",
     banner_text_few: "{count} countries, days on the road, memories and more",
     banner_text_many: "{count} countries, days on the road, memories and more",
-    banner_text_other: "{count} countries, days on the road, memories and more"
+    banner_text_other: "{count} countries, days on the road, memories and more",
+    map_new: "first time",
+    map_seen: "again"
+  },
+  report: {
+    menu_TRIP: "Report trip",
+    menu_COMMENT: "Report comment",
+    title_TRIP: "Report trip",
+    title_COMMENT: "Report comment",
+    hint: "Only an administrator sees reports. The author will not find out who reported the content.",
+    reason: "What's wrong?",
+    reason_SPAM: "Spam or advertising",
+    reason_SPAM_text: "Unwanted ads, scam links, repeated messages",
+    reason_OFFENSIVE: "Offensive or hateful",
+    reason_OFFENSIVE_text: "Insults, threats, bullying, hate speech",
+    reason_INAPPROPRIATE: "Inappropriate content",
+    reason_INAPPROPRIATE_text: "Inappropriate photos or text that doesn't belong here",
+    reason_PRIVACY: "Privacy violation",
+    reason_PRIVACY_text: "Personal data or photos of people shared without consent",
+    reason_OTHER: "Something else",
+    reason_OTHER_text: "Please describe below what's wrong",
+    detail: "Additional details (optional)",
+    detail_placeholder: "What exactly is wrong with the content?",
+    submit: "Report",
+    cancel: "Cancel",
+    thanks: "Thanks! An administrator will review the report.",
+    failed: "The report could not be sent, please try again."
+  },
+  admin_reports: {
+    hint: "Content reported by travellers. The most reported is on top.",
+    filter: "Show reports",
+    open: "Waiting",
+    resolved: "Resolved",
+    type_TRIP: "Trip",
+    type_COMMENT: "Comment",
+    count: "reported {count}×",
+    owner_blocked: "blocked",
+    missing: "The content no longer exists (the author deleted it).",
+    no_note: "The trip has no caption – check the photos.",
+    open_trip: "Open trip",
+    keep: "Keep",
+    remove_TRIP: "Delete caption",
+    remove_COMMENT: "Delete comment",
+    block: "Block author",
+    block_confirm: "Really block @{name}? They will not be able to sign in and their content will be hidden.",
+    done_KEEP: "The content stays, the report is resolved.",
+    done_REMOVE: "The content was removed and the author notified.",
+    done_BLOCK_USER: "The author is blocked.",
+    resolution_KEPT: "Kept",
+    resolution_REMOVED: "Removed",
+    resolution_BLOCKED: "Author blocked",
+    empty: "Nothing waiting. The community is doing fine.",
+    empty_resolved: "Nothing resolved yet."
   },
   continents: {
     EU: "Europe",

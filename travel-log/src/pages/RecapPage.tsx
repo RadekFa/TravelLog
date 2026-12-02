@@ -162,6 +162,12 @@ const Slide: React.FC<{ id: RecapSlideId; recap: Recap; onChange: (recap: Recap)
             {recap.continents.map((code) => <li key={code}>{t(`continents.${code}`)}</li>)}
           </ul>
           <p className="recap-sub">{plural("recap.continents", recap.continents.length)}</p>
+          {recap.newCountries.length > 0 && (
+            <p className="recap-legend">
+              <i className="swatch new" /> {t("recap.map_new")}
+              {recap.countries.length > recap.newCountries.length && <><i className="swatch seen" /> {t("recap.map_seen")}</>}
+            </p>
+          )}
         </div>
       );
     case "longest": {

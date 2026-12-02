@@ -155,8 +155,12 @@ describe("Příspěvek cesty v Aktivitě", () => {
       { id: 40, author: person(1, "ja"), text: "Že jo!", createdAt: "2026-11-22T10:00:00", canDelete: true, canEdit: true, parentId: 31 },
     ] });
     renderUi(<FeedPost item={tripItem()} />);
-    // u lajků je jen „Další možnosti“ příspěvku, u komentářů žádné
-    expect(screen.queryAllByRole("button", { name: "Další možnosti" })).toHaveLength(0);
+    // cizí komentář má v nabídce „⋯“ jen nahlášení, ne úpravu ani smazání
+    fireEvent.click(screen.getAllByRole("button", { name: "Další možnosti" })[0]);
+    expect(await screen.findByRole("menuitem", { name: /Nahlásit komentář/ })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Upravit/ })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /Smazat/ })).toBeNull();
+    fireEvent.keyDown(document, { key: "Escape" });
     fireEvent.click(screen.getAllByRole("button", { name: "Lajknout komentář" })[0]);
     await waitFor(() => expect(api.likeComment).toHaveBeenCalledWith("token", 7, 31));
 

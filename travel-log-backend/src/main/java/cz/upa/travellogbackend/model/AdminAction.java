@@ -12,9 +12,9 @@ jméno administrátora a popis cíle se ukládají jako text, aby záznam přež
 public class AdminAction {
 
     // druh akce; text pro zobrazení dohledá frontend podle kódu
-    public enum Type { DELETE_USER, CHANGE_ROLE, DELETE_PHOTO, CLEAR_NOTE, BLOCK_USER, UNBLOCK_USER }
+    public enum Type { DELETE_USER, CHANGE_ROLE, DELETE_PHOTO, CLEAR_NOTE, BLOCK_USER, UNBLOCK_USER, DELETE_COMMENT, RESOLVE_REPORT }
 
-    public enum TargetType { USER, PHOTO, TRIP }
+    public enum TargetType { USER, PHOTO, TRIP, COMMENT }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

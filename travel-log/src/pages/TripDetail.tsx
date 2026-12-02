@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Camera, CalendarClock, CalendarDays, ChevronLeft, Globe, ImagePlus, NotebookPen, Pencil, Route as RouteIcon, Video } from "lucide-react";
+import { Camera, CalendarClock, CalendarDays, ChevronLeft, Flag, Globe, ImagePlus, NotebookPen, Pencil, Route as RouteIcon, Video } from "lucide-react";
 import BottomMenu from "../components/BottomMenu";
 import AddTripModal from "../components/AddTripModal";
 import PhotoLightbox from "../components/PhotoLightbox";
@@ -14,6 +14,7 @@ import { useTrips } from "../context/TripContext";
 import { useAuth } from "../context/AuthContext";
 import { socialApi, type TripView } from "../services/socialApi";
 import PersonAvatar from "../components/PersonAvatar";
+import ReportDialog from "../components/ReportDialog";
 import { useLanguage } from "../context/LanguageContext";
 import { transportIcons } from "../data/transport";
 import { countryFlag, countryImage } from "../utils/countryAssets";
@@ -38,6 +39,7 @@ const TripDetail: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isEditing, setIsEditing] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -148,9 +150,16 @@ const TripDetail: React.FC = () => {
             </button>
             {readOnly && foreignView ? (
               // autor cizí cesty místo tlačítka úprav
-              <Link to={`/users/${foreignView.owner.id}`} className="btn btn-sm trip-glass-button trip-owner">
-                <PersonAvatar person={foreignView.owner} size={22} /> {foreignView.owner.username}
-              </Link>
+              <>
+                <Link to={`/users/${foreignView.owner.id}`} className="btn btn-sm trip-glass-button trip-owner">
+                  <PersonAvatar person={foreignView.owner} size={22} /> {foreignView.owner.username}
+                </Link>
+                <button type="button" className="icon-btn icon-btn-glass trip-report" onClick={() => setReporting(true)}
+                        aria-label={t('report.menu_TRIP')} title={t('report.menu_TRIP')}>
+                  <Flag size={18} />
+                </button>
+                {reporting && <ReportDialog targetType="TRIP" targetId={trip.id} onClose={() => setReporting(false)} />}
+              </>
             ) : (
               <button className="btn btn-sm btn-primary" onClick={() => setIsEditing(true)}>
                 <Pencil size={16} /> {t('trip_detail.edit_trip')}

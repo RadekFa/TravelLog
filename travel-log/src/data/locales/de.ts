@@ -458,7 +458,8 @@ const de = {
     outcome_BLOCKED: "Gesperrt",
     action_BLOCK_USER: "Nutzer gesperrt",
     action_UNBLOCK_USER: "Nutzer entsperrt",
-    records_count: "Einträge: {count}"
+    records_count: "Einträge: {count}",
+    tab_reports: "Gemeldet"
   },
   trip_detail: {
     loading: "Reise wird geladen…",
@@ -1298,7 +1299,10 @@ const de = {
     FRIEND_REQUEST: "hat dir eine Freundschaftsanfrage geschickt",
     FRIEND_ACCEPTED: "hat deine Freundschaftsanfrage angenommen",
     section_new: "Neu",
-    section_earlier: "Früher"
+    section_earlier: "Früher",
+    moderator: "Ein Moderator",
+    MODERATION_COMMENT: "hat nach einer Meldung deinen Kommentar zur Reise {country} entfernt",
+    MODERATION_NOTE: "hat nach einer Meldung die Beschreibung deiner Reise {country} entfernt"
   },
   my_activity: {
     title_FRIENDS_one: "{count} Freund sieht deine Aktivität",
@@ -1494,7 +1498,59 @@ const de = {
     banner_text_one: "{count} Land, Tage unterwegs, Erinnerungen und mehr",
     banner_text_few: "{count} Länder, Tage unterwegs, Erinnerungen und mehr",
     banner_text_many: "{count} Länder, Tage unterwegs, Erinnerungen und mehr",
-    banner_text_other: "{count} Länder, Tage unterwegs, Erinnerungen und mehr"
+    banner_text_other: "{count} Länder, Tage unterwegs, Erinnerungen und mehr",
+    map_new: "zum ersten Mal",
+    map_seen: "erneut"
+  },
+  report: {
+    menu_TRIP: "Reise melden",
+    menu_COMMENT: "Kommentar melden",
+    title_TRIP: "Reise melden",
+    title_COMMENT: "Kommentar melden",
+    hint: "Meldungen sieht nur der Administrator. Der Autor erfährt nicht, wer den Inhalt gemeldet hat.",
+    reason: "Was ist das Problem?",
+    reason_SPAM: "Spam oder Werbung",
+    reason_SPAM_text: "Unerwünschte Werbung, betrügerische Links, wiederholte Nachrichten",
+    reason_OFFENSIVE: "Beleidigend oder hasserfüllt",
+    reason_OFFENSIVE_text: "Beleidigungen, Drohungen, Mobbing, Hassrede",
+    reason_INAPPROPRIATE: "Unangemessener Inhalt",
+    reason_INAPPROPRIATE_text: "Unangemessene Fotos oder Texte, die nicht hierher gehören",
+    reason_PRIVACY: "Verletzung der Privatsphäre",
+    reason_PRIVACY_text: "Persönliche Daten oder Fotos von Personen ohne Einwilligung",
+    reason_OTHER: "Etwas anderes",
+    reason_OTHER_text: "Beschreibe unten bitte, was falsch ist",
+    detail: "Zusätzliche Angaben (optional)",
+    detail_placeholder: "Was genau ist an dem Inhalt falsch?",
+    submit: "Melden",
+    cancel: "Abbrechen",
+    thanks: "Danke! Ein Administrator prüft die Meldung.",
+    failed: "Die Meldung konnte nicht gesendet werden, bitte versuche es erneut."
+  },
+  admin_reports: {
+    hint: "Von Reisenden gemeldete Inhalte. Die am häufigsten gemeldeten stehen oben.",
+    filter: "Meldungen anzeigen",
+    open: "Offen",
+    resolved: "Erledigt",
+    type_TRIP: "Reise",
+    type_COMMENT: "Kommentar",
+    count: "{count}× gemeldet",
+    owner_blocked: "gesperrt",
+    missing: "Der Inhalt existiert nicht mehr (der Autor hat ihn gelöscht).",
+    no_note: "Die Reise hat keine Beschreibung – prüfe die Fotos.",
+    open_trip: "Reise öffnen",
+    keep: "Behalten",
+    remove_TRIP: "Beschreibung löschen",
+    remove_COMMENT: "Kommentar löschen",
+    block: "Autor sperren",
+    block_confirm: "@{name} wirklich sperren? Die Anmeldung ist dann nicht mehr möglich und die Inhalte werden ausgeblendet.",
+    done_KEEP: "Der Inhalt bleibt, die Meldung ist erledigt.",
+    done_REMOVE: "Der Inhalt wurde entfernt, der Autor wurde benachrichtigt.",
+    done_BLOCK_USER: "Der Autor ist gesperrt.",
+    resolution_KEPT: "Behalten",
+    resolution_REMOVED: "Entfernt",
+    resolution_BLOCKED: "Autor gesperrt",
+    empty: "Nichts offen. Der Community geht es gut.",
+    empty_resolved: "Noch nichts erledigt."
   },
   continents: {
     EU: "Europa",

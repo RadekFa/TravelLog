@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Heart, Pencil, Trash2 } from "lucide-react";
+import { Flag, Heart, Pencil, Trash2 } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import type { Person } from "../services/socialApi";
 import { timeAgo } from "../utils/timeAgo";
 import ActionMenu, { type ActionMenuItem } from "./ActionMenu";
 import { CommentEditForm } from "./CommentControls";
 import PersonAvatar from "./PersonAvatar";
+import ReportDialog from "./ReportDialog";
 
 // komentář ve vlákně (z detailu reakcí i z náhledu v Aktivitě)
 export interface ThreadComment {
@@ -44,6 +45,7 @@ const CommentItem: React.FC<Omit<Props, "comments" | "hiddenReplies" | "onShowRe
   const { t, lang } = useLanguage();
   const mine = !!comment.canEdit;
   const likes = comment.likes ?? 0;
+  const [reporting, setReporting] = useState(false);
 
   const menu: ActionMenuItem[] = [
     ...(comment.canEdit ? [{ key: "edit", label: t('reactions.edit'), icon: Pencil, onSelect: () => setEditing(comment.id) }] : []),
@@ -51,6 +53,8 @@ const CommentItem: React.FC<Omit<Props, "comments" | "hiddenReplies" | "onShowRe
       key: "delete", label: t('reactions.delete'), icon: Trash2, danger: true, onSelect: () => onDelete(comment),
       confirm: { message: t('reactions.delete_confirm'), confirmLabel: t('reactions.delete') },
     }] : []),
+    // cizí komentář jde nahlásit administrátorovi
+    ...(!mine && comment.id > 0 ? [{ key: "report", label: t('report.menu_COMMENT'), icon: Flag, onSelect: () => setReporting(true) }] : []),
   ];
 
   return (
@@ -89,6 +93,7 @@ const CommentItem: React.FC<Omit<Props, "comments" | "hiddenReplies" | "onShowRe
           </button>
         </div>
       </div>
+      {reporting && <ReportDialog targetType="COMMENT" targetId={comment.id} onClose={() => setReporting(false)} />}
     </div>
   );
 };

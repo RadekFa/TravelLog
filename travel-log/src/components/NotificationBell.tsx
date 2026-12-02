@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { Bell, Heart, MessageCircle, Reply, UserCheck, UserPlus, type LucideIcon } from "lucide-react";
+import { Bell, Heart, MessageCircle, Reply, ShieldAlert, UserCheck, UserPlus, type LucideIcon } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { notificationsApi, type AppNotification, type NotificationType } from "../services/notificationsApi";
@@ -21,12 +21,14 @@ const ICONS: Record<NotificationType, LucideIcon> = {
   COMMENT_LIKE: Heart,
   FRIEND_REQUEST: UserPlus,
   FRIEND_ACCEPTED: UserCheck,
+  MODERATION_COMMENT: ShieldAlert,
+  MODERATION_NOTE: ShieldAlert,
 };
 
 // kam upozornění vede
 const targetOf = (n: AppNotification) =>
   n.type === "FRIEND_REQUEST" ? "/friends?tab=requests"
-    : n.type === "FRIEND_ACCEPTED" ? `/users/${n.actor.id}`
+    : n.type === "FRIEND_ACCEPTED" && n.actor ? `/users/${n.actor.id}`
     : `/trips/${n.tripId}`;
 
 const NotificationItem: React.FC<{ item: AppNotification; onOpen: () => void }> = ({ item, onOpen }) => {
@@ -37,11 +39,18 @@ const NotificationItem: React.FC<{ item: AppNotification; onOpen: () => void }> 
     <li className={item.unread ? "unread" : undefined}>
       <Link to={targetOf(item)} onClick={onOpen}>
         <span className="notif-avatar">
-          <PersonAvatar person={item.actor} size={40} />
-          <span className={`notif-badge type-${item.type.toLowerCase()}`}><Icon size={11} /></span>
+          {item.actor ? (
+            <>
+              <PersonAvatar person={item.actor} size={40} />
+              <span className={`notif-badge type-${item.type.toLowerCase()}`}><Icon size={11} /></span>
+            </>
+          ) : <span className="notif-moderator"><Icon size={20} aria-hidden /></span>}
         </span>
         <span className="notif-text">
-          <span><strong>{item.actor.username}</strong> {t(`notifications.${item.type}`, { country })}</span>
+          <span>
+            {item.actor ? <strong>{item.actor.username}</strong> : <strong>{t('notifications.moderator')}</strong>}{" "}
+            {t(`notifications.${item.type}`, { country })}
+          </span>
           {item.text && <span className="notif-quote">„{item.text}“</span>}
           <time dateTime={item.date}>{timeAgo(item.date, lang)}</time>
         </span>
@@ -120,7 +129,7 @@ const NotificationBell: React.FC = () => {
                 list.length > 0 && (
                   <section key={section}>
                     <h3>{t(`notifications.section_${section}`)}</h3>
-                    <ul>{list.map((item, i) => <NotificationItem key={`${item.type}-${item.actor.id}-${item.date}-${i}`} item={item} onOpen={close} />)}</ul>
+                    <ul>{list.map((item, i) => <NotificationItem key={`${item.type}-${item.actor?.id ?? "mod"}-${item.date}-${i}`} item={item} onOpen={close} />)}</ul>
                   </section>
                 ))}
             </div>
