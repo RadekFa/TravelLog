@@ -46,7 +46,7 @@ describe("Upozornění (zvoneček)", () => {
     // odkazy vedou na cestu a na žádosti o přátelství
     const links = panel.querySelectorAll("a");
     expect(links[0]).toHaveAttribute("href", "/trips/7");
-    expect(links[1]).toHaveAttribute("href", "/friends?tab=requests");
+    expect(links[1]).toHaveAttribute("href", "/friends?tab=people&list=requests");
     // nové zůstanou zvýrazněné, počet na zvonečku zmizí
     expect(panel.querySelectorAll("li.unread")).toHaveLength(2);
     await waitFor(() => expect(api.markSeen).toHaveBeenCalledWith("token"));

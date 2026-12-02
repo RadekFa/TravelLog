@@ -1,0 +1,92 @@
+@use '../variables.scss' as *;
+
+// první kroky nového cestovatele na hlavní stránce
+.home-onboarding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 24px;
+  margin-bottom: 20px;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+}
+
+.home-onboarding-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px;
+  background:
+    radial-gradient(circle at 85% 15%, color-mix(in srgb, $azure-500 40%, transparent), transparent 55%),
+    linear-gradient(150deg, $navy-700, $navy-900);
+  color: #ffffff;
+
+  h2 { margin: 0; font-size: 1.6rem; line-height: 1.2; color: #ffffff; }
+  p { margin: 0; font-size: 0.95rem; line-height: 1.5; color: rgba(255, 255, 255, 0.78); }
+}
+
+.home-onboarding-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $azure-300;
+}
+
+.home-onboarding-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 22px 22px 22px 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: $border-radius;
+    background: $color-card-muted;
+
+    &.primary { background: color-mix(in srgb, $color-accent-strong 12%, $color-card-muted); }
+    &.done { opacity: 0.75; .step-icon { background: $color-accent-strong; color: $color-navy; } }
+    > .btn { flex-shrink: 0; }
+  }
+
+  .step-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: $color-background-elevated;
+    color: $color-accent-text;
+  }
+
+  .step-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+
+    strong { font-size: 0.95rem; }
+    > span { font-size: 0.85rem; color: $color-text-secondary; }
+  }
+
+  .step-picker { margin-top: 6px; max-width: 320px; }
+}
+
+@media (max-width: 860px) {
+  .home-onboarding { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .home-onboarding-intro { padding: 22px; h2 { font-size: 1.35rem; } }
+  .home-onboarding-steps { padding: 16px; }
+}
+
+@media (max-width: 480px) {
+  .home-onboarding-steps li { flex-wrap: wrap; > .btn { width: 100%; } }
+  .home-onboarding-steps .step-picker { max-width: none; }
+}

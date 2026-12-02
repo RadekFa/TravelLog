@@ -19,9 +19,9 @@ const OwnFollowCounts: React.FC = () => {
   if (!counts) return null;
   return (
     <p className="profile-follows">
-      <Link to="/friends?tab=requests"><strong>{counts.followers}</strong> {plural("follows.followers", counts.followers)}</Link>
+      <Link to="/friends?tab=people&list=followers"><strong>{counts.followers}</strong> {plural("follows.followers", counts.followers)}</Link>
       <span aria-hidden> · </span>
-      <Link to="/friends?tab=friends"><strong>{counts.following}</strong> {plural("follows.following", counts.following)}</Link>
+      <Link to="/friends?tab=people&list=following"><strong>{counts.following}</strong> {plural("follows.following", counts.following)}</Link>
     </p>
   );
 };

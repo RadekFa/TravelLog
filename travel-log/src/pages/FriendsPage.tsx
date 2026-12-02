@@ -13,14 +13,19 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useFriends } from "../context/FriendsContext";
 import { useSettings } from "../context/SettingsContext";
-import { socialApi, type FeedItem, type FeedScope, type FollowRequests, type MyActivity, type Person } from "../services/socialApi";
+import { socialApi, type FeedItem, type FeedScope, type FollowCounts, type FollowRequests, type MyActivity, type Person } from "../services/socialApi";
 import { AUDIENCE_ICONS } from "../data/audience";
 import { effectiveAudience } from "../utils/activityAudience";
 import { FEED_PAGE } from "../utils/feedPaging";
 import "../styles/pagesStyles/FriendsPage.scss";
 
-const TABS = ["activity", "mine", "leaderboard", "friends", "follows", "requests", "find"] as const;
+const TABS = ["activity", "mine", "leaderboard", "people"] as const;
 type Tab = typeof TABS[number];
+// seznamy v záložce Lidé
+const PEOPLE_LISTS = ["friends", "followers", "following", "requests"] as const;
+type PeopleList = typeof PEOPLE_LISTS[number];
+// starší odkazy (oznámení, profil) vedou na samostatné záložky – převedou se na záložku Lidé
+const LEGACY_TABS: Record<string, PeopleList | null> = { friends: "friends", follows: "followers", requests: "requests", find: null };
 
 // stav načítání dat jedné záložky
 type Load<T> = { status: "loading" } | { status: "error" } | { status: "ready"; data: T };
@@ -143,12 +148,12 @@ const ActivityTab: React.FC = () => {
     <div className="feed-column">
       <FeedToolbar scope={scope} onChange={changeScope} />
       {/* změna rozsahu načte proud znovu od začátku (včetně stránkování) */}
-      <ActivityFeed key={scope} scope={scope} />
+      <ActivityFeed key={scope} scope={scope} onShowAll={() => changeScope("ALL")} />
     </div>
   );
 };
 
-const ActivityFeed: React.FC<{ scope: FeedScope }> = ({ scope }) => {
+const ActivityFeed: React.FC<{ scope: FeedScope; onShowAll: () => void }> = ({ scope, onShowAll }) => {
   const { token } = useAuth();
   const { t } = useLanguage();
   const [feed, setFeed] = useLoad<FeedItem[]>(() => socialApi.feed(token, scope), [token, scope]);
@@ -180,7 +185,15 @@ const ActivityFeed: React.FC<{ scope: FeedScope }> = ({ scope }) => {
     <>
       <FeedStories trips={tripItems} onOpen={openPost} />
       {posts.length === 0 && (
-        <p className="friends-empty">{t(scope === "ALL" ? 'social.no_activity_all' : 'social.no_activity')}</p>
+        <div className="card empty-state feed-empty">
+          <span className="empty-icon"><Users size={28} /></span>
+          <h3>{t('social.no_activity_title')}</h3>
+          <p>{t(scope === "ALL" ? 'social.no_activity_all' : 'social.no_activity')}</p>
+          <div className="feed-empty-actions">
+            <Link to="/friends?tab=find" className="btn btn-primary btn-sm"><Search size={16} /> {t('social.tab_find')}</Link>
+            {scope !== "ALL" && <button type="button" className="btn btn-secondary btn-sm" onClick={onShowAll}><Globe size={16} /> {t('social.show_everyone')}</button>}
+          </div>
+        </div>
       )}
       <div className="feed-posts">
         {posts.map((post) => post.kind === "trip"
@@ -270,7 +283,7 @@ const RequestsTab: React.FC = () => {
 
   return (
     <>
-      <h2 className="friends-section-title">{t('social.incoming_title')}</h2>
+      <h2 className="friends-section-title first">{t('social.incoming_title')}</h2>
       {requests.data.incoming.length === 0
         ? <p className="friends-empty">{t('social.no_incoming')}</p>
         : <ul className="person-list">{requests.data.incoming.map((r) => <PersonRow key={r.user.id} person={r.user} onChange={update} />)}</ul>}
@@ -283,46 +296,41 @@ const RequestsTab: React.FC = () => {
   );
 };
 
-// sledující a sledovaní: dva seznamy s tlačítky sledování
-const FollowsTab: React.FC = () => {
+// sledující nebo sledovaní s tlačítky sledování
+const FollowList: React.FC<{ kind: "followers" | "following" }> = ({ kind }) => {
   const { token } = useAuth();
   const { t } = useLanguage();
-  const [followers, setFollowers] = useLoad<Person[]>(() => socialApi.followers(token), [token]);
-  const [following, setFollowing] = useLoad<Person[]>(() => socialApi.following(token), [token]);
+  const [people, setPeople] = useLoad<Person[]>(() => socialApi[kind](token), [token, kind]);
 
-  const replace = (list: Load<Person[]>, changed: Person): Load<Person[]> =>
-    list.status === "ready" ? { status: "ready", data: list.data.map((p) => (p.id === changed.id ? changed : p)) } : list;
-  const update = (changed: Person) => {
-    setFollowers(replace(followers, changed));
-    setFollowing(replace(following, changed));
-  };
+  if (people.status !== "ready") return <StatusMessage state={people} />;
+  if (people.data.length === 0) return <p className="friends-empty">{t(kind === "followers" ? 'social.no_followers' : 'social.no_following')}</p>;
 
-  return (
-    <>
-      <h2 className="friends-section-title">{t('social.followers_title')}</h2>
-      {followers.status !== "ready" ? <StatusMessage state={followers} />
-        : followers.data.length === 0 ? <p className="friends-empty">{t('social.no_followers')}</p>
-        : <ul className="person-list">{followers.data.map((p) => <PersonRow key={p.id} person={p} onChange={update} />)}</ul>}
+  const update = (changed: Person) =>
+    setPeople({ status: "ready", data: people.data.map((p) => (p.id === changed.id ? changed : p)) });
 
-      <h2 className="friends-section-title">{t('social.following_title')}</h2>
-      {following.status !== "ready" ? <StatusMessage state={following} />
-        : following.data.length === 0 ? <p className="friends-empty">{t('social.no_following')}</p>
-        : <ul className="person-list">{following.data.map((p) => <PersonRow key={p.id} person={p} onChange={update} />)}</ul>}
-    </>
-  );
+  return <ul className="person-list">{people.data.map((p) => <PersonRow key={p.id} person={p} onChange={update} />)}</ul>;
 };
 
-const FindTab: React.FC = () => {
+// lidé: hledání cestovatelů a pod ním přátelé, sledující, sledovaní a žádosti
+const PeopleTab: React.FC<{ list: PeopleList; onList: (list: PeopleList) => void; focusSearch: boolean }> = ({ list, onList, focusSearch }) => {
   const { token } = useAuth();
   const { t } = useLanguage();
+  const { incomingRequests } = useFriends();
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
+  const [counts, setCounts] = useState<FollowCounts | null>(null);
 
   // hledá se až chvíli po dopsání, ne při každém stisku klávesy
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(query.trim()), 300);
     return () => clearTimeout(timer);
   }, [query]);
+
+  useEffect(() => {
+    let ignore = false;
+    socialApi.followCounts(token).then((data) => { if (!ignore) setCounts(data); }).catch(() => { /* počty jsou doplněk */ });
+    return () => { ignore = true; };
+  }, [token, list]);
 
   const [results, setResults] = useLoad<Person[]>(
     () => (debounced.length < 2 ? Promise.resolve([]) : socialApi.search(token, debounced)),
@@ -331,6 +339,8 @@ const FindTab: React.FC = () => {
 
   const update = (changed: Person) =>
     results.status === "ready" && setResults({ status: "ready", data: results.data.map((p) => (p.id === changed.id ? changed : p)) });
+
+  const count = (name: PeopleList) => (name === "requests" ? incomingRequests : counts?.[name] ?? null);
 
   return (
     <>
@@ -343,17 +353,31 @@ const FindTab: React.FC = () => {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('social.search_placeholder')}
           aria-label={t('social.search_label')}
-          autoFocus
+          autoFocus={focusSearch}
         />
       </label>
-      {debounced.length < 2 ? (
-        <p className="friends-empty">{t('social.search_hint')}</p>
-      ) : results.status !== "ready" ? (
-        <StatusMessage state={results} />
-      ) : results.data.length === 0 ? (
-        <p className="friends-empty">{t('social.no_results')}</p>
+      {debounced.length >= 2 ? (
+        results.status !== "ready" ? <StatusMessage state={results} />
+          : results.data.length === 0 ? <p className="friends-empty">{t('social.no_results')}</p>
+          : <ul className="person-list">{results.data.map((p) => <PersonRow key={p.id} person={p} onChange={update} />)}</ul>
       ) : (
-        <ul className="person-list">{results.data.map((p) => <PersonRow key={p.id} person={p} onChange={update} />)}</ul>
+        <>
+          <nav className="people-lists" aria-label={t('social.tab_people')}>
+            {PEOPLE_LISTS.map((name) => {
+              const value = count(name);
+              return (
+                <button key={name} type="button" aria-pressed={list === name} className={list === name ? "active" : ""} onClick={() => onList(name)}>
+                  {t(`social.list_${name}`)}
+                  {value !== null && value > 0 && <span className={name === "requests" ? "tab-badge" : "people-count"}>{value}</span>}
+                </button>
+              );
+            })}
+          </nav>
+          {list === "friends" && <FriendsTab />}
+          {list === "followers" && <FollowList kind="followers" />}
+          {list === "following" && <FollowList kind="following" />}
+          {list === "requests" && <RequestsTab />}
+        </>
       )}
     </>
   );
@@ -363,8 +387,11 @@ const FriendsPage: React.FC = () => {
   const { t } = useLanguage();
   const { incomingRequests } = useFriends();
   const [searchParams, setSearchParams] = useSearchParams();
-  const requested = searchParams.get("tab");
-  const tab: Tab = TABS.includes(requested as Tab) ? (requested as Tab) : "activity";
+  const requested = searchParams.get("tab") ?? "";
+  const legacy = requested in LEGACY_TABS;
+  const tab: Tab = legacy ? "people" : TABS.includes(requested as Tab) ? (requested as Tab) : "activity";
+  const requestedList = legacy ? LEGACY_TABS[requested] : searchParams.get("list");
+  const list: PeopleList = PEOPLE_LISTS.includes(requestedList as PeopleList) ? (requestedList as PeopleList) : "friends";
 
   return (
     <div className="friends-page">
@@ -381,7 +408,7 @@ const FriendsPage: React.FC = () => {
               onClick={() => setSearchParams({ tab: name })}
             >
               {t(`social.tab_${name}`)}
-              {name === "requests" && incomingRequests > 0 && <span className="tab-badge">{incomingRequests}</span>}
+              {name === "people" && incomingRequests > 0 && <span className="tab-badge">{incomingRequests}</span>}
             </button>
           ))}
         </nav>
@@ -390,10 +417,10 @@ const FriendsPage: React.FC = () => {
           {tab === "activity" && <ActivityTab />}
           {tab === "mine" && <MyActivityTab />}
           {tab === "leaderboard" && <Leaderboard />}
-          {tab === "friends" && <FriendsTab />}
-          {tab === "follows" && <FollowsTab />}
-          {tab === "requests" && <RequestsTab />}
-          {tab === "find" && <FindTab />}
+          {tab === "people" && (
+            <PeopleTab list={list} focusSearch={requested === "find"}
+                       onList={(next) => setSearchParams({ tab: "people", list: next }, { replace: true })} />
+          )}
         </section>
       </div>
 

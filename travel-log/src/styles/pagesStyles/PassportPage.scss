@@ -173,3 +173,22 @@
 @media (prefers-reduced-motion: reduce) {
   .passport-stamp-card { animation: none; }
 }
+
+// tmavý režim: tmavší list pasu a světlý inkoust, aby razítka byla čitelná
+[data-theme="dark"] {
+  .passport-sheet {
+    background:
+      repeating-linear-gradient(0deg, transparent 0 13px, color-mix(in srgb, $azure-300 5%, transparent) 13px 14px),
+      color-mix(in srgb, $azure-500 6%, $color-card-bg);
+    box-shadow: $box-shadow-light, inset 0 0 0 1px color-mix(in srgb, $azure-300 14%, transparent);
+  }
+
+  .passport-stamp-card {
+    --ink: #{$azure-300};
+    opacity: 0.95;
+    &.tone-1 { --ink: #{$azure-400}; }
+    &.tone-2 { --ink: #8fd3f0; }
+    .stamp-visits { color: $color-navy; }
+    &.wish { --ink: #{$color-text-secondary}; }
+  }
+}

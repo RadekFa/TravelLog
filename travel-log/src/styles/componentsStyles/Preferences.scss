@@ -52,3 +52,24 @@
 
   .pref-hint { font-size: 0.78rem; font-weight: 400; color: $color-text-secondary; line-height: 1.35; }
 }
+
+// výběr nesmí přetéct kartu; dlouhé hodnoty se zkrátí
+.preferences select {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 60%;
+  text-overflow: ellipsis;
+}
+
+.preferences .pref-content { min-width: 0; }
+
+// na úzkém displeji jde výběr s dlouhými hodnotami pod popisek přes celou šířku
+@media (max-width: 520px) {
+  .preferences .preference-item.language-select {
+    flex-wrap: wrap;
+    padding-top: 12px;
+    padding-bottom: 12px;
+
+    select { flex: 1 1 100%; max-width: none; margin-left: 44px; }
+  }
+}

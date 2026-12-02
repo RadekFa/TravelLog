@@ -4,6 +4,7 @@ import { WORLD_MAP_URL } from '../config/mapStyles';
 import { countryCentroids } from '../data/countryCentroids';
 import { mapScaleFor } from '../utils/geo';
 import type { DiaryStop } from '../utils/diary';
+import { placeLabels } from '../utils/mapLabels';
 
 interface Props {
   isoCode: string;
@@ -18,7 +19,7 @@ const HEIGHT = 380;
 const toRad = (deg: number) => (deg * Math.PI) / 180;
 const mercatorY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + toRad(lat) / 2));
 
-// výřez mapy: celý stát, a pokud jsou města blízko sebe, přiblížení na ně (nejvýš 4× víc než stát)
+// výřez mapy: celý stát, a pokud jsou města blízko sebe, přiblížení na ně (nejvýš 2,5× víc než stát – podrobnější přiblížení by ukázalo hrubé obrysy mapy)
 const viewport = (isoCode: string, areaKm2: number | undefined, stops: DiaryStop[]) => {
   const [cLat, cLon] = countryCentroids[isoCode] ?? [stops[0]?.lat ?? 0, stops[0]?.lon ?? 0];
   const countryScale = mapScaleFor(areaKm2 ?? 100_000, cLat);
@@ -32,7 +33,7 @@ const viewport = (isoCode: string, areaKm2: number | undefined, stops: DiaryStop
   const fit = Math.min(lonSpan > 0 ? (WIDTH * 0.6) / lonSpan : Infinity, ySpan > 0 ? (HEIGHT * 0.6) / ySpan : Infinity);
   return {
     center: [(Math.max(...lons) + Math.min(...lons)) / 2, (Math.max(...lats) + Math.min(...lats)) / 2] as [number, number],
-    scale: Math.min(fit, countryScale * 4),
+    scale: Math.min(fit, countryScale * 2.5),
   };
 };
 
@@ -54,6 +55,14 @@ const groupPlaces = (stops: DiaryStop[]): Place[] => {
   }
   return [...places.values()];
 };
+
+// poloha bodu ve výřezu mapy – stejná projekce, jakou kreslí react-simple-maps (geoMercator se středem a měřítkem)
+const project = (lon: number, lat: number, center: [number, number], scale: number) => ({
+  x: WIDTH / 2 + scale * (toRad(lon) - toRad(center[0])),
+  y: HEIGHT / 2 - scale * (mercatorY(lat) - mercatorY(center[1])),
+});
+
+const pinRadius = (numbers: string) => 11 + Math.max(0, numbers.length - 1) * 3;
 
 // na úzké obrazovce se mapa zmenší, proto se špendlíky a popisky úměrně zvětší (až 2,2×)
 const usePinScale = () => {
@@ -77,6 +86,12 @@ const DiaryMap: React.FC<Props> = ({ isoCode, areaKm2, stops, activeOrder, onSel
   const [wrapperRef, pinScale] = usePinScale();
   const { center, scale } = useMemo(() => viewport(isoCode, areaKm2, stops), [isoCode, areaKm2, stops]);
   const places = useMemo(() => groupPlaces(stops), [stops]);
+  // popisky se rozmístí tak, aby se blízká města nepřekrývala
+  const labels = useMemo(() => placeLabels(places.map((place) => ({
+    ...project(place.lon, place.lat, center, scale),
+    radius: pinRadius(place.stops.map((s) => s.order).join('·')),
+    text: place.name,
+  })), WIDTH, HEIGHT, pinScale), [places, center, scale, pinScale]);
   const path = stops.map((s) => [s.lon, s.lat] as [number, number]);
 
   return (
@@ -85,13 +100,7 @@ const DiaryMap: React.FC<Props> = ({ isoCode, areaKm2, stops, activeOrder, onSel
         <Geographies geography={WORLD_MAP_URL}>
           {({ geographies }) => geographies.map((geo) => {
             const current = geo.properties.iso === isoCode;
-            const style = {
-              fill: current ? 'var(--map-country-visited)' : 'var(--map-country-default)',
-              stroke: 'var(--map-country-stroke)',
-              strokeWidth: current ? 1 : 0.6,
-              outline: 'none',
-            };
-            return <Geography key={geo.rsmKey} geography={geo} style={{ default: style, hover: style, pressed: style }} />;
+            return <Geography key={geo.rsmKey} geography={geo} className={`diary-country${current ? ' current' : ''}`} />;
           })}
         </Geographies>
 
@@ -105,9 +114,9 @@ const DiaryMap: React.FC<Props> = ({ isoCode, areaKm2, stops, activeOrder, onSel
         {places.map((place, index) => {
           const first = place.stops[0];
           const numbers = place.stops.map((s) => s.order).join('·');
-          // širší špendlík pro více čísel; popisky se střídají nad a pod, aby se blízká města nepřekrývala
-          const radius = 11 + Math.max(0, numbers.length - 1) * 3;
-          const below = index % 2 === 1;
+          // širší špendlík pro více čísel
+          const radius = pinRadius(numbers);
+          const label = labels[index];
           return (
             <Marker key={place.name} coordinates={[place.lon, place.lat]}>
               <g transform={`scale(${pinScale})`}>
@@ -118,7 +127,7 @@ const DiaryMap: React.FC<Props> = ({ isoCode, areaKm2, stops, activeOrder, onSel
                 <rect x={-radius - 3} y={-14} width={(radius + 3) * 2} height={28} rx={14} className="diary-pin-halo" />
                 <rect x={-radius} y={-11} width={radius * 2} height={22} rx={11} className="diary-pin-dot" />
                 <text className="diary-pin-number" textAnchor="middle" dy="0.35em">{numbers}</text>
-                <text className="diary-pin-label" textAnchor="middle" y={below ? 30 : -20}>{place.name}</text>
+                <text className="diary-pin-label" textAnchor={label.anchor} x={label.x} y={label.y}>{place.name}</text>
               </g>
               </g>
             </Marker>

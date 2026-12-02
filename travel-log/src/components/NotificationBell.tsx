@@ -30,7 +30,7 @@ const ICONS: Record<NotificationType, LucideIcon> = {
 
 // kam upozornění vede
 const targetOf = (n: AppNotification) =>
-  n.type === "FOLLOW_REQUEST" ? "/friends?tab=requests"
+  n.type === "FOLLOW_REQUEST" ? "/friends?tab=people&list=requests"
     : (n.type === "NEW_FOLLOWER" || n.type === "FOLLOW_ACCEPTED") && n.actor ? `/users/${n.actor.id}`
     : `/trips/${n.tripId}`;
 

@@ -15,6 +15,7 @@ import OnThisDay from '../components/OnThisDay';
 import ChallengesCard from '../components/ChallengesCard';
 import RewardsCard from '../components/RewardsCard';
 import RecapBanner from '../components/RecapBanner';
+import HomeOnboarding from '../components/HomeOnboarding';
 import { plannedTrips, startedTrips, tripStatus } from '../utils/tripStatus';
 import { useTrips } from '../context/TripContext';
 import { useAuth } from '../context/AuthContext';
@@ -65,6 +66,8 @@ const MainPage: React.FC = () => {
     );
 
     const firstName = (user?.fullName || user?.username || '').split(' ')[0];
+    // nový cestovatel bez jediné cesty dostane místo prázdných sekcí průvodce prvními kroky
+    const isNewTraveller = allTrips.length === 0;
 
     return (
         <div className="main-page-layout">
@@ -83,7 +86,10 @@ const MainPage: React.FC = () => {
 
                 {isModalOpen && <AddTripModal isOpen={isModalOpen} onClose={() => setModalOpen(false)} />}
 
-                {!settings.homeCountry && (
+                {isNewTraveller ? (
+                    <HomeOnboarding name={firstName} hasHome={!!settings.homeCountry} onAddTrip={() => setModalOpen(true)}
+                                    onPickHome={(code) => updateSettings({ homeCountry: code })} />
+                ) : !settings.homeCountry && (
                     <section className="card home-prompt fade-in-up">
                         <span className="home-prompt-icon tone-navy"><House size={20} /></span>
                         <div>
@@ -96,11 +102,8 @@ const MainPage: React.FC = () => {
                     </section>
                 )}
 
-                <RecapBanner />
                 {spotlight && <TripCountdown trip={spotlight} />}
                 <OnThisDay />
-                <RewardsCard />
-                <ChallengesCard />
 
                 <div className="home-grid fade-in-up">
                     <section className="card home-map-card" aria-label={t('main_page.map_title')}>
@@ -126,32 +129,43 @@ const MainPage: React.FC = () => {
                     </div>
                 </div>
 
+                {!isNewTraveller && (
+                    <>
+                        <div className="section-title">
+                            <h2>{t('main_page.recent_title')}</h2>
+                            {trips.length > 0 && <Link className="section-link" to="/profile">{t('main_page.see_all')}</Link>}
+                        </div>
+                        {recentTrips.length > 0 ? (
+                            <div className="home-trips-row">
+                                {recentTrips.map((trip) => (
+                                    <TripCard key={trip.id} to={`/trips/${trip.id}`} isoCode={trip.country.isoCode}
+                                              arrivalDate={trip.arrivalDate} departureDate={trip.departureDate}
+                                              photoCount={trip.photos.length} transportMode={trip.transportMode}
+                                              coverUrl={coverPhoto(trip.photos) ? `${API_URL}${coverPhoto(trip.photos)!.url}` : null} />
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="card empty-state">
+                                <span className="empty-icon"><Plane size={28} /></span>
+                                <h3>{t('main_page.recent_empty_title')}</h3>
+                                <p>{t('main_page.recent_empty_text')}</p>
+                                <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
+                                    <Plus size={18} /> {t('main_page.add_trip')}
+                                </button>
+                            </div>
+                        )}
+                    </>
+                )}
+
+                <RecapBanner />
+                <div className="home-today">
+                    <RewardsCard />
+                    <ChallengesCard />
+                </div>
+
                 <div className="section-title"><h2>{t('main_page.continents_title')}</h2></div>
                 <ContinentStats visitedCountries={visitedCountries} allCountries={allCountries} />
 
-                <div className="section-title">
-                    <h2>{t('main_page.recent_title')}</h2>
-                    {trips.length > 0 && <Link className="section-link" to="/profile">{t('main_page.see_all')}</Link>}
-                </div>
-                {recentTrips.length > 0 ? (
-                    <div className="home-trips-row">
-                        {recentTrips.map((trip) => (
-                            <TripCard key={trip.id} to={`/trips/${trip.id}`} isoCode={trip.country.isoCode}
-                                      arrivalDate={trip.arrivalDate} departureDate={trip.departureDate}
-                                      photoCount={trip.photos.length} transportMode={trip.transportMode}
-                                      coverUrl={coverPhoto(trip.photos) ? `${API_URL}${coverPhoto(trip.photos)!.url}` : null} />
-                        ))}
-                    </div>
-                ) : (
-                    <div className="card empty-state">
-                        <span className="empty-icon"><Plane size={28} /></span>
-                        <h3>{t('main_page.recent_empty_title')}</h3>
-                        <p>{t('main_page.recent_empty_text')}</p>
-                        <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
-                            <Plus size={18} /> {t('main_page.add_trip')}
-                        </button>
-                    </div>
-                )}
             </div>
 
             <BottomMenu />

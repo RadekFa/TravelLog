@@ -176,3 +176,84 @@
 @media (max-width: 520px) {
   .my-audience { flex-wrap: wrap; }
 }
+
+// podnadpis seznamu (žádosti, sledující)
+.friends-section-title {
+  margin: 24px 0 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $color-text-secondary;
+
+  &.first { margin-top: 4px; }
+}
+
+// přepínač seznamů v záložce Lidé – štítky pod hledáním
+.people-lists {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border: 1px solid $color-border;
+    border-radius: $border-radius-pill;
+    background: $color-card-bg;
+    color: $color-text-secondary;
+    font: 600 0.88rem $font-family-primary;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+
+    &:hover { color: $color-text-dark; }
+    &.active { border-color: transparent; background: $color-text-dark; color: $color-card-bg; .people-count { background: color-mix(in srgb, $color-card-bg 22%, transparent); color: $color-card-bg; } }
+  }
+
+  .people-count {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    background: $color-card-muted;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .tab-badge {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: $color-error;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+  }
+}
+
+// na telefonu se hlavní záložky i štítky vejdou na šířku bez posouvání
+@media (max-width: 600px) {
+  .friends-tabs {
+    display: flex;
+    width: 100%;
+    button { flex: 1 1 auto; justify-content: center; padding: 8px 10px; }
+  }
+
+  .people-lists {
+    gap: 6px;
+    button { padding: 6px 10px; font-size: 0.84rem; }
+  }
+}
+
+// prázdná Aktivita: vysvětlení a cesta, jak ji naplnit
+.feed-empty { margin-top: 8px; }
+.feed-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }

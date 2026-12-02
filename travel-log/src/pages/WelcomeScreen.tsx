@@ -4,9 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { motion, useInView, useReducedMotion, useScroll, useTransform, animate } from 'framer-motion';
 import { ComposableMap, Geographies, Geography } from 'react-simple-maps';
 import {
-  ArrowDown, Camera, CloudSun, Compass, Mail, Map as MapIcon, MapPin, Phone, Route, Sparkles, Star, StarHalf, Trophy, Users,
+  ArrowDown, Camera, CloudSun, Compass, Gamepad2, Globe2, Languages, Map as MapIcon, NotebookPen, Route, ShieldCheck, Sparkles, Ticket,
+  Trophy, Users,
 } from 'lucide-react';
-import { FaFacebook, FaInstagram, FaYoutube, FaXTwitter } from 'react-icons/fa6';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageSelect from '../components/LanguageSelect';
@@ -99,10 +99,10 @@ const WelcomeScreen: React.FC = () => {
   const reduce = useReducedMotion();
 
   // jemné přiblížení a ztmavení videa při posouvání stránky
-  const heroRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const videoScale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.15]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, reduce ? 1 : 0]);
+  const [heroHeight] = useState(() => (typeof window === 'undefined' ? 800 : window.innerHeight));
+  const { scrollY } = useScroll();
+  const videoScale = useTransform(scrollY, [0, heroHeight], [1, reduce ? 1 : 1.15]);
+  const heroOpacity = useTransform(scrollY, [0, heroHeight * 0.8], [1, reduce ? 1 : 0]);
 
   useEffect(() => {
     if (isAuthenticated) navigate('/map');
@@ -119,9 +119,20 @@ const WelcomeScreen: React.FC = () => {
     { key: 'map', icon: MapIcon, tint: 'azure', wide: true },
     { key: 'weather', icon: CloudSun, tint: 'soft' },
     { key: 'achievements', icon: Trophy, tint: 'azure' },
+    { key: 'diary', icon: NotebookPen, tint: 'ocean' },
     { key: 'social', icon: Users, tint: 'ocean' },
     { key: 'routes', icon: Route, tint: 'soft' },
+    { key: 'quiz', icon: Gamepad2, tint: 'azure' },
     { key: 'journal', icon: Camera, tint: 'navy', wide: true },
+    { key: 'recap', icon: Ticket, tint: 'navy', wide: true },
+  ];
+
+  // skutečná fakta o aplikaci místo vymyšlených recenzí
+  const facts = [
+    { icon: Globe2, value: 196, key: 'countries' },
+    { icon: Trophy, value: 54, key: 'achievements' },
+    { icon: Languages, value: 4, key: 'languages' },
+    { icon: ShieldCheck, value: 3, key: 'privacy' },
   ];
 
   const steps = [
@@ -130,11 +141,7 @@ const WelcomeScreen: React.FC = () => {
     { title: t('welcome.step3_title'), desc: t('welcome.step3_desc') },
   ];
 
-  const reviews = [
-    { name: "Alex Miller", role: t('welcome.review1_role'), img: "/profPicMan2.webp", stars: 5, text: t('welcome.review1_text') },
-    { name: "Sarah Jenkins", role: t('welcome.review2_role'), img: "/profPicWom.webp", stars: 4.5, text: t('welcome.review2_text') },
-    { name: "James Wilson", role: t('welcome.review3_role'), img: "/profPicMan.webp", stars: 5, text: t('welcome.review3_text') },
-  ];
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
   return (
     <div className="welcome-page-container">
@@ -153,7 +160,7 @@ const WelcomeScreen: React.FC = () => {
       </motion.nav>
 
       {/* úvodní video s nadpisem */}
-      <header className="hero-section" ref={heroRef}>
+      <header className="hero-section">
         <motion.div className="hero-media" style={{ scale: videoScale }}>
           <video autoPlay muted loop playsInline poster="/video-placeholder.webp" className="background-video">
             <source src="/WelcomeVideo.webm" type="video/webm" />
@@ -232,7 +239,7 @@ const WelcomeScreen: React.FC = () => {
         </section>
 
         {/* funkce aplikace v mřížce */}
-        <section className="welcome-section">
+        <section className="welcome-section" id="welcome-features">
           <motion.div className="welcome-section-header" variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }}>
             <h2>{t('welcome.features_title')}</h2>
             <p>{t('welcome.features_subtitle')}</p>
@@ -259,6 +266,12 @@ const WelcomeScreen: React.FC = () => {
                     <WeatherIcon condition="clear" size={40} /><strong>27°</strong><span>{t('capitals.gr')}</span>
                   </div>
                 )}
+                {key === 'recap' && (
+                  <div className="bento-pass" aria-hidden="true">
+                    <span><small>{t('welcome.bento_recap_pass')}</small><strong>2026</strong></span>
+                    <span className="bento-pass-route">{['is', 'jp', 'gr'].map((code) => <img key={code} src={countryFlag(code)} alt="" />)}</span>
+                  </div>
+                )}
                 {key === 'map' && (
                   <div className="bento-flags" aria-hidden="true">
                     {SHOWCASE_COUNTRIES.slice(0, 9).map((code) => <img key={code} src={countryFlag(code)} alt="" />)}
@@ -270,7 +283,7 @@ const WelcomeScreen: React.FC = () => {
         </section>
 
         {/* jak to funguje */}
-        <section className="welcome-section how-section">
+        <section className="welcome-section how-section" id="welcome-how">
           <div className="how-content-wrapper">
             <div className="steps-list">
               <motion.div className="welcome-section-header left" variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }}>
@@ -292,8 +305,31 @@ const WelcomeScreen: React.FC = () => {
             <motion.div className="mac-preview" initial={{ opacity: 0, scale: 0.92, rotate: -2 }}
                         whileInView={{ opacity: 1, scale: 1, rotate: 0 }} viewport={{ once: true, amount: 0.3 }}
                         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
-              <img src="/mac2.webp" alt={t('welcome.preview_alt')} />
+              <div className="browser-frame">
+                <div className="browser-bar" aria-hidden="true"><i /><i /><i /><span>travellog.app</span></div>
+                <img src="/app-preview.webp" alt={t('welcome.preview_alt')} loading="lazy" />
+              </div>
             </motion.div>
+          </div>
+        </section>
+
+        {/* fakta o aplikaci */}
+        <section className="welcome-section facts-section">
+          <motion.div className="welcome-section-header" variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }}>
+            <h2>{t('welcome.facts_title')}</h2>
+            <p>{t('welcome.facts_subtitle')}</p>
+          </motion.div>
+          <div className="facts-grid">
+            {facts.map(({ icon: Icon, value, key }, index) => (
+              <motion.div key={key} className="fact-card"
+                          initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.6, delay: index * 0.1 }}>
+                <span className="fact-icon"><Icon size={20} /></span>
+                <strong><CountUp to={value} lang={lang} /></strong>
+                <h3>{t(`welcome.fact_${key}_title`)}</h3>
+                <p>{t(`welcome.fact_${key}_desc`)}</p>
+              </motion.div>
+            ))}
           </div>
         </section>
 
@@ -311,30 +347,6 @@ const WelcomeScreen: React.FC = () => {
           </motion.div>
         </section>
 
-        {/* recenze */}
-        <section className="welcome-section reviews-section">
-          <motion.div className="welcome-section-header" variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.4 }}>
-            <h2>{t('welcome.stories_title_line1')} {t('welcome.stories_title_line2')}</h2>
-            <p>{t('welcome.stories_subtitle')}</p>
-          </motion.div>
-          <div className="reviews-grid">
-            {reviews.map((rev, index) => (
-              <motion.figure key={rev.name} className="review-card"
-                             initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
-                             viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.6, delay: index * 0.12 }}>
-                <div className="stars-row">
-                  {[...Array(Math.floor(rev.stars))].map((_, i) => <Star key={i} size={15} fill="#2bc3ff" color="#2bc3ff" />)}
-                  {rev.stars % 1 !== 0 && <StarHalf size={15} fill="#2bc3ff" color="#2bc3ff" />}
-                </div>
-                <blockquote>„{rev.text}“</blockquote>
-                <figcaption>
-                  <img src={rev.img} alt="" className="author-photo" />
-                  <span><strong>{rev.name}</strong>{rev.role}</span>
-                </figcaption>
-              </motion.figure>
-            ))}
-          </div>
-        </section>
       </main>
 
       <footer className="welcome-footer">
@@ -345,29 +357,20 @@ const WelcomeScreen: React.FC = () => {
               <h3>Travel Log</h3>
             </div>
             <p>{t('welcome.footer_tagline')}</p>
-            <div className="social-icons">
-              <a href="#" aria-label={t('welcome.social_facebook')}><FaFacebook size={18} /></a>
-              <a href="#" aria-label={t('welcome.social_instagram')}><FaInstagram size={18} /></a>
-              <a href="#" aria-label={t('welcome.social_x')}><FaXTwitter size={18} /></a>
-              <a href="#" aria-label={t('welcome.social_youtube')}><FaYoutube size={18} /></a>
-            </div>
           </div>
           <div className="footer-column">
-            <h4>{t('welcome.office_title')}</h4>
-            <ul className="contact-list">
-              <li><MapPin size={16} /> 123 Explorer Blvd, Prague, Czechia</li>
-              <li><Mail size={16} /> hello@travellog.com</li>
-              <li><Phone size={16} /> +420 123 456 789</li>
-            </ul>
-          </div>
-          <div className="footer-column">
-            <h4>{t('welcome.legal_title')}</h4>
+            <h4>{t('welcome.footer_explore')}</h4>
             <ul className="footer-links">
-              <li><a href="#">{t('welcome.link_terms')}</a></li>
-              <li><a href="#">{t('welcome.link_privacy')}</a></li>
-              <li><a href="#">{t('welcome.link_cookies')}</a></li>
-              <li><a href="#">{t('welcome.link_support')}</a></li>
+              <li><button type="button" onClick={() => scrollTo('welcome-map-section')}>{t('welcome.footer_link_map')}</button></li>
+              <li><button type="button" onClick={() => scrollTo('welcome-features')}>{t('welcome.footer_link_features')}</button></li>
+              <li><button type="button" onClick={() => scrollTo('welcome-how')}>{t('welcome.footer_link_how')}</button></li>
+              <li><button type="button" onClick={() => openAuth(true)}>{t('welcome.log_in')}</button></li>
             </ul>
+          </div>
+          <div className="footer-column">
+            <h4>{t('welcome.footer_about')}</h4>
+            <p className="footer-about">{t('welcome.footer_about_text')}</p>
+            <p className="footer-about">{t('welcome.footer_sources')}</p>
           </div>
         </div>
         <div className="footer-bottom">

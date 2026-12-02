@@ -268,7 +268,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-height: 240px;
+  min-height: 220px;
   padding: 26px;
   overflow: hidden;
   border-radius: $border-radius-xl;
@@ -290,6 +290,26 @@
   p { margin: 0; color: #5b6b78; line-height: 1.5; }
 
   &.bento-map { background: linear-gradient(140deg, #042940 0%, #0a6a9c 100%); h3, p { color: #ffffff; } p { opacity: 0.8; } }
+  &.bento-recap { background: linear-gradient(140deg, #031d2e 0%, #06456b 100%); h3, p { color: #ffffff; } p { opacity: 0.8; } }
+}
+
+// zmenšený palubní lístek shrnutí roku
+.bento-pass {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding: 12px 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+
+  > span:first-child { display: flex; flex-direction: column; }
+  small { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #9fe2ff; }
+  strong { font-size: 1.7rem; font-weight: 900; line-height: 1.1; }
+  .bento-pass-route { display: flex; img { width: 30px; height: 30px; margin-left: -6px; border: 2px solid #06456b; border-radius: 50%; object-fit: cover; } }
 }
 
 .bento-flags {
@@ -357,10 +377,34 @@
   p { margin: 0; color: #5b6b78; line-height: 1.5; }
 }
 
-.mac-preview img {
-  display: block;
-  width: 100%;
-  filter: drop-shadow(0 30px 60px rgba(4, 41, 64, 0.25));
+// ukázka aplikace v okně prohlížeče
+.browser-frame {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 30px 60px rgba(4, 41, 64, 0.22), 0 0 0 1px rgba(4, 41, 64, 0.08);
+
+  img { display: block; width: 100%; height: auto; }
+}
+
+.browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #eef2f6;
+
+  i { width: 10px; height: 10px; border-radius: 50%; background: #c8d2db; }
+  span {
+    flex: 1;
+    max-width: 260px;
+    margin-left: 12px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #5b6b78;
+    font-size: 0.75rem;
+  }
 }
 
 // --- přihlášení --------------------------------------------------------------------------------
@@ -374,35 +418,36 @@
   .auth-loading { display: grid; place-items: center; height: 420px; color: #5b6b78; }
 }
 
-// --- recenze ------------------------------------------------------------------------------------
-.reviews-grid {
+// --- fakta o aplikaci -------------------------------------------------------------------------------
+.facts-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
-.review-card {
+.fact-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin: 0;
+  gap: 4px;
   padding: 24px;
   border-radius: $border-radius-xl;
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(4, 41, 64, 0.04), 0 12px 34px rgba(4, 41, 64, 0.08);
 
-  .stars-row { display: flex; gap: 2px; }
-  blockquote { margin: 0; flex: 1; font-size: 1.02rem; line-height: 1.55; color: #22333f; }
-
-  figcaption {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    span { display: flex; flex-direction: column; font-size: 0.85rem; color: #5b6b78; }
-    strong { color: $color-navy; font-size: 0.95rem; }
+  .fact-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    background: #e3f6ff;
+    color: #0a6a9c;
   }
 
-  .author-photo { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+  strong { font-size: 2.2rem; font-weight: 900; line-height: 1; letter-spacing: -0.03em; color: $color-navy; }
+  h3 { margin: 0; font-size: 1rem; font-weight: 800; color: $color-navy; }
+  p { margin: 4px 0 0; font-size: 0.9rem; line-height: 1.5; color: #5b6b78; }
 }
 
 // --- patička ------------------------------------------------------------------------------------
@@ -433,21 +478,17 @@
   p { line-height: 1.5; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
   li { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
-  a { color: rgba(255, 255, 255, 0.8); text-decoration: none; &:hover { color: $color-accent-strong; } }
-
-  .social-icons {
-    display: flex;
-    gap: 8px;
-    margin-top: 14px;
-    a {
-      display: grid;
-      place-items: center;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-    }
+  .footer-links button {
+    padding: 0;
+    border: none;
+    background: none;
+    color: rgba(255, 255, 255, 0.8);
+    font: inherit;
+    cursor: pointer;
+    &:hover, &:focus-visible { color: $color-accent-strong; }
   }
+
+  .footer-about { margin: 0 0 10px; font-size: 0.9rem; }
 
   .footer-bottom {
     display: flex;
@@ -467,7 +508,7 @@
 @media (max-width: 980px) {
   .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .how-content-wrapper { grid-template-columns: 1fr; }
-  .reviews-grid { grid-template-columns: 1fr; }
+  .facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-floaters .floater-country { left: 4%; top: 16%; }
   .hero-floaters .floater-level { right: 4%; top: auto; bottom: 22%; }
   .hero-floaters .floater-weather { display: none; }
@@ -482,6 +523,8 @@
   .welcome-counters { grid-template-columns: 1fr; }
   .bento-grid { grid-template-columns: 1fr; }
   .bento-card.wide { grid-column: auto; }
+  .bento-card { min-height: 0; }
+  .facts-grid { grid-template-columns: 1fr; }
   .welcome-section, .auth-section { padding-top: 80px; }
   .welcome-footer .footer-container { grid-template-columns: 1fr; gap: 28px; }
 }
