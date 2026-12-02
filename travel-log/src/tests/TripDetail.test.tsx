@@ -38,6 +38,7 @@ vi.mock('../context/FriendsContext', () => ({
 // cizí cesta (detail jen pro čtení) se načítá přes socialApi
 const socialMock = vi.hoisted(() => ({ trip: vi.fn() }));
 vi.mock('../services/socialApi', () => ({ socialApi: socialMock }));
+vi.mock('../context/AlertToastContext', () => ({ useAlertToast: () => ({ showAlert: vi.fn() }) }));
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ token: 'token', user: { id: 31, role: 'ROLE_USER' } })
 }));

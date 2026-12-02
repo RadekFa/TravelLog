@@ -1302,7 +1302,8 @@ const de = {
     section_earlier: "Früher",
     moderator: "Ein Moderator",
     MODERATION_COMMENT: "hat nach einer Meldung deinen Kommentar zur Reise {country} entfernt",
-    MODERATION_NOTE: "hat nach einer Meldung die Beschreibung deiner Reise {country} entfernt"
+    MODERATION_NOTE: "hat nach einer Meldung die Beschreibung deiner Reise {country} entfernt",
+    TRIP_COMPANION: "hat dich als Reisebegleitung markiert: {country}"
   },
   my_activity: {
     title_FRIENDS_one: "{count} Freund sieht deine Aktivität",
@@ -1584,7 +1585,32 @@ const de = {
     videos_note_one: "+ {count} Video nur in der App",
     videos_note_few: "+ {count} Videos nur in der App",
     videos_note_many: "+ {count} Videos nur in der App",
-    videos_note_other: "+ {count} Videos nur in der App"
+    videos_note_other: "+ {count} Videos nur in der App",
+    with: "mit {names}"
+  },
+  companions: {
+    title: "Reisebegleitung",
+    empty: "Mit wem warst du unterwegs? Markiere Freunde, die Reise erscheint dann in ihrem Profil.",
+    count_one: "{count} Reisebegleitung",
+    count_few: "{count} Reisebegleitungen",
+    count_many: "{count} Reisebegleitungen",
+    count_other: "{count} Reisebegleitungen",
+    add: "Freunde markieren",
+    edit: "Bearbeiten",
+    save: "Speichern",
+    cancel: "Abbrechen",
+    search: "Freund suchen",
+    no_friends: "Du hast noch keine Freunde, die du markieren kannst.",
+    max: "Pro Reise kannst du höchstens {max} Freunde markieren.",
+    saved: "Reisebegleitung gespeichert.",
+    failed: "Die Änderung ist fehlgeschlagen, bitte versuche es erneut.",
+    leave: "Mich von der Reise entfernen",
+    left: "Du bist bei dieser Reise nicht mehr markiert.",
+    with: "mit",
+    and: "und",
+    tagged_title: "Reisen mit Freunden",
+    tagged_text: "Reisen, bei denen dich Freunde als Begleitung markiert haben.",
+    with_owner: "Reise von @{name}"
   },
   continents: {
     EU: "Europa",

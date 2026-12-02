@@ -1302,7 +1302,8 @@ const cs = {
     section_earlier: "Dříve",
     moderator: "Moderátor",
     MODERATION_COMMENT: "po nahlášení odstranil tvůj komentář u cesty {country}",
-    MODERATION_NOTE: "po nahlášení odstranil popisek tvé cesty {country}"
+    MODERATION_NOTE: "po nahlášení odstranil popisek tvé cesty {country}",
+    TRIP_COMPANION: "tě označil(a) jako spolucestujícího na cestě: {country}"
   },
   my_activity: {
     title_FRIENDS_one: "Tvoji aktivitu vidí {count} přítel",
@@ -1584,7 +1585,32 @@ const cs = {
     videos_note_one: "+ {count} video je jen v aplikaci",
     videos_note_few: "+ {count} videa jsou jen v aplikaci",
     videos_note_many: "+ {count} videa je jen v aplikaci",
-    videos_note_other: "+ {count} videí je jen v aplikaci"
+    videos_note_other: "+ {count} videí je jen v aplikaci",
+    with: "s {names}"
+  },
+  companions: {
+    title: "Spolucestující",
+    empty: "S kým jsi jel(a)? Označ přátele, cesta se jim ukáže na profilu.",
+    count_one: "{count} spolucestující",
+    count_few: "{count} spolucestující",
+    count_many: "{count} spolucestujícího",
+    count_other: "{count} spolucestujících",
+    add: "Označit přátele",
+    edit: "Upravit",
+    save: "Uložit",
+    cancel: "Zrušit",
+    search: "Hledat přítele",
+    no_friends: "Zatím nemáš přátele, které by šlo označit.",
+    max: "Na jedné cestě můžeš označit nejvýš {max} přátel.",
+    saved: "Spolucestující jsou uložení.",
+    failed: "Změna se nepodařila, zkus to prosím znovu.",
+    leave: "Odebrat mě z cesty",
+    left: "Už nejsi u cesty označený(á).",
+    with: "s",
+    and: "a",
+    tagged_title: "Cesty s přáteli",
+    tagged_text: "Cesty, na kterých tě přátelé označili jako spolucestujícího.",
+    with_owner: "cesta @{name}"
   },
   continents: {
     EU: "Evropa",

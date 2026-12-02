@@ -1302,7 +1302,8 @@ const en = {
     section_earlier: "Earlier",
     moderator: "A moderator",
     MODERATION_COMMENT: "removed your comment on the trip {country} after a report",
-    MODERATION_NOTE: "removed the caption of your trip {country} after a report"
+    MODERATION_NOTE: "removed the caption of your trip {country} after a report",
+    TRIP_COMPANION: "tagged you as a travel companion on the trip: {country}"
   },
   my_activity: {
     title_FRIENDS_one: "{count} friend sees your activity",
@@ -1584,7 +1585,32 @@ const en = {
     videos_note_one: "+ {count} video is only in the app",
     videos_note_few: "+ {count} videos are only in the app",
     videos_note_many: "+ {count} videos are only in the app",
-    videos_note_other: "+ {count} videos are only in the app"
+    videos_note_other: "+ {count} videos are only in the app",
+    with: "with {names}"
+  },
+  companions: {
+    title: "Travel companions",
+    empty: "Who did you travel with? Tag friends and the trip shows on their profile.",
+    count_one: "{count} travel companion",
+    count_few: "{count} travel companions",
+    count_many: "{count} travel companions",
+    count_other: "{count} travel companions",
+    add: "Tag friends",
+    edit: "Edit",
+    save: "Save",
+    cancel: "Cancel",
+    search: "Search friends",
+    no_friends: "You don't have any friends to tag yet.",
+    max: "You can tag at most {max} friends on one trip.",
+    saved: "Companions saved.",
+    failed: "The change failed, please try again.",
+    leave: "Remove me from the trip",
+    left: "You're no longer tagged on this trip.",
+    with: "with",
+    and: "and",
+    tagged_title: "Trips with friends",
+    tagged_text: "Trips where friends tagged you as a travel companion.",
+    with_owner: "@{name}'s trip"
   },
   continents: {
     EU: "Europe",

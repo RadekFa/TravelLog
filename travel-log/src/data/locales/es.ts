@@ -1302,7 +1302,8 @@ const es = {
     section_earlier: "Anteriores",
     moderator: "Un moderador",
     MODERATION_COMMENT: "eliminó tu comentario en el viaje {country} tras una denuncia",
-    MODERATION_NOTE: "eliminó la descripción de tu viaje {country} tras una denuncia"
+    MODERATION_NOTE: "eliminó la descripción de tu viaje {country} tras una denuncia",
+    TRIP_COMPANION: "te etiquetó como compañero de viaje en: {country}"
   },
   my_activity: {
     title_FRIENDS_one: "Tu actividad la ve {count} amigo",
@@ -1584,7 +1585,32 @@ const es = {
     videos_note_one: "+ {count} vídeo solo en la aplicación",
     videos_note_few: "+ {count} vídeos solo en la aplicación",
     videos_note_many: "+ {count} vídeos solo en la aplicación",
-    videos_note_other: "+ {count} vídeos solo en la aplicación"
+    videos_note_other: "+ {count} vídeos solo en la aplicación",
+    with: "con {names}"
+  },
+  companions: {
+    title: "Compañeros de viaje",
+    empty: "¿Con quién viajaste? Etiqueta a tus amigos y el viaje aparecerá en su perfil.",
+    count_one: "{count} compañero de viaje",
+    count_few: "{count} compañeros de viaje",
+    count_many: "{count} compañeros de viaje",
+    count_other: "{count} compañeros de viaje",
+    add: "Etiquetar amigos",
+    edit: "Editar",
+    save: "Guardar",
+    cancel: "Cancelar",
+    search: "Buscar amigo",
+    no_friends: "Aún no tienes amigos para etiquetar.",
+    max: "En un viaje puedes etiquetar como máximo a {max} amigos.",
+    saved: "Compañeros guardados.",
+    failed: "No se pudo guardar el cambio, inténtalo de nuevo.",
+    leave: "Quitarme del viaje",
+    left: "Ya no estás etiquetado en este viaje.",
+    with: "con",
+    and: "y",
+    tagged_title: "Viajes con amigos",
+    tagged_text: "Viajes en los que tus amigos te etiquetaron como compañero.",
+    with_owner: "viaje de @{name}"
   },
   continents: {
     EU: "Europa",

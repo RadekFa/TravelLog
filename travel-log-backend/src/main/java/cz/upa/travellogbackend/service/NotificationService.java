@@ -12,6 +12,8 @@ import cz.upa.travellogbackend.model.User;
 import cz.upa.travellogbackend.model.ContentReport;
 import cz.upa.travellogbackend.repository.CommentLikeRepository;
 import cz.upa.travellogbackend.repository.ContentReportRepository;
+import cz.upa.travellogbackend.repository.TripCompanionRepository;
+import cz.upa.travellogbackend.model.TripCompanion;
 import cz.upa.travellogbackend.repository.FriendshipRepository;
 import cz.upa.travellogbackend.repository.TripCommentRepository;
 import cz.upa.travellogbackend.repository.TripLikeRepository;
@@ -47,11 +49,12 @@ public class NotificationService {
     private final FriendshipRepository friendshipRepository;
     private final PeopleMapper people;
     private final ContentReportRepository reportRepository;
+    private final TripCompanionRepository companionRepository;
 
     public NotificationService(UserRepository userRepository, TripLikeRepository likeRepository,
                                TripCommentRepository commentRepository, CommentLikeRepository commentLikeRepository,
                                FriendshipRepository friendshipRepository, PeopleMapper people,
-                               ContentReportRepository reportRepository) {
+                               ContentReportRepository reportRepository, TripCompanionRepository companionRepository) {
         this.userRepository = userRepository;
         this.likeRepository = likeRepository;
         this.commentRepository = commentRepository;
@@ -59,6 +62,7 @@ public class NotificationService {
         this.friendshipRepository = friendshipRepository;
         this.people = people;
         this.reportRepository = reportRepository;
+        this.companionRepository = companionRepository;
     }
 
     // jedna událost před převodem na DTO (osoby se převádějí najednou)
@@ -103,6 +107,11 @@ public class NotificationService {
                     null, null, null, null));
         }
 
+        // někdo mě označil jako spolucestujícího
+        for (TripCompanion tag : companionRepository.findTaggedOf(me.getId(), page)) {
+            events.add(new Event(NotificationDto.Type.TRIP_COMPANION, tag.getVisit().getUser(), tag.getCreatedAt(),
+                    tag.getVisit().getId(), tag.getVisit().getCountry().getIsoCode(), null, null));
+        }
         // obsah, který moderátor po nahlášení odebral (u stejného obsahu jedno upozornění)
         Set<String> moderated = new java.util.HashSet<>();
         for (ContentReport report : reportRepository.findRemovedOf(me.getId(), page)) {

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowUpRight, Ban, CalendarDays, Flag, ChevronLeft, ChevronRight, Globe, Heart, MessageCircle, NotebookPen, Send, UserRound, Volume2, VolumeX, X,
+  ArrowUpRight, Ban, CalendarDays, Flag, ChevronLeft, ChevronRight, Globe, Heart, MessageCircle, NotebookPen, Send, UserRound, Users, Volume2, VolumeX, X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -23,6 +23,7 @@ import { useAlertToast } from "../context/AlertToastContext";
 import { socialApi } from "../services/socialApi";
 import ReportDialog from "./ReportDialog";
 import "../styles/componentsStyles/FeedPost.scss";
+import "../styles/componentsStyles/TripCompanions.scss";
 
 // náhled: poslední dva komentáře nejvyšší úrovně s počtem odpovědí (odpovědi se ukážou ve vlákně)
 const toPreviews = (comments: TripComment[]): CommentPreview[] => comments
@@ -300,6 +301,18 @@ const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean; onBlocked?: (u
                   menu={<PostMenu user={item.user} onBlocked={onBlocked} reportTripId={item.tripId ?? undefined} />} />
 
       <PostMedia item={item} onDoubleLike={doubleLike} burst={burst} />
+
+      {(trip.companions?.length ?? 0) > 0 && (
+        <p className="tp-companions">
+          <Users size={15} aria-hidden /> {t('companions.with')}{" "}
+          {trip.companions!.map((c, i) => (
+            <React.Fragment key={c.id}>
+              {i > 0 && (i === trip.companions!.length - 1 ? ` ${t('companions.and')} ` : ", ")}
+              <Link to={`/users/${c.id}`}>@{c.username}</Link>
+            </React.Fragment>
+          ))}
+        </p>
+      )}
 
       {(note || trip.entries.length > 0) && (
         <div className="tp-story">

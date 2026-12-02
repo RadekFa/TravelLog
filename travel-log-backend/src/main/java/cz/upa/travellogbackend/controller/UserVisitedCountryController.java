@@ -7,6 +7,7 @@ import cz.upa.travellogbackend.dto.PhotoCaptionRequest;
 import cz.upa.travellogbackend.dto.VisitDto;
 import cz.upa.travellogbackend.dto.VisitRequest;
 import cz.upa.travellogbackend.service.BudgetService;
+import cz.upa.travellogbackend.service.CompanionService;
 import cz.upa.travellogbackend.service.DiaryService;
 import cz.upa.travellogbackend.service.PackingService;
 import cz.upa.travellogbackend.service.VisitService;
@@ -32,13 +33,36 @@ public class UserVisitedCountryController {
     private final DiaryService diaryService;
     private final BudgetService budgetService;
     private final PackingService packingService;
+    private final CompanionService companionService;
 
     public UserVisitedCountryController(VisitService visitService, DiaryService diaryService, BudgetService budgetService,
-                                        PackingService packingService) {
+                                        PackingService packingService, CompanionService companionService) {
         this.visitService = visitService;
         this.diaryService = diaryService;
         this.budgetService = budgetService;
         this.packingService = packingService;
+        this.companionService = companionService;
+    }
+
+    public record CompanionsRequest(java.util.List<Long> userIds) {}
+
+    // spolucestující: autor nastaví, se kterými přáteli jel (nahradí dosavadní seznam)
+    @PutMapping("/{id}/companions")
+    public List<VisitDto.Companion> setCompanions(@PathVariable Long id, @RequestBody CompanionsRequest request, Authentication authentication) {
+        return companionService.setCompanions(authentication.getName(), id, request.userIds());
+    }
+
+    // označený se z cizí cesty odebere
+    @DeleteMapping("/{id}/companions/me")
+    public ResponseEntity<Void> leaveTrip(@PathVariable Long id, Authentication authentication) {
+        companionService.leave(authentication.getName(), id);
+        return ResponseEntity.noContent().build();
+    }
+
+    // cizí cesty, na kterých mě autor označil
+    @GetMapping("/tagged")
+    public List<CompanionService.TaggedTrip> getTaggedTrips(Authentication authentication) {
+        return companionService.tagged(authentication.getName());
     }
 
     @GetMapping("/my-visits")

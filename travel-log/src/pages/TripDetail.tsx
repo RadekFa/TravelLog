@@ -7,6 +7,7 @@ import PhotoLightbox from "../components/PhotoLightbox";
 import TripDiary from "../components/TripDiary";
 import TripPlanCard from "../components/TripPlanCard";
 import TripReactions from "../components/TripReactions";
+import TripCompanions from "../components/TripCompanions";
 import TripBudget from "../components/TripBudget";
 import TripPacking from "../components/TripPacking";
 import { daysBetween, todayIso, tripStatus } from "../utils/tripStatus";
@@ -34,7 +35,7 @@ const TripDetail: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t, plural, lang } = useLanguage();
-  const { trips, loading, uploadPhotos, updatePhotoCaption, deletePhoto } = useTrips();
+  const { trips, loading, uploadPhotos, updatePhotoCaption, deletePhoto, reload } = useTrips();
   const { token } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -198,6 +199,8 @@ const TripDetail: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <TripCompanions key={trip.id} trip={trip} readOnly={readOnly} onChanged={reload} />
 
       {status === 'planned' ? (!readOnly && <TripPlanCard trip={trip} />) : (
         <TripDiary trip={trip} readOnly={readOnly} onOpenPhoto={(photoId) => {

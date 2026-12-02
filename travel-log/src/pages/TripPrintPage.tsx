@@ -124,7 +124,10 @@ const TripPrintView: React.FC<{ trip: Trip; author: string }> = ({ trip, author 
             <p className="print-kicker">{t("trip_print.title")}</p>
             <h1><img src={countryFlag(iso)} alt="" /> {t(`countries.${iso}`)}</h1>
             <p>{dateLong(trip.arrivalDate)} – {dateLong(trip.departureDate)}</p>
-            <p className="print-author">{t("trip_print.author", { name: author })}</p>
+            <p className="print-author">
+              {t("trip_print.author", { name: author })}
+              {(trip.companions?.length ?? 0) > 0 && ` ${t("trip_print.with", { names: trip.companions!.map((c) => `@${c.username}`).join(", ") })}`}
+            </p>
           </div>
         </header>
 

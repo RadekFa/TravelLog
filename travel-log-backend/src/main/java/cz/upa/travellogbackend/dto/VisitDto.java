@@ -32,8 +32,12 @@ public record VisitDto(
         String budgetCurrency,
         List<Expense> expenses,
         // balicí seznam (jen pro vlastníka)
-        List<Packing> packing
+        List<Packing> packing,
+        // spolucestující (přátelé označení autorem; zablokované účty se neukazují)
+        List<Companion> companions
 ) {
+    public record Companion(Long id, String username) {}
+
     public record Packing(Long id, PackingCategory category, String code, String label, boolean packed) {}
 
     public record Expense(Long id, ExpenseCategory category, BigDecimal amount, String currency, String note, LocalDateTime createdAt) {}

@@ -855,6 +855,53 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-22 Spolucestující: autor označí přátele u cesty, označený ji vidí u sebe, dostane upozornění a může se odebrat")
+    void ms22_tripCompanions() {
+        Traveler lea = register("lea");
+        Traveler max = register("max");
+        Traveler ivo = register("ivo");
+        Traveler cizi = register("cizi");
+        befriend(max, lea);
+        befriend(ivo, lea);
+        long tripId = addTrip(lea, "no", "2025-07-01", "2025-07-08", "Fjordy").json().get("visit").get("id").asLong();
+        String companions = "/api/visits/" + tripId + "/companions";
+
+        // označit jde jen přátele (ne sebe, ne cizí), cizí cestu nikdo jiný než autor neupraví
+        assertEquals(400, api.put(companions, lea.token(), Map.of("userIds", List.of(cizi.id()))).status());
+        assertEquals(400, api.put(companions, lea.token(), Map.of("userIds", List.of(lea.id()))).status());
+        assertEquals(404, api.put(companions, max.token(), Map.of("userIds", List.of(ivo.id()))).status());
+        JsonNode tagged = api.put(companions, lea.token(), Map.of("userIds", List.of(max.id(), ivo.id()))).json();
+        assertEquals(2, tagged.size());
+        assertEquals(max.username(), tagged.get(0).get("username").asString());
+
+        // spolucestující je u cesty v Aktivitě i v detailu, označený ji má u sebe a dostal upozornění
+        JsonNode post = null;
+        for (JsonNode item : api.get("/api/friends/feed", max.token()).json()) {
+            if (item.path("tripId").asLong() == tripId) post = item;
+        }
+        assertNotNull(post);
+        assertEquals(2, post.get("trip").get("companions").size());
+        JsonNode mine = api.get("/api/visits/tagged", max.token()).json();
+        assertEquals(1, mine.size());
+        assertEquals(tripId, mine.get(0).get("trip").get("id").asLong());
+        assertEquals(lea.username(), mine.get(0).get("owner").get("username").asString());
+        assertTrue(containsCode(api.get("/api/notifications", max.token()).json().get("items"), "type", "TRIP_COMPANION"));
+
+        // úprava seznamu: ivo zůstane, max odejde; označený se může odebrat i sám
+        assertEquals(1, api.put(companions, lea.token(), Map.of("userIds", List.of(ivo.id()))).json().size());
+        assertEquals(0, api.get("/api/visits/tagged", max.token()).json().size());
+        assertEquals(204, api.delete(companions + "/me", ivo.token()).status());
+        assertEquals(404, api.delete(companions + "/me", ivo.token()).status());
+        assertEquals(0, api.get("/api/visits/my-visits", lea.token()).json().get(0).get("companions").size());
+
+        // po zablokování označení mezi nimi zmizí
+        api.put(companions, lea.token(), Map.of("userIds", List.of(max.id())));
+        assertEquals(200, api.put("/api/blocks/" + lea.id(), max.token(), Map.of()).status());
+        assertEquals(0, api.get("/api/visits/tagged", max.token()).json().size());
+        assertEquals(0, api.get("/api/visits/my-visits", lea.token()).json().get(0).get("companions").size());
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");

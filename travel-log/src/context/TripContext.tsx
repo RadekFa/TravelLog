@@ -76,6 +76,12 @@ export interface EntryInput {
 export const TRANSPORT_MODES = ['PLANE', 'CAR', 'TRAIN', 'BUS', 'SHIP', 'BIKE'] as const;
 export type TransportMode = typeof TRANSPORT_MODES[number];
 
+// spolucestující: přítel, kterého autor u cesty označil
+export interface TripCompanion {
+  id: number;
+  username: string;
+}
+
 export interface Trip {
   id: number;
   country: {
@@ -98,6 +104,7 @@ export interface Trip {
   budgetCurrency?: string | null;
   expenses?: TripExpense[];
   packing?: PackingItem[];
+  companions?: TripCompanion[];
 }
 
 // data cesty z formuláře (data ve formátu YYYY-MM-DD)

@@ -90,7 +90,16 @@ public class UserVisitedCountry {
     @JsonIgnore
     private List<PackingItem> packingItems = new ArrayList<>();
 
+    // spolucestující (přátelé označení autorem) v pořadí označení
+    @OneToMany(mappedBy = "visit", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdAt ASC, id ASC")
+    @BatchSize(size = 50)
+    @JsonIgnore
+    private List<TripCompanion> companions = new ArrayList<>();
+
     public UserVisitedCountry() {}
+
+    public List<TripCompanion> getCompanions() { return companions; }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

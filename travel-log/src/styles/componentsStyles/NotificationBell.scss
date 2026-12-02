@@ -160,7 +160,7 @@
   color: #ffffff;
 
   &.type-trip_like, &.type-comment_like { background: $azure-500; color: $navy-800; svg { fill: currentColor; } }
-  &.type-friend_request, &.type-friend_accepted { background: $color-accent-strong; color: $navy-800; }
+  &.type-friend_request, &.type-friend_accepted, &.type-trip_companion { background: $color-accent-strong; color: $navy-800; }
 }
 
 .notif-text {

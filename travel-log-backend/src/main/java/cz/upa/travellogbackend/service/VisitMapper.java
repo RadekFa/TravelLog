@@ -52,6 +52,10 @@ public class VisitMapper {
                         .toList() : List.of(),
                 withRoute ? visit.getPackingItems().stream()
                         .map(i -> new VisitDto.Packing(i.getId(), i.getCategory(), i.getItemCode(), i.getLabel(), i.isPacked()))
-                        .toList() : List.of());
+                        .toList() : List.of(),
+                visit.getCompanions().stream()
+                        .filter(c -> !c.getUser().isBlocked())
+                        .map(c -> new VisitDto.Companion(c.getUser().getId(), c.getUser().getUsername()))
+                        .toList());
     }
 }

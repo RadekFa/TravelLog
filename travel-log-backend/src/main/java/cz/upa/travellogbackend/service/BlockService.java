@@ -28,14 +28,17 @@ public class BlockService {
     private final FriendshipRepository friendshipRepository;
     private final PeopleMapper people;
     private final AchievementService achievementService;
+    private final cz.upa.travellogbackend.repository.TripCompanionRepository companionRepository;
 
     public BlockService(UserBlockRepository blockRepository, UserRepository userRepository,
-                        FriendshipRepository friendshipRepository, PeopleMapper people, AchievementService achievementService) {
+                        FriendshipRepository friendshipRepository, PeopleMapper people, AchievementService achievementService,
+                        cz.upa.travellogbackend.repository.TripCompanionRepository companionRepository) {
         this.blockRepository = blockRepository;
         this.userRepository = userRepository;
         this.friendshipRepository = friendshipRepository;
         this.people = people;
         this.achievementService = achievementService;
+        this.companionRepository = companionRepository;
     }
 
     @Transactional(readOnly = true)
@@ -53,6 +56,8 @@ public class BlockService {
         User target = userRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
         if (blockRepository.findByBlockerIdAndBlockedId(me.getId(), target.getId()).isEmpty()) {
             blockRepository.save(new UserBlock(me, target));
+            // označení spolucestujících mezi nimi zmizí
+            companionRepository.deleteBetween(me.getId(), target.getId());
             friendshipRepository.findBetween(me.getId(), target.getId()).ifPresent(friendship -> {
                 friendshipRepository.delete(friendship);
                 friendshipRepository.flush();

@@ -1,0 +1,53 @@
+@use '../variables.scss' as *;
+
+// cesty s přáteli na vlastním profilu (označení jako spolucestující)
+.tagged-trips {
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.tagged-trips-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+
+  h2 { margin: 0; font-size: 1.15rem; }
+  p { margin: 2px 0 0; font-size: 0.88rem; color: $color-text-secondary; }
+}
+
+.tagged-trips-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: $color-accent-soft;
+  color: $color-accent-text;
+}
+
+.tagged-trips-row {
+  display: flex;
+  gap: 16px;
+  margin: 0 -22px;
+  padding: 4px 22px 8px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+
+  li { display: flex; flex-direction: column; gap: 8px; scroll-snap-align: start; }
+}
+
+.tagged-trips-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: $color-text-secondary;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  &:hover { color: $color-accent-text; }
+}

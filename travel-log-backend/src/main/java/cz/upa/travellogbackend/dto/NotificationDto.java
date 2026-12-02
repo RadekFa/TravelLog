@@ -25,6 +25,7 @@ public record NotificationDto(
         COMMENT_LIKE,     // lajk mého komentáře
         FRIEND_REQUEST,   // nová žádost o přátelství
         FRIEND_ACCEPTED,  // přijetí mé žádosti
+        TRIP_COMPANION,   // přítel mě označil jako spolucestujícího na své cestě
         MODERATION_COMMENT, // moderátor po nahlášení smazal můj komentář (actor je null)
         MODERATION_NOTE     // moderátor po nahlášení smazal popisek mé cesty (actor je null)
     }
