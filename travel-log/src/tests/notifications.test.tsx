@@ -41,7 +41,7 @@ describe("Upozornění (zvoneček)", () => {
     const panel = await screen.findByRole("dialog", { name: "Upozornění" });
     expect(panel).toHaveTextContent("ema ti odpověděl(a) na komentář u cesty: Island");
     expect(panel).toHaveTextContent("„Taky tam chci!“");
-    expect(panel).toHaveTextContent("ota ti poslal(a) žádost o přátelství");
+    expect(panel).toHaveTextContent("ota tě začal(a) sledovat");
     expect(panel).toHaveTextContent("iva se líbí tvoje cesta: Island");
     // odkazy vedou na cestu a na žádosti o přátelství
     const links = panel.querySelectorAll("a");

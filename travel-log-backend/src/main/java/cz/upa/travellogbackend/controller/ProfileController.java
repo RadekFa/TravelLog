@@ -31,6 +31,12 @@ public class ProfileController {
         return profileService.getTrip(auth.getName(), tripId);
     }
 
+    // autor cesty, kterou přihlášený nesmí vidět (pro výzvu ke sledování)
+    @GetMapping("/trips/{tripId}/owner")
+    public PersonDto getTripOwner(@PathVariable Long tripId, Authentication auth) {
+        return profileService.getTripOwner(auth.getName(), tripId);
+    }
+
     @GetMapping("/{userId}")
     public ProfileDto getProfile(@PathVariable Long userId, Authentication auth) {
         return profileService.getProfile(auth.getName(), userId);

@@ -396,7 +396,9 @@ const TripPrintPage: React.FC = () => {
   }, [loading, own, tripId, token]);
 
   // domovská země je jen u vlastní cesty (cizí domov se neukazuje)
-  if (own) return <TripPrintView trip={own} author={user?.fullName || user?.username || ""} home={settings.homeCountry ?? null} />;
+  // v deníku jen křestní jméno (první slovo celého jména), bez něj uživatelské jméno
+  const firstName = (user?.fullName ?? "").trim().split(/\s+/)[0] || user?.username || "";
+  if (own) return <TripPrintView trip={own} author={firstName} home={settings.homeCountry ?? null} />;
   if (loading || foreign?.id !== tripId) return <p className="print-status">{t("trip_detail.loading")}</p>;
   if (!foreign.trip) {
     return <p className="print-status">{t("trip_detail.not_found")} <Link to="/profile">{t("trip_print.back")}</Link></p>;

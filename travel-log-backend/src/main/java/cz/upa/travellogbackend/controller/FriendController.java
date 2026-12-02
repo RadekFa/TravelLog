@@ -80,9 +80,21 @@ public class FriendController {
         return ResponseEntity.noContent().build();
     }
 
+    // přestat sledovat (u přátel dál sleduje druhá strana); vrací nový vztah
     @DeleteMapping("/{userId}")
-    public ResponseEntity<Void> removeFriend(@PathVariable Long userId, Authentication auth) {
-        friendshipService.removeFriend(auth.getName(), userId);
-        return ResponseEntity.noContent().build();
+    public PersonDto removeFriend(@PathVariable Long userId, Authentication auth) {
+        return friendshipService.removeFriend(auth.getName(), userId);
+    }
+
+    // odebrat sledujícího (u přátel dál sleduji já); vrací nový vztah
+    @DeleteMapping("/followers/{userId}")
+    public PersonDto removeFollower(@PathVariable Long userId, Authentication auth) {
+        return friendshipService.removeFollower(auth.getName(), userId);
+    }
+
+    // počty sledujících, sledovaných a přátel přihlášeného uživatele
+    @GetMapping("/counts")
+    public FriendshipService.FollowCounts counts(Authentication auth) {
+        return friendshipService.myCounts(auth.getName());
     }
 }

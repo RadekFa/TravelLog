@@ -73,7 +73,7 @@ const de = {
     goal_slider_label: "Lege dein Länderziel fest",
     visibility_label: "Wer mein Profil sehen kann",
     visibility_PUBLIC: "Alle",
-    visibility_FRIENDS: "Nur Freunde",
+    visibility_FRIENDS: "Nur Freunde (ihr folgt euch gegenseitig)",
     visibility_PRIVATE: "Nur ich",
     audience_label: "Wer meine Aktivität sieht",
     audience_FRIENDS: "Freunde",
@@ -508,10 +508,10 @@ const de = {
   },
   social: {
     title: "Freunde",
-    subtitle: "Teile deine Reisen mit Freunden und sieh, wo sie schon waren.",
+    subtitle: "Folge Reisenden – wenn ihr euch gegenseitig folgt, seid ihr Freunde und seht eure Reisen.",
     tab_activity: "Aktivität",
     tab_friends: "Freunde",
-    tab_requests: "Anfragen",
+    tab_requests: "Follower",
     tab_find: "Reisende finden",
     loading: "Wird geladen…",
     load_failed: "Die Daten konnten nicht geladen werden.",
@@ -527,12 +527,12 @@ const de = {
     yes: "Ja",
     no: "Nein",
     view_profile: "Profil ansehen",
-    no_friends: "Du hast noch keine Freunde. Mitreisende findest du im Tab Reisende finden.",
+    no_friends: "Noch keine Freunde – Freunde seid ihr, wenn ihr euch gegenseitig folgt. Reisende findest du unter Reisende finden.",
     no_activity: "Noch keine Aktivität. Wenn deine Freunde Reisen hinzufügen oder Erfolge erhalten, siehst du es hier.",
-    incoming_title: "Erhaltene Anfragen",
-    outgoing_title: "Gesendete Anfragen",
-    no_incoming: "Keine Anfragen warten auf dich.",
-    no_outgoing: "Du hast keine offenen gesendeten Anfragen.",
+    incoming_title: "Folgen dir (du folgst noch nicht zurück)",
+    outgoing_title: "Du folgst (noch nicht zurückgefolgt)",
+    no_incoming: "Sonst folgt dir noch niemand.",
+    no_outgoing: "Alle, denen du folgst, folgen dir zurück.",
     search_label: "Reisende suchen",
     search_placeholder: "Reisende nach Namen suchen…",
     search_hint: "Gib mindestens 2 Zeichen ein.",
@@ -580,13 +580,20 @@ const de = {
     loading_more: "Ältere Beiträge werden geladen…",
     load_more_failed: "Ältere Beiträge konnten nicht geladen werden.",
     feed_end: "Das ist alles – ältere Beiträge gibt es nicht.",
-    post_recap: "teilt das Reisejahr {year}"
+    post_recap: "teilt das Reisejahr {year}",
+    follow: "Folgen",
+    following: "Du folgst",
+    following_hint: "Sobald dir zurückgefolgt wird, seid ihr Freunde.",
+    unfollow: "Nicht mehr folgen",
+    follow_back: "Zurückfolgen",
+    remove_follower: "Follower entfernen",
+    unfollow_confirm: "{name} nicht mehr folgen? Dir kann weiter gefolgt werden, aber ihr seid keine Freunde mehr."
   },
   profile_view: {
     back: "Zurück",
     not_found: "Reisende Person nicht gefunden",
     not_public_title: "Dieses Profil ist nicht öffentlich",
-    not_public_text: "Nur Freunde von {name} können die Reisen sehen. Sende eine Freundschaftsanfrage.",
+    not_public_text: "{name} teilt Reisen nur mit Freunden. Folge – sobald ihr euch gegenseitig folgt, siehst du sie.",
     private_title: "Dieses Profil ist privat",
     private_text: "{name} teilt die eigenen Reisen mit niemandem.",
     traveling_since: "Reist seit {year}",
@@ -1296,15 +1303,16 @@ const de = {
     TRIP_COMMENT: "hat deine Reise kommentiert: {country}",
     COMMENT_REPLY: "hat auf deinen Kommentar geantwortet: {country}",
     COMMENT_LIKE: "gefällt dein Kommentar zur Reise: {country}",
-    FRIEND_REQUEST: "hat dir eine Freundschaftsanfrage geschickt",
-    FRIEND_ACCEPTED: "hat deine Freundschaftsanfrage angenommen",
+    FRIEND_REQUEST: "folgt dir jetzt",
+    FRIEND_ACCEPTED: "folgt dir zurück – ihr seid jetzt Freunde",
     section_new: "Neu",
     section_earlier: "Früher",
     moderator: "Ein Moderator",
     MODERATION_COMMENT: "hat nach einer Meldung deinen Kommentar zur Reise {country} entfernt",
     MODERATION_NOTE: "hat nach einer Meldung die Beschreibung deiner Reise {country} entfernt",
     TRIP_COMPANION: "hat dich als Reisebegleitung markiert: {country}",
-    COMMENT_MENTION: "hat dich in einem Kommentar zur Reise erwähnt: {country}"
+    COMMENT_MENTION: "hat dich in einem Kommentar zur Reise erwähnt: {country}",
+    COMMENT_MENTION_hidden: "hat dich in einem Kommentar zu einer Reise erwähnt, die du noch nicht sehen kannst"
   },
   my_activity: {
     title_FRIENDS_one: "{count} Freund sieht deine Aktivität",
@@ -1644,7 +1652,23 @@ const de = {
   },
   mentions: {
     label: "Wen erwähnen",
-    cannot_see: "sieht diese Reise nicht – keine Benachrichtigung"
+    cannot_see: "sieht die Reise noch nicht – Benachrichtigung ohne Inhalt"
+  },
+  follows: {
+    followers_one: "Follower",
+    followers_few: "Follower",
+    followers_many: "Follower",
+    followers_other: "Follower",
+    following_one: "gefolgt",
+    following_few: "gefolgt",
+    following_many: "gefolgt",
+    following_other: "gefolgt"
+  },
+  locked_trip: {
+    title: "Diese Reise kannst du noch nicht sehen",
+    text: "@{name} teilt Reisen nur mit Freunden. Folge – sobald ihr euch gegenseitig folgt, siehst du die Reise.",
+    title_following: "Du folgst, ihr seid aber noch keine Freunde",
+    text_following: "Du siehst die Reise, sobald @{name} dir zurückfolgt."
   },
   continents: {
     EU: "Europa",

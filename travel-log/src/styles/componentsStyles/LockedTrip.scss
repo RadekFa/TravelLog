@@ -1,0 +1,37 @@
+@use '../variables.scss' as *;
+
+// cizí cesta, kterou přihlášený nevidí: výzva ke sledování
+.locked-trip-page { display: grid; place-items: center; min-height: 70vh; padding: 24px 16px 140px; }
+
+.locked-trip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
+  padding: 30px 26px;
+  text-align: center;
+
+  h1 { margin: 4px 0 0; font-size: 1.35rem; }
+  p { margin: 0; color: $color-text-secondary; line-height: 1.5; }
+}
+
+.locked-trip-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: $color-accent-soft;
+  color: $color-accent-text;
+}
+
+.locked-trip-owner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: $color-text-dark;
+  text-decoration: none;
+  &:hover strong { color: $color-accent-text; }
+}

@@ -16,6 +16,7 @@ import { useAuth } from "../context/AuthContext";
 import { socialApi, type TripView } from "../services/socialApi";
 import PersonAvatar from "../components/PersonAvatar";
 import ReportDialog from "../components/ReportDialog";
+import LockedTrip from "../components/LockedTrip";
 import { useLanguage } from "../context/LanguageContext";
 import { transportIcons } from "../data/transport";
 import { countryFlag, countryImage } from "../utils/countryAssets";
@@ -66,7 +67,8 @@ const TripDetail: React.FC = () => {
   const readOnly = !isOwn;
 
   if (loading || (!isOwn && foreign?.id !== tripId)) return <div className="trip-detail-status"><h2>{t('trip_detail.loading')}</h2></div>;
-  if (!trip) return <div className="trip-detail-status"><h2>{t('trip_detail.not_found')}</h2></div>;
+  // cizí cestu, kterou nesmí vidět, ukáže jako zamčenou s výzvou ke sledování autora
+  if (!trip) return <LockedTrip tripId={tripId} />;
 
   const countryName = t(`countries.${trip.country.isoCode}`);
   const formatDate = (date: string) =>

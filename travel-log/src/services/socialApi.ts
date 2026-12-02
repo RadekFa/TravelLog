@@ -39,6 +39,15 @@ export interface Profile {
   registrationYear: number | null;
   trips: Trip[] | null;
   achievements: { code: string; earnedAt: string }[] | null;
+  followers: number;
+  following: number;
+}
+
+// sledující (včetně přátel), sledovaní (včetně přátel) a přátelé = vzájemné sledování
+export interface FollowCounts {
+  followers: number;
+  following: number;
+  friends: number;
 }
 
 // položka aktivity: cesta nebo úspěch přítele, nebo reakce jiného uživatele na moji cestu (LIKE, COMMENT)
@@ -124,8 +133,14 @@ export const socialApi = {
     request<Person>(token, `friends/requests/${requestId}/accept`, { method: 'POST' }),
   deleteRequest: (token: string | null, requestId: number) =>
     request<void>(token, `friends/requests/${requestId}`, { method: 'DELETE' }),
+  // přestat sledovat (u přátel dál sleduje druhá strana) a odebrat sledujícího; vrací nový vztah
   removeFriend: (token: string | null, userId: number) =>
-    request<void>(token, `friends/${userId}`, { method: 'DELETE' }),
+    request<Person>(token, `friends/${userId}`, { method: 'DELETE' }),
+  removeFollower: (token: string | null, userId: number) =>
+    request<Person>(token, `friends/followers/${userId}`, { method: 'DELETE' }),
+  followCounts: (token: string | null) => request<FollowCounts>(token, 'friends/counts'),
+  // autor cesty, kterou přihlášený nesmí vidět
+  tripOwner: (token: string | null, tripId: number) => request<Person>(token, `profiles/trips/${tripId}/owner`),
   search: (token: string | null, query: string) =>
     request<Person[]>(token, `profiles/search?q=${encodeURIComponent(query)}`),
   profile: (token: string | null, userId: number) => request<Profile>(token, `profiles/${userId}`),

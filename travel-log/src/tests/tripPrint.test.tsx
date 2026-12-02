@@ -57,7 +57,8 @@ describe("Tisk deníku cesty", () => {
     expect(screen.getByRole("button", { name: "Jedna A4" })).toHaveAttribute("aria-pressed", "true");
     expect(container.querySelector(".journal-a4")).not.toBeNull();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Island");
-    expect(screen.getByText("Cestoval(a) Emma Johnson")).toBeInTheDocument();
+    // v deníku jen křestní jméno
+    expect(screen.getByText("Cestoval(a) Emma")).toBeInTheDocument();
     expect(screen.getByText("Polární záře hned druhou noc!")).toBeInTheDocument();
     expect(container.querySelector(".boarding-route")).toHaveTextContent("CZIS");
     const heads = [...container.querySelectorAll(".a4-day-head")].map((h) => h.textContent);

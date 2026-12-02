@@ -40,7 +40,7 @@ const es = {
     goal_slider_label: "Establece tu objetivo de países",
     visibility_label: "Quién puede ver mi perfil",
     visibility_PUBLIC: "Todos",
-    visibility_FRIENDS: "Solo amigos",
+    visibility_FRIENDS: "Solo amigos (os seguís mutuamente)",
     visibility_PRIVATE: "Solo yo",
     audience_label: "Quién ve mi actividad",
     audience_FRIENDS: "Amigos",
@@ -508,10 +508,10 @@ const es = {
   },
   social: {
     title: "Amigos",
-    subtitle: "Comparte tus viajes con amigos y descubre dónde han estado ellos.",
+    subtitle: "Sigue a viajeros: si os seguís mutuamente, sois amigos y veis vuestros viajes.",
     tab_activity: "Actividad",
     tab_friends: "Amigos",
-    tab_requests: "Solicitudes",
+    tab_requests: "Seguidores",
     tab_find: "Buscar viajeros",
     loading: "Cargando…",
     load_failed: "No se pudieron cargar los datos.",
@@ -527,12 +527,12 @@ const es = {
     yes: "Sí",
     no: "No",
     view_profile: "Ver perfil",
-    no_friends: "Aún no tienes amigos. Encuentra compañeros de viaje en la pestaña Buscar viajeros.",
+    no_friends: "Aún no tienes amigos: sois amigos cuando os seguís mutuamente. Busca viajeros en la pestaña Buscar viajeros.",
     no_activity: "Aún no hay actividad. Cuando tus amigos añadan viajes o consigan logros, los verás aquí.",
-    incoming_title: "Solicitudes recibidas",
-    outgoing_title: "Solicitudes enviadas",
-    no_incoming: "No tienes solicitudes pendientes.",
-    no_outgoing: "No tienes solicitudes enviadas.",
+    incoming_title: "Te siguen (aún no los sigues)",
+    outgoing_title: "Sigues (aún no te siguen)",
+    no_incoming: "Nadie más te sigue todavía.",
+    no_outgoing: "Todos a los que sigues te siguen también.",
     search_label: "Buscar viajeros",
     search_placeholder: "Busca viajeros por nombre…",
     search_hint: "Escribe al menos 2 caracteres.",
@@ -580,13 +580,20 @@ const es = {
     loading_more: "Cargando publicaciones anteriores…",
     load_more_failed: "No se pudieron cargar las publicaciones anteriores.",
     feed_end: "Eso es todo: no hay publicaciones anteriores.",
-    post_recap: "comparte su año {year} de viajes"
+    post_recap: "comparte su año {year} de viajes",
+    follow: "Seguir",
+    following: "Siguiendo",
+    following_hint: "Cuando te siga también, seréis amigos.",
+    unfollow: "Dejar de seguir",
+    follow_back: "Seguir también",
+    remove_follower: "Eliminar seguidor",
+    unfollow_confirm: "¿Dejar de seguir a {name}? Puede seguir siguiéndote, pero ya no seréis amigos."
   },
   profile_view: {
     back: "Atrás",
     not_found: "Viajero no encontrado",
     not_public_title: "Este perfil no es público",
-    not_public_text: "Solo los amigos de {name} pueden ver sus viajes. Envía una solicitud de amistad.",
+    not_public_text: "{name} comparte viajes solo con amigos. Síguelo: cuando os sigáis mutuamente, los verás.",
     private_title: "Este perfil es privado",
     private_text: "{name} no comparte sus viajes con nadie.",
     traveling_since: "Viajando desde {year}",
@@ -1296,15 +1303,16 @@ const es = {
     TRIP_COMMENT: "comentó tu viaje: {country}",
     COMMENT_REPLY: "respondió a tu comentario en el viaje: {country}",
     COMMENT_LIKE: "le gusta tu comentario en el viaje: {country}",
-    FRIEND_REQUEST: "te envió una solicitud de amistad",
-    FRIEND_ACCEPTED: "aceptó tu solicitud de amistad",
+    FRIEND_REQUEST: "empezó a seguirte",
+    FRIEND_ACCEPTED: "también te sigue: ya sois amigos",
     section_new: "Nuevas",
     section_earlier: "Anteriores",
     moderator: "Un moderador",
     MODERATION_COMMENT: "eliminó tu comentario en el viaje {country} tras una denuncia",
     MODERATION_NOTE: "eliminó la descripción de tu viaje {country} tras una denuncia",
     TRIP_COMPANION: "te etiquetó como compañero de viaje en: {country}",
-    COMMENT_MENTION: "te mencionó en un comentario del viaje: {country}"
+    COMMENT_MENTION: "te mencionó en un comentario del viaje: {country}",
+    COMMENT_MENTION_hidden: "te mencionó en un comentario de un viaje que aún no puedes ver"
   },
   my_activity: {
     title_FRIENDS_one: "Tu actividad la ve {count} amigo",
@@ -1644,7 +1652,23 @@ const es = {
   },
   mentions: {
     label: "A quién mencionar",
-    cannot_see: "no ve este viaje: no recibirá aviso"
+    cannot_see: "aún no ve el viaje: recibirá aviso sin contenido"
+  },
+  follows: {
+    followers_one: "seguidor",
+    followers_few: "seguidores",
+    followers_many: "seguidores",
+    followers_other: "seguidores",
+    following_one: "seguido",
+    following_few: "seguidos",
+    following_many: "seguidos",
+    following_other: "seguidos"
+  },
+  locked_trip: {
+    title: "Aún no puedes ver este viaje",
+    text: "@{name} comparte viajes solo con amigos. Síguelo: cuando os sigáis mutuamente, verás el viaje.",
+    title_following: "Lo sigues, pero aún no sois amigos",
+    text_following: "Verás el viaje cuando @{name} también te siga."
   },
   continents: {
     EU: "Europa",

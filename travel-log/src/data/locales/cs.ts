@@ -40,7 +40,7 @@ const cs = {
     goal_slider_label: "Nastav si cílový počet zemí",
     visibility_label: "Kdo vidí můj profil",
     visibility_PUBLIC: "Všichni",
-    visibility_FRIENDS: "Jen přátelé",
+    visibility_FRIENDS: "Jen přátelé (sledujete se navzájem)",
     visibility_PRIVATE: "Jen já",
     audience_label: "Komu se zobrazí moje aktivita",
     audience_FRIENDS: "Přátelům",
@@ -508,10 +508,10 @@ const cs = {
   },
   social: {
     title: "Přátelé",
-    subtitle: "Sdílej své cesty s přáteli a podívej se, kde byli oni.",
+    subtitle: "Sleduj cestovatele – když se sledujete navzájem, jste přátelé a vidíte své cesty.",
     tab_activity: "Aktivita",
     tab_friends: "Přátelé",
-    tab_requests: "Žádosti",
+    tab_requests: "Sledující",
     tab_find: "Najít cestovatele",
     loading: "Načítám…",
     load_failed: "Data se nepodařilo načíst.",
@@ -527,12 +527,12 @@ const cs = {
     yes: "Ano",
     no: "Ne",
     view_profile: "Zobrazit profil",
-    no_friends: "Zatím nemáš žádné přátele. Spolucestovatele najdeš v záložce Najít cestovatele.",
+    no_friends: "Zatím nemáš přátele – přátelé jste, když se sledujete navzájem. Cestovatele najdeš v záložce Najít cestovatele.",
     no_activity: "Zatím žádná aktivita. Až přátelé přidají cestu nebo získají úspěch, uvidíš to tady.",
-    incoming_title: "Přijaté žádosti",
-    outgoing_title: "Odeslané žádosti",
-    no_incoming: "Žádné žádosti na tebe nečekají.",
-    no_outgoing: "Nemáš žádné odeslané žádosti.",
+    incoming_title: "Sledují tě (zatím je nesleduješ)",
+    outgoing_title: "Sleduješ (zatím tě nesledují zpět)",
+    no_incoming: "Nikdo další tě zatím nesleduje.",
+    no_outgoing: "Všichni, koho sleduješ, tě sledují zpět.",
     search_label: "Hledat cestovatele",
     search_placeholder: "Hledej cestovatele podle jména…",
     search_hint: "Napiš alespoň 2 znaky.",
@@ -580,13 +580,20 @@ const cs = {
     loading_more: "Načítám starší příspěvky…",
     load_more_failed: "Starší příspěvky se nepodařilo načíst.",
     feed_end: "To je všechno – starší příspěvky už nejsou.",
-    post_recap: "sdílí svůj rok {year} v cestování"
+    post_recap: "sdílí svůj rok {year} v cestování",
+    follow: "Sledovat",
+    following: "Sleduješ",
+    following_hint: "Až tě bude sledovat zpět, budete přátelé.",
+    unfollow: "Přestat sledovat",
+    follow_back: "Sledovat zpět",
+    remove_follower: "Odebrat ze sledujících",
+    unfollow_confirm: "Přestat sledovat {name}? Dál tě může sledovat, ale už nebudete přátelé."
   },
   profile_view: {
     back: "Zpět",
     not_found: "Cestovatel nebyl nalezen",
     not_public_title: "Tento profil není veřejný",
-    not_public_text: "Cesty uživatele {name} vidí jen jeho přátelé. Pošli mu žádost o přátelství.",
+    not_public_text: "Cesty uživatele {name} vidí jen jeho přátelé. Sleduj ho – až se budete sledovat navzájem, uvidíš je.",
     private_title: "Tento profil je soukromý",
     private_text: "Uživatel {name} své cesty nesdílí s nikým.",
     traveling_since: "Cestuje od roku {year}",
@@ -1296,15 +1303,16 @@ const cs = {
     TRIP_COMMENT: "okomentoval(a) tvou cestu: {country}",
     COMMENT_REPLY: "ti odpověděl(a) na komentář u cesty: {country}",
     COMMENT_LIKE: "se líbí tvůj komentář u cesty: {country}",
-    FRIEND_REQUEST: "ti poslal(a) žádost o přátelství",
-    FRIEND_ACCEPTED: "přijal(a) tvou žádost o přátelství",
+    FRIEND_REQUEST: "tě začal(a) sledovat",
+    FRIEND_ACCEPTED: "tě sleduje zpět – teď jste přátelé",
     section_new: "Nové",
     section_earlier: "Dříve",
     moderator: "Moderátor",
     MODERATION_COMMENT: "po nahlášení odstranil tvůj komentář u cesty {country}",
     MODERATION_NOTE: "po nahlášení odstranil popisek tvé cesty {country}",
     TRIP_COMPANION: "tě označil(a) jako spolucestujícího na cestě: {country}",
-    COMMENT_MENTION: "tě označil(a) v komentáři u cesty: {country}"
+    COMMENT_MENTION: "tě označil(a) v komentáři u cesty: {country}",
+    COMMENT_MENTION_hidden: "tě označil(a) v komentáři u cesty, kterou zatím nevidíš"
   },
   my_activity: {
     title_FRIENDS_one: "Tvoji aktivitu vidí {count} přítel",
@@ -1644,7 +1652,23 @@ const cs = {
   },
   mentions: {
     label: "Koho označit",
-    cannot_see: "nevidí tuto cestu – upozornění nedostane"
+    cannot_see: "cestu zatím nevidí – upozornění dostane bez obsahu"
+  },
+  follows: {
+    followers_one: "sledující",
+    followers_few: "sledující",
+    followers_many: "sledujícího",
+    followers_other: "sledujících",
+    following_one: "sledovaný",
+    following_few: "sledovaní",
+    following_many: "sledovaného",
+    following_other: "sledovaných"
+  },
+  locked_trip: {
+    title: "Tuhle cestu zatím nevidíš",
+    text: "@{name} sdílí cesty jen s přáteli. Sleduj ho – až se budete sledovat navzájem, cestu uvidíš.",
+    title_following: "Sleduješ, ale ještě nejste přátelé",
+    text_following: "Cestu uvidíš, až tě @{name} bude sledovat zpět."
   },
   continents: {
     EU: "Evropa",

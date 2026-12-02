@@ -147,8 +147,29 @@ class FriendshipServiceTest {
     }
 
     @Test
-    void removeFriend_ShouldFailWhenUsersAreNotFriends() {
-        when(friendshipRepository.findBetween(1L, 2L)).thenReturn(Optional.of(new Friendship(alice, bob)));
+    void removeFriend_ShouldFailWhenAliceDoesNotFollowBob() {
+        // bob sleduje alici, ona jeho ne – „přestat sledovat“ nemá co zrušit
+        when(friendshipRepository.findBetween(1L, 2L)).thenReturn(Optional.of(new Friendship(bob, alice)));
         assertThrows(NotFoundException.class, () -> friendshipService.removeFriend("alice@example.com", 2L));
+        when(friendshipRepository.findBetween(1L, 2L)).thenReturn(Optional.empty());
+        assertThrows(NotFoundException.class, () -> friendshipService.removeFriend("alice@example.com", 2L));
+    }
+
+    @Test
+    void removeFriend_UnfollowsOneWayAndKeepsFollowBackOfFriend() {
+        Friendship follow = new Friendship(alice, bob);
+        when(friendshipRepository.findBetween(1L, 2L)).thenReturn(Optional.of(follow));
+        friendshipService.removeFriend("alice@example.com", 2L);
+        verify(friendshipRepository).delete(follow);
+
+        // přátelé: po zrušení sledování alicí dál sleduje bob alici
+        Friendship friends = new Friendship(alice, bob);
+        friends.accept();
+        when(friendshipRepository.findBetween(1L, 2L)).thenReturn(Optional.of(friends));
+        friendshipService.removeFriend("alice@example.com", 2L);
+        assertEquals(FriendshipStatus.PENDING, friends.getStatus());
+        assertEquals(bob, friends.getRequester());
+        assertEquals(alice, friends.getAddressee());
+        verify(friendshipRepository, never()).delete(friends);
     }
 }

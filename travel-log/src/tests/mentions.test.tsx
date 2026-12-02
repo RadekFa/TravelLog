@@ -74,7 +74,7 @@ describe("Označení – pole komentáře", () => {
     render(<LanguageProvider><Field /></LanguageProvider>);
     const input = screen.getByRole("combobox", { name: "Komentář" });
     fireEvent.change(input, { target: { value: "@müll", selectionStart: 5 } });
-    expect(await screen.findByRole("option", { name: /hans3/ })).toHaveTextContent("nevidí tuto cestu – upozornění nedostane");
+    expect(await screen.findByRole("option", { name: /hans3/ })).toHaveTextContent("cestu zatím nevidí – upozornění dostane bez obsahu");
     fireEvent.keyDown(input, { key: "Escape" });
     expect(screen.queryByRole("listbox")).toBeNull();
     fireEvent.change(input, { target: { value: "@xyz", selectionStart: 4 } });

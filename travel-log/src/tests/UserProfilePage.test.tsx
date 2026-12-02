@@ -33,16 +33,17 @@ const renderProfile = (profile: Profile) => {
 };
 
 describe("Profil jiného cestovatele", () => {
-  test("neveřejný profil cizího cestovatele skryje obsah a nabídne přátelství", async () => {
-    renderProfile({ user: { ...baseUser, relation: 'NONE' }, visible: false, registrationYear: null, trips: null, achievements: null });
+  test("neveřejný profil cizího cestovatele skryje obsah, ukáže počty a nabídne sledování", async () => {
+    renderProfile({ user: { ...baseUser, relation: 'NONE' }, visible: false, registrationYear: null, trips: null, achievements: null, followers: 3, following: 1 });
 
     expect(await screen.findByText('Tento profil není veřejný')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Přidat přítele/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Sledovat$/ })).toBeInTheDocument();
+    expect(screen.getByText('sledující', { exact: false })).toHaveTextContent('3 sledující · 1 sledovaný');
     expect(screen.queryByTestId('map')).toBeNull();
   });
 
   test("soukromý profil přítele vysvětlí, že cesty nesdílí s nikým", async () => {
-    renderProfile({ user: { ...baseUser, relation: 'FRIEND' }, visible: false, registrationYear: null, trips: null, achievements: null });
+    renderProfile({ user: { ...baseUser, relation: 'FRIEND' }, visible: false, registrationYear: null, trips: null, achievements: null, followers: 3, following: 1 });
 
     expect(await screen.findByText('Tento profil je soukromý')).toBeInTheDocument();
     expect(screen.getByText('Uživatel emma2 své cesty nesdílí s nikým.')).toBeInTheDocument();
@@ -53,6 +54,8 @@ describe("Profil jiného cestovatele", () => {
       user: { ...baseUser, relation: 'FRIEND' },
       visible: true,
       registrationYear: 2019,
+      followers: 5,
+      following: 4,
       achievements: [{ code: 'first_step', earnedAt: '2025-06-08T21:00:00' }],
       trips: [
         { id: 1, country: { isoCode: 'fr', continent: 'EU' }, arrivalDate: '2025-06-01', departureDate: '2025-06-07', note: 'Paříž!', transportMode: null, photos: [], entries: [] },

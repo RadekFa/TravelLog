@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { Compass, Earth, Route, ShieldCheck, UserRound, Users } from 'lucide-react';
 import '../styles/componentsStyles/BottomMenu.scss';
 import { useLanguage } from '../context/LanguageContext';
-import { useFriends } from '../context/FriendsContext';
 import { useAuth } from '../context/AuthContext';
 
 interface MenuItem {
@@ -19,7 +18,6 @@ interface MenuItem {
 // plovoucí "ostrůvek" s hlavní navigací; administrátor má navíc vstup do administrace
 const BottomMenu: React.FC = () => {
   const { t } = useLanguage();
-  const { incomingRequests } = useFriends();
   const { user } = useAuth();
   const { pathname } = useLocation();
 
@@ -27,7 +25,7 @@ const BottomMenu: React.FC = () => {
     { to: '/map', label: t('bottom_menu.home'), icon: Earth, matches: ['/map', '/trips'] },
     { to: '/countries', label: t('bottom_menu.explore'), icon: Compass, matches: ['/countries', '/country', '/next', '/quiz'] },
     { to: '/routes', label: t('bottom_menu.routes'), icon: Route, matches: ['/routes'] },
-    { to: '/friends', label: t('bottom_menu.friends'), icon: Users, matches: ['/friends', '/users'], badge: incomingRequests },
+    { to: '/friends', label: t('bottom_menu.friends'), icon: Users, matches: ['/friends', '/users'] },
     { to: '/profile', label: t('bottom_menu.profile'), icon: UserRound, matches: ['/profile', '/settings', '/passport'] },
   ];
   if (user?.role === 'ROLE_ADMIN') {

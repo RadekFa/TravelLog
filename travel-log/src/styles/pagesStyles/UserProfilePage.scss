@@ -41,6 +41,7 @@
   h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; }
   .user-profile-fullname { margin: 2px 0 0; opacity: 0.85; }
   .user-profile-since { margin: 6px 0 0; font-size: 0.85rem; opacity: 0.65; }
+  .user-profile-follows { margin: 6px 0 0; font-size: 0.9rem; opacity: 0.9; strong { font-weight: 800; } }
 }
 
 .user-profile-content {

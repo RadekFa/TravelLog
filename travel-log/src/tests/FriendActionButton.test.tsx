@@ -10,6 +10,7 @@ const apiMock = vi.hoisted(() => ({
   acceptRequest: vi.fn(),
   deleteRequest: vi.fn(),
   removeFriend: vi.fn(),
+  removeFollower: vi.fn(),
 }));
 
 vi.mock('../services/socialApi', () => ({ socialApi: apiMock }));
@@ -32,46 +33,52 @@ const renderButton = (p: Person, onChange = vi.fn(), allowRemove = false) => {
   return onChange;
 };
 
-describe("Tlačítko vztahu k cestovateli", () => {
+describe("Tlačítko vztahu k cestovateli (sledování)", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  test("cizímu cestovateli pošle žádost o přátelství", async () => {
+  test("cizího cestovatele jde sledovat", async () => {
     apiMock.sendRequest.mockResolvedValue(person({ relation: 'REQUEST_SENT', requestId: 3 }));
     const onChange = renderButton(person());
 
-    fireEvent.click(screen.getByRole('button', { name: /Přidat přítele/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sledovat$/ }));
 
     await waitFor(() => expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ relation: 'REQUEST_SENT' })));
     expect(apiMock.sendRequest).toHaveBeenCalledWith('token', 7);
   });
 
-  test("u přijaté žádosti nabídne přijetí i odmítnutí", async () => {
-    apiMock.deleteRequest.mockResolvedValue(undefined);
+  test("toho, kdo mě sleduje, jde sledovat zpět nebo odebrat ze sledujících", async () => {
+    apiMock.acceptRequest.mockResolvedValue(person({ relation: 'FRIEND' }));
+    apiMock.removeFollower.mockResolvedValue(person({ relation: 'NONE' }));
     const onChange = renderButton(person({ relation: 'REQUEST_RECEIVED', requestId: 12 }));
 
-    expect(screen.getByRole('button', { name: /Přijmout/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Odmítnout/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Odebrat ze sledujících' }));
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ relation: 'NONE' })));
+    expect(apiMock.removeFollower).toHaveBeenCalledWith('token', 7);
 
-    await waitFor(() => expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ relation: 'NONE', requestId: null })));
-    expect(apiMock.deleteRequest).toHaveBeenCalledWith('token', 12);
+    fireEvent.click(screen.getByRole('button', { name: /Sledovat zpět/ }));
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ relation: 'FRIEND' })));
+    expect(apiMock.acceptRequest).toHaveBeenCalledWith('token', 12);
   });
 
-  test("odeslanou žádost lze zrušit", () => {
-    renderButton(person({ relation: 'REQUEST_SENT', requestId: 5 }));
-    expect(screen.getByText('Žádost odeslána')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Zrušit žádost' })).toBeInTheDocument();
+  test("jednostranné sledování jde zrušit", async () => {
+    apiMock.removeFriend.mockResolvedValue(person({ relation: 'NONE' }));
+    const onChange = renderButton(person({ relation: 'REQUEST_SENT', requestId: 5 }));
+    expect(screen.getByText('Sleduješ')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Přestat sledovat' }));
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ relation: 'NONE' })));
+    expect(apiMock.removeFriend).toHaveBeenCalledWith('token', 7);
   });
 
-  test("odebrání přítele vyžaduje potvrzení", async () => {
-    apiMock.removeFriend.mockResolvedValue(undefined);
+  test("přestat sledovat přítele vyžaduje potvrzení a druhá strana dál sleduje", async () => {
+    apiMock.removeFriend.mockResolvedValue(person({ relation: 'REQUEST_RECEIVED', requestId: 9 }));
     const onChange = renderButton(person({ relation: 'FRIEND' }), vi.fn(), true);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Odebrat z přátel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Přestat sledovat' }));
     expect(apiMock.removeFriend).not.toHaveBeenCalled();
-    expect(screen.getByText('Odebrat uživatele emma2 z přátel?')).toBeInTheDocument();
+    expect(screen.getByText('Přestat sledovat emma2? Dál tě může sledovat, ale už nebudete přátelé.')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ano' }));
-    await waitFor(() => expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ relation: 'NONE' })));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Přestat sledovat' }).at(-1)!);
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ relation: 'REQUEST_RECEIVED' })));
     expect(apiMock.removeFriend).toHaveBeenCalledWith('token', 7);
   });
 

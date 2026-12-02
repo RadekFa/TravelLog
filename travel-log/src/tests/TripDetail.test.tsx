@@ -36,7 +36,7 @@ vi.mock('../context/FriendsContext', () => ({
   useFriends: () => ({ incomingRequests: 0, refreshIncoming: vi.fn() })
 }));
 // cizí cesta (detail jen pro čtení) se načítá přes socialApi
-const socialMock = vi.hoisted(() => ({ trip: vi.fn() }));
+const socialMock = vi.hoisted(() => ({ trip: vi.fn(), tripOwner: vi.fn() }));
 vi.mock('../services/socialApi', () => ({ socialApi: socialMock }));
 vi.mock('../context/AlertToastContext', () => ({ useAlertToast: () => ({ showAlert: vi.fn() }) }));
 vi.mock('../context/AuthContext', () => ({
@@ -127,10 +127,20 @@ describe("Detail cesty", () => {
   });
 
   test("u neexistující nebo nepřístupné cesty zobrazí hlášku", async () => {
-    socialMock.trip.mockRejectedValue(new Error('HTTP 403'));
+    socialMock.trip.mockRejectedValue(new Error('HTTP 404'));
+    socialMock.tripOwner.mockRejectedValue(new Error('HTTP 404'));
     renderAt('/trips/999');
     expect(await screen.findByText('Cesta nebyla nalezena')).toBeInTheDocument();
     expect(socialMock.trip).toHaveBeenCalledWith('token', 999);
+  });
+
+  test("cizí cestu, kterou nesmí vidět, ukáže zamčenou s výzvou ke sledování autora", async () => {
+    socialMock.trip.mockRejectedValue(new Error('HTTP 403'));
+    socialMock.tripOwner.mockResolvedValue({ id: 4, username: 'ina', fullName: null, avatarUrl: null, relation: 'NONE', requestId: null });
+    renderAt('/trips/170');
+    expect(await screen.findByText('Tuhle cestu zatím nevidíš')).toBeInTheDocument();
+    expect(screen.getByText('@ina sdílí cesty jen s přáteli. Sleduj ho – až se budete sledovat navzájem, cestu uvidíš.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Sledovat$/ })).toBeInTheDocument();
   });
 
   test("cizí cestu z Aktivity ukáže jen pro čtení s autorem", async () => {

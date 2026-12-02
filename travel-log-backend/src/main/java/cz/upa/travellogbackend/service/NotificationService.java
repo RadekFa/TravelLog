@@ -119,10 +119,12 @@ public class NotificationService {
             boolean myTrip = comment.getVisit().getUser().getId().equals(me.getId());
             boolean replyToMe = comment.getReplyTo() != null && comment.getReplyTo().getId().equals(me.getId());
             if (myTrip || replyToMe || comment.getUser().getId().equals(me.getId())) continue;
-            // označený, který cestu nesmí vidět, upozornění nedostane (komentář by prozradil soukromou cestu)
-            if (!mentionService.canSee(me, comment.getVisit())) continue;
+            // kdo cestu nesmí vidět, upozornění dostane bez textu komentáře a bez země (nic ze soukromé cesty neprozradí);
+            // po otevření uvidí, že profil nesleduje
+            boolean canSee = mentionService.canSee(me, comment.getVisit());
             events.add(new Event(NotificationDto.Type.COMMENT_MENTION, comment.getUser(), mention.getCreatedAt(),
-                    comment.getVisit().getId(), comment.getVisit().getCountry().getIsoCode(), comment.getText(), null));
+                    comment.getVisit().getId(), canSee ? comment.getVisit().getCountry().getIsoCode() : null,
+                    canSee ? comment.getText() : null, null));
         }
         // někdo mě označil jako spolucestujícího
         for (TripCompanion tag : companionRepository.findTaggedOf(me.getId(), page)) {

@@ -902,7 +902,7 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
-    @DisplayName("MS-23 Označení v komentáři: označit jde kohokoli, upozornění dostane jen ten, kdo cestu vidí; @jméno vede na profil")
+    @DisplayName("MS-23 Označení v komentáři: označit jde kohokoli, upozornění dostane každý (kdo cestu nevidí, bez obsahu); @jméno vede na profil")
     void ms23_commentMentions() {
         Traveler ina = register("ina");
         Traveler ota = register("ota");
@@ -931,8 +931,16 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertEquals(eva.username(), mentions.get(0).get("username").asString());
         assertEquals(zed.username(), mentions.get(1).get("username").asString());
 
-        // upozornění dostane eva; zed cestu nevidí, takže ne; autorce už přišlo upozornění na komentář
-        assertFalse(containsCode(api.get("/api/notifications", zed.token()).json().get("items"), "type", "COMMENT_MENTION"));
+        // upozornění dostane eva i zed; zed cestu nevidí, proto bez textu komentáře a bez země; autorce už přišlo upozornění na komentář
+        JsonNode zedMention = null;
+        for (JsonNode n : api.get("/api/notifications", zed.token()).json().get("items")) {
+            if ("COMMENT_MENTION".equals(n.get("type").asString())) zedMention = n;
+        }
+        assertNotNull(zedMention);
+        assertTrue(zedMention.get("text").isNull());
+        assertTrue(zedMention.get("countryCode").isNull());
+        assertEquals(403, api.get("/api/profiles/trips/" + tripId, zed.token()).status());
+        assertEquals(ina.username(), api.get("/api/profiles/trips/" + tripId + "/owner", zed.token()).json().get("username").asString());
         assertTrue(containsCode(api.get("/api/notifications", eva.token()).json().get("items"), "type", "COMMENT_MENTION"));
         assertFalse(containsCode(api.get("/api/notifications", ina.token()).json().get("items"), "type", "COMMENT_MENTION"));
         assertTrue(containsCode(api.get("/api/notifications", ina.token()).json().get("items"), "type", "TRIP_COMMENT"));
@@ -948,6 +956,44 @@ class ModelScenariosTest extends ScenarioTestBase {
         JsonNode edited = api.put(trip + "/comments/" + commentId, ota.token(), Map.of("text", "Bez označení")).json().get("comments").get(0);
         assertEquals(0, edited.get("mentions").size());
         assertFalse(containsCode(api.get("/api/notifications", eva.token()).json().get("items"), "type", "COMMENT_MENTION"));
+    }
+
+    @Test
+    @DisplayName("MS-24 Sledování: jednostranné sledování, vzájemné = přátelé, přestat sledovat a odebrat sledujícího, počty")
+    void ms24_following() {
+        Traveler ali = register("ali");
+        Traveler bea = register("bea");
+        long beaTrip = addTrip(bea, "hr", "2025-07-01", "2025-07-05", "Ostrovy").json().get("visit").get("id").asLong();
+
+        // ali sleduje beu: jednostranně, bea má profil jen pro přátele, takže ho ali zatím nevidí
+        assertEquals("REQUEST_SENT", api.post("/api/friends/requests", ali.token(), Map.of("userId", bea.id())).json().get("relation").asString());
+        JsonNode beaProfile = api.get("/api/profiles/" + bea.id(), ali.token()).json();
+        assertFalse(beaProfile.get("visible").asBoolean());
+        assertEquals(1, beaProfile.get("followers").asLong());
+        assertEquals(0, beaProfile.get("following").asLong());
+        assertEquals(403, api.get("/api/profiles/trips/" + beaTrip, ali.token()).status());
+        assertEquals("REQUEST_RECEIVED", api.get("/api/profiles/" + ali.id(), bea.token()).json().get("user").get("relation").asString());
+        assertTrue(containsCode(api.get("/api/notifications", bea.token()).json().get("items"), "type", "FRIEND_REQUEST"));
+
+        // bea sleduje zpět: jsou přátelé a vidí se
+        assertEquals("FRIEND", api.post("/api/friends/requests", bea.token(), Map.of("userId", ali.id())).json().get("relation").asString());
+        assertTrue(api.get("/api/profiles/" + bea.id(), ali.token()).json().get("visible").asBoolean());
+        JsonNode counts = api.get("/api/friends/counts", ali.token()).json();
+        assertEquals(1, counts.get("followers").asLong());
+        assertEquals(1, counts.get("following").asLong());
+        assertEquals(1, counts.get("friends").asLong());
+
+        // ali přestane sledovat: bea ho dál sleduje, přátelé už nejsou
+        assertEquals("REQUEST_RECEIVED", api.delete("/api/friends/" + bea.id(), ali.token()).json().get("relation").asString());
+        assertFalse(api.get("/api/profiles/" + bea.id(), ali.token()).json().get("visible").asBoolean());
+        assertEquals(0, api.get("/api/friends", ali.token()).json().size());
+        assertEquals("REQUEST_SENT", api.get("/api/profiles/" + ali.id(), bea.token()).json().get("user").get("relation").asString());
+        assertEquals(404, api.delete("/api/friends/" + bea.id(), ali.token()).status());
+
+        // ali odebere bea ze sledujících: nesledují se vůbec
+        assertEquals("NONE", api.delete("/api/friends/followers/" + bea.id(), ali.token()).json().get("relation").asString());
+        assertEquals(404, api.delete("/api/friends/followers/" + bea.id(), ali.token()).status());
+        assertEquals(0, api.get("/api/friends/counts", bea.token()).json().get("following").asLong());
     }
 
     @Test

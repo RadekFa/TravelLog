@@ -51,7 +51,7 @@ const NotificationItem: React.FC<{ item: AppNotification; onOpen: () => void }> 
         <span className="notif-text">
           <span>
             {item.actor ? <strong>{item.actor.username}</strong> : <strong>{t('notifications.moderator')}</strong>}{" "}
-            {t(`notifications.${item.type}`, { country })}
+            {t(`notifications.${item.type}${item.type === "COMMENT_MENTION" && !item.countryCode ? "_hidden" : ""}`, { country })}
           </span>
           {item.text && <span className="notif-quote">„{item.text}“</span>}
           <time dateTime={item.date}>{timeAgo(item.date, lang)}</time>

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Ban, Check, Clock, UserCheck, UserMinus, UserPlus, X } from "lucide-react";
+import { Ban, UserCheck, UserMinus, UserPlus, Users, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useFriends } from "../context/FriendsContext";
@@ -12,11 +12,11 @@ interface Props {
   person: Person;
   // vrací osobu s novým vztahem po provedené akci
   onChange: (person: Person) => void;
-  // u přátel nabídne odebrání (na profilu a v seznamu přátel)
+  // u přátel nabídne „přestat sledovat“ (na profilu a v seznamu přátel)
   allowRemove?: boolean;
 }
 
-// tlačítka podle vztahu k cestovateli: přidat, zrušit žádost, přijmout/odmítnout, odebrat z přátel
+// tlačítka podle vztahu: sledovat, přestat sledovat, sledovat zpět (vzájemné sledování = přátelé), odebrat sledujícího
 const FriendActionButton: React.FC<Props> = ({ person, onChange, allowRemove = false }) => {
   const { token } = useAuth();
   const { t } = useLanguage();
@@ -37,42 +37,36 @@ const FriendActionButton: React.FC<Props> = ({ person, onChange, allowRemove = f
     }
   };
 
-  const withoutRelation = (): Person => ({ ...person, relation: 'NONE', requestId: null });
+  const unfollow = () => run(() => socialApi.removeFriend(token, person.id));
+  const removeFollower = () => run(() => socialApi.removeFollower(token, person.id));
 
   switch (person.relation) {
     case 'NONE':
       return (
         <button className="friend-action primary" disabled={busy} onClick={() => run(() => socialApi.sendRequest(token, person.id))}>
-          <UserPlus size={16} /> {t('social.add_friend')}
+          <UserPlus size={16} /> {t('social.follow')}
         </button>
       );
 
+    // sleduji jednostranně: přátelé budeme, až mě bude sledovat zpět
     case 'REQUEST_SENT':
       return (
         <div className="friend-action-group">
-          <span className="friend-action-status"><Clock size={16} /> {t('social.request_sent')}</span>
-          <button
-            className="friend-action subtle"
-            disabled={busy}
-            onClick={() => run(async () => { await socialApi.deleteRequest(token, person.requestId!); return withoutRelation(); })}
-          >
-            {t('social.cancel_request')}
-          </button>
+          <span className="friend-action-status" title={t('social.following_hint')}><UserCheck size={16} /> {t('social.following')}</span>
+          <button className="friend-action subtle" disabled={busy} onClick={unfollow}>{t('social.unfollow')}</button>
         </div>
       );
 
+    // sleduje mě: sledováním zpět budeme přátelé
     case 'REQUEST_RECEIVED':
       return (
         <div className="friend-action-group">
           <button className="friend-action primary" disabled={busy} onClick={() => run(() => socialApi.acceptRequest(token, person.requestId!))}>
-            <Check size={16} /> {t('social.accept')}
+            <UserPlus size={16} /> {t('social.follow_back')}
           </button>
-          <button
-            className="friend-action subtle"
-            disabled={busy}
-            onClick={() => run(async () => { await socialApi.deleteRequest(token, person.requestId!); return withoutRelation(); })}
-          >
-            <X size={16} /> {t('social.decline')}
+          <button className="friend-action subtle" disabled={busy} onClick={removeFollower} title={t('social.remove_follower')}
+                  aria-label={t('social.remove_follower')}>
+            <X size={16} />
           </button>
         </div>
       );
@@ -87,19 +81,20 @@ const FriendActionButton: React.FC<Props> = ({ person, onChange, allowRemove = f
         </div>
       );
 
+    // vzájemné sledování = přátelé; přestat sledovat nechá druhou stranu dál sledovat mě
     case 'FRIEND':
       if (!allowRemove) {
-        return <span className="friend-action-status friend"><UserCheck size={16} /> {t('social.friends_label')}</span>;
+        return <span className="friend-action-status friend"><Users size={16} /> {t('social.friends_label')}</span>;
       }
       return (
         <div className="friend-action-group">
-          <span className="friend-action-status friend"><UserCheck size={16} /> {t('social.friends_label')}</span>
+          <span className="friend-action-status friend"><Users size={16} /> {t('social.friends_label')}</span>
           <ConfirmPopover
-            message={t('social.remove_confirm', { name: person.username })} confirmLabel={t('social.yes')} cancelLabel={t('social.no')}
-            align="end" onConfirm={() => run(async () => { await socialApi.removeFriend(token, person.id); return withoutRelation(); })}
+            message={t('social.unfollow_confirm', { name: person.username })} confirmLabel={t('social.unfollow')} cancelLabel={t('social.no')}
+            align="end" onConfirm={unfollow}
             renderTrigger={(toggle, open) => (
               <button className="friend-action subtle" onClick={toggle} aria-expanded={open} disabled={busy}
-                      title={t('social.remove_friend')} aria-label={t('social.remove_friend')}>
+                      title={t('social.unfollow')} aria-label={t('social.unfollow')}>
                 <UserMinus size={16} />
               </button>
             )}

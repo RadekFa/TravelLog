@@ -67,6 +67,7 @@ public class ProfileService {
     private final RecapShareRepository recapShareRepository;
     private final RecapService recapService;
     private final MentionService mentionService;
+    private final FriendshipService friendshipService;
 
     public ProfileService(UserRepository userRepository, FriendshipRepository friendshipRepository,
                           UserVisitedCountryRepository visitRepository, UserAchievementRepository userAchievementRepository,
@@ -74,7 +75,8 @@ public class ProfileService {
                           TripLikeRepository likeRepository, TripCommentRepository commentRepository,
                           UserSettingRepository settingRepository,
                           cz.upa.travellogbackend.repository.CommentLikeRepository commentLikeRepository,
-                          RecapShareRepository recapShareRepository, RecapService recapService, MentionService mentionService) {
+                          RecapShareRepository recapShareRepository, RecapService recapService, MentionService mentionService,
+                          FriendshipService friendshipService) {
         this.userRepository = userRepository;
         this.friendshipRepository = friendshipRepository;
         this.visitRepository = visitRepository;
@@ -88,6 +90,7 @@ public class ProfileService {
         this.recapShareRepository = recapShareRepository;
         this.recapService = recapService;
         this.mentionService = mentionService;
+        this.friendshipService = friendshipService;
     }
 
     // hledání podle uživatelského nebo celého jména (alespoň 2 znaky)
@@ -116,7 +119,8 @@ public class ProfileService {
 
         PersonDto person = people.toPerson(me, owner);
         if (!people.canView(me, owner)) {
-            return new ProfileDto(person, false, null, null, null);
+            FriendshipService.FollowCounts counts = friendshipService.counts(owner.getId());
+            return new ProfileDto(person, false, null, null, null, counts.followers(), counts.following());
         }
 
         var trips = visitRepository.findByUserId(owner.getId()).stream()
@@ -127,7 +131,18 @@ public class ProfileService {
                 .sorted(Comparator.comparing(ua -> ua.getEarnedAt(), Comparator.reverseOrder()))
                 .map(ua -> new ProfileDto.EarnedAchievement(ua.getAchievement().getCode(), ua.getEarnedAt()))
                 .toList();
-        return new ProfileDto(person, true, owner.getRegistrationYear(), trips, achievements);
+        FriendshipService.FollowCounts counts = friendshipService.counts(owner.getId());
+        return new ProfileDto(person, true, owner.getRegistrationYear(), trips, achievements, counts.followers(), counts.following());
+    }
+
+    // autor cesty bez jejího obsahu (zamčená cesta: „profil nesleduješ“ s tlačítkem Sledovat)
+    @Transactional(readOnly = true)
+    public PersonDto getTripOwner(String email, Long tripId) {
+        User me = findUser(email);
+        User owner = visitRepository.findById(tripId).map(UserVisitedCountry::getUser)
+                .filter(u -> !u.isBlocked() && !people.isBlockedBetween(me, u))
+                .orElseThrow(() -> new NotFoundException("Trip not found"));
+        return people.toPerson(me, owner);
     }
 
     // jedna cesta pro detail cesty; vlastní, nebo cizí, pokud to dovoluje soukromí autora

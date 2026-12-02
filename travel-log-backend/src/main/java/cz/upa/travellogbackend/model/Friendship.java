@@ -46,6 +46,15 @@ public class Friendship {
         this.acceptedAt = LocalDateTime.now();
     }
 
+    // vzájemné sledování skončí jednou stranou: dál sleduje jen follower (vztah je zase jednostranný)
+    public void followedOnlyBy(User follower) {
+        User followed = otherThan(follower);
+        this.requester = follower;
+        this.addressee = followed;
+        this.status = FriendshipStatus.PENDING;
+        this.acceptedAt = null;
+    }
+
     // druhý účastník vztahu z pohledu zadaného uživatele
     public User otherThan(User user) {
         return requester.getId().equals(user.getId()) ? addressee : requester;

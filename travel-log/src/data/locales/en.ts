@@ -40,7 +40,7 @@ const en = {
     goal_slider_label: "Set your country target",
     visibility_label: "Who can see my profile",
     visibility_PUBLIC: "Everyone",
-    visibility_FRIENDS: "Friends only",
+    visibility_FRIENDS: "Friends only (you follow each other)",
     visibility_PRIVATE: "Only me",
     audience_label: "Who sees my activity",
     audience_FRIENDS: "Friends",
@@ -508,10 +508,10 @@ const en = {
   },
   social: {
     title: "Friends",
-    subtitle: "Share your travels with friends and see where they have been.",
+    subtitle: "Follow travellers – when you follow each other, you are friends and see each other’s trips.",
     tab_activity: "Activity",
     tab_friends: "Friends",
-    tab_requests: "Requests",
+    tab_requests: "Followers",
     tab_find: "Find travelers",
     loading: "Loading…",
     load_failed: "Data could not be loaded.",
@@ -527,12 +527,12 @@ const en = {
     yes: "Yes",
     no: "No",
     view_profile: "View profile",
-    no_friends: "You have no friends yet. Find fellow travelers in the Find travelers tab.",
+    no_friends: "No friends yet – you are friends when you follow each other. Find travellers in the Find travellers tab.",
     no_activity: "No activity yet. When your friends add trips or earn achievements, you will see them here.",
-    incoming_title: "Received requests",
-    outgoing_title: "Sent requests",
-    no_incoming: "No requests are waiting for you.",
-    no_outgoing: "You have no pending sent requests.",
+    incoming_title: "Follow you (you don’t follow back yet)",
+    outgoing_title: "You follow (they don’t follow back yet)",
+    no_incoming: "Nobody else follows you yet.",
+    no_outgoing: "Everyone you follow follows you back.",
     search_label: "Search travelers",
     search_placeholder: "Search travelers by name…",
     search_hint: "Type at least 2 characters.",
@@ -580,13 +580,20 @@ const en = {
     loading_more: "Loading older posts…",
     load_more_failed: "Older posts could not be loaded.",
     feed_end: "That's everything – there are no older posts.",
-    post_recap: "shared their {year} year in travel"
+    post_recap: "shared their {year} year in travel",
+    follow: "Follow",
+    following: "Following",
+    following_hint: "Once they follow you back, you will be friends.",
+    unfollow: "Unfollow",
+    follow_back: "Follow back",
+    remove_follower: "Remove follower",
+    unfollow_confirm: "Unfollow {name}? They can keep following you, but you will no longer be friends."
   },
   profile_view: {
     back: "Back",
     not_found: "Traveler not found",
     not_public_title: "This profile is not public",
-    not_public_text: "Only friends of {name} can see their trips. Send a friend request.",
+    not_public_text: "{name} shares trips with friends only. Follow them – once you follow each other, you will see them.",
     private_title: "This profile is private",
     private_text: "{name} does not share their trips with anyone.",
     traveling_since: "Traveling since {year}",
@@ -1296,15 +1303,16 @@ const en = {
     TRIP_COMMENT: "commented on your trip: {country}",
     COMMENT_REPLY: "replied to your comment on the trip: {country}",
     COMMENT_LIKE: "liked your comment on the trip: {country}",
-    FRIEND_REQUEST: "sent you a friend request",
-    FRIEND_ACCEPTED: "accepted your friend request",
+    FRIEND_REQUEST: "started following you",
+    FRIEND_ACCEPTED: "follows you back – you are friends now",
     section_new: "New",
     section_earlier: "Earlier",
     moderator: "A moderator",
     MODERATION_COMMENT: "removed your comment on the trip {country} after a report",
     MODERATION_NOTE: "removed the caption of your trip {country} after a report",
     TRIP_COMPANION: "tagged you as a travel companion on the trip: {country}",
-    COMMENT_MENTION: "mentioned you in a comment on the trip: {country}"
+    COMMENT_MENTION: "mentioned you in a comment on the trip: {country}",
+    COMMENT_MENTION_hidden: "mentioned you in a comment on a trip you can’t see yet"
   },
   my_activity: {
     title_FRIENDS_one: "{count} friend sees your activity",
@@ -1644,7 +1652,23 @@ const en = {
   },
   mentions: {
     label: "Who to mention",
-    cannot_see: "can't see this trip – won't be notified"
+    cannot_see: "can’t see the trip yet – notified without content"
+  },
+  follows: {
+    followers_one: "follower",
+    followers_few: "followers",
+    followers_many: "followers",
+    followers_other: "followers",
+    following_one: "following",
+    following_few: "following",
+    following_many: "following",
+    following_other: "following"
+  },
+  locked_trip: {
+    title: "You can’t see this trip yet",
+    text: "@{name} shares trips with friends only. Follow them – once you follow each other, you will see the trip.",
+    title_following: "You follow, but you aren’t friends yet",
+    text_following: "You will see the trip once @{name} follows you back."
   },
   continents: {
     EU: "Europe",

@@ -13,7 +13,10 @@ public record ProfileDto(
         boolean visible,
         Integer registrationYear,
         List<VisitDto> trips,
-        List<EarnedAchievement> achievements
+        List<EarnedAchievement> achievements,
+        // počty sledujících a sledovaných jsou vidět i u profilu, který jinak vidět není
+        long followers,
+        long following
 ) {
     public record EarnedAchievement(String code, LocalDateTime earnedAt) {}
 

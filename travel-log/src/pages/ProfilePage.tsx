@@ -8,6 +8,7 @@ import BottomMenu from '../components/BottomMenu';
 import UserStats from '../components/UserStats';
 import Achievements from '../components/Achievements';
 import TaggedTrips from '../components/TaggedTrips';
+import OwnFollowCounts from '../components/OwnFollowCounts';
 import Wishlist from "../components/Wishlist";
 import TravelCalendar from "../components/TravelCalendar";
 import ProfileCountries from '../components/ProfileCountries';
@@ -189,6 +190,7 @@ const ProfilePage = () => {
           <div className="profile-identity">
             <h1>{user.fullName || user.username}</h1>
             <p className="profile-username">@{user.username}</p>
+            <OwnFollowCounts />
             <div className="profile-badges">
               {level && <span className="chip chip-glass profile-rank"><Sparkles size={13} /> {t(`gamification.rank_${level.rank}`)}</span>}
               <Link to="/passport" className="chip chip-glass profile-passport-link"><BookUser size={13} /> {t('passport.title')}</Link>

@@ -110,6 +110,11 @@ const UserProfilePage: React.FC = () => {
           <div>
             <h1>{person.username}</h1>
             {person.fullName && <p className="user-profile-fullname">{person.fullName}</p>}
+            <p className="user-profile-follows">
+              <strong>{profile.followers}</strong> {plural('follows.followers', profile.followers)}
+              <span aria-hidden> · </span>
+              <strong>{profile.following}</strong> {plural('follows.following', profile.following)}
+            </p>
             {profile.registrationYear && (
               <p className="user-profile-since">{t('profile_view.traveling_since', { year: profile.registrationYear })}</p>
             )}

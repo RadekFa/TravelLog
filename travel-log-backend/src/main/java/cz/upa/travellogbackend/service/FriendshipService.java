@@ -92,14 +92,55 @@ public class FriendshipService {
         friendshipRepository.delete(request);
     }
 
+    // přestat sledovat: u přátel dál sleduje jen druhá strana, jednostranné sledování zmizí
     @Transactional
-    public void removeFriend(String email, Long friendUserId) {
+    public PersonDto removeFriend(String email, Long userId) {
         User me = findUser(email);
-        Friendship friendship = friendshipRepository.findBetween(me.getId(), friendUserId)
-                .filter(f -> f.getStatus() == FriendshipStatus.ACCEPTED)
-                .orElseThrow(() -> new NotFoundException("Friendship not found"));
-        friendshipRepository.delete(friendship);
-        syncBoth(me, friendship.otherThan(me));
+        Friendship relation = friendshipRepository.findBetween(me.getId(), userId)
+                .filter(f -> f.getStatus() == FriendshipStatus.ACCEPTED || f.getRequester().getId().equals(me.getId()))
+                .orElseThrow(() -> new NotFoundException("You do not follow this user"));
+        User other = relation.otherThan(me);
+        if (relation.getStatus() == FriendshipStatus.ACCEPTED) {
+            relation.followedOnlyBy(other);
+            syncBoth(me, other);
+        } else {
+            friendshipRepository.delete(relation);
+        }
+        friendshipRepository.flush();
+        return people.toPerson(me, other);
+    }
+
+    // odebrat sledujícího: u přátel dál sleduji jen já, jednostranné sledování mě zmizí
+    @Transactional
+    public PersonDto removeFollower(String email, Long userId) {
+        User me = findUser(email);
+        Friendship relation = friendshipRepository.findBetween(me.getId(), userId)
+                .filter(f -> f.getStatus() == FriendshipStatus.ACCEPTED || f.getAddressee().getId().equals(me.getId()))
+                .orElseThrow(() -> new NotFoundException("This user does not follow you"));
+        User other = relation.otherThan(me);
+        if (relation.getStatus() == FriendshipStatus.ACCEPTED) {
+            relation.followedOnlyBy(me);
+            syncBoth(me, other);
+        } else {
+            friendshipRepository.delete(relation);
+        }
+        friendshipRepository.flush();
+        return people.toPerson(me, other);
+    }
+
+    // sledující (včetně přátel), sledovaní (včetně přátel) a přátelé = vzájemné sledování
+    public record FollowCounts(long followers, long following, long friends) {}
+
+    @Transactional(readOnly = true)
+    public FollowCounts counts(Long userId) {
+        long friends = friendshipRepository.countOfUser(userId, FriendshipStatus.ACCEPTED);
+        return new FollowCounts(friends + friendshipRepository.countByAddresseeIdAndStatus(userId, FriendshipStatus.PENDING),
+                friends + friendshipRepository.countByRequesterIdAndStatus(userId, FriendshipStatus.PENDING), friends);
+    }
+
+    @Transactional(readOnly = true)
+    public FollowCounts myCounts(String email) {
+        return counts(findUser(email).getId());
     }
 
     // počet přátel ovlivňuje úspěchy obou stran
