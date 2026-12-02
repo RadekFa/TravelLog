@@ -34,7 +34,8 @@ const ChallengeRow: React.FC<{ item: ChallengeItem; index: number }> = ({ item, 
         <span className="challenge-icon">{item.completed ? <Check size={18} strokeWidth={3} /> : <Icon size={18} />}</span>
         <span className="challenge-text">
           <strong>{t(`challenges.${item.code}`, { target: item.target })}</strong>
-          <span className="challenge-bar" role="progressbar" aria-valuemin={0} aria-valuemax={item.target} aria-valuenow={item.progress}>
+          <span className="challenge-bar" role="progressbar" aria-valuemin={0} aria-valuemax={item.target} aria-valuenow={item.progress}
+                aria-label={t(`challenges.${item.code}`, { target: item.target })}>
             <span style={{ width: `${(item.progress / item.target) * 100}%` }} />
           </span>
         </span>

@@ -61,7 +61,7 @@ const CommentItem: React.FC<Omit<Props, "comments" | "hiddenReplies" | "onShowRe
 
   return (
     <div className="citem">
-      <Link to={`/users/${comment.author.id}`} className="citem-avatar"><PersonAvatar person={comment.author} size={30} /></Link>
+      <Link to={`/users/${comment.author.id}`} className="citem-avatar" aria-label={`@${comment.author.username}`}><PersonAvatar person={comment.author} size={30} /></Link>
       <div className="citem-main">
         {editing ? (
           <CommentEditForm initial={comment.text} busy={busy} onCancel={() => setEditing(null)}

@@ -79,10 +79,10 @@ const CountryList: React.FC = () => {
           title={t('explore_page.title')}
           actions={
             <div className="explore-actions">
-              <Link to="/quiz" className="btn btn-secondary surprise-button">
+              <Link to="/quiz" className="btn btn-secondary surprise-button" aria-label={t('quiz.title')}>
                 <Gamepad2 size={18} /> <span>{t('quiz.title')}</span>
               </Link>
-              <Link to="/next" className="btn btn-secondary surprise-button">
+              <Link to="/next" className="btn btn-secondary surprise-button" aria-label={t('bottom_menu.next')}>
                 <DartIcon size={18} /> <span>{t('bottom_menu.next')}</span>
               </Link>
             </div>

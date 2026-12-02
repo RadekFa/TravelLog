@@ -193,7 +193,7 @@
 
     &:hover { background: color-mix(in srgb, $color-text-dark 4%, transparent); }
     &.blue { color: $color-accent-text; }
-    &.red { color: $color-error; }
+    &.red { color: $color-error-text; }
     &.cancel { font-weight: 500; }
   }
 }

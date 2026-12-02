@@ -1,12 +1,12 @@
 import React, { useMemo, useRef, useState, useEffect } from "react";
 import { Plus } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
-import { translationsData } from "../data/translations";
+import { baseTranslations } from "../data/translations";
 import { countryFlag } from "../utils/countryAssets";
 import "../styles/componentsStyles/CountryPicker.scss";
 
 // všechny státy aplikace (klíče překladů odpovídají ISO kódům v DB)
-const ALL_COUNTRY_CODES = Object.keys(translationsData.en.countries);
+const ALL_COUNTRY_CODES = Object.keys(baseTranslations.countries);
 
 // porovnání bez diakritiky a velikosti písmen ("cesko" najde "Česko")
 const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();

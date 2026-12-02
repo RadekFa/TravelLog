@@ -70,7 +70,7 @@ export const PostHeader: React.FC<{ user: Person; action: React.ReactNode; date:
   const { t, lang } = useLanguage();
   return (
     <header className="tp-head">
-      <Link to={`/users/${user.id}`} className="tp-avatar"><PersonAvatar person={user} size={42} /></Link>
+      <Link to={`/users/${user.id}`} className="tp-avatar" aria-label={`@${user.username}`}><PersonAvatar person={user} size={42} /></Link>
       <p className="tp-who">
         <Link to={`/users/${user.id}`} className="tp-name">{user.username}</Link>
         <span>{action} · <time dateTime={date}>{timeAgo(date, lang)}</time></span>
@@ -143,7 +143,7 @@ const PostMedia: React.FC<{ item: FeedItem; onDoubleLike: () => void; burst: num
   return (
     <div className={`tp-media${media.length ? "" : " postcard"}`} onDoubleClick={onDoubleLike}>
       {media.length > 0 ? (
-        <div className="tp-slides" ref={slidesRef}
+        <div className="tp-slides" ref={slidesRef} tabIndex={0} role="region" aria-label={t('social.post_gallery')}
              onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}>
           {media.map((photo, i) => {
             const label = photo.caption ?? t('social.post_photo_of', { index: i + 1, total: media.length });

@@ -127,7 +127,7 @@
   color: $color-text-secondary;
   cursor: pointer;
 
-  &:hover { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
+  &:hover { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error-text; }
 }
 
 .reaction-form {
@@ -139,7 +139,7 @@
   .icon-btn:disabled { opacity: 0.5; cursor: default; }
 }
 
-.reaction-error { margin: 6px 0 0; font-size: 0.85rem; color: $color-error; font-weight: 600; }
+.reaction-error { margin: 6px 0 0; font-size: 0.85rem; color: $color-error-text; font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
   .reaction-button.active .reaction-heart svg, .reaction-burst { animation: none; }

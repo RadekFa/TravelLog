@@ -1,7 +1,7 @@
 import { describe, test, expect } from "vitest";
 import { distanceKm, routeDistanceKm, routeViewport } from "../utils/geo";
 import { countryCentroids } from "../data/countryCentroids";
-import { translationsData } from "../data/translations";
+import { baseTranslations } from "../data/translations";
 
 describe("Výpočty pro plánované trasy", () => {
   test("vzdušná vzdálenost Praha – Vídeň je přibližně 252 km", () => {
@@ -27,7 +27,7 @@ describe("Výpočty pro plánované trasy", () => {
   });
 
   test("každý stát aplikace má souřadnice pro mapu", () => {
-    const missing = Object.keys(translationsData.en.countries).filter((code) => !countryCentroids[code]);
+    const missing = Object.keys(baseTranslations.countries).filter((code) => !countryCentroids[code]);
     expect(missing).toEqual([]);
   });
 });

@@ -1,5 +1,10 @@
 import { describe, test, expect } from "vitest";
-import { translationsData } from "../data/translations";
+import cs from "../data/locales/cs";
+import en from "../data/locales/en";
+import es from "../data/locales/es";
+import de from "../data/locales/de";
+
+const translationsData = { cs, en, es, de };
 import { SUPPORTED_LANGUAGES } from "../utils/language";
 
 // vrátí seznam cest ke všem textům, např. "settings.title" nebo "countries.cz"

@@ -463,7 +463,8 @@ const en = {
     action_BLOCK_USER: "Blocked user",
     action_UNBLOCK_USER: "Unblocked user",
     records_count: "Records: {count}",
-    tab_reports: "Reported"
+    tab_reports: "Reported",
+    open_photo: "Open @{name}’s photo in full size"
   },
   trip_detail: {
     loading: "Loading trip…",
@@ -600,7 +601,8 @@ const en = {
     list_following: "Following",
     list_requests: "Requests",
     no_activity_title: "Your Activity will appear here",
-    show_everyone: "Show all travellers"
+    show_everyone: "Show all travellers",
+    post_gallery: "Trip photos – scroll with arrow keys"
   },
   profile_view: {
     back: "Back",
@@ -1531,7 +1533,8 @@ const en = {
     more_days_one: "… and {count} more day in the app",
     more_days_few: "… and {count} more days in the app",
     more_days_many: "… and {count} more days in the app",
-    more_days_other: "… and {count} more days in the app"
+    more_days_other: "… and {count} more days in the app",
+    preview_label: "Print page preview"
   },
   companions: {
     title: "Travel companions",

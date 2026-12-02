@@ -45,7 +45,7 @@ const BottomMenu: React.FC = () => {
           const Icon = item.icon;
           return (
             <NavLink key={item.to} to={item.to} className={`bottom-menu-item${active ? ' active' : ''}`}
-                     aria-current={active ? 'page' : undefined}>
+                     aria-current={active ? 'page' : undefined} aria-label={item.label}>
               {/* zvýraznění aktivní položky se mezi položkami plynule přesouvá */}
               {active && <motion.span layoutId="bottom-menu-pill" className="bottom-menu-pill"
                                       transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}

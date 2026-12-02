@@ -68,7 +68,7 @@ const ReportCard: React.FC<{ item: ReportedItem; onResolve: (item: ReportedItem,
           <ul className="report-photos">
             {item.photos.map((photo) => (
               <li key={photo.id}>
-                <a href={`${API_URL}${photo.url}`} target="_blank" rel="noreferrer">
+                <a href={`${API_URL}${photo.url}`} target="_blank" rel="noreferrer" aria-label={t('admin.open_photo', { name: item.owner.username })}>
                   <MediaThumb photo={{ ...photo, caption: null, createdAt: "", entryId: null }} alt="" />
                 </a>
                 {!item.resolution && (

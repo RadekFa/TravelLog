@@ -60,7 +60,8 @@ const PassportPage: React.FC = () => {
           <p className="passport-kicker">{t('passport.title')} · Travel Log</p>
           <h1>{owner}</h1>
           <p className="passport-issued">{t('passport.issued', { year: user?.registrationYear ?? new Date().getFullYear() })}</p>
-          <div className="passport-progress" role="progressbar" aria-valuemin={0} aria-valuemax={TOTAL_COUNTRIES} aria-valuenow={stamps.length}>
+          <div className="passport-progress" role="progressbar" aria-valuemin={0} aria-valuemax={TOTAL_COUNTRIES} aria-valuenow={stamps.length}
+               aria-label={t('passport.title')}>
             <span style={{ width: `${(stamps.length / TOTAL_COUNTRIES) * 100}%` }} />
           </div>
           <p className="passport-count">{t('passport.stamps_of', { count: stamps.length, total: TOTAL_COUNTRIES })}</p>

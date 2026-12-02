@@ -12,16 +12,18 @@
   --color-card-bg: #ffffff;
   --color-card-muted: #f5f7fa;        // vnořené plochy uvnitř karty (pole, dlaždice)
   --color-text-dark: #0d1f2b;         // hlavní text
-  --color-text-secondary: #5b6b78;    // popisky
+  --color-text-secondary: #53626e;    // popisky (kontrast min. 4,5:1 i na šedém podkladu přepínačů)
   --color-text-light: #ffffff;
   --color-border: rgba(4, 41, 64, 0.09);
   --color-separator: rgba(4, 41, 64, 0.07);
   --color-accent-soft: rgba(43, 195, 255, 0.14);
-  --color-accent-text: #0089c2;       // azurová s dostatečným kontrastem na světlém pozadí
+  --color-accent-text: #006e9e;       // azurová s kontrastem min. 4,5:1 na bílé i na světle modrých plochách (WCAG AA)
   --box-shadow: 0 1px 2px rgba(4, 41, 64, 0.04), 0 10px 30px rgba(4, 41, 64, 0.07);
   --box-shadow-hover: 0 2px 6px rgba(4, 41, 64, 0.06), 0 18px 40px rgba(4, 41, 64, 0.12);
   --box-shadow-light: 0 1px 3px rgba(4, 41, 64, 0.08);
   --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88); // sklo pod textem (menu) – čitelné i nad fotkou
+  --color-error-text: #b0242a;        // chybová barva pro text (kontrast min. 4,5:1 i na červeném podkladu)
   --glass-border: rgba(255, 255, 255, 0.7);
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
   --glass-shadow: 0 12px 40px rgba(4, 41, 64, 0.18), 0 2px 8px rgba(4, 41, 64, 0.08);
@@ -60,6 +62,8 @@
   --box-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.45), 0 18px 40px rgba(0, 0, 0, 0.5);
   --box-shadow-light: 0 1px 3px rgba(0, 0, 0, 0.5);
   --glass-bg: rgba(22, 32, 41, 0.6);
+  --glass-bg-strong: rgba(22, 32, 41, 0.88);
+  --color-error-text: #ff7b7f;
   --glass-border: rgba(255, 255, 255, 0.1);
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
@@ -113,7 +117,8 @@ $azure-400: #5cd3ff;
 $azure-300: #8fe0ff;
 $azure-200: #c3efff;
 $color-white: #ffffff;
-$color-error: #e5484d; // jediná barva mimo paletu – chyby a nevratné akce
+$color-error: #c2292e; // jediná barva mimo paletu – chyby a nevratné akce (kontrast 5,7:1 na bílé)
+$color-error-text: var(--color-error-text); // text v chybové barvě (v tmavém režimu světlejší)
 // kladný výsledek se značí akcentem, varování neutrálně; samostatnou barvu má jen chyba
 $color-success: var(--color-accent-text);
 $color-warning: var(--color-text-secondary);

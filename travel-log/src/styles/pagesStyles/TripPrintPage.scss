@@ -5,8 +5,8 @@
 $paper: #fbf8f1;
 $dots: #e4dccd;
 $ink: #2b2a28;
-$ink-soft: #77716a;
-$accent: #2a8fc7;
+$ink-soft: #625d57;
+$accent: #1f6f9e;
 $tape: rgba(122, 196, 230, 0.55);
 $hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
 
@@ -41,6 +41,9 @@ $hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
   flex-wrap: wrap;
   .print-layouts { margin-left: auto; }
   .btn-secondary.active { box-shadow: inset 0 0 0 2px $accent; }
+  // papír je vždy světlý – ovládací prvky mají pevné barvy, ne barvy motivu
+  .btn-secondary { background: rgba(31, 111, 158, 0.1); color: $ink; }
+  .segmented button { color: $ink-soft; &.active { background: #ffffff; color: $ink; } }
 }
 
 // výběr fotek k tisku

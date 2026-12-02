@@ -59,7 +59,8 @@ const Achievements = () => {
         <span className="achievements-count">{unlockedCount} / {achievements.length}</span>
       </div>
 
-      <div className="achievements-overall" role="progressbar" aria-valuemin={0} aria-valuemax={achievements.length} aria-valuenow={unlockedCount}>
+      <div className="achievements-overall" role="progressbar" aria-valuemin={0} aria-valuemax={achievements.length} aria-valuenow={unlockedCount}
+           aria-label={t('profile.achievements')}>
         <span style={{ width: `${achievements.length ? (unlockedCount / achievements.length) * 100 : 0}%` }} />
       </div>
 

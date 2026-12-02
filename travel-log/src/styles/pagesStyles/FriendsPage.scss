@@ -33,7 +33,7 @@
   padding: 30px 10px;
   text-align: center;
   color: $color-text-secondary;
-  &.error { color: $color-error; }
+  &.error { color: $color-error-text; }
 }
 
 // konec proudu: dočítání starších příspěvků
@@ -69,7 +69,7 @@
   50% { opacity: 1; transform: translateY(-4px); }
 }
 
-.feed-more-error { font-size: 0.88rem; color: $color-error; }
+.feed-more-error { font-size: 0.88rem; color: $color-error-text; }
 
 .feed-end {
   margin: 18px 0 6px;

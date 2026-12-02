@@ -246,7 +246,7 @@
   small { align-self: flex-end; font-size: 0.75rem; color: $color-text-secondary; }
 }
 
-.share-dialog-error { margin: 0; font-size: 0.85rem; color: $color-error; }
+.share-dialog-error { margin: 0; font-size: 0.85rem; color: $color-error-text; }
 
 .share-dialog-actions {
   display: flex;
@@ -255,7 +255,7 @@
   width: 100%;
   margin-top: 4px;
 
-  .share-dialog-unshare { margin-right: auto; color: $color-error; }
+  .share-dialog-unshare { margin-right: auto; color: $color-error-text; }
 }
 
 @keyframes share-fade {

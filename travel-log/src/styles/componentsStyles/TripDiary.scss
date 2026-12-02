@@ -433,7 +433,7 @@
 
   .icon-btn { width: 32px; height: 32px; box-shadow: none; background: transparent; color: $color-text-secondary; }
   .icon-btn:hover { background: $color-card-bg; color: $color-accent-text; }
-  .diary-delete:hover, .diary-delete.active { color: $color-error; }
+  .diary-delete:hover, .diary-delete.active { color: $color-error-text; }
 }
 
 .diary-entry-text { margin: 10px 0 0; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }

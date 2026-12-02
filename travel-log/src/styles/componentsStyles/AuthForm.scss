@@ -165,7 +165,7 @@
       gap: 10px;
     }
 
-    .error-text { margin-top: 2px; padding-left: 2px; color: $color-error; font-size: 0.8rem; }
+    .error-text { margin-top: 2px; padding-left: 2px; color: $color-error-text; font-size: 0.8rem; }
   }
 
   // pole s ikonou vlevo a případným tlačítkem nebo stavem vpravo
@@ -216,7 +216,7 @@
     pointer-events: none;
     &.checking { color: $color-text-secondary; svg { animation: auth-spin 0.9s linear infinite; } }
     &.free { color: $color-accent-text; }
-    &.taken { color: $color-error; }
+    &.taken { color: $color-error-text; }
   }
 
   // drobné poznámky pod polem (nápověda, shoda hesel, Caps Lock)
@@ -230,10 +230,10 @@
     line-height: 1.4;
 
     &.field-ok { font-weight: 600; color: $color-accent-text; }
-    &.error-text { color: $color-error; }
+    &.error-text { color: $color-error-text; }
   }
 
-  .caps-warning { font-weight: 600; color: $color-text-dark; svg { color: $color-error; } }
+  .caps-warning { font-weight: 600; color: $color-text-dark; svg { color: $color-error-text; } }
 
   // síla hesla a pravidla
   .pw-feedback { display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 0; }
@@ -277,7 +277,7 @@
       transition: background-color 0.2s ease, color 0.2s ease;
 
       &.met { background: $color-accent-soft; color: $color-accent-text; svg { animation: rule-pop 0.3s $ease-spring; } }
-      &.missing { background: color-mix(in srgb, $color-error 10%, transparent); color: $color-error; }
+      &.missing { background: color-mix(in srgb, $color-error 10%, transparent); color: $color-error-text; }
     }
   }
 
@@ -351,7 +351,7 @@
     padding: 12px 14px;
     border-radius: $border-radius;
     background: color-mix(in srgb, $color-error 10%, transparent);
-    color: $color-error;
+    color: $color-error-text;
     font-size: 0.9rem;
     font-weight: 600;
     text-align: left;

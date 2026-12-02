@@ -54,7 +54,7 @@
 
 .quiz-mode-cta { margin-top: 8px; font-size: 0.88rem; font-weight: 800; color: $color-accent-text; }
 
-.quiz-error { margin: 14px 0 0; font-size: 0.9rem; font-weight: 600; color: $color-error; }
+.quiz-error { margin: 14px 0 0; font-size: 0.9rem; font-weight: 600; color: $color-error-text; }
 
 .quiz-rules { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 0.88rem; color: $color-text-secondary; }
 
@@ -160,7 +160,7 @@
   &:disabled { cursor: default; }
 
   &.right { border-color: $azure-500; background: color-mix(in srgb, $azure-500 22%, $color-card-bg); animation: option-right 0.4s $ease-spring; }
-  &.wrong { border-color: $color-error; background: color-mix(in srgb, $color-error 12%, $color-card-bg); color: $color-error; animation: option-shake 0.4s ease; }
+  &.wrong { border-color: $color-error; background: color-mix(in srgb, $color-error 12%, $color-card-bg); color: $color-error-text; animation: option-shake 0.4s ease; }
   &.dim { opacity: 0.45; }
 }
 
@@ -188,7 +188,7 @@
   75% { transform: translateX(6px); }
 }
 
-.quiz-timeout { margin: 12px 0 0; text-align: center; font-weight: 700; color: $color-error; }
+.quiz-timeout { margin: 12px 0 0; text-align: center; font-weight: 700; color: $color-error-text; }
 
 // výsledek kola
 .quiz-result {

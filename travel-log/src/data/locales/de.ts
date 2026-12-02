@@ -463,7 +463,8 @@ const de = {
     action_BLOCK_USER: "Nutzer gesperrt",
     action_UNBLOCK_USER: "Nutzer entsperrt",
     records_count: "Einträge: {count}",
-    tab_reports: "Gemeldet"
+    tab_reports: "Gemeldet",
+    open_photo: "Foto von @{name} in voller Größe öffnen"
   },
   trip_detail: {
     loading: "Reise wird geladen…",
@@ -600,7 +601,8 @@ const de = {
     list_following: "Du folgst",
     list_requests: "Anfragen",
     no_activity_title: "Hier erscheint deine Aktivität",
-    show_everyone: "Alle Reisenden zeigen"
+    show_everyone: "Alle Reisenden zeigen",
+    post_gallery: "Reisefotos – mit den Pfeiltasten blättern"
   },
   profile_view: {
     back: "Zurück",
@@ -1531,7 +1533,8 @@ const de = {
     more_days_one: "… und noch {count} Tag in der App",
     more_days_few: "… und noch {count} Tage in der App",
     more_days_many: "… und noch {count} Tage in der App",
-    more_days_other: "… und noch {count} Tage in der App"
+    more_days_other: "… und noch {count} Tage in der App",
+    preview_label: "Druckvorschau der Seite"
   },
   companions: {
     title: "Reisebegleitung",

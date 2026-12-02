@@ -7,14 +7,14 @@ import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import { EXPENSE_CATEGORIES, expenseIcons, type ExpenseCategory } from "../data/expenseCategories";
-import { translationsData } from "../data/translations";
+import { baseTranslations } from "../data/translations";
 import { loadRates, convert, type Rates } from "../services/exchangeApi";
 import { loadCountries } from "../services/countriesCache";
 import { budgetState, formatMoney, summarize } from "../utils/budget";
 import { tripDays } from "../utils/format";
 import "../styles/componentsStyles/TripBudget.scss";
 
-const CURRENCIES = Object.keys(translationsData.en.currencies).sort();
+const CURRENCIES = Object.keys(baseTranslations.currencies).sort();
 const NOTE_MAX_LENGTH = 120;
 
 // měna domovské země (podle nastavení), ve které uživatel výdaje obvykle počítá

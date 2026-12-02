@@ -15,14 +15,14 @@ import { countryFlag, countryImage } from "../utils/countryAssets";
 import { toIsoDate } from "../utils/date";
 import { todayIso } from "../utils/tripStatus";
 import { formatDateRange, tripDays } from "../utils/format";
-import { translationsData } from "../data/translations";
+import { baseTranslations } from "../data/translations";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 
 // stejný limit hlídá backend (VisitRequest.note)
 const NOTE_MAX_LENGTH = 5000;
 // stejný limit hlídá backend (app.storage.max-photos-per-trip)
 const MAX_PHOTOS_PER_TRIP = 30;
-const ALL_COUNTRY_CODES = Object.keys(translationsData.en.countries);
+const ALL_COUNTRY_CODES = Object.keys(baseTranslations.countries);
 
 const normalize = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 

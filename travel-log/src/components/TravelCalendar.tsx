@@ -70,7 +70,8 @@ const TravelCalendar: React.FC = () => {
         {stats.map(({ icon: Icon, value }) => <li key={value}><Icon size={15} /> {value}</li>)}
       </ul>
 
-      <div className="travel-calendar-scroll" onMouseMove={onHover} onMouseLeave={() => setHover(null)}>
+      <div className="travel-calendar-scroll" tabIndex={0} role="region" aria-label={t('travel_calendar.title')}
+           onMouseMove={onHover} onMouseLeave={() => setHover(null)}>
         <div className="travel-calendar-months" style={{ gridTemplateColumns: `repeat(${calendar.weeks.length}, var(--cell))` }} aria-hidden="true">
           {monthLabels.map(({ index, month }) => (
             <span key={month} style={{ gridColumn: index + 1 }}>{monthNames[month]}</span>

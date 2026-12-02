@@ -63,7 +63,8 @@ const AdminModeration: React.FC = () => {
         <div className="moderation-photo-grid">
           {photos.items.map((photo) => (
             <figure key={photo.id} className="moderation-photo">
-              <a href={`${API_URL}${photo.url}`} target="_blank" rel="noreferrer">
+              <a href={`${API_URL}${photo.url}`} target="_blank" rel="noreferrer"
+                 aria-label={t('admin.open_photo', { name: photo.owner.username })}>
                 <MediaThumb photo={{ ...photo, entryId: null }} alt={photo.caption ?? ""} />
               </a>
               <figcaption>

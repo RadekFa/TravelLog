@@ -43,7 +43,8 @@ const Wishlist: React.FC = () => {
       ) : (
         <>
           <div className="card wishlist-progress">
-            <div className="wishlist-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={fulfilledCount}>
+            <div className="wishlist-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={fulfilledCount}
+                 aria-label={t('wishlist.title')}>
               <span style={{ width: `${percent}%` }} />
             </div>
             <p>

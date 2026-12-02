@@ -145,7 +145,7 @@
   &.btn-secondary { background: $color-accent-soft; color: $color-accent-text; }
   &.btn-ghost { background: transparent; color: $color-text-dark; }
   &.btn-ghost:hover:not(:disabled) { background: $color-card-muted; }
-  &.btn-danger { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
+  &.btn-danger { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error-text; }
   &.btn-danger-solid { background: $color-error; color: #ffffff; }
   &.btn-sm { min-height: 34px; padding: 0 14px; font-size: 0.85rem; }
   &.btn-lg { min-height: 52px; padding: 0 26px; font-size: 1.05rem; }
@@ -190,7 +190,7 @@
 
   &.chip-accent { background: $color-accent-soft; color: $color-accent-text; }
   &.chip-success { background: $color-accent-soft; color: $color-accent-text; }
-  &.chip-danger { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
+  &.chip-danger { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error-text; }
   &.chip-warning { background: transparent; color: $color-text-secondary; box-shadow: inset 0 0 0 1px $color-border; }
   &.chip-glass { @include glass-dark(12px); color: #ffffff; }
 }
@@ -645,7 +645,7 @@
 
   svg { color: $color-text-secondary; }
   &:hover:not(:disabled), &:focus-visible { outline: none; background: $color-accent-soft; }
-  &.danger { color: $color-error; svg { color: $color-error; } }
+  &.danger { color: $color-error-text; svg { color: $color-error-text; } }
   &.danger:hover:not(:disabled) { background: color-mix(in srgb, $color-error 10%, transparent); }
 }
 

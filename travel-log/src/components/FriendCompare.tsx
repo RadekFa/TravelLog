@@ -5,14 +5,14 @@ import { Compass, Plane, Sparkles, Users } from "lucide-react";
 import { useTrips } from "../context/TripContext";
 import { useLanguage } from "../context/LanguageContext";
 import { WORLD_MAP_URL } from "../config/mapStyles";
-import { translationsData } from "../data/translations";
+import { baseTranslations } from "../data/translations";
 import { compareCountries, togetherSuggestions } from "../utils/compare";
 import { startedTrips } from "../utils/tripStatus";
 import { countryFlag } from "../utils/countryAssets";
 import WishButton from "./WishButton";
 import "../styles/componentsStyles/FriendCompare.scss";
 
-const ALL_COUNTRIES = Object.keys(translationsData.en.countries);
+const ALL_COUNTRIES = Object.keys(baseTranslations.countries);
 type Category = 'both' | 'mine' | 'theirs' | 'none';
 
 const FILL: Record<Category, string> = {

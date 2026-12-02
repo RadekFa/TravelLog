@@ -36,7 +36,7 @@ const RoutesPage: React.FC = () => {
         title={t('routes.title')}
         subtitle={t('routes.subtitle')}
         actions={
-          <Link to="/routes/new" className="btn btn-primary routes-new-button">
+          <Link to="/routes/new" className="btn btn-primary routes-new-button" aria-label={t('routes.new_route')}>
             <Plus size={18} strokeWidth={2.5} /> <span>{t('routes.new_route')}</span>
           </Link>
         }

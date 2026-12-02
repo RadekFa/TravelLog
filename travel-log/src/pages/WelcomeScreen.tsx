@@ -148,7 +148,7 @@ const WelcomeScreen: React.FC = () => {
       {/* plovoucí skleněná navigace */}
       <motion.nav className="welcome-navbar" initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
                   transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
-        <button type="button" className="nav-left" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+        <button type="button" className="nav-left" aria-label="Travel Log" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           <img src="/logo.png" alt="" className="nav-logo-img" />
           <span className="nav-title">Travel Log</span>
         </button>

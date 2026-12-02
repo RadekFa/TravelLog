@@ -463,7 +463,8 @@ const cs = {
     action_BLOCK_USER: "Zablokování uživatele",
     action_UNBLOCK_USER: "Odblokování uživatele",
     records_count: "Záznamů: {count}",
-    tab_reports: "Nahlášené"
+    tab_reports: "Nahlášené",
+    open_photo: "Otevřít fotku uživatele @{name} v plné velikosti"
   },
   trip_detail: {
     loading: "Načítám cestu…",
@@ -600,7 +601,8 @@ const cs = {
     list_following: "Sleduješ",
     list_requests: "Žádosti",
     no_activity_title: "Tady bude tvoje Aktivita",
-    show_everyone: "Zobrazit všechny cestovatele"
+    show_everyone: "Zobrazit všechny cestovatele",
+    post_gallery: "Fotky z cesty – posouvej šipkami"
   },
   profile_view: {
     back: "Zpět",
@@ -1531,7 +1533,8 @@ const cs = {
     more_days_one: "… a ještě {count} den v aplikaci",
     more_days_few: "… a ještě {count} dny v aplikaci",
     more_days_many: "… a ještě {count} dne v aplikaci",
-    more_days_other: "… a ještě {count} dní v aplikaci"
+    more_days_other: "… a ještě {count} dní v aplikaci",
+    preview_label: "Náhled stránky k tisku"
   },
   companions: {
     title: "Spolucestující",

@@ -710,8 +710,8 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
-    @DisplayName("MS-21 Nahlášení obsahu: cestovatel nahlásí cestu či komentář, administrátor obsah ponechá, odebere nebo zablokuje autora")
-    void ms21_contentReports() {
+    @DisplayName("MS-20 Nahlášení obsahu: cestovatel nahlásí cestu či komentář, administrátor obsah ponechá, odebere nebo zablokuje autora")
+    void ms20_contentReports() {
         Traveler admin = registerAdmin("moderator");
         Traveler ada = register("ada");
         Traveler ota = register("ota");
@@ -783,8 +783,8 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
-    @DisplayName("MS-22 Spolucestující: autor označí přátele u cesty, označený ji vidí u sebe, dostane upozornění a může se odebrat")
-    void ms22_tripCompanions() {
+    @DisplayName("MS-21 Spolucestující: autor označí přátele u cesty, označený ji vidí u sebe, dostane upozornění a může se odebrat")
+    void ms21_tripCompanions() {
         Traveler lea = register("lea");
         Traveler max = register("max");
         Traveler ivo = register("ivo");
@@ -830,8 +830,8 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
-    @DisplayName("MS-23 Označení v komentáři: označit jde kohokoli, upozornění dostane každý (kdo cestu nevidí, bez obsahu); @jméno vede na profil")
-    void ms23_commentMentions() {
+    @DisplayName("MS-22 Označení v komentáři: označit jde kohokoli, upozornění dostane každý (kdo cestu nevidí, bez obsahu); @jméno vede na profil")
+    void ms22_commentMentions() {
         Traveler ina = register("ina");
         Traveler ota = register("ota");
         Traveler eva = register("eva");
@@ -887,8 +887,8 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
-    @DisplayName("MS-24 Sledování jako na Instagramu: veřejný účet hned, soukromý po schválení, vzájemné = přátelé, odebrání a počty")
-    void ms24_following() {
+    @DisplayName("MS-23 Sledování jako na Instagramu: veřejný účet hned, soukromý po schválení, vzájemné = přátelé, odebrání a počty")
+    void ms23_following() {
         Traveler ali = register("ali");
         Traveler bea = register("bea");
         Traveler cyril = register("cyril");

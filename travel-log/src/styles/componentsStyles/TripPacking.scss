@@ -174,7 +174,7 @@
   opacity: 0;
   transition: opacity 0.15s ease;
 
-  &:hover { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
+  &:hover { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error-text; }
   &:focus-visible { opacity: 1; }
 }
 
@@ -188,7 +188,7 @@
   select.input { flex: 0 0 150px; cursor: pointer; }
 }
 
-.packing-error { margin: 8px 0 0; color: $color-error; font-weight: 600; font-size: 0.88rem; }
+.packing-error { margin: 8px 0 0; color: $color-error-text; font-weight: 600; font-size: 0.88rem; }
 
 @media (hover: none) {
   .packing-delete { opacity: 1; }

@@ -135,7 +135,7 @@
     right: -6px;
     padding: 1px 6px;
     border-radius: $border-radius-pill;
-    background: var(--ink);
+    background: $navy-700;
     color: #ffffff;
     font-size: 0.62rem;
     font-weight: 800;
@@ -188,7 +188,7 @@
     opacity: 0.95;
     &.tone-1 { --ink: #{$azure-400}; }
     &.tone-2 { --ink: #8fd3f0; }
-    .stamp-visits { color: $color-navy; }
+    .stamp-visits { background: var(--ink); color: $color-navy; }
     &.wish { --ink: #{$color-text-secondary}; }
   }
 }

@@ -253,7 +253,7 @@ const OnePageJournal: React.FC<JournalProps> = ({ trip, author, home, photos, co
   }, []);
 
   return (
-    <div className="journal-a4-frame">
+    <div className="journal-a4-frame" tabIndex={0} role="region" aria-label={t('trip_print.preview_label')}>
       <main className="journal journal-a4" ref={sheetRef}>
         <div className="a4-fit" ref={contentRef} style={{ transform: `scale(${scale})`, width: `${100 / scale}%` }}>
           <Cover trip={trip} author={author} home={home} cover={cover} photoCount={photos.length} />

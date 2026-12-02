@@ -51,7 +51,7 @@
   cursor: pointer;
 
   &.danger { background: $color-error; border-color: $color-error; color: #ffffff; }
-  &.danger-outline { color: $color-error; border-color: color-mix(in srgb, $color-error 40%, transparent); }
+  &.danger-outline { color: $color-error-text; border-color: color-mix(in srgb, $color-error 40%, transparent); }
   &.load-more { margin-top: 16px; }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
@@ -155,8 +155,8 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 
   &:hover:not(:disabled) { background: $color-accent-soft; color: $color-accent-text; }
-  &.warning:hover:not(:disabled) { background: color-mix(in srgb, $color-error 12%, transparent); color: $color-error; }
-  &.danger:hover:not(:disabled) { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
+  &.warning:hover:not(:disabled) { background: color-mix(in srgb, $color-error 12%, transparent); color: $color-error-text; }
+  &.danger:hover:not(:disabled) { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error-text; }
   &.success { color: $color-success; }
   &:disabled { opacity: 0.3; cursor: not-allowed; }
 }
@@ -254,7 +254,7 @@
     font-size: 0.75rem;
     font-weight: 700;
 
-    &.delete_user, &.delete_photo, &.block_user { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
+    &.delete_user, &.delete_photo, &.block_user { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error-text; }
     &.change_role { background: $color-accent-soft; color: $color-accent-text; }
     &.unblock_user { background: $color-accent-soft; color: $color-accent-text; }
     &.clear_note { background: $color-card-muted; color: $color-text-secondary; }
@@ -340,9 +340,9 @@
   img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
 }
 
-.report-blocked { margin-left: 4px; color: $color-error; font-size: 0.78rem; font-style: normal; font-weight: 700; }
+.report-blocked { margin-left: 4px; color: $color-error-text; font-size: 0.78rem; font-style: normal; font-weight: 700; }
 
-.report-count { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: $color-error; font-weight: 700; font-size: 0.82rem; }
+.report-count { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: $color-error-text; font-weight: 700; font-size: 0.82rem; }
 
 .report-reasons {
   display: flex;
@@ -356,7 +356,7 @@
     padding: 3px 10px;
     border-radius: $border-radius-pill;
     background: color-mix(in srgb, $color-error 12%, transparent);
-    color: $color-error;
+    color: $color-error-text;
     font-size: 0.78rem;
     font-weight: 700;
   }
@@ -427,5 +427,5 @@
   font-size: 0.82rem;
   font-weight: 700;
   color: $color-text-secondary;
-  &.removed, &.blocked { color: $color-error; }
+  &.removed, &.blocked { color: $color-error-text; }
 }

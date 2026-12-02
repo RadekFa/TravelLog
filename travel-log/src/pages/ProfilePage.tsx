@@ -203,7 +203,8 @@ const ProfilePage = () => {
                 <strong>{t('gamification.level', { level: level.level })}</strong>
                 <span>{t('gamification.xp_total', { xp: level.xp.toLocaleString(lang) })}</span>
               </div>
-              <div className="profile-xp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={xpForLevel} aria-valuenow={xpInLevel}>
+              <div className="profile-xp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={xpForLevel} aria-valuenow={xpInLevel}
+                   aria-label={t('gamification.level', { level: level.level })}>
                 <span style={{ width: `${Math.min(100, (xpInLevel / xpForLevel) * 100)}%` }} />
               </div>
               <span className="profile-xp-next">

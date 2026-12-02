@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { translationsData } from "../data/translations";
+import { baseTranslations } from "../data/translations";
 import { ArrowDown, ArrowUp, CalendarClock, CheckCircle2, Trash2 } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import ConfirmPopover from "../components/ConfirmPopover";
@@ -66,7 +66,7 @@ const RouteEditorPage: React.FC = () => {
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
   const [note, setNote] = useState("");
   const [stops, setStops] = useState<StopDraft[]>(() =>
-    initialCountry && translationsData.en.countries[initialCountry as keyof typeof translationsData.en.countries]
+    initialCountry && baseTranslations.countries[initialCountry as keyof typeof baseTranslations.countries]
       ? [{ key: nextKey.current++, countryCode: initialCountry, range: { start: null, end: null } }]
       : []);
   const [dirty, setDirty] = useState(false);

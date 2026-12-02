@@ -463,7 +463,8 @@ const es = {
     action_BLOCK_USER: "Bloqueo de usuario",
     action_UNBLOCK_USER: "Desbloqueo de usuario",
     records_count: "Registros: {count}",
-    tab_reports: "Denunciados"
+    tab_reports: "Denunciados",
+    open_photo: "Abrir la foto de @{name} a tamaño completo"
   },
   trip_detail: {
     loading: "Cargando viaje…",
@@ -600,7 +601,8 @@ const es = {
     list_following: "Sigues",
     list_requests: "Solicitudes",
     no_activity_title: "Aquí aparecerá tu Actividad",
-    show_everyone: "Ver a todos los viajeros"
+    show_everyone: "Ver a todos los viajeros",
+    post_gallery: "Fotos del viaje: desplázate con las flechas"
   },
   profile_view: {
     back: "Atrás",
@@ -1531,7 +1533,8 @@ const es = {
     more_days_one: "… y {count} día más en la aplicación",
     more_days_few: "… y {count} días más en la aplicación",
     more_days_many: "… y {count} días más en la aplicación",
-    more_days_other: "… y {count} días más en la aplicación"
+    more_days_other: "… y {count} días más en la aplicación",
+    preview_label: "Vista previa de impresión"
   },
   companions: {
     title: "Compañeros de viaje",

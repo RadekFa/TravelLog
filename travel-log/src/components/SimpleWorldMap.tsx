@@ -9,7 +9,7 @@ import { useTrips } from '../context/TripContext';
 import { useSettings } from '../context/SettingsContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useLanguage } from '../context/LanguageContext';
-import { translationsData } from '../data/translations';
+import { baseTranslations } from '../data/translations';
 import { countryCentroids } from '../data/countryCentroids';
 import { plannedTrips, startedTrips } from '../utils/tripStatus';
 
@@ -22,7 +22,7 @@ interface GeoObject {
 }
 
 // státy z číselníku aplikace; jen ty mají stránku s detailem (mapa obsahuje i závislá území)
-const KNOWN_COUNTRIES = new Set(Object.keys(translationsData.en.countries));
+const KNOWN_COUNTRIES = new Set(Object.keys(baseTranslations.countries));
 
 // malé státy, na které se ve světové mapě nedá trefit – dostanou klikací bod
 const MICROSTATES = ['va', 'mc', 'sm', 'li', 'ad', 'mt', 'sg', 'bh', 'mv', 'sc', 'km', 'mu', 'st', 'cv', 'ag', 'kn',

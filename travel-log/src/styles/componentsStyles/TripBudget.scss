@@ -63,7 +63,7 @@
   font-weight: 700;
 
   &.state-ok, &.state-near { background: $color-accent-soft; color: $color-accent-text; }
-  &.state-over { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
+  &.state-over { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error-text; }
 }
 
 // ukazatel útraty vůči rozpočtu (stejný odstín pro dráhu i výplň)
@@ -177,7 +177,7 @@
   .input { background: $color-card-bg; }
 }
 
-.budget-error { margin: 8px 0 0; color: $color-error; font-weight: 600; font-size: 0.88rem; }
+.budget-error { margin: 8px 0 0; color: $color-error-text; font-weight: 600; font-size: 0.88rem; }
 
 .budget-expenses {
   display: flex;
@@ -237,7 +237,7 @@
   color: $color-text-secondary;
   cursor: pointer;
 
-  &:hover { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error; }
+  &:hover { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error-text; }
 }
 
 .budget-empty, .budget-count { margin: 14px 0 0; font-size: 0.88rem; color: $color-text-secondary; }
