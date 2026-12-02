@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Printer } from "lucide-react";
+import { ArrowLeft, Plane, Printer } from "lucide-react";
 import { useTrips, type Trip, type TripEntry, type TripPhoto } from "../context/TripContext";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
+import { useSettings } from "../context/SettingsContext";
 import { socialApi } from "../services/socialApi";
 import { moodIcons } from "../data/moods";
 import { transportIcons } from "../data/transport";
@@ -13,66 +14,76 @@ import { coverPhoto } from "../utils/media";
 import { tripDays } from "../utils/format";
 import { canGoBack } from "../utils/navigation";
 import { routeSketch } from "../utils/tripPrint";
+import "@fontsource/caveat/latin-500.css";
+import "@fontsource/caveat/latin-ext-500.css";
 import "../styles/pagesStyles/TripPrintPage.scss";
 
 const GALLERY_LIMIT = 12;
-const ENTRY_PHOTOS = 4;
+const ENTRY_PHOTOS = 3;
 
 const photoSrc = (photo: TripPhoto) => `${API_URL}${photo.url}`;
 
-// náčrt trasy podle míst v zápiscích: body v pořadí dnů spojené čarou (bez mapových podkladů, aby šel vytisknout)
+// fotka jako polaroid nalepený páskou; náklon se střídá, aby stránka nepůsobila strojově
+const Polaroid: React.FC<{ src: string; caption?: string | null; index: number; size?: "large" | "small" }> = ({ src, caption, index, size = "small" }) => (
+  <figure className={`polaroid ${size} tilt-${index % 4}`}>
+    <span className="tape" aria-hidden />
+    <img src={src} alt={caption ?? ""} />
+    {caption && <figcaption>{caption}</figcaption>}
+  </figure>
+);
+
+// náčrt trasy podle míst v zápiscích: body v pořadí dnů spojené čárkovanou čarou, na konci letadlo
 const RouteSketch: React.FC<{ entries: TripEntry[] }> = ({ entries }) => {
   const { t } = useLanguage();
   const sketch = routeSketch(entries);
   if (!sketch) return null;
+  const end = sketch.points[sketch.points.length - 1];
   return (
-    <section className="print-section print-route">
-      <h2>{t("trip_print.route")}</h2>
+    <section className="journal-route">
+      <h2 className="hand">{t("trip_print.route")}</h2>
       <svg viewBox={`0 0 ${sketch.width} ${sketch.height}`} role="img" aria-label={t("trip_print.route")}>
         <polyline points={sketch.points.map((p) => `${p.x},${p.y}`).join(" ")} />
         {sketch.points.map((p, i) => (
           <g key={i}>
-            <circle cx={p.x} cy={p.y} r={9} />
-            <text x={p.x} y={p.y + 3.5} className="num">{i + 1}</text>
-            {/* popisek v pravé polovině vlevo od bodu, aby nepřetekl okraj */}
-            <text x={p.x > sketch.width / 2 ? p.x - 13 : p.x + 13} y={p.y - 11} className="label"
+            <circle cx={p.x} cy={p.y} r={i === sketch.points.length - 1 ? 0 : 4.5} />
+            <text x={p.x > sketch.width / 2 ? p.x - 10 : p.x + 10} y={p.y - 9} className="label"
                   textAnchor={p.x > sketch.width / 2 ? "end" : "start"}>{p.label}</text>
           </g>
         ))}
+        <g transform={`translate(${end.x - 11}, ${end.y - 11})`} className="plane">
+          <Plane size={22} />
+        </g>
       </svg>
     </section>
   );
 };
 
-const EntryBlock: React.FC<{ entry: TripEntry; photos: TripPhoto[] }> = ({ entry, photos }) => {
+const EntryBlock: React.FC<{ entry: TripEntry; photos: TripPhoto[]; index: number }> = ({ entry, photos, index }) => {
   const { t } = useLanguage();
   const MoodIcon = entry.mood ? moodIcons[entry.mood] : null;
   return (
-    <article className="print-entry">
-      <header>
-        {entry.title && <h4>{entry.title}</h4>}
-        <p className="print-entry-meta">
+    <article className={`journal-entry${photos.length ? " with-photos" : ""}`}>
+      <div className="journal-entry-text">
+        {entry.title && <h4 className="hand">{entry.title}</h4>}
+        <p className="journal-entry-meta">
           {entry.placeName && <span>{entry.placeName}</span>}
-          {MoodIcon && <span><MoodIcon size={14} aria-hidden /> {t(`moods.${entry.mood}`)}</span>}
+          {MoodIcon && <span><MoodIcon size={13} aria-hidden /> {t(`moods.${entry.mood}`)}</span>}
         </p>
-      </header>
-      {entry.text && <p className="print-entry-text">{entry.text}</p>}
+        {entry.text && <p className="journal-entry-body">{entry.text}</p>}
+      </div>
       {photos.length > 0 && (
-        <ul className={`print-photos count-${Math.min(photos.length, ENTRY_PHOTOS)}`}>
-          {photos.slice(0, ENTRY_PHOTOS).map((photo) => (
-            <li key={photo.id}>
-              <img src={photoSrc(photo)} alt={photo.caption ?? ""} />
-              {photo.caption && <span>{photo.caption}</span>}
-            </li>
+        <div className="journal-entry-photos">
+          {photos.slice(0, ENTRY_PHOTOS).map((photo, i) => (
+            <Polaroid key={photo.id} src={photoSrc(photo)} caption={photo.caption} index={index + i} />
           ))}
-        </ul>
+        </div>
       )}
     </article>
   );
 };
 
-// cestovní deník jako dokument k tisku nebo uložení do PDF (tisk prohlížeče)
-const TripPrintView: React.FC<{ trip: Trip; author: string }> = ({ trip, author }) => {
+// cestovní deník k tisku nebo uložení do PDF: papír s tečkami, polaroidy s páskou, palubní lístek a dny cesty
+const TripPrintView: React.FC<{ trip: Trip; author: string; home: string | null }> = ({ trip, author, home }) => {
   const { t, plural, lang } = useLanguage();
   const navigate = useNavigate();
   const iso = trip.country.isoCode;
@@ -80,7 +91,7 @@ const TripPrintView: React.FC<{ trip: Trip; author: string }> = ({ trip, author 
   const days = tripDays(trip.arrivalDate, trip.departureDate);
   const images = trip.photos.filter((p) => !p.video);
   const videos = trip.photos.length - images.length;
-  const TransportIcon = trip.transportMode ? transportIcons[trip.transportMode] : null;
+  const TransportIcon = trip.transportMode ? transportIcons[trip.transportMode] : Plane;
 
   const byDay = useMemo(() => {
     const sorted = [...trip.entries].sort((a, b) => a.entryDate.localeCompare(b.entryDate) || a.id - b.id);
@@ -88,22 +99,30 @@ const TripPrintView: React.FC<{ trip: Trip; author: string }> = ({ trip, author 
     sorted.forEach((entry) => groups.set(entry.entryDate, [...(groups.get(entry.entryDate) ?? []), entry]));
     return [...groups.entries()];
   }, [trip.entries]);
-  const places = new Set(trip.entries.map((e) => e.placeName).filter(Boolean)).size;
-  const gallery = images.filter((p) => p.entryId === null).slice(0, GALLERY_LIMIT);
+  const gallery = images.filter((p) => p.entryId === null && p.id !== cover?.id).slice(0, GALLERY_LIMIT);
 
-  const dateLong = (date: string) => new Date(date).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+  const dateShort = (date: string) => new Date(date).toLocaleDateString(lang, { day: "numeric", month: "numeric", year: "numeric" });
   // „pátek 4. září“ -> „Pátek 4. září“ (velké jen první písmeno, ne měsíc)
   const dayLabel = (date: string) => {
     const label = new Date(date).toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" });
     return label.charAt(0).toLocaleUpperCase(lang) + label.slice(1);
   };
   const dayNumber = (date: string) => tripDays(trip.arrivalDate, date);
+  const companions = trip.companions ?? [];
 
   useEffect(() => {
     const previous = document.title;
     document.title = `${t("trip_print.title")} – ${t(`countries.${iso}`)}`;
     return () => { document.title = previous; };
   }, [t, iso]);
+
+  // pořadí fotek napříč dny (střídání náklonu polaroidů)
+  const photoOffsets = new Map<number, number>();
+  let offset = 0;
+  byDay.forEach(([, entries]) => entries.forEach((entry) => {
+    photoOffsets.set(entry.id, offset);
+    offset += images.filter((p) => p.entryId === entry.id).length;
+  }));
 
   return (
     <div className="print-page">
@@ -117,61 +136,75 @@ const TripPrintView: React.FC<{ trip: Trip; author: string }> = ({ trip, author 
         </button>
       </div>
 
-      <main className="print-sheet">
-        <header className="print-cover" style={{ backgroundImage: `url(${cover ? photoSrc(cover) : countryImage(iso, "jpg")})` }}>
-          <div className="print-cover-shade" />
-          <div className="print-cover-text">
-            <p className="print-kicker">{t("trip_print.title")}</p>
-            <h1><img src={countryFlag(iso)} alt="" /> {t(`countries.${iso}`)}</h1>
-            <p>{dateLong(trip.arrivalDate)} – {dateLong(trip.departureDate)}</p>
-            <p className="print-author">
+      <main className="journal">
+        <header className="journal-cover">
+          <div className="journal-cover-title">
+            <p className="journal-kicker">{t("trip_print.title")}</p>
+            <h1 className="hand"><img src={countryFlag(iso)} alt="" /> {t(`countries.${iso}`)}</h1>
+            <p className="journal-author">
               {t("trip_print.author", { name: author })}
-              {(trip.companions?.length ?? 0) > 0 && ` ${t("trip_print.with", { names: trip.companions!.map((c) => `@${c.username}`).join(", ") })}`}
+              {companions.length > 0 && ` ${t("trip_print.with", { names: companions.map((c) => `@${c.username}`).join(", ") })}`}
             </p>
           </div>
+
+          {/* popisek titulní fotky jen tehdy, když se neopakuje u zápisku */}
+          <Polaroid src={cover ? photoSrc(cover) : countryImage(iso, "jpg")} caption={cover?.entryId ? null : cover?.caption}
+                    index={0} size="large" />
+
+          {/* palubní lístek: odkud → kam, termín a čísla cesty */}
+          <div className="boarding-pass">
+            <div className="boarding-main">
+              <p className="boarding-label">{t("trip_print.boarding")}</p>
+              <p className="boarding-route">
+                <span>{(home ?? "··").toUpperCase()}</span>
+                <TransportIcon size={22} aria-hidden />
+                <span>{iso.toUpperCase()}</span>
+              </p>
+              <dl>
+                <div><dt>{t("trip_print.passenger")}</dt><dd>{author}</dd></div>
+                <div><dt>{t("trip_print.date")}</dt><dd>{dateShort(trip.arrivalDate)} – {dateShort(trip.departureDate)}</dd></div>
+                <div><dt>{t("trip_print.length")}</dt><dd>{days} {plural("trip_print.days", days)}</dd></div>
+                <div><dt>{t("trip_print.diary_field")}</dt><dd>{trip.entries.length} {plural("trip_print.entries", trip.entries.length)} · {images.length} {plural("trip_print.photos", images.length)}</dd></div>
+              </dl>
+            </div>
+            <div className="boarding-stub" aria-hidden>
+              <span>{iso.toUpperCase()}</span>
+              <i className="barcode" />
+            </div>
+          </div>
+
+          {trip.note && <p className="journal-note hand">{trip.note}</p>}
         </header>
-
-        <ul className="print-stats">
-          <li><strong>{days}</strong><span>{plural("trip_print.days", days)}</span></li>
-          <li><strong>{trip.entries.length}</strong><span>{plural("trip_print.entries", trip.entries.length)}</span></li>
-          <li><strong>{images.length}</strong><span>{plural("trip_print.photos", images.length)}</span></li>
-          <li><strong>{places}</strong><span>{plural("trip_print.places", places)}</span></li>
-          {TransportIcon && <li><TransportIcon size={22} aria-hidden /><span>{t(`transport.${trip.transportMode}`)}</span></li>}
-        </ul>
-
-        {trip.note && <blockquote className="print-note">{trip.note}</blockquote>}
 
         <RouteSketch entries={trip.entries} />
 
-        <section className="print-section">
-          <h2>{t("trip_print.diary")}</h2>
-          {byDay.length === 0 && <p className="print-empty">{t("trip_print.no_entries")}</p>}
+        <section className="journal-days">
+          {byDay.length === 0 && <p className="journal-empty hand">{t("trip_print.no_entries")}</p>}
           {byDay.map(([date, entries]) => (
-            <section key={date} className="print-day">
-              <h3><span>{t("trip_print.day", { day: dayNumber(date) })}</span> {dayLabel(date)}</h3>
+            <section key={date} className="journal-day">
+              <h3>
+                <span className="journal-day-no">{t("trip_print.day", { day: dayNumber(date) })}</span>{" "}
+                <span className="journal-day-date">{dayLabel(date)}</span>
+              </h3>
               {entries.map((entry) => (
-                <EntryBlock key={entry.id} entry={entry} photos={images.filter((p) => p.entryId === entry.id)} />
+                <EntryBlock key={entry.id} entry={entry} photos={images.filter((p) => p.entryId === entry.id)}
+                            index={photoOffsets.get(entry.id) ?? 0} />
               ))}
             </section>
           ))}
         </section>
 
         {gallery.length > 0 && (
-          <section className="print-section">
-            <h2>{t("trip_print.gallery")}</h2>
-            <ul className="print-gallery">
-              {gallery.map((photo) => (
-                <li key={photo.id}>
-                  <img src={photoSrc(photo)} alt={photo.caption ?? ""} />
-                  {photo.caption && <span>{photo.caption}</span>}
-                </li>
-              ))}
-            </ul>
+          <section className="journal-gallery-wrap">
+            <h2 className="hand">{t("trip_print.gallery")}</h2>
+            <div className="journal-gallery">
+              {gallery.map((photo, i) => <Polaroid key={photo.id} src={photoSrc(photo)} caption={photo.caption} index={i + 1} />)}
+            </div>
           </section>
         )}
-        {videos > 0 && <p className="print-empty">{plural("trip_print.videos_note", videos)}</p>}
+        {videos > 0 && <p className="journal-empty">{plural("trip_print.videos_note", videos)}</p>}
 
-        <footer className="print-footer">
+        <footer className="journal-footer hand">
           {t("trip_print.footer", { date: new Date().toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }) })}
         </footer>
       </main>
@@ -185,6 +218,7 @@ const TripPrintPage: React.FC = () => {
   const tripId = Number(id);
   const { trips, loading } = useTrips();
   const { token, user } = useAuth();
+  const { settings } = useSettings();
   const { t } = useLanguage();
   const own = trips.find((trip) => trip.id === tripId);
   const [foreign, setForeign] = useState<{ id: number; trip: Trip | null; author: string } | null>(null);
@@ -198,12 +232,13 @@ const TripPrintPage: React.FC = () => {
     return () => { ignore = true; };
   }, [loading, own, tripId, token]);
 
-  if (own) return <TripPrintView trip={own} author={user?.fullName || user?.username || ""} />;
+  // domovská země je jen u vlastní cesty (cizí domov se neukazuje)
+  if (own) return <TripPrintView trip={own} author={user?.fullName || user?.username || ""} home={settings.homeCountry ?? null} />;
   if (loading || foreign?.id !== tripId) return <p className="print-status">{t("trip_detail.loading")}</p>;
   if (!foreign.trip) {
     return <p className="print-status">{t("trip_detail.not_found")} <Link to="/profile">{t("trip_print.back")}</Link></p>;
   }
-  return <TripPrintView trip={foreign.trip} author={foreign.author} />;
+  return <TripPrintView trip={foreign.trip} author={foreign.author} home={null} />;
 };
 
 export default TripPrintPage;
