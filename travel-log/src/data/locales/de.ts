@@ -1501,7 +1501,20 @@ const de = {
     banner_text_many: "{count} Länder, Tage unterwegs, Erinnerungen und mehr",
     banner_text_other: "{count} Länder, Tage unterwegs, Erinnerungen und mehr",
     map_new: "zum ersten Mal",
-    map_seen: "erneut"
+    map_seen: "erneut",
+    passenger: "Passagier",
+    chapter: "Kapitel",
+    now: "Jetzt",
+    chapters: "Kapitel des Jahres",
+    chapter_intro: "Abflug",
+    chapter_countries: "Länder",
+    chapter_days: "Tage unterwegs",
+    chapter_map: "Karte des Jahres",
+    chapter_longest: "Längste Reise",
+    chapter_memories: "Erinnerungen",
+    chapter_social: "Freunde",
+    chapter_transport: "Verkehrsmittel",
+    chapter_outro: "Ankunft"
   },
   report: {
     menu_TRIP: "Reise melden",

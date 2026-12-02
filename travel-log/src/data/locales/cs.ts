@@ -1501,7 +1501,20 @@ const cs = {
     banner_text_many: "{count} státu, dny na cestách, vzpomínky a víc",
     banner_text_other: "{count} států, dny na cestách, vzpomínky a víc",
     map_new: "poprvé",
-    map_seen: "znovu"
+    map_seen: "znovu",
+    passenger: "Cestující",
+    chapter: "Kapitola",
+    now: "Právě",
+    chapters: "Kapitoly roku",
+    chapter_intro: "Odlet",
+    chapter_countries: "Státy",
+    chapter_days: "Dny na cestách",
+    chapter_map: "Mapa roku",
+    chapter_longest: "Nejdelší cesta",
+    chapter_memories: "Vzpomínky",
+    chapter_social: "Přátelé",
+    chapter_transport: "Doprava",
+    chapter_outro: "Přílet"
   },
   report: {
     menu_TRIP: "Nahlásit cestu",

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ComposableMap, Geographies, Geography } from "react-simple-maps";
-import { Calendar, Camera, ChevronLeft, ChevronRight, Globe2, Heart, Home, MessageCircle, NotebookPen, Pause, Play,
+import { Calendar, Camera, ChevronLeft, ChevronRight, Globe2, Heart, Home, MessageCircle, NotebookPen,
   Plane, Share2, Sparkles, Trophy, Video, X } from "lucide-react";
 import PersonAvatar from "../components/PersonAvatar";
 import { useAuth } from "../context/AuthContext";
@@ -19,10 +19,6 @@ import { canGoBack } from "../utils/navigation";
 import { formatDateRange } from "../utils/format";
 import "../styles/pagesStyles/RecapPage.scss";
 
-const SLIDE_MS = 7000;
-
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const BigNumber: React.FC<{ value: number; label: string }> = ({ value, label }) => {
   const { lang } = useLanguage();
@@ -264,20 +260,15 @@ const Slide: React.FC<{ id: RecapSlideId; recap: Recap; onChange: (recap: Recap)
   }
 };
 
-// příběh po obrazovkách: posun klepnutím, šipkami, sám po chvíli (pokud uživatel nechce omezit pohyb)
-const RecapStory: React.FC<{ recap: Recap; onChange: (recap: Recap) => void; onClose: () => void }> = ({ recap, onChange, onClose }) => {
+// Rok v cestování jako palubní vstupenka: vlevo (na mobilu nahoře) ústřižek s rokem a cestujícím,
+// vpravo kapitola; dole trasa letu od odletu po přílet – kapitoly se přepínají šipkami, klávesami nebo klepnutím na zastávku
+const RecapPass: React.FC<{ recap: Recap; onChange: (recap: Recap) => void; onClose: () => void }> = ({ recap, onChange, onClose }) => {
   const { t } = useLanguage();
   const slides = useMemo(() => recapSlides(recap), [recap]);
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(prefersReducedMotion);
   const last = slides.length - 1;
   const go = useCallback((next: number) => setIndex(Math.max(0, Math.min(last, next))), [last]);
-
-  useEffect(() => {
-    if (paused || index >= last) return;
-    const timer = window.setTimeout(() => go(index + 1), SLIDE_MS);
-    return () => clearTimeout(timer);
-  }, [index, paused, last, go]);
+  const chapter = (i: number) => t(`recap.chapter_${slides[i]}`);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -285,39 +276,49 @@ const RecapStory: React.FC<{ recap: Recap; onChange: (recap: Recap) => void; onC
       if (e.key === "ArrowRight") go(index + 1);
       else if (e.key === "ArrowLeft") go(index - 1);
       else if (e.key === "Escape") onClose();
-      else if (e.key === " ") { e.preventDefault(); setPaused((p) => !p); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [index, go, onClose]);
 
   return (
-    <section className="recap-story" aria-roledescription={t("recap.story")} aria-label={t("recap.title")}>
-      <div className="recap-progress" aria-hidden>
-        {slides.map((id, i) => (
-          <span key={id} className={i < index ? "done" : i === index ? "current" : ""}>
-            <i style={{ animationDuration: `${SLIDE_MS}ms`, animationPlayState: paused || i !== index ? "paused" : "running" }}
-               key={i === index ? `run-${index}` : id} />
-          </span>
-        ))}
+    <section className="recap-pass" aria-roledescription={t("recap.story")} aria-label={t("recap.title")}>
+      <aside className="recap-stub">
+        <p className="recap-stub-brand">TravelLog · {t("recap.title")}</p>
+        <strong className="recap-stub-year">{recap.year}</strong>
+        <dl className="recap-stub-info">
+          <div><dt>{t("recap.passenger")}</dt><dd>@{recap.user.username}</dd></div>
+          <div><dt>{t("recap.chapter")}</dt><dd>{String(index + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</dd></div>
+          <div className="recap-stub-now"><dt>{t("recap.now")}</dt><dd>{chapter(index)}</dd></div>
+        </dl>
+        <span className="recap-stub-barcode" aria-hidden />
+        <button type="button" className="recap-icon-btn recap-close" onClick={onClose} aria-label={t("recap.close")}><X size={20} /></button>
+      </aside>
+
+      <div className="recap-main">
+        <div className="recap-stage" key={slides[index]} aria-live="polite">
+          <Slide id={slides[index]} recap={recap} onChange={onChange} />
+        </div>
+
+        <nav className="recap-route" aria-label={t("recap.chapters")}>
+          <button type="button" className="recap-icon-btn" onClick={() => go(index - 1)} disabled={index === 0} aria-label={t("recap.prev")}>
+            <ChevronLeft size={20} />
+          </button>
+          <ol className="recap-stops" style={{ "--progress": last > 0 ? index / last : 0 } as React.CSSProperties}>
+            {slides.map((id, i) => (
+              <li key={id} className={i < index ? "passed" : i === index ? "current" : ""}>
+                <button type="button" onClick={() => go(i)} aria-label={chapter(i)} aria-current={i === index ? "step" : undefined}
+                        title={chapter(i)}>
+                  {i === index ? <Plane size={14} aria-hidden /> : <span aria-hidden />}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <button type="button" className="recap-icon-btn" onClick={() => go(index + 1)} disabled={index === last} aria-label={t("recap.next")}>
+            <ChevronRight size={20} />
+          </button>
+        </nav>
       </div>
-      <div className="recap-controls">
-        <button type="button" className="recap-icon-btn" onClick={() => setPaused((p) => !p)}
-                aria-label={t(paused ? "recap.play" : "recap.pause")} aria-pressed={paused}>
-          {paused ? <Play size={18} /> : <Pause size={18} />}
-        </button>
-        <button type="button" className="recap-icon-btn" onClick={onClose} aria-label={t("recap.close")}><X size={20} /></button>
-      </div>
-      <div className="recap-stage" key={slides[index]} aria-live="polite">
-        <Slide id={slides[index]} recap={recap} onChange={onChange} />
-      </div>
-      {index > 0 && (
-        <button type="button" className="recap-nav prev" onClick={() => go(index - 1)} aria-label={t("recap.prev")}><ChevronLeft size={22} /></button>
-      )}
-      {index < last && (
-        <button type="button" className="recap-nav next" onClick={() => go(index + 1)} aria-label={t("recap.next")}><ChevronRight size={22} /></button>
-      )}
-      <p className="recap-counter">{t("recap.counter", { current: index + 1, total: slides.length })}</p>
     </section>
   );
 };
@@ -371,7 +372,7 @@ const RecapView: React.FC<{ userId: number | null; year: number; explicitYear: b
       </div>
     );
   }
-  return <RecapStory recap={recap} onChange={(next) => setState({ status: "ready", recap: next })} onClose={close} />;
+  return <RecapPass recap={recap} onChange={(next) => setState({ status: "ready", recap: next })} onClose={close} />;
 };
 
 // Rok v cestování: /recap (letošní nebo poslední rok s cestami), /recap/:year, /users/:userId/recap/:year (sdílené cizí)

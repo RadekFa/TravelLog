@@ -80,7 +80,6 @@ describe("Rok v cestování – příběh", () => {
     renderAt("/recap/2026");
     expect(await screen.findByText("Tvůj rok na cestách")).toBeInTheDocument();
     expect(screen.getByText("3 cesty, jedno shrnutí")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Pozastavit" }));
     fireEvent.click(screen.getByRole("button", { name: "Další" }));
     expect(screen.getByText("2 z nich poprvé v životě")).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "ArrowRight" });
@@ -92,7 +91,11 @@ describe("Rok v cestování – příběh", () => {
     expect(screen.getByText(/Nejdál od domova|A zároveň nejdál od domova/)).toBeInTheDocument();
     for (let i = 0; i < 4; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(screen.getByText("Rok 2026 v kostce")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Další" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Další" })).toBeDisabled();
+    // na kapitolu jde skočit i klepnutím na zastávku trasy
+    fireEvent.click(screen.getByRole("button", { name: "Odlet" }));
+    expect(screen.getByText("Tvůj rok na cestách")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Přílet" }));
     fireEvent.change(screen.getByLabelText("Popisek ke sdílení (nepovinný)"), { target: { value: "Rok s Asií" } });
     fireEvent.click(screen.getByRole("button", { name: /Sdílet do Aktivity/ }));
     expect(await screen.findByText("Sdíleno v Aktivitě – přátelé si ho můžou prohlédnout.")).toBeInTheDocument();
@@ -126,7 +129,6 @@ describe("Rok v cestování – příběh", () => {
       user: { id: 5, username: "ema", relation: "FRIENDS" } as unknown as Recap["user"] }));
     renderAt("/users/5/recap/2026");
     expect(await screen.findByText("Rok, který procestoval(a) @ema")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Pozastavit" }));
     for (let i = 0; i < 8; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(screen.getByText("„Rok s Asií“")).toBeInTheDocument();
     expect(screen.queryByLabelText("Popisek ke sdílení (nepovinný)")).toBeNull();

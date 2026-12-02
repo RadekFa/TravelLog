@@ -1501,7 +1501,20 @@ const es = {
     banner_text_many: "{count} países, días de viaje, recuerdos y más",
     banner_text_other: "{count} países, días de viaje, recuerdos y más",
     map_new: "primera vez",
-    map_seen: "de nuevo"
+    map_seen: "de nuevo",
+    passenger: "Pasajero",
+    chapter: "Capítulo",
+    now: "Ahora",
+    chapters: "Capítulos del año",
+    chapter_intro: "Salida",
+    chapter_countries: "Países",
+    chapter_days: "Días de viaje",
+    chapter_map: "Mapa del año",
+    chapter_longest: "Viaje más largo",
+    chapter_memories: "Recuerdos",
+    chapter_social: "Amigos",
+    chapter_transport: "Transporte",
+    chapter_outro: "Llegada"
   },
   report: {
     menu_TRIP: "Denunciar viaje",
