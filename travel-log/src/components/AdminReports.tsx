@@ -110,7 +110,7 @@ const ReportCard: React.FC<{ item: ReportedItem; onResolve: (item: ReportedItem,
                 <Trash2 size={14} aria-hidden /> {t(`admin_reports.remove_${item.targetType}`)}
               </button>
             )}
-            {!item.ownerBlocked && (
+            {item.canBlock && (
               <ConfirmPopover
                 message={t("admin_reports.block_confirm", { name: item.owner.username })} confirmLabel={t("admin.yes")} cancelLabel={t("admin.no")}
                 onConfirm={() => resolve("BLOCK_USER")}

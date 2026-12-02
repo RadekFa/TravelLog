@@ -26,9 +26,9 @@ public final class ReportDtos {
     public record Photo(Long id, String url, boolean video) {}
 
     // nahlášený obsah se všemi nahlášeními: jeden řádek fronty
-    // exists = obsah ještě existuje (komentář mohl mezitím smazat autor)
+    // exists = obsah ještě existuje (komentář mohl mezitím smazat autor); canBlock = autora jde zablokovat (není administrátor ani zablokovaný)
     public record ReportedItem(ContentReport.TargetType targetType, Long targetId, Long tripId, String countryCode,
-                               AdminDtos.Owner owner, boolean ownerBlocked, boolean exists, String text, List<Photo> photos,
+                               AdminDtos.Owner owner, boolean ownerBlocked, boolean canBlock, boolean exists, String text, List<Photo> photos,
                                long reports, Map<String, Long> reasons, List<String> details,
                                LocalDateTime firstReportedAt, LocalDateTime lastReportedAt,
                                ContentReport.Resolution resolution, LocalDateTime resolvedAt, String resolvedBy) {}

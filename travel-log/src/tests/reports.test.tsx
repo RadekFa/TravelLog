@@ -28,7 +28,7 @@ vi.mock("../context/AchievementToastContext", () => ({ useAchievementToast: () =
 const ui = (node: React.ReactNode) => render(<LanguageProvider><MemoryRouter>{node}</MemoryRouter></LanguageProvider>);
 
 const item = (overrides: Partial<ReportedItem> = {}): ReportedItem => ({
-  targetType: "COMMENT", targetId: 31, tripId: 7, countryCode: "gr", owner: { id: 3, username: "ota" }, ownerBlocked: false,
+  targetType: "COMMENT", targetId: 31, tripId: 7, countryCode: "gr", owner: { id: 3, username: "ota" }, ownerBlocked: false, canBlock: true,
   exists: true, text: "Kupte levné hodinky!", photos: [], reports: 2, reasons: { SPAM: 2 }, details: ["Reklama"],
   firstReportedAt: "2026-12-01T10:00:00", lastReportedAt: "2026-12-02T08:00:00", resolution: null, resolvedAt: null, resolvedBy: null,
   ...overrides,

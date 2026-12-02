@@ -174,7 +174,8 @@ public class ReportService {
         LocalDateTime lastAt = reports.stream().map(ContentReport::getCreatedAt).max(Comparator.naturalOrder()).orElseThrow();
         User owner = first.getOwner();
         return new ReportDtos.ReportedItem(first.getTargetType(), first.getTargetId(), trip.getId(), trip.getCountry().getIsoCode(),
-                new AdminDtos.Owner(owner.getId(), owner.getUsername()), owner.isBlocked(), exists, text, photos,
+                new AdminDtos.Owner(owner.getId(), owner.getUsername()), owner.isBlocked(),
+                !owner.isBlocked() && !"ROLE_ADMIN".equals(owner.getRole()), exists, text, photos,
                 reports.size(), reasons, details, firstAt, lastAt, first.getResolution(), first.getResolvedAt(),
                 first.getResolvedBy() == null ? null : first.getResolvedBy().getUsername());
     }

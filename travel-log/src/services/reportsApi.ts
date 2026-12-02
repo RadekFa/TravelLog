@@ -15,6 +15,8 @@ export interface ReportedItem {
   countryCode: string;
   owner: { id: number; username: string };
   ownerBlocked: boolean;
+  // autora jde zablokovat (není administrátor ani už zablokovaný)
+  canBlock: boolean;
   exists: boolean;
   text: string | null;
   photos: { id: number; url: string; video: boolean }[];
