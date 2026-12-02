@@ -902,7 +902,7 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
-    @DisplayName("MS-23 Označení v komentáři: @jméno se uloží jen u toho, kdo cestu vidí, označený dostane upozornění a odkaz")
+    @DisplayName("MS-23 Označení v komentáři: označit jde kohokoli, upozornění dostane jen ten, kdo cestu vidí; @jméno vede na profil")
     void ms23_commentMentions() {
         Traveler ina = register("ina");
         Traveler ota = register("ota");
@@ -914,20 +914,25 @@ class ModelScenariosTest extends ScenarioTestBase {
         long tripId = addTrip(ina, "pt", "2025-05-01", "2025-05-05", null).json().get("visit").get("id").asLong();
         String trip = "/api/trips/" + tripId;
 
-        // zed není přítel autorky, cestu nevidí – nejde ho označit ani mezi návrhy
-        JsonNode candidates = api.get(trip + "/mention-candidates", ota.token()).json();
-        assertTrue(containsCode(candidates, "username", ina.username()));
-        assertFalse(containsCode(candidates, "username", zed.username()));
-        assertFalse(containsCode(candidates, "username", ota.username()));
+        // bez hledání návrhy z okolí cesty (autorka, přátelé), s hledáním kdokoli – u každého je vidět, jestli cestu uvidí
+        JsonNode nearby = api.get(trip + "/mention-candidates", ota.token()).json();
+        assertEquals(ina.username(), nearby.get(0).get("person").get("username").asString());
+        assertTrue(nearby.get(0).get("canSee").asBoolean());
+        JsonNode found = api.get(trip + "/mention-candidates?q=" + eva.username(), ota.token()).json();
+        assertEquals(eva.username(), found.get(0).get("person").get("username").asString());
+        JsonNode zedFound = api.get(trip + "/mention-candidates?q=" + zed.username(), ota.token()).json();
+        assertEquals(zed.username(), zedFound.get(0).get("person").get("username").asString());
+        assertFalse(zedFound.get(0).get("canSee").asBoolean(), "zed is not the author's friend, cannot see the trip");
 
         String text = "Příště s @" + eva.username() + ", @" + zed.username() + " a @" + ina.username() + ".";
         JsonNode comment = api.post(trip + "/comments", ota.token(), Map.of("text", text)).json().get("comments").get(0);
         JsonNode mentions = comment.get("mentions");
-        assertEquals(2, mentions.size());
+        assertEquals(3, mentions.size());
         assertEquals(eva.username(), mentions.get(0).get("username").asString());
-        assertEquals(ina.username(), mentions.get(1).get("username").asString());
+        assertEquals(zed.username(), mentions.get(1).get("username").asString());
 
-        // upozornění dostane eva; autorka cesty už má upozornění na komentář, označení jí znovu nepřijde
+        // upozornění dostane eva; zed cestu nevidí, takže ne; autorce už přišlo upozornění na komentář
+        assertFalse(containsCode(api.get("/api/notifications", zed.token()).json().get("items"), "type", "COMMENT_MENTION"));
         assertTrue(containsCode(api.get("/api/notifications", eva.token()).json().get("items"), "type", "COMMENT_MENTION"));
         assertFalse(containsCode(api.get("/api/notifications", ina.token()).json().get("items"), "type", "COMMENT_MENTION"));
         assertTrue(containsCode(api.get("/api/notifications", ina.token()).json().get("items"), "type", "TRIP_COMMENT"));
@@ -938,7 +943,7 @@ class ModelScenariosTest extends ScenarioTestBase {
             if (item.path("tripId").asLong() == tripId) preview = item.get("latestComments").get(0);
         }
         assertNotNull(preview);
-        assertEquals(2, preview.get("mentions").size());
+        assertEquals(3, preview.get("mentions").size());
         long commentId = comment.get("id").asLong();
         JsonNode edited = api.put(trip + "/comments/" + commentId, ota.token(), Map.of("text", "Bez označení")).json().get("comments").get(0);
         assertEquals(0, edited.get("mentions").size());

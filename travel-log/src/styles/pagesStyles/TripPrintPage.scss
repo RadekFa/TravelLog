@@ -35,7 +35,130 @@ $hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
   .btn-ghost { color: $ink; }
 }
 
-.print-toolbar-hint { flex: 1; font-size: 0.85rem; color: $ink-soft; text-align: center; }
+.print-toolbar-hint { max-width: 860px; margin: 0 auto 12px; font-size: 0.85rem; color: $ink-soft; text-align: center; }
+
+.print-toolbar {
+  flex-wrap: wrap;
+  .print-layouts { margin-left: auto; }
+  .btn-secondary.active { box-shadow: inset 0 0 0 2px $accent; }
+}
+
+// výběr fotek k tisku
+.print-picker {
+  max-width: 860px;
+  margin: 0 auto 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(43, 42, 40, 0.1);
+
+  p { margin: 0 0 10px; font-size: 0.85rem; color: $ink-soft; }
+  ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+  label {
+    position: relative;
+    display: block;
+    width: 84px;
+    height: 84px;
+    overflow: hidden;
+    border-radius: 10px;
+    cursor: pointer;
+    opacity: 0.4;
+    transition: opacity 0.15s ease, box-shadow 0.15s ease;
+
+    &.on { opacity: 1; box-shadow: inset 0 0 0 3px $accent; }
+    &:focus-within { outline: 3px solid rgba(42, 143, 199, 0.4); outline-offset: 2px; }
+  }
+
+  input { position: absolute; opacity: 0; }
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.print-picker-check {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: $accent;
+  color: #ffffff;
+}
+
+// jedna strana A4: pevný list 210 × 297 mm, obsah se zmenší, aby se vešel
+.journal-a4-frame { overflow-x: auto; padding-bottom: 8px; }
+
+.journal.journal-a4 {
+  position: relative;
+  width: 210mm;
+  max-width: none;
+  height: 297mm;
+  padding: 0;
+  overflow: hidden;
+  page: a4-one;
+}
+
+.a4-fit {
+  padding: 12mm 13mm 8mm;
+  transform-origin: top left;
+
+  .journal-cover { margin-bottom: 16px; gap: 14px 26px; }
+  .journal-cover-title h1 { font-size: 3.3rem; }
+  .polaroid.large img { aspect-ratio: 1; }
+  .journal-route { margin: 0; h2 { font-size: 1.5rem; } .label { font-size: 26px; } polyline { stroke-width: 3; } circle { r: 6px; } }
+  .journal-footer { margin-top: 14px; font-size: 1rem; }
+}
+
+.a4-middle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 22px;
+  align-items: start;
+
+  &.no-route { grid-template-columns: minmax(0, 1fr); }
+}
+
+.a4-days { display: flex; flex-direction: column; gap: 9px; }
+
+.a4-day-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding-bottom: 2px;
+  border-bottom: 1px solid $ink;
+
+  .journal-day-no { font-size: 1.15rem; }
+  .journal-day-date { font-size: 0.78rem; }
+}
+
+.a4-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+
+  strong { font-size: 1.2rem; font-weight: 500; }
+  .a4-place { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: $ink-soft; }
+  .a4-text { flex-basis: 100%; }
+}
+
+.a4-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+
+  &.count-1 { grid-template-columns: minmax(0, 0.4fr); justify-content: center; }
+  &.count-2 { grid-template-columns: repeat(2, minmax(0, 0.4fr)); justify-content: center; }
+  &.count-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .polaroid figcaption { font-size: 1rem; }
+}
 
 .hand { font-family: $hand; font-weight: 500; }
 
@@ -293,11 +416,19 @@ p.journal-empty:not(.hand) { font-size: 0.85rem; font-style: italic; }
   margin: 10mm;
 }
 
+// jedna strana: list má přesně rozměr A4, proto tisk bez okrajů
+@page a4-one {
+  size: A4;
+  margin: 0;
+}
+
 @media print {
   // tisk zachová papír, pásky a barvy
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .print-page { padding: 0; background: $paper; }
-  .print-toolbar { display: none; }
+  .print-toolbar, .print-toolbar-hint, .print-picker { display: none; }
+  .journal-a4-frame { overflow: visible; padding: 0; }
+  .journal.journal-a4 { width: 210mm; height: 296.5mm; padding: 0; break-after: avoid; }
   .journal { max-width: none; padding: 8mm 10mm; border-radius: 0; box-shadow: none; }
   .polaroid { box-shadow: 0 2px 6px rgba(43, 42, 40, 0.2); }
 }

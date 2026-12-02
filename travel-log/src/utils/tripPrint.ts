@@ -44,3 +44,12 @@ export const routeSketch = (entries: TripEntry[]): RouteSketch | null => {
     })),
   };
 };
+
+// zkrácení textu zápisku pro přehled na jedné straně: po celých slovech a s výpustkou
+export const shorten = (text: string, max: number): string => {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[,.;:!?-]+$/, '')}…`;
+};

@@ -1605,7 +1605,18 @@ const cs = {
     passenger: "Cestující",
     date: "Termín",
     length: "Délka",
-    diary_field: "Deník"
+    diary_field: "Deník",
+    layout: "Rozsah tisku",
+    layout_page: "Jedna A4",
+    layout_full: "Celý deník",
+    pick: "Fotky {count}/{total}",
+    photo: "Fotka",
+    pick_hint: "Klepnutím vyber, které fotky se vytisknou. První vybraná je titulní.",
+    hint_page: "Celý deník se vejde na jednu stranu A4 – v tisku zvol „Uložit jako PDF“, pokud chceš soubor.",
+    more_days_one: "… a ještě {count} den v aplikaci",
+    more_days_few: "… a ještě {count} dny v aplikaci",
+    more_days_many: "… a ještě {count} dne v aplikaci",
+    more_days_other: "… a ještě {count} dní v aplikaci"
   },
   companions: {
     title: "Spolucestující",
@@ -1632,7 +1643,8 @@ const cs = {
     with_owner: "cesta @{name}"
   },
   mentions: {
-    label: "Koho označit"
+    label: "Koho označit",
+    cannot_see: "nevidí tuto cestu – upozornění nedostane"
   },
   continents: {
     EU: "Evropa",

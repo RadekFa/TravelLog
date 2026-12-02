@@ -16,7 +16,8 @@ import java.util.stream.Collectors;
 
 /*
 označení (@jméno) v komentářích: rozpoznání v textu, uložení a vyhledání
-označit jde jen existujícího cestovatele, který cestu smí vidět (ne sebe, ne zablokované), nejvýš MAX_MENTIONS v komentáři
+označit jde kohokoli z cestovatelů (ne sebe, ne zablokované účty ani ty, kdo jsou s autorem zablokovaní), nejvýš MAX_MENTIONS;
+upozornění ale dostane jen ten, kdo cestu smí vidět (jinak by se k cizím lidem dostal komentář ze soukromé cesty)
 */
 @Service
 public class MentionService {
@@ -52,7 +53,7 @@ public class MentionService {
         for (String name : extract(comment.getText())) {
             resolve(name)
                     .filter(u -> !u.getId().equals(author.getId()) && !u.isBlocked())
-                    .filter(u -> !people.isBlockedBetween(author, u) && canSee(u, trip))
+                    .filter(u -> !people.isBlockedBetween(author, u))
                     .filter(u -> added.add(u.getId()))
                     .ifPresent(u -> mentionRepository.save(new CommentMention(comment, u)));
         }

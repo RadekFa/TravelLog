@@ -1,15 +1,16 @@
-import React, { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import React, { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import { reactionsApi } from "../services/reactionsApi";
-import type { Person } from "../services/socialApi";
+import { reactionsApi, type MentionCandidate } from "../services/reactionsApi";
 import { activeMention, insertMention } from "../utils/mentions";
 import { floatingPosition, placeBelow } from "../utils/floating";
 import PersonAvatar from "./PersonAvatar";
 import "../styles/componentsStyles/MentionInput.scss";
 
 const SHOWN = 6;
+const DEBOUNCE_MS = 150;
 
 type Props = Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> & {
   value: string;
@@ -18,8 +19,8 @@ type Props = Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChan
   inputRef?: React.RefObject<HTMLInputElement | null>;
 };
 
-// pole komentáře, které po napsání „@“ nabídne, koho označit (autor cesty, komentující a přátelé, kteří cestu vidí)
-// šipky vybírají, Enter nebo Tab vloží jméno, Escape nabídku zavře
+// pole komentáře, které po napsání „@“ nabídne, koho označit: hned lidi z okolí cesty, po dalších písmenech kohokoli
+// šipky vybírají, Enter nebo Tab vloží jméno, Escape nabídku zavře; kdo cestu nevidí, má u sebe poznámku (upozornění nedostane)
 const MentionInput: React.FC<Props> = ({ value, onChange, tripId, inputRef, onKeyDown, onBlur, ...rest }) => {
   const { token } = useAuth();
   const { t } = useLanguage();
@@ -27,49 +28,60 @@ const MentionInput: React.FC<Props> = ({ value, onChange, tripId, inputRef, onKe
   const ref = inputRef ?? ownRef;
   const listId = useId();
   const [mention, setMention] = useState<{ start: number; query: string } | null>(null);
-  const [candidates, setCandidates] = useState<Person[] | null>(null);
+  const [options, setOptions] = useState<MentionCandidate[]>([]);
   const [active, setActive] = useState(0);
   const [style, setStyle] = useState<CSSProperties>({});
-
-  const options = useMemo(() => {
-    if (!mention || !candidates) return [];
-    const q = mention.query.toLowerCase();
-    const starts = candidates.filter((p) => p.username.toLowerCase().startsWith(q));
-    const contains = candidates.filter((p) => !starts.includes(p)
-      && (p.username.toLowerCase().includes(q) || (p.fullName ?? "").toLowerCase().includes(q)));
-    return [...starts, ...contains].slice(0, SHOWN);
-  }, [mention, candidates]);
+  const query = mention?.query ?? null;
   const open = mention !== null && options.length > 0;
 
-  // návrhy se načtou při prvním „@“
+  // návrhy podle rozepsaného jména (s krátkou prodlevou, aby se nehledalo po každém písmenu)
   useEffect(() => {
-    if (!mention || candidates) return;
+    if (query === null) return;
     let ignore = false;
-    reactionsApi.mentionCandidates(token, tripId)
-      .then((list) => { if (!ignore) setCandidates(list); })
-      .catch(() => { if (!ignore) setCandidates([]); });
-    return () => { ignore = true; };
-  }, [mention, candidates, token, tripId]);
+    const timer = window.setTimeout(() => {
+      reactionsApi.mentionCandidates(token, tripId, query)
+        .then((list) => { if (!ignore) { setOptions(list.slice(0, SHOWN)); setActive(0); } })
+        .catch(() => { if (!ignore) setOptions([]); });
+    }, DEBOUNCE_MS);
+    return () => { ignore = true; clearTimeout(timer); };
+  }, [query, token, tripId]);
 
-  // nabídka nad polem (pod ním, když nahoře není místo); vykresluje se mimo kartu, aby ji neořízla
+  // nabídka drží u pole i při posouvání stránky a změně velikosti okna (nad polem, pod ním jen bez místa nahoře)
+  const count = options.length;
   useEffect(() => {
-    if (!open || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    setStyle({ ...floatingPosition(rect, "start", placeBelow(rect, 46 * options.length + 16)), width: Math.min(rect.width, 320) });
-  }, [open, options.length, ref]);
+    if (!open) return;
+    const input = ref.current;
+    const place = () => {
+      if (!input) return;
+      const rect = input.getBoundingClientRect();
+      setStyle({ ...floatingPosition(rect, "start", placeBelow(rect, 52 * count + 16)), width: Math.min(Math.max(rect.width, 240), 340) });
+    };
+    place();
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+    };
+  }, [open, count, ref]);
 
   const detect = (input: HTMLInputElement) => {
     const found = activeMention(input.value, input.selectionStart ?? input.value.length);
     setMention(found);
-    setActive(0);
+    if (!found) setOptions([]);
   };
 
-  const choose = (person: Person) => {
+  const close = () => {
+    setMention(null);
+    setOptions([]);
+  };
+
+  const choose = (candidate: MentionCandidate) => {
     const input = ref.current;
     if (!input || !mention) return;
-    const result = insertMention(value, input.selectionStart ?? value.length, mention.start, person.username);
+    const result = insertMention(value, input.selectionStart ?? value.length, mention.start, candidate.person.username);
     onChange(result.value);
-    setMention(null);
+    close();
     requestAnimationFrame(() => {
       input.focus();
       input.setSelectionRange(result.caret, result.caret);
@@ -90,7 +102,7 @@ const MentionInput: React.FC<Props> = ({ value, onChange, tripId, inputRef, onKe
       }
       if (e.key === "Escape") {
         e.preventDefault();
-        setMention(null);
+        close();
         return;
       }
     }
@@ -111,19 +123,22 @@ const MentionInput: React.FC<Props> = ({ value, onChange, tripId, inputRef, onKe
         onChange={(e) => { onChange(e.target.value); detect(e.target); }}
         onKeyDown={keyDown}
         onClick={(e) => detect(e.currentTarget)}
-        onBlur={(e) => { setMention(null); onBlur?.(e); }}
+        onBlur={(e) => { close(); onBlur?.(e); }}
       />
       {open && createPortal(
         <ul id={listId} role="listbox" className="mention-list" style={style} aria-label={t("mentions.label")}>
-          {options.map((person, i) => (
-            <li key={person.id} id={`${listId}-${i}`} role="option" aria-selected={i === active} className={i === active ? "active" : ""}
+          {options.map((option, i) => (
+            <li key={option.person.id} id={`${listId}-${i}`} role="option" aria-selected={i === active}
+                className={`${i === active ? "active" : ""}${option.canSee ? "" : " cannot-see"}`}
                 // mousedown místo click: pole nesmí ztratit fokus, jinak by se nabídka zavřela dřív, než se jméno vloží
-                onMouseDown={(e) => { e.preventDefault(); choose(person); }}
+                onMouseDown={(e) => { e.preventDefault(); choose(option); }}
                 onMouseEnter={() => setActive(i)}>
-              <PersonAvatar person={person} size={28} />
+              <PersonAvatar person={option.person} size={28} />
               <span>
-                <strong>@{person.username}</strong>
-                {person.fullName && <small>{person.fullName}</small>}
+                <strong>@{option.person.username}</strong>
+                {option.canSee
+                  ? option.person.fullName && <small>{option.person.fullName}</small>
+                  : <small className="mention-hidden"><EyeOff size={11} aria-hidden /> {t("mentions.cannot_see")}</small>}
               </span>
             </li>
           ))}

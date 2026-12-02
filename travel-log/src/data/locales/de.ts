@@ -1605,7 +1605,18 @@ const de = {
     passenger: "Passagier",
     date: "Zeitraum",
     length: "Dauer",
-    diary_field: "Tagebuch"
+    diary_field: "Tagebuch",
+    layout: "Druckumfang",
+    layout_page: "Eine A4",
+    layout_full: "Ganzes Tagebuch",
+    pick: "Fotos {count}/{total}",
+    photo: "Foto",
+    pick_hint: "Tippe, um die zu druckenden Fotos zu wählen. Das erste gewählte ist das Titelbild.",
+    hint_page: "Das ganze Tagebuch passt auf eine A4-Seite – wähle „Als PDF speichern“, wenn du eine Datei möchtest.",
+    more_days_one: "… und noch {count} Tag in der App",
+    more_days_few: "… und noch {count} Tage in der App",
+    more_days_many: "… und noch {count} Tage in der App",
+    more_days_other: "… und noch {count} Tage in der App"
   },
   companions: {
     title: "Reisebegleitung",
@@ -1632,7 +1643,8 @@ const de = {
     with_owner: "Reise von @{name}"
   },
   mentions: {
-    label: "Wen erwähnen"
+    label: "Wen erwähnen",
+    cannot_see: "sieht diese Reise nicht – keine Benachrichtigung"
   },
   continents: {
     EU: "Europa",

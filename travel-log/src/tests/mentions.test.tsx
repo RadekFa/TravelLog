@@ -46,16 +46,19 @@ const Field = () => {
 
 describe("Označení – pole komentáře", () => {
   test("po „@“ nabídne lidi, šipkami vybere a Enter vloží jméno místo odeslání", async () => {
-    api.mentionCandidates.mockResolvedValue([person(1, "admin"), person(3, "emma2", "Emma Johnson"), person(4, "hans3")]);
+    const all = [person(1, "admin"), person(3, "emma2", "Emma Johnson"), person(4, "hans3")];
+    api.mentionCandidates.mockImplementation(async (_t: string, _trip: number, q: string) =>
+      all.filter((p) => p.username.includes(q)).map((p) => ({ person: p, canSee: true })));
     render(<LanguageProvider><Field /></LanguageProvider>);
     const input = screen.getByRole("combobox", { name: "Komentář" });
     fireEvent.change(input, { target: { value: "Super @", selectionStart: 7 } });
     expect(await screen.findByRole("listbox", { name: "Koho označit" })).toBeInTheDocument();
-    expect(api.mentionCandidates).toHaveBeenCalledWith("token", 7);
+    expect(api.mentionCandidates).toHaveBeenCalledWith("token", 7, "");
     expect(screen.getAllByRole("option")).toHaveLength(3);
 
     fireEvent.change(input, { target: { value: "Super @em", selectionStart: 9 } });
     await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
+    expect(api.mentionCandidates).toHaveBeenLastCalledWith("token", 7, "em");
     fireEvent.change(input, { target: { value: "Super @", selectionStart: 7 } });
     await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(3));
     fireEvent.keyDown(input, { key: "ArrowDown" });
@@ -65,12 +68,13 @@ describe("Označení – pole komentáře", () => {
     expect(screen.queryByRole("listbox")).toBeNull();
   });
 
-  test("hledá i podle celého jména, Escape nabídku zavře a bez shody se nic neukáže", async () => {
-    api.mentionCandidates.mockResolvedValue([person(3, "emma2", "Emma Johnson"), person(4, "hans3", "Hans Müller")]);
+  test("hledá i podle celého jména, kdo cestu nevidí, má poznámku; Escape nabídku zavře a bez shody se nic neukáže", async () => {
+    api.mentionCandidates.mockImplementation(async (_t: string, _trip: number, q: string) =>
+      q === "müll" ? [{ person: person(4, "hans3", "Hans Müller"), canSee: false }] : []);
     render(<LanguageProvider><Field /></LanguageProvider>);
     const input = screen.getByRole("combobox", { name: "Komentář" });
     fireEvent.change(input, { target: { value: "@müll", selectionStart: 5 } });
-    expect(await screen.findByRole("option", { name: /hans3/ })).toBeInTheDocument();
+    expect(await screen.findByRole("option", { name: /hans3/ })).toHaveTextContent("nevidí tuto cestu – upozornění nedostane");
     fireEvent.keyDown(input, { key: "Escape" });
     expect(screen.queryByRole("listbox")).toBeNull();
     fireEvent.change(input, { target: { value: "@xyz", selectionStart: 4 } });

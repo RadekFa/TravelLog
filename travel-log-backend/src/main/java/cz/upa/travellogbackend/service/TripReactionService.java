@@ -66,26 +66,45 @@ public class TripReactionService {
 
     private static final int MENTION_CANDIDATES = 50;
 
-    // koho jde v komentáři označit: autor cesty, kdo u ní komentoval, a moji přátelé – jen ti, kdo cestu smí vidět
+    private static final int MENTION_SEARCH = 20;
+
+    // označený: osoba a zda cestu vidí (jen ten dostane upozornění)
+    public record MentionCandidate(PersonDto person, boolean canSee) {}
+
+    // koho jde v komentáři označit: bez hledaného textu autor cesty, komentující a přátelé;
+    // s textem kdokoli z cestovatelů (nejdřív ti z okolí cesty), u každého je vidět, jestli cestu uvidí
     @Transactional(readOnly = true)
-    public List<PersonDto> mentionCandidates(String email, Long tripId) {
+    public List<MentionCandidate> mentionCandidates(String email, Long tripId, String query) {
         User me = findUser(email);
         UserVisitedCountry trip = findVisibleTrip(me, tripId);
         Set<Long> hidden = people.hiddenFrom(me);
-        LinkedHashSet<User> candidates = new LinkedHashSet<>();
-        candidates.add(trip.getUser());
+        LinkedHashSet<User> nearby = new LinkedHashSet<>();
+        nearby.add(trip.getUser());
         List<TripComment> comments = commentRepository.findByVisitIdOldestFirst(trip.getId());
-        for (int i = comments.size() - 1; i >= 0; i--) candidates.add(comments.get(i).getUser());
+        for (int i = comments.size() - 1; i >= 0; i--) nearby.add(comments.get(i).getUser());
         friendshipRepository.findAllOfUser(me.getId(), cz.upa.travellogbackend.model.FriendshipStatus.ACCEPTED).stream()
                 .map(f -> f.otherThan(me))
                 .sorted(java.util.Comparator.comparing(User::getUsername, String.CASE_INSENSITIVE_ORDER))
-                .forEach(candidates::add);
-        List<User> visible = candidates.stream()
+                .forEach(nearby::add);
+        String q = query == null ? "" : query.strip().toLowerCase();
+        LinkedHashSet<User> candidates = new LinkedHashSet<>();
+        if (q.isEmpty()) {
+            candidates.addAll(nearby);
+        } else {
+            nearby.stream().filter(u -> matches(u, q)).forEach(candidates::add);
+            candidates.addAll(userRepository.searchTravelers(q, me.getId(), org.springframework.data.domain.PageRequest.of(0, MENTION_SEARCH)));
+        }
+        List<User> shown = candidates.stream()
                 .filter(u -> !u.getId().equals(me.getId()) && !u.isBlocked() && !hidden.contains(u.getId()))
-                .filter(u -> mentionService.canSee(u, trip))
-                .limit(MENTION_CANDIDATES)
+                .limit(q.isEmpty() ? MENTION_CANDIDATES : MENTION_SEARCH)
                 .toList();
-        return visible.isEmpty() ? List.of() : people.toPeople(me, visible);
+        if (shown.isEmpty()) return List.of();
+        Map<Long, PersonDto> persons = people.toPeople(me, shown).stream().collect(Collectors.toMap(PersonDto::id, Function.identity()));
+        return shown.stream().map(u -> new MentionCandidate(persons.get(u.getId()), mentionService.canSee(u, trip))).toList();
+    }
+
+    private static boolean matches(User user, String q) {
+        return user.getUsername().toLowerCase().contains(q) || (user.getFullName() != null && user.getFullName().toLowerCase().contains(q));
     }
 
     @Transactional(readOnly = true)

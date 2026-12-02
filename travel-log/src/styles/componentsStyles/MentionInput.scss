@@ -29,3 +29,7 @@
   strong { font-size: 0.9rem; color: $color-text-dark; }
   small { overflow: hidden; font-size: 0.76rem; color: $color-text-secondary; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+// kdo cestu nevidí, jde označit, ale upozornění nedostane
+.mention-list .mention-hidden { display: inline-flex; align-items: center; gap: 4px; color: $color-text-secondary; font-style: italic; }
+.mention-list li.cannot-see strong { color: $color-text-secondary; }

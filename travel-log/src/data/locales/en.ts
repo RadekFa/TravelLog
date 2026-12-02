@@ -1605,7 +1605,18 @@ const en = {
     passenger: "Passenger",
     date: "Dates",
     length: "Length",
-    diary_field: "Diary"
+    diary_field: "Diary",
+    layout: "Print range",
+    layout_page: "One A4",
+    layout_full: "Full diary",
+    pick: "Photos {count}/{total}",
+    photo: "Photo",
+    pick_hint: "Tap to choose which photos are printed. The first chosen one is the cover.",
+    hint_page: "The whole diary fits on one A4 page – choose “Save as PDF” in the print dialog if you want a file.",
+    more_days_one: "… and {count} more day in the app",
+    more_days_few: "… and {count} more days in the app",
+    more_days_many: "… and {count} more days in the app",
+    more_days_other: "… and {count} more days in the app"
   },
   companions: {
     title: "Travel companions",
@@ -1632,7 +1643,8 @@ const en = {
     with_owner: "@{name}'s trip"
   },
   mentions: {
-    label: "Who to mention"
+    label: "Who to mention",
+    cannot_see: "can't see this trip – won't be notified"
   },
   continents: {
     EU: "Europe",

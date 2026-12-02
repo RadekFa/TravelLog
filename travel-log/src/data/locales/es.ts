@@ -1605,7 +1605,18 @@ const es = {
     passenger: "Pasajero",
     date: "Fechas",
     length: "Duración",
-    diary_field: "Diario"
+    diary_field: "Diario",
+    layout: "Alcance",
+    layout_page: "Una A4",
+    layout_full: "Diario completo",
+    pick: "Fotos {count}/{total}",
+    photo: "Foto",
+    pick_hint: "Toca para elegir qué fotos se imprimen. La primera elegida es la portada.",
+    hint_page: "Todo el diario cabe en una hoja A4: elige “Guardar como PDF” si quieres un archivo.",
+    more_days_one: "… y {count} día más en la aplicación",
+    more_days_few: "… y {count} días más en la aplicación",
+    more_days_many: "… y {count} días más en la aplicación",
+    more_days_other: "… y {count} días más en la aplicación"
   },
   companions: {
     title: "Compañeros de viaje",
@@ -1632,7 +1643,8 @@ const es = {
     with_owner: "viaje de @{name}"
   },
   mentions: {
-    label: "A quién mencionar"
+    label: "A quién mencionar",
+    cannot_see: "no ve este viaje: no recibirá aviso"
   },
   continents: {
     EU: "Europa",

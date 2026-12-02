@@ -51,12 +51,14 @@ public class NotificationService {
     private final ContentReportRepository reportRepository;
     private final TripCompanionRepository companionRepository;
     private final cz.upa.travellogbackend.repository.CommentMentionRepository mentionRepository;
+    private final MentionService mentionService;
 
     public NotificationService(UserRepository userRepository, TripLikeRepository likeRepository,
                                TripCommentRepository commentRepository, CommentLikeRepository commentLikeRepository,
                                FriendshipRepository friendshipRepository, PeopleMapper people,
                                ContentReportRepository reportRepository, TripCompanionRepository companionRepository,
-                               cz.upa.travellogbackend.repository.CommentMentionRepository mentionRepository) {
+                               cz.upa.travellogbackend.repository.CommentMentionRepository mentionRepository,
+                               MentionService mentionService) {
         this.userRepository = userRepository;
         this.likeRepository = likeRepository;
         this.commentRepository = commentRepository;
@@ -66,6 +68,7 @@ public class NotificationService {
         this.reportRepository = reportRepository;
         this.companionRepository = companionRepository;
         this.mentionRepository = mentionRepository;
+        this.mentionService = mentionService;
     }
 
     // jedna událost před převodem na DTO (osoby se převádějí najednou)
@@ -116,6 +119,8 @@ public class NotificationService {
             boolean myTrip = comment.getVisit().getUser().getId().equals(me.getId());
             boolean replyToMe = comment.getReplyTo() != null && comment.getReplyTo().getId().equals(me.getId());
             if (myTrip || replyToMe || comment.getUser().getId().equals(me.getId())) continue;
+            // označený, který cestu nesmí vidět, upozornění nedostane (komentář by prozradil soukromou cestu)
+            if (!mentionService.canSee(me, comment.getVisit())) continue;
             events.add(new Event(NotificationDto.Type.COMMENT_MENTION, comment.getUser(), mention.getCreatedAt(),
                     comment.getVisit().getId(), comment.getVisit().getCountry().getIsoCode(), comment.getText(), null));
         }
