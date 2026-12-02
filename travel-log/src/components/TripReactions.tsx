@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import MentionInput from "./MentionInput";
 import { Heart, MessageCircle, Send, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -148,7 +149,7 @@ const TripReactions: React.FC<Props> = ({ tripId, variant = 'feed', initialLikes
             </p>
           )}
           <form className="reaction-form" onSubmit={send}>
-            <input ref={inputRef} className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={COMMENT_MAX_LENGTH}
+            <MentionInput inputRef={inputRef} tripId={tripId} className="input" value={text} onChange={setText} maxLength={COMMENT_MAX_LENGTH}
                    onKeyDown={(e) => { if (e.key === "Escape") setReplyTo(null); }}
                    placeholder={replyTo ? t('reactions.reply_placeholder_to', { name: replyTo.author.username })
                      : mine ? t('reactions.reply_placeholder') : t('reactions.comment_placeholder')}

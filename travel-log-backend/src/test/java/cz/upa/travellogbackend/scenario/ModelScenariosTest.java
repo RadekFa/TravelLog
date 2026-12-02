@@ -902,6 +902,50 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-23 Označení v komentáři: @jméno se uloží jen u toho, kdo cestu vidí, označený dostane upozornění a odkaz")
+    void ms23_commentMentions() {
+        Traveler ina = register("ina");
+        Traveler ota = register("ota");
+        Traveler eva = register("eva");
+        Traveler zed = register("zed");
+        befriend(ota, ina);
+        befriend(eva, ina);
+        befriend(zed, ota);
+        long tripId = addTrip(ina, "pt", "2025-05-01", "2025-05-05", null).json().get("visit").get("id").asLong();
+        String trip = "/api/trips/" + tripId;
+
+        // zed není přítel autorky, cestu nevidí – nejde ho označit ani mezi návrhy
+        JsonNode candidates = api.get(trip + "/mention-candidates", ota.token()).json();
+        assertTrue(containsCode(candidates, "username", ina.username()));
+        assertFalse(containsCode(candidates, "username", zed.username()));
+        assertFalse(containsCode(candidates, "username", ota.username()));
+
+        String text = "Příště s @" + eva.username() + ", @" + zed.username() + " a @" + ina.username() + ".";
+        JsonNode comment = api.post(trip + "/comments", ota.token(), Map.of("text", text)).json().get("comments").get(0);
+        JsonNode mentions = comment.get("mentions");
+        assertEquals(2, mentions.size());
+        assertEquals(eva.username(), mentions.get(0).get("username").asString());
+        assertEquals(ina.username(), mentions.get(1).get("username").asString());
+
+        // upozornění dostane eva; autorka cesty už má upozornění na komentář, označení jí znovu nepřijde
+        assertTrue(containsCode(api.get("/api/notifications", eva.token()).json().get("items"), "type", "COMMENT_MENTION"));
+        assertFalse(containsCode(api.get("/api/notifications", ina.token()).json().get("items"), "type", "COMMENT_MENTION"));
+        assertTrue(containsCode(api.get("/api/notifications", ina.token()).json().get("items"), "type", "TRIP_COMMENT"));
+
+        // označení je i v náhledu komentáře v Aktivitě; úprava textu označení přepočítá
+        JsonNode preview = null;
+        for (JsonNode item : api.get("/api/friends/feed", eva.token()).json()) {
+            if (item.path("tripId").asLong() == tripId) preview = item.get("latestComments").get(0);
+        }
+        assertNotNull(preview);
+        assertEquals(2, preview.get("mentions").size());
+        long commentId = comment.get("id").asLong();
+        JsonNode edited = api.put(trip + "/comments/" + commentId, ota.token(), Map.of("text", "Bez označení")).json().get("comments").get(0);
+        assertEquals(0, edited.get("mentions").size());
+        assertFalse(containsCode(api.get("/api/notifications", eva.token()).json().get("items"), "type", "COMMENT_MENTION"));
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");

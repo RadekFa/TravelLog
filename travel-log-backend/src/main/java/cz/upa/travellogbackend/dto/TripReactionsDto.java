@@ -21,9 +21,10 @@ public record TripReactionsDto(
     // canDelete: autor komentáře, vlastník cesty nebo administrátor; canEdit: jen autor; edited: komentář byl upravený
     // parentId: komentář nejvyšší úrovně, pod který odpověď patří (null = sám je nejvyšší úrovně);
     // replyTo a replyToId: komu odpověď míří (jméno pro „@jméno“, id pro odkaz na profil); likes a likedByMe: lajky komentáře
+    // mentions: kdo je v textu označený (@jméno), pro odkaz na profil
     public record Comment(Long id, PersonDto author, String text, LocalDateTime createdAt, boolean canDelete,
                           boolean canEdit, boolean edited, Long parentId, String replyTo, Long replyToId,
-                          long likes, boolean likedByMe) {}
+                          long likes, boolean likedByMe, List<MentionDto> mentions) {}
 
     // parentId je volitelný: odpověď na komentář (při úpravě se ignoruje)
     public record CommentRequest(@NotBlank @Size(max = 500, message = "Comment must be at most 500 characters") String text,

@@ -30,7 +30,7 @@ public record FeedItemDto(
     // jeho lajky a počet odpovědí
     public record CommentPreview(Long id, PersonDto author, String text, LocalDateTime createdAt,
                                  boolean edited, boolean canEdit, boolean canDelete,
-                                 long likes, boolean likedByMe, long replies) {}
+                                 long likes, boolean likedByMe, long replies, List<MentionDto> mentions) {}
 
     public enum Type { TRIP, ACHIEVEMENT, RECAP }
 

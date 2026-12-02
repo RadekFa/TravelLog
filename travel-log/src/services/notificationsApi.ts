@@ -2,7 +2,7 @@
 import { API_URL } from '../config/api';
 import type { Person } from './socialApi';
 
-export type NotificationType = 'TRIP_LIKE' | 'TRIP_COMMENT' | 'COMMENT_REPLY' | 'COMMENT_LIKE' | 'FRIEND_REQUEST' | 'FRIEND_ACCEPTED'
+export type NotificationType = 'TRIP_LIKE' | 'TRIP_COMMENT' | 'COMMENT_REPLY' | 'COMMENT_LIKE' | 'COMMENT_MENTION' | 'FRIEND_REQUEST' | 'FRIEND_ACCEPTED'
   | 'TRIP_COMPANION' | 'MODERATION_COMMENT' | 'MODERATION_NOTE';
 
 export interface AppNotification {

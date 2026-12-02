@@ -50,11 +50,13 @@ public class NotificationService {
     private final PeopleMapper people;
     private final ContentReportRepository reportRepository;
     private final TripCompanionRepository companionRepository;
+    private final cz.upa.travellogbackend.repository.CommentMentionRepository mentionRepository;
 
     public NotificationService(UserRepository userRepository, TripLikeRepository likeRepository,
                                TripCommentRepository commentRepository, CommentLikeRepository commentLikeRepository,
                                FriendshipRepository friendshipRepository, PeopleMapper people,
-                               ContentReportRepository reportRepository, TripCompanionRepository companionRepository) {
+                               ContentReportRepository reportRepository, TripCompanionRepository companionRepository,
+                               cz.upa.travellogbackend.repository.CommentMentionRepository mentionRepository) {
         this.userRepository = userRepository;
         this.likeRepository = likeRepository;
         this.commentRepository = commentRepository;
@@ -63,6 +65,7 @@ public class NotificationService {
         this.people = people;
         this.reportRepository = reportRepository;
         this.companionRepository = companionRepository;
+        this.mentionRepository = mentionRepository;
     }
 
     // jedna událost před převodem na DTO (osoby se převádějí najednou)
@@ -107,6 +110,15 @@ public class NotificationService {
                     null, null, null, null));
         }
 
+        // označení v komentáři; u mé cesty nebo u odpovědi mně už přijde upozornění na komentář či odpověď
+        for (cz.upa.travellogbackend.model.CommentMention mention : mentionRepository.findMentionsOf(me.getId(), page)) {
+            TripComment comment = mention.getComment();
+            boolean myTrip = comment.getVisit().getUser().getId().equals(me.getId());
+            boolean replyToMe = comment.getReplyTo() != null && comment.getReplyTo().getId().equals(me.getId());
+            if (myTrip || replyToMe || comment.getUser().getId().equals(me.getId())) continue;
+            events.add(new Event(NotificationDto.Type.COMMENT_MENTION, comment.getUser(), mention.getCreatedAt(),
+                    comment.getVisit().getId(), comment.getVisit().getCountry().getIsoCode(), comment.getText(), null));
+        }
         // někdo mě označil jako spolucestujícího
         for (TripCompanion tag : companionRepository.findTaggedOf(me.getId(), page)) {
             events.add(new Event(NotificationDto.Type.TRIP_COMPANION, tag.getVisit().getUser(), tag.getCreatedAt(),

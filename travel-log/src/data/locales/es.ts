@@ -1303,7 +1303,8 @@ const es = {
     moderator: "Un moderador",
     MODERATION_COMMENT: "eliminó tu comentario en el viaje {country} tras una denuncia",
     MODERATION_NOTE: "eliminó la descripción de tu viaje {country} tras una denuncia",
-    TRIP_COMPANION: "te etiquetó como compañero de viaje en: {country}"
+    TRIP_COMPANION: "te etiquetó como compañero de viaje en: {country}",
+    COMMENT_MENTION: "te mencionó en un comentario del viaje: {country}"
   },
   my_activity: {
     title_FRIENDS_one: "Tu actividad la ve {count} amigo",
@@ -1624,6 +1625,9 @@ const es = {
     tagged_title: "Viajes con amigos",
     tagged_text: "Viajes en los que tus amigos te etiquetaron como compañero.",
     with_owner: "viaje de @{name}"
+  },
+  mentions: {
+    label: "A quién mencionar"
   },
   continents: {
     EU: "Europa",

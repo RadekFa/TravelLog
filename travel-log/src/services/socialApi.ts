@@ -78,6 +78,7 @@ export interface MyActivity {
 // komentář v náhledu příspěvku (celé vlákno se načítá přes reactionsApi)
 export interface CommentPreview {
   id?: number;
+  mentions?: { id: number; username: string }[];
   author: Person;
   text: string;
   createdAt: string;

@@ -66,6 +66,7 @@ public class ProfileService {
     private final cz.upa.travellogbackend.repository.CommentLikeRepository commentLikeRepository;
     private final RecapShareRepository recapShareRepository;
     private final RecapService recapService;
+    private final MentionService mentionService;
 
     public ProfileService(UserRepository userRepository, FriendshipRepository friendshipRepository,
                           UserVisitedCountryRepository visitRepository, UserAchievementRepository userAchievementRepository,
@@ -73,7 +74,7 @@ public class ProfileService {
                           TripLikeRepository likeRepository, TripCommentRepository commentRepository,
                           UserSettingRepository settingRepository,
                           cz.upa.travellogbackend.repository.CommentLikeRepository commentLikeRepository,
-                          RecapShareRepository recapShareRepository, RecapService recapService) {
+                          RecapShareRepository recapShareRepository, RecapService recapService, MentionService mentionService) {
         this.userRepository = userRepository;
         this.friendshipRepository = friendshipRepository;
         this.visitRepository = visitRepository;
@@ -86,6 +87,7 @@ public class ProfileService {
         this.commentLikeRepository = commentLikeRepository;
         this.recapShareRepository = recapShareRepository;
         this.recapService = recapService;
+        this.mentionService = mentionService;
     }
 
     // hledání podle uživatelského nebo celého jména (alespoň 2 znaky)
@@ -259,6 +261,7 @@ public class ProfileService {
                 : commentLikeRepository.findByCommentIds(previewIds).stream()
                         .filter(l -> !l.getUser().isBlocked() && !hidden.contains(l.getUser().getId()))
                         .collect(Collectors.groupingBy(l -> l.getComment().getId()));
+        Map<Long, List<cz.upa.travellogbackend.dto.MentionDto>> previewMentions = mentionService.of(previewIds, hidden);
         // lajkující a autoři komentářů v náhledu (avatar podle jejich soukromí)
         Set<User> previewUsers = new LinkedHashSet<>();
         likersByTrip.values().forEach(previewUsers::addAll);
@@ -276,7 +279,8 @@ public class ProfileService {
                                         c.getUser().getId().equals(me.getId()) || "ROLE_ADMIN".equals(me.getRole()),
                                         previewLikes.getOrDefault(c.getId(), List.of()).size(),
                                         previewLikes.getOrDefault(c.getId(), List.of()).stream().anyMatch(l -> l.getUser().getId().equals(me.getId())),
-                                        replyCounts.getOrDefault(c.getId(), 0L)))
+                                        replyCounts.getOrDefault(c.getId(), 0L),
+                                        previewMentions.getOrDefault(c.getId(), List.of())))
                                 .toList()));
         Stream<FeedItemDto> achievements = shared.stream()
                 .map(ua -> FeedItemDto.achievement(persons.get(ua.getUser().getId()), ua.getSharedAt(), ua.getAchievement().getCode(),

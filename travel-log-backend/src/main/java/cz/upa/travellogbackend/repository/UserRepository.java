@@ -39,6 +39,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
     // Kontrola obsazeného uživatelského jména při registraci a úpravě profilu
     boolean existsByUsernameIgnoreCase(String username);
 
+    // označení @jméno v komentáři
+    Optional<User> findByUsernameIgnoreCase(String username);
+
     // Hledání cestovatelů podle uživatelského jména nebo celého jména (e-mail se ostatním neukazuje ani neprohledává)
     // hledají se všichni cestovatelé včetně administrátorů, jen zablokované účty jsou skryté
     @Query("SELECT u FROM User u WHERE u.id <> :selfId AND u.blockedAt IS NULL AND " +

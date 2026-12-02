@@ -1,0 +1,31 @@
+@use '../variables.scss' as *;
+
+// nabídka označení (@jméno) u pole komentáře
+.mention-list {
+  position: fixed;
+  z-index: 1250;
+  min-width: 220px;
+  margin: 0;
+  padding: 6px;
+  border-radius: 16px;
+  background: $color-background-elevated;
+  box-shadow: 0 14px 40px rgba(4, 41, 64, 0.22);
+  list-style: none;
+  text-align: left;
+  animation: fade-in-up 0.14s $ease-out both;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 11px;
+    cursor: pointer;
+
+    &.active { background: $color-accent-soft; }
+  }
+
+  span { display: flex; flex-direction: column; min-width: 0; }
+  strong { font-size: 0.9rem; color: $color-text-dark; }
+  small { overflow: hidden; font-size: 0.76rem; color: $color-text-secondary; text-overflow: ellipsis; white-space: nowrap; }
+}

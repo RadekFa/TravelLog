@@ -16,6 +16,13 @@ export interface TripComment {
   replyToId?: number | null;
   likes?: number;
   likedByMe?: boolean;
+  mentions?: Mention[]; // kdo je v textu označený (@jméno)
+}
+
+// označený uživatel v komentáři
+export interface Mention {
+  id: number;
+  username: string;
 }
 
 export interface TripReactions {
@@ -39,7 +46,21 @@ const request = async (token: string | null, path: string, init: RequestInit = {
   return response.json();
 };
 
+// koho jde v komentáři u cesty označit; načte se jednou pro cestu (při prvním „@“)
+const candidateCache = new Map<number, Promise<Person[]>>();
+const loadCandidates = (token: string | null, tripId: number): Promise<Person[]> => {
+  let pending = candidateCache.get(tripId);
+  if (!pending) {
+    pending = fetch(`${API_URL}/api/trips/${tripId}/mention-candidates`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((response) => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+      .catch((err) => { candidateCache.delete(tripId); throw err; });
+    candidateCache.set(tripId, pending);
+  }
+  return pending;
+};
+
 export const reactionsApi = {
+  mentionCandidates: loadCandidates,
   get: (token: string | null, tripId: number) => request(token, `${tripId}/reactions`),
   like: (token: string | null, tripId: number) => request(token, `${tripId}/like`, { method: 'PUT' }),
   unlike: (token: string | null, tripId: number) => request(token, `${tripId}/like`, { method: 'DELETE' }),

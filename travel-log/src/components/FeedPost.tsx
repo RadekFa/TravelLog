@@ -22,6 +22,7 @@ import ActionMenu from "./ActionMenu";
 import { useAlertToast } from "../context/AlertToastContext";
 import { socialApi } from "../services/socialApi";
 import ReportDialog from "./ReportDialog";
+import MentionInput from "./MentionInput";
 import "../styles/componentsStyles/FeedPost.scss";
 import "../styles/componentsStyles/TripCompanions.scss";
 
@@ -32,6 +33,7 @@ const toPreviews = (comments: TripComment[]): CommentPreview[] => comments
   .map((c) => ({
     id: c.id, author: c.author, text: c.text, createdAt: c.createdAt, edited: c.edited, canEdit: c.canEdit,
     canDelete: c.canDelete, likes: c.likes, likedByMe: c.likedByMe, replies: comments.filter((r) => r.parentId === c.id).length,
+    mentions: c.mentions,
   }));
 
 // nabídka „⋯“ u příspěvku: profil autora a jeho zablokování (příspěvky autora pak z Aktivity zmizí)
@@ -392,7 +394,7 @@ const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean; onBlocked?: (u
           </p>
         )}
         <form className="tp-compose" onSubmit={send}>
-          <input ref={inputRef} value={text} onChange={(e) => setText(e.target.value)} maxLength={COMMENT_MAX_LENGTH}
+          <MentionInput inputRef={inputRef} tripId={trip.id} value={text} onChange={setText} maxLength={COMMENT_MAX_LENGTH}
                  onKeyDown={(e) => { if (e.key === "Escape") setReplyTo(null); }}
                  placeholder={replyTo ? t('reactions.reply_placeholder_to', { name: replyTo.author.username }) : t('social.post_add_comment')}
                  aria-label={t('social.post_add_comment')} />

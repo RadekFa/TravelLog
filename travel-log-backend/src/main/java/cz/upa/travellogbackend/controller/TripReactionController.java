@@ -20,6 +20,12 @@ public class TripReactionController {
         this.reactionService = reactionService;
     }
 
+    // koho jde v komentáři označit (@jméno)
+    @GetMapping("/mention-candidates")
+    public java.util.List<cz.upa.travellogbackend.dto.PersonDto> mentionCandidates(@PathVariable Long tripId, Authentication auth) {
+        return reactionService.mentionCandidates(auth.getName(), tripId);
+    }
+
     @GetMapping("/reactions")
     public TripReactionsDto getReactions(@PathVariable Long tripId, Authentication auth) {
         return reactionService.getReactions(auth.getName(), tripId);

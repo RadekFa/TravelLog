@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { Bell, Heart, MessageCircle, Reply, ShieldAlert, UserCheck, UserPlus, Users, type LucideIcon } from "lucide-react";
+import { AtSign, Bell, Heart, MessageCircle, Reply, ShieldAlert, UserCheck, UserPlus, Users, type LucideIcon } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { notificationsApi, type AppNotification, type NotificationType } from "../services/notificationsApi";
@@ -19,6 +19,7 @@ const ICONS: Record<NotificationType, LucideIcon> = {
   TRIP_COMMENT: MessageCircle,
   COMMENT_REPLY: Reply,
   COMMENT_LIKE: Heart,
+  COMMENT_MENTION: AtSign,
   FRIEND_REQUEST: UserPlus,
   FRIEND_ACCEPTED: UserCheck,
   TRIP_COMPANION: Users,

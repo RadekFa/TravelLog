@@ -45,11 +45,14 @@ public class TripReactionService {
     private final PeopleMapper people;
     private final AchievementService achievementService;
     private final CommentLikeRepository commentLikeRepository;
+    private final MentionService mentionService;
+    private final cz.upa.travellogbackend.repository.FriendshipRepository friendshipRepository;
 
     public TripReactionService(UserVisitedCountryRepository visitRepository, UserRepository userRepository,
                                TripLikeRepository likeRepository, TripCommentRepository commentRepository,
                                PeopleMapper people, AchievementService achievementService,
-                               CommentLikeRepository commentLikeRepository) {
+                               CommentLikeRepository commentLikeRepository, MentionService mentionService,
+                               cz.upa.travellogbackend.repository.FriendshipRepository friendshipRepository) {
         this.visitRepository = visitRepository;
         this.userRepository = userRepository;
         this.likeRepository = likeRepository;
@@ -57,6 +60,32 @@ public class TripReactionService {
         this.people = people;
         this.achievementService = achievementService;
         this.commentLikeRepository = commentLikeRepository;
+        this.mentionService = mentionService;
+        this.friendshipRepository = friendshipRepository;
+    }
+
+    private static final int MENTION_CANDIDATES = 50;
+
+    // koho jde v komentáři označit: autor cesty, kdo u ní komentoval, a moji přátelé – jen ti, kdo cestu smí vidět
+    @Transactional(readOnly = true)
+    public List<PersonDto> mentionCandidates(String email, Long tripId) {
+        User me = findUser(email);
+        UserVisitedCountry trip = findVisibleTrip(me, tripId);
+        Set<Long> hidden = people.hiddenFrom(me);
+        LinkedHashSet<User> candidates = new LinkedHashSet<>();
+        candidates.add(trip.getUser());
+        List<TripComment> comments = commentRepository.findByVisitIdOldestFirst(trip.getId());
+        for (int i = comments.size() - 1; i >= 0; i--) candidates.add(comments.get(i).getUser());
+        friendshipRepository.findAllOfUser(me.getId(), cz.upa.travellogbackend.model.FriendshipStatus.ACCEPTED).stream()
+                .map(f -> f.otherThan(me))
+                .sorted(java.util.Comparator.comparing(User::getUsername, String.CASE_INSENSITIVE_ORDER))
+                .forEach(candidates::add);
+        List<User> visible = candidates.stream()
+                .filter(u -> !u.getId().equals(me.getId()) && !u.isBlocked() && !hidden.contains(u.getId()))
+                .filter(u -> mentionService.canSee(u, trip))
+                .limit(MENTION_CANDIDATES)
+                .toList();
+        return visible.isEmpty() ? List.of() : people.toPeople(me, visible);
     }
 
     @Transactional(readOnly = true)
@@ -109,8 +138,9 @@ public class TripReactionService {
             replyTo = parent.getUser();
             if (parent.getParent() != null) parent = parent.getParent();
         }
-        commentRepository.save(new TripComment(trip, me, text.strip(), parent, replyTo));
+        TripComment saved = commentRepository.save(new TripComment(trip, me, text.strip(), parent, replyTo));
         commentRepository.flush();
+        mentionService.save(me, trip, saved);
         List<AchievementDto> unlocked = achievementService.syncAchievements(me);
         return summary(me, trip, unlocked);
     }
@@ -154,6 +184,7 @@ public class TripReactionService {
         }
         comment.edit(text.strip());
         commentRepository.flush();
+        mentionService.save(me, trip, comment);
         return summary(me, trip, List.of());
     }
 
@@ -194,6 +225,8 @@ public class TripReactionService {
                         .collect(Collectors.groupingBy(l -> l.getComment().getId()));
         Map<Long, PersonDto> persons = people.toPeople(me, userList).stream()
                 .collect(Collectors.toMap(PersonDto::id, Function.identity()));
+        Map<Long, List<cz.upa.travellogbackend.dto.MentionDto>> mentions =
+                mentionService.of(comments.stream().map(TripComment::getId).toList(), hidden);
 
         return new TripReactionsDto(
                 likes.size(),
@@ -207,7 +240,8 @@ public class TripReactionService {
                         c.getReplyTo() == null ? null : c.getReplyTo().getUsername(),
                         c.getReplyTo() == null ? null : c.getReplyTo().getId(),
                         commentLikes.getOrDefault(c.getId(), List.of()).size(),
-                        commentLikes.getOrDefault(c.getId(), List.of()).stream().anyMatch(l -> l.getUser().getId().equals(me.getId()))))
+                        commentLikes.getOrDefault(c.getId(), List.of()).stream().anyMatch(l -> l.getUser().getId().equals(me.getId())),
+                        mentions.getOrDefault(c.getId(), List.of())))
                         .toList(),
                 unlocked);
     }

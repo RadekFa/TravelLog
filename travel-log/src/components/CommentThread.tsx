@@ -8,6 +8,7 @@ import ActionMenu, { type ActionMenuItem } from "./ActionMenu";
 import { CommentEditForm } from "./CommentControls";
 import PersonAvatar from "./PersonAvatar";
 import ReportDialog from "./ReportDialog";
+import MentionText from "./MentionText";
 
 // komentář ve vlákně (z detailu reakcí i z náhledu v Aktivitě)
 export interface ThreadComment {
@@ -23,6 +24,7 @@ export interface ThreadComment {
   replyToId?: number | null;
   likes?: number;
   likedByMe?: boolean;
+  mentions?: { id: number; username: string }[];
 }
 
 interface Props {
@@ -72,7 +74,7 @@ const CommentItem: React.FC<Omit<Props, "comments" | "hiddenReplies" | "onShowRe
               {comment.parentId && comment.replyTo && (comment.replyToId
                 ? <><Link to={`/users/${comment.replyToId}`} className="citem-mention">@{comment.replyTo}</Link>{" "}</>
                 : <span className="citem-mention">@{comment.replyTo} </span>)}
-              {comment.text}
+              <MentionText text={comment.text} mentions={comment.mentions} />
             </p>
             {menu.length > 0 && (
               <ActionMenu items={menu} label={t('reactions.more_actions')} className="citem-menu" iconSize={16} />

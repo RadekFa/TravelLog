@@ -1303,7 +1303,8 @@ const en = {
     moderator: "A moderator",
     MODERATION_COMMENT: "removed your comment on the trip {country} after a report",
     MODERATION_NOTE: "removed the caption of your trip {country} after a report",
-    TRIP_COMPANION: "tagged you as a travel companion on the trip: {country}"
+    TRIP_COMPANION: "tagged you as a travel companion on the trip: {country}",
+    COMMENT_MENTION: "mentioned you in a comment on the trip: {country}"
   },
   my_activity: {
     title_FRIENDS_one: "{count} friend sees your activity",
@@ -1624,6 +1625,9 @@ const en = {
     tagged_title: "Trips with friends",
     tagged_text: "Trips where friends tagged you as a travel companion.",
     with_owner: "@{name}'s trip"
+  },
+  mentions: {
+    label: "Who to mention"
   },
   continents: {
     EU: "Europe",

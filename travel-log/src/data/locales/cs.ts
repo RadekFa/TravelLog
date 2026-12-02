@@ -1303,7 +1303,8 @@ const cs = {
     moderator: "Moderátor",
     MODERATION_COMMENT: "po nahlášení odstranil tvůj komentář u cesty {country}",
     MODERATION_NOTE: "po nahlášení odstranil popisek tvé cesty {country}",
-    TRIP_COMPANION: "tě označil(a) jako spolucestujícího na cestě: {country}"
+    TRIP_COMPANION: "tě označil(a) jako spolucestujícího na cestě: {country}",
+    COMMENT_MENTION: "tě označil(a) v komentáři u cesty: {country}"
   },
   my_activity: {
     title_FRIENDS_one: "Tvoji aktivitu vidí {count} přítel",
@@ -1624,6 +1625,9 @@ const cs = {
     tagged_title: "Cesty s přáteli",
     tagged_text: "Cesty, na kterých tě přátelé označili jako spolucestujícího.",
     with_owner: "cesta @{name}"
+  },
+  mentions: {
+    label: "Koho označit"
   },
   continents: {
     EU: "Evropa",

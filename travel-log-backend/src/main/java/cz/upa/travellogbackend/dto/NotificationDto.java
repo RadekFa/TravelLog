@@ -23,6 +23,7 @@ public record NotificationDto(
         TRIP_COMMENT,     // komentář u mé cesty
         COMMENT_REPLY,    // odpověď na můj komentář
         COMMENT_LIKE,     // lajk mého komentáře
+        COMMENT_MENTION,  // někdo mě označil (@jméno) v komentáři u cizí cesty
         FRIEND_REQUEST,   // nová žádost o přátelství
         FRIEND_ACCEPTED,  // přijetí mé žádosti
         TRIP_COMPANION,   // přítel mě označil jako spolucestujícího na své cestě
