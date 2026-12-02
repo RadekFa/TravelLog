@@ -28,6 +28,7 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const PassportPage = lazy(() => import('./pages/PassportPage'));
 const RecapPage = lazy(() => import('./pages/RecapPage'));
+const TripPrintPage = lazy(() => import('./pages/TripPrintPage'));
 const QuizPage = lazy(() => import('./pages/QuizPage'));
 const RewardsPage = lazy(() => import('./pages/RewardsPage'));
 
@@ -83,6 +84,8 @@ const AppContent: React.FC = () => {
         <Route path="/countries" element={<ProtectedRoute><ThemeWrapper><CountryList /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/country/:code" element={<ProtectedRoute><ThemeWrapper><CountryDetail /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/trips/:id" element={<ProtectedRoute><ThemeWrapper><TripDetail /></ThemeWrapper></ProtectedRoute>} />
+        {/* deník cesty k tisku / uložení do PDF (bez ovládacích prvků aplikace) */}
+        <Route path="/trips/:id/print" element={<ProtectedRoute><TripPrintPage /></ProtectedRoute>} />
         <Route path="/friends" element={<ProtectedRoute><ThemeWrapper><FriendsPage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/users/:id" element={<ProtectedRoute><ThemeWrapper><UserProfilePage /></ThemeWrapper></ProtectedRoute>} />
         <Route path="/next" element={<ProtectedRoute><ThemeWrapper><NextTripPage /></ThemeWrapper></ProtectedRoute>} />

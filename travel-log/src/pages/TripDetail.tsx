@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Camera, CalendarClock, CalendarDays, ChevronLeft, Flag, Globe, ImagePlus, NotebookPen, Pencil, Route as RouteIcon, Video } from "lucide-react";
+import { Camera, CalendarClock, CalendarDays, ChevronLeft, Flag, Globe, Printer, ImagePlus, NotebookPen, Pencil, Route as RouteIcon, Video } from "lucide-react";
 import BottomMenu from "../components/BottomMenu";
 import AddTripModal from "../components/AddTripModal";
 import PhotoLightbox from "../components/PhotoLightbox";
@@ -148,6 +148,9 @@ const TripDetail: React.FC = () => {
             <button className="btn btn-sm trip-glass-button" onClick={() => navigate(`/country/${trip.country.isoCode}`)}>
               <Globe size={16} /> {t('trip_detail.country_detail')}
             </button>
+            <Link to={`/trips/${trip.id}/print`} className="btn btn-sm trip-glass-button trip-print" title={t('trip_print.open')}>
+              <Printer size={16} /> <span className="trip-print-label">{t('trip_print.open')}</span>
+            </Link>
             {readOnly && foreignView ? (
               // autor cizí cesty místo tlačítka úprav
               <>

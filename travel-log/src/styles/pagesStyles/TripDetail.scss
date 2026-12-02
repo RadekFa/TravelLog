@@ -189,6 +189,9 @@
     border-radius: $border-radius-lg;
     .trip-hero-bottom { left: 18px; right: 18px; bottom: 18px; flex-direction: column; align-items: flex-start; gap: 10px; }
     .trip-actions .trip-glass-button { display: none; }
+    // tisk deníku zůstane i na mobilu, jen jako ikona
+    .trip-actions .trip-print { display: inline-flex; padding: 0 12px; }
+    .trip-print-label { display: none; }
   }
   .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 }
