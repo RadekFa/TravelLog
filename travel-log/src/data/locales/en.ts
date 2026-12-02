@@ -790,7 +790,9 @@ const en = {
     new_countries: "New countries",
     days: "Days travelling",
     longest: "Longest trip",
-    longest_in: "Longest: {country}"
+    longest_in: "Longest: {country}",
+    subtitle_past: "Your travels in {year} in numbers.",
+    empty_past: "No trips in {year}."
   },
   achievements_ui: {
     filter_all: "All",

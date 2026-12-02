@@ -790,7 +790,9 @@ const cs = {
     new_countries: "Nových států",
     days: "Dní na cestách",
     longest: "Nejdelší cesta",
-    longest_in: "Nejdelší: {country}"
+    longest_in: "Nejdelší: {country}",
+    subtitle_past: "Tvoje cestování v roce {year} v číslech.",
+    empty_past: "V roce {year} žádná cesta."
   },
   achievements_ui: {
     filter_all: "Vše",

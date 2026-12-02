@@ -8,8 +8,13 @@
 
   .year-review-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
+
+    // nadpis zabere zbytek řádku, výběr roku je vpravo (na úzké kartě pod nadpisem)
+    .year-review-heading { flex: 1 1 200px; min-width: 0; }
+    .year-review-years { flex-shrink: 0; }
     h2 { margin: 0; font-size: 1.1rem; }
     p { margin: 2px 0 0; font-size: 0.88rem; color: $color-text-secondary; }
   }

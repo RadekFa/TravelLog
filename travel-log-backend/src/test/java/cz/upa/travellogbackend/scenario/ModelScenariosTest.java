@@ -320,6 +320,7 @@ class ModelScenariosTest extends ScenarioTestBase {
         // po sbalení všech pěti položek přibude úspěch
         ApiClient.Response last = null;
         for (JsonNode item : list) last = api.put(packing + "/" + item.get("id").asLong(), ivo.token(), Map.of("packed", true));
+        assertNotNull(last);
         assertTrue(containsCode(last.json().get("newlyUnlocked"), "code", "ready_to_go"));
         // odebráním položky zůstane seznam pod limitem pěti a úspěch zmizí
         assertEquals(4, api.delete(packing + "/" + list.get(4).get("id").asLong(), ivo.token()).json().get("packing").size());

@@ -790,7 +790,9 @@ const es = {
     new_countries: "Países nuevos",
     days: "Días de viaje",
     longest: "Viaje más largo",
-    longest_in: "Más largo: {country}"
+    longest_in: "Más largo: {country}",
+    subtitle_past: "Tus viajes de {year} en cifras.",
+    empty_past: "Ningún viaje en {year}."
   },
   achievements_ui: {
     filter_all: "Todos",

@@ -9,7 +9,6 @@ import cz.upa.travellogbackend.exception.NotFoundException;
 import cz.upa.travellogbackend.model.ActivityAudience;
 import cz.upa.travellogbackend.model.FeedScope;
 import cz.upa.travellogbackend.model.TripComment;
-import cz.upa.travellogbackend.model.TripLike;
 import cz.upa.travellogbackend.model.UserVisitedCountry;
 import cz.upa.travellogbackend.model.User;
 import cz.upa.travellogbackend.model.UserSetting;
