@@ -73,7 +73,7 @@ const Preferences = () => {
           onChange={(e) => updateSettings({ profileVisibility: e.target.value as ProfileVisibility })}
           aria-labelledby="visibility-label"
         >
-          {(['PUBLIC', 'FRIENDS', 'PRIVATE'] as const).map((value) => (
+          {(['PUBLIC', 'FOLLOWERS', 'PRIVATE'] as const).map((value) => (
             <option key={value} value={value}>{t(`settings.visibility_${value}`)}</option>
           ))}
         </select>
@@ -94,7 +94,7 @@ const Preferences = () => {
           aria-labelledby="audience-label"
         >
           <option value="ONLY_ME">{t('settings.audience_ONLY_ME')}</option>
-          <option value="FRIENDS" disabled={isPrivate}>{t('settings.audience_FRIENDS')}</option>
+          <option value="FOLLOWERS" disabled={isPrivate}>{t('settings.audience_FOLLOWERS')}</option>
           <option value="EVERYONE" disabled={!isPublic}>{t('settings.audience_EVERYONE')}</option>
         </select>
       </div>

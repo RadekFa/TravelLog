@@ -4,7 +4,7 @@ import cz.upa.travellogbackend.dto.PersonDto;
 import cz.upa.travellogbackend.exception.NotFoundException;
 import cz.upa.travellogbackend.model.User;
 import cz.upa.travellogbackend.model.UserBlock;
-import cz.upa.travellogbackend.repository.FriendshipRepository;
+import cz.upa.travellogbackend.repository.FollowRepository;
 import cz.upa.travellogbackend.repository.UserBlockRepository;
 import cz.upa.travellogbackend.repository.UserRepository;
 import org.slf4j.Logger;
@@ -25,17 +25,17 @@ public class BlockService {
 
     private final UserBlockRepository blockRepository;
     private final UserRepository userRepository;
-    private final FriendshipRepository friendshipRepository;
+    private final FollowRepository followRepository;
     private final PeopleMapper people;
     private final AchievementService achievementService;
     private final cz.upa.travellogbackend.repository.TripCompanionRepository companionRepository;
 
     public BlockService(UserBlockRepository blockRepository, UserRepository userRepository,
-                        FriendshipRepository friendshipRepository, PeopleMapper people, AchievementService achievementService,
+                        FollowRepository followRepository, PeopleMapper people, AchievementService achievementService,
                         cz.upa.travellogbackend.repository.TripCompanionRepository companionRepository) {
         this.blockRepository = blockRepository;
         this.userRepository = userRepository;
-        this.friendshipRepository = friendshipRepository;
+        this.followRepository = followRepository;
         this.people = people;
         this.achievementService = achievementService;
         this.companionRepository = companionRepository;
@@ -58,13 +58,11 @@ public class BlockService {
             blockRepository.save(new UserBlock(me, target));
             // označení spolucestujících mezi nimi zmizí
             companionRepository.deleteBetween(me.getId(), target.getId());
-            friendshipRepository.findBetween(me.getId(), target.getId()).ifPresent(friendship -> {
-                friendshipRepository.delete(friendship);
-                friendshipRepository.flush();
-                // počet přátel se promítá do úspěchů obou stran
-                achievementService.syncAchievements(me);
-                achievementService.syncAchievements(target);
-            });
+            // sledování oběma směry zmizí; počet přátel se promítá do úspěchů obou stran
+            followRepository.deleteBetween(me.getId(), target.getId());
+            followRepository.flush();
+            achievementService.syncAchievements(me);
+            achievementService.syncAchievements(target);
             logger.info("User {} blocked user {}", me.getId(), target.getId());
         }
         return people.toPerson(me, target);

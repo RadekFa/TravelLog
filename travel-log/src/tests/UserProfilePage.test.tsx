@@ -17,7 +17,7 @@ vi.mock('../components/SimpleWorldMap', () => ({
   default: ({ visitedCodes }: { visitedCodes: Set<string> }) => <div data-testid="map">{[...visitedCodes].join(',')}</div>
 }));
 
-const baseUser = { id: 3, username: 'emma2', fullName: 'Emma Johnson', avatarUrl: null, requestId: null };
+const baseUser = { id: 3, username: 'emma2', fullName: 'Emma Johnson', avatarUrl: null, followsMe: 'NONE' as const };
 
 const renderProfile = (profile: Profile) => {
   apiMock.profile.mockResolvedValue(profile);
@@ -36,9 +36,9 @@ describe("Profil jiného cestovatele", () => {
   test("neveřejný profil cizího cestovatele skryje obsah, ukáže počty a nabídne sledování", async () => {
     renderProfile({ user: { ...baseUser, relation: 'NONE' }, visible: false, registrationYear: null, trips: null, achievements: null, followers: 3, following: 1 });
 
-    expect(await screen.findByText('Tento profil není veřejný')).toBeInTheDocument();
+    expect(await screen.findByText('Tento účet je soukromý')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Sledovat$/ })).toBeInTheDocument();
-    expect(screen.getByText('sledující', { exact: false })).toHaveTextContent('3 sledující · 1 sledovaný');
+    expect(document.querySelector('.user-profile-follows')).toHaveTextContent('3 sledující · 1 sledovaný');
     expect(screen.queryByTestId('map')).toBeNull();
   });
 

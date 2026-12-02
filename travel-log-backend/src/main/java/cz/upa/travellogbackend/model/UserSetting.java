@@ -24,12 +24,12 @@ public class UserSetting {
     // kdo kromě vlastníka vidí profil a cesty
     @Enumerated(EnumType.STRING)
     @Column(name = "profile_visibility", nullable = false)
-    private ProfileVisibility profileVisibility = ProfileVisibility.FRIENDS;
+    private ProfileVisibility profileVisibility = ProfileVisibility.FOLLOWERS;
 
     // komu se zobrazují nové cesty a úspěchy v přehledu Aktivita
     @Enumerated(EnumType.STRING)
     @Column(name = "activity_audience", nullable = false)
-    private ActivityAudience activityAudience = ActivityAudience.FRIENDS;
+    private ActivityAudience activityAudience = ActivityAudience.FOLLOWERS;
 
     // cesta k profilové fotce v úložišti souborů (null = bez fotky, zobrazí se iniciály)
     @Column(name = "profile_photo_path")

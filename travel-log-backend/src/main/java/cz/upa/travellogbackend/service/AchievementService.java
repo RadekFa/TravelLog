@@ -2,6 +2,7 @@ package cz.upa.travellogbackend.service;
 
 import cz.upa.travellogbackend.dto.AchievementDto;
 import cz.upa.travellogbackend.model.*;
+import cz.upa.travellogbackend.repository.FollowRepository;
 import cz.upa.travellogbackend.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,7 +28,7 @@ public class AchievementService {
     private final UserAchievementRepository userAchievementRepository;
     private final TripPhotoRepository photoRepository;
     private final PlannedRouteRepository routeRepository;
-    private final FriendshipRepository friendshipRepository;
+    private final FollowRepository followRepository;
     private final WishlistRepository wishlistRepository;
     private final TripLikeRepository likeRepository;
     private final TripCommentRepository commentRepository;
@@ -40,7 +41,7 @@ public class AchievementService {
                               UserAchievementRepository userAchievementRepository,
                               TripPhotoRepository photoRepository,
                               PlannedRouteRepository routeRepository,
-                              FriendshipRepository friendshipRepository,
+                              FollowRepository followRepository,
                               WishlistRepository wishlistRepository,
                               TripLikeRepository likeRepository,
                               TripCommentRepository commentRepository,
@@ -52,7 +53,7 @@ public class AchievementService {
         this.userAchievementRepository = userAchievementRepository;
         this.photoRepository = photoRepository;
         this.routeRepository = routeRepository;
-        this.friendshipRepository = friendshipRepository;
+        this.followRepository = followRepository;
         this.wishlistRepository = wishlistRepository;
         this.likeRepository = likeRepository;
         this.commentRepository = commentRepository;
@@ -209,7 +210,7 @@ public class AchievementService {
                 allTrips.stream().filter(t -> !t.getArrivalDate().isAfter(today)).toList(),
                 photoRepository.countByVisitUserIdAndContentTypeStartingWith(userId, "image/"),
                 routeRepository.countTravelledRoutes(userId, today),
-                friendshipRepository.countOfUser(userId, FriendshipStatus.ACCEPTED),
+                followRepository.countFriendsOf(userId),
                 wishlistRepository.findByUserIdOrderByCreatedAtDesc(userId),
                 likeRepository.countByVisitUserId(userId),
                 commentRepository.countWrittenOnOthers(userId),

@@ -26,7 +26,8 @@ const LockedTrip: React.FC<{ tripId: number }> = ({ tripId }) => {
   if (owner === undefined) return <div className="trip-detail-status"><h2>{t("trip_detail.loading")}</h2></div>;
   if (owner === null) return <div className="trip-detail-status"><h2>{t("trip_detail.not_found")}</h2></div>;
 
-  const following = owner.relation === "REQUEST_SENT";
+  // už o sledování požádal(a): čeká se na schválení
+  const following = owner.relation === "REQUESTED";
   return (
     <div className="locked-trip-page">
       <section className="card locked-trip fade-in-up">

@@ -13,13 +13,13 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useFriends } from "../context/FriendsContext";
 import { useSettings } from "../context/SettingsContext";
-import { socialApi, type FeedItem, type FeedScope, type FriendRequests, type MyActivity, type Person } from "../services/socialApi";
+import { socialApi, type FeedItem, type FeedScope, type FollowRequests, type MyActivity, type Person } from "../services/socialApi";
 import { AUDIENCE_ICONS } from "../data/audience";
 import { effectiveAudience } from "../utils/activityAudience";
 import { FEED_PAGE } from "../utils/feedPaging";
 import "../styles/pagesStyles/FriendsPage.scss";
 
-const TABS = ["activity", "mine", "leaderboard", "friends", "requests", "find"] as const;
+const TABS = ["activity", "mine", "leaderboard", "friends", "follows", "requests", "find"] as const;
 type Tab = typeof TABS[number];
 
 // stav načítání dat jedné záložky
@@ -64,9 +64,9 @@ const StatusMessage: React.FC<{ state: Load<unknown> }> = ({ state }) => {
 const SCOPE_KEY = "travellog.feedScope";
 const readScope = (): FeedScope => {
   try {
-    return localStorage.getItem(SCOPE_KEY) === "ALL" ? "ALL" : "FRIENDS";
+    return localStorage.getItem(SCOPE_KEY) === "ALL" ? "ALL" : "FOLLOWING";
   } catch {
-    return "FRIENDS";
+    return "FOLLOWING";
   }
 };
 
@@ -78,10 +78,10 @@ const FeedToolbar: React.FC<{ scope: FeedScope; onChange: (scope: FeedScope) => 
   return (
     <div className="feed-toolbar">
       <div className="segmented feed-scope" role="group" aria-label={t('social.feed_scope')}>
-        {(["FRIENDS", "ALL"] as const).map((value) => (
+        {(["FOLLOWING", "ALL"] as const).map((value) => (
           <button key={value} type="button" className={scope === value ? "active" : ""} aria-pressed={scope === value}
                   onClick={() => onChange(value)}>
-            {value === "FRIENDS" ? <Users size={15} aria-hidden /> : <Globe size={15} aria-hidden />}
+            {value === "FOLLOWING" ? <Users size={15} aria-hidden /> : <Globe size={15} aria-hidden />}
             {t(`social.scope_${value}`)}
           </button>
         ))}
@@ -204,7 +204,7 @@ const MyActivityTab: React.FC = () => {
   const { paging, loadMore } = useFeedPaging(mine.status === "ready" ? mine.data.items : null, fetchPage, append);
 
   if (mine.status !== "ready") return <StatusMessage state={mine} />;
-  const { audience, friends, items } = mine.data;
+  const { audience, followers, items } = mine.data;
   const Icon = AUDIENCE_ICONS[audience];
   const posts = toPosts(items);
 
@@ -213,7 +213,7 @@ const MyActivityTab: React.FC = () => {
       <section className={`card my-audience audience-${audience.toLowerCase()}`}>
         <span className="my-audience-icon"><Icon size={22} aria-hidden /></span>
         <div>
-          <h2>{audience === "FRIENDS" ? plural('my_activity.title_FRIENDS', friends) : t(`my_activity.title_${audience}`)}</h2>
+          <h2>{audience === "FOLLOWERS" ? plural('my_activity.title_FOLLOWERS', followers) : t(`my_activity.title_${audience}`)}</h2>
           <p>{t(`my_activity.text_${audience}`)}</p>
         </div>
         <Link to="/settings" className="btn btn-sm btn-ghost">{t('my_activity.change')}</Link>
@@ -255,7 +255,7 @@ const FriendsTab: React.FC = () => {
 const RequestsTab: React.FC = () => {
   const { token } = useAuth();
   const { t } = useLanguage();
-  const [requests, setRequests] = useLoad<FriendRequests>(() => socialApi.requests(token), [token]);
+  const [requests, setRequests] = useLoad<FollowRequests>(() => socialApi.requests(token), [token]);
 
   if (requests.status !== "ready") return <StatusMessage state={requests} />;
 
@@ -273,12 +273,41 @@ const RequestsTab: React.FC = () => {
       <h2 className="friends-section-title">{t('social.incoming_title')}</h2>
       {requests.data.incoming.length === 0
         ? <p className="friends-empty">{t('social.no_incoming')}</p>
-        : <ul className="person-list">{requests.data.incoming.map((r) => <PersonRow key={r.id} person={r.user} onChange={update} />)}</ul>}
+        : <ul className="person-list">{requests.data.incoming.map((r) => <PersonRow key={r.user.id} person={r.user} onChange={update} />)}</ul>}
 
       <h2 className="friends-section-title">{t('social.outgoing_title')}</h2>
       {requests.data.outgoing.length === 0
         ? <p className="friends-empty">{t('social.no_outgoing')}</p>
-        : <ul className="person-list">{requests.data.outgoing.map((r) => <PersonRow key={r.id} person={r.user} onChange={update} />)}</ul>}
+        : <ul className="person-list">{requests.data.outgoing.map((r) => <PersonRow key={r.user.id} person={r.user} onChange={update} />)}</ul>}
+    </>
+  );
+};
+
+// sledující a sledovaní: dva seznamy s tlačítky sledování
+const FollowsTab: React.FC = () => {
+  const { token } = useAuth();
+  const { t } = useLanguage();
+  const [followers, setFollowers] = useLoad<Person[]>(() => socialApi.followers(token), [token]);
+  const [following, setFollowing] = useLoad<Person[]>(() => socialApi.following(token), [token]);
+
+  const replace = (list: Load<Person[]>, changed: Person): Load<Person[]> =>
+    list.status === "ready" ? { status: "ready", data: list.data.map((p) => (p.id === changed.id ? changed : p)) } : list;
+  const update = (changed: Person) => {
+    setFollowers(replace(followers, changed));
+    setFollowing(replace(following, changed));
+  };
+
+  return (
+    <>
+      <h2 className="friends-section-title">{t('social.followers_title')}</h2>
+      {followers.status !== "ready" ? <StatusMessage state={followers} />
+        : followers.data.length === 0 ? <p className="friends-empty">{t('social.no_followers')}</p>
+        : <ul className="person-list">{followers.data.map((p) => <PersonRow key={p.id} person={p} onChange={update} />)}</ul>}
+
+      <h2 className="friends-section-title">{t('social.following_title')}</h2>
+      {following.status !== "ready" ? <StatusMessage state={following} />
+        : following.data.length === 0 ? <p className="friends-empty">{t('social.no_following')}</p>
+        : <ul className="person-list">{following.data.map((p) => <PersonRow key={p.id} person={p} onChange={update} />)}</ul>}
     </>
   );
 };
@@ -362,6 +391,7 @@ const FriendsPage: React.FC = () => {
           {tab === "mine" && <MyActivityTab />}
           {tab === "leaderboard" && <Leaderboard />}
           {tab === "friends" && <FriendsTab />}
+          {tab === "follows" && <FollowsTab />}
           {tab === "requests" && <RequestsTab />}
           {tab === "find" && <FindTab />}
         </section>

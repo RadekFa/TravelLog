@@ -13,12 +13,12 @@ class ProfileVisibilityTest {
     @CsvSource({
             "PUBLIC,  false, false, true",
             "PUBLIC,  false, true,  true",
-            "FRIENDS, false, false, false",
-            "FRIENDS, false, true,  true",
+            "FOLLOWERS, false, false, false",
+            "FOLLOWERS, false, true,  true",
             "PRIVATE, false, false, false",
             "PRIVATE, false, true,  false",
             "PUBLIC,  true,  false, true",
-            "FRIENDS, true,  false, true",
+            "FOLLOWERS, true,  false, true",
             "PRIVATE, true,  false, true",
     })
     void allows_ShouldFollowPrivacyRules(ProfileVisibility visibility, boolean isOwner, boolean areFriends, boolean expected) {

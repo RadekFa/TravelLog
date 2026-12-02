@@ -4,8 +4,8 @@ import cz.upa.travellogbackend.dto.NotificationDto;
 import cz.upa.travellogbackend.dto.PersonDto;
 import cz.upa.travellogbackend.exception.NotFoundException;
 import cz.upa.travellogbackend.model.CommentLike;
-import cz.upa.travellogbackend.model.Friendship;
-import cz.upa.travellogbackend.model.FriendshipStatus;
+import cz.upa.travellogbackend.model.Follow;
+import cz.upa.travellogbackend.model.FollowStatus;
 import cz.upa.travellogbackend.model.TripComment;
 import cz.upa.travellogbackend.model.TripLike;
 import cz.upa.travellogbackend.model.User;
@@ -14,7 +14,7 @@ import cz.upa.travellogbackend.repository.CommentLikeRepository;
 import cz.upa.travellogbackend.repository.ContentReportRepository;
 import cz.upa.travellogbackend.repository.TripCompanionRepository;
 import cz.upa.travellogbackend.model.TripCompanion;
-import cz.upa.travellogbackend.repository.FriendshipRepository;
+import cz.upa.travellogbackend.repository.FollowRepository;
 import cz.upa.travellogbackend.repository.TripCommentRepository;
 import cz.upa.travellogbackend.repository.TripLikeRepository;
 import cz.upa.travellogbackend.repository.UserRepository;
@@ -46,7 +46,7 @@ public class NotificationService {
     private final TripLikeRepository likeRepository;
     private final TripCommentRepository commentRepository;
     private final CommentLikeRepository commentLikeRepository;
-    private final FriendshipRepository friendshipRepository;
+    private final FollowRepository followRepository;
     private final PeopleMapper people;
     private final ContentReportRepository reportRepository;
     private final TripCompanionRepository companionRepository;
@@ -55,7 +55,7 @@ public class NotificationService {
 
     public NotificationService(UserRepository userRepository, TripLikeRepository likeRepository,
                                TripCommentRepository commentRepository, CommentLikeRepository commentLikeRepository,
-                               FriendshipRepository friendshipRepository, PeopleMapper people,
+                               FollowRepository followRepository, PeopleMapper people,
                                ContentReportRepository reportRepository, TripCompanionRepository companionRepository,
                                cz.upa.travellogbackend.repository.CommentMentionRepository mentionRepository,
                                MentionService mentionService) {
@@ -63,7 +63,7 @@ public class NotificationService {
         this.likeRepository = likeRepository;
         this.commentRepository = commentRepository;
         this.commentLikeRepository = commentLikeRepository;
-        this.friendshipRepository = friendshipRepository;
+        this.followRepository = followRepository;
         this.people = people;
         this.reportRepository = reportRepository;
         this.companionRepository = companionRepository;
@@ -103,14 +103,19 @@ public class NotificationService {
             events.add(new Event(NotificationDto.Type.COMMENT_LIKE, like.getUser(), like.getCreatedAt(),
                     comment.getVisit().getId(), comment.getVisit().getCountry().getIsoCode(), comment.getText(), null));
         }
-        for (Friendship request : friendshipRepository.findByAddresseeIdAndStatusOrderByCreatedAtDesc(me.getId(), FriendshipStatus.PENDING)) {
-            events.add(new Event(NotificationDto.Type.FRIEND_REQUEST, request.getRequester(), request.getCreatedAt(),
-                    null, null, null, request.getId()));
+        // žádosti o sledování mého soukromého účtu
+        for (Follow request : followRepository.findFollowersOf(me.getId(), FollowStatus.REQUESTED)) {
+            events.add(new Event(NotificationDto.Type.FOLLOW_REQUEST, request.getFollower(), request.getCreatedAt(), null, null, null, null));
         }
-        for (Friendship accepted : friendshipRepository.findByRequesterIdAndStatusOrderByCreatedAtDesc(me.getId(), FriendshipStatus.ACCEPTED)) {
-            if (accepted.getAcceptedAt() == null) continue;
-            events.add(new Event(NotificationDto.Type.FRIEND_ACCEPTED, accepted.getAddressee(), accepted.getAcceptedAt(),
-                    null, null, null, null));
+        // kdo mě začal sledovat (veřejný účet); schválené žádosti už upozornění měly jako žádost
+        for (Follow follow : followRepository.findFollowersOf(me.getId(), FollowStatus.APPROVED)) {
+            if (follow.wasRequested()) continue;
+            events.add(new Event(NotificationDto.Type.NEW_FOLLOWER, follow.getFollower(), follow.getCreatedAt(), null, null, null, null));
+        }
+        // moje žádost o sledování byla schválena
+        for (Follow follow : followRepository.findFollowingOf(me.getId(), FollowStatus.APPROVED)) {
+            if (!follow.wasRequested()) continue;
+            events.add(new Event(NotificationDto.Type.FOLLOW_ACCEPTED, follow.getFollowed(), follow.getApprovedAt(), null, null, null, null));
         }
 
         // označení v komentáři; u mé cesty nebo u odpovědi mně už přijde upozornění na komentář či odpověď

@@ -10,14 +10,12 @@ import cz.upa.travellogbackend.model.RecapShare;
 import cz.upa.travellogbackend.repository.RecapShareRepository;
 import cz.upa.travellogbackend.model.ActivityAudience;
 import cz.upa.travellogbackend.model.FeedScope;
-import cz.upa.travellogbackend.model.Friendship;
 import cz.upa.travellogbackend.model.TripComment;
 import cz.upa.travellogbackend.model.TripLike;
 import cz.upa.travellogbackend.model.UserVisitedCountry;
-import cz.upa.travellogbackend.model.FriendshipStatus;
 import cz.upa.travellogbackend.model.User;
 import cz.upa.travellogbackend.model.UserSetting;
-import cz.upa.travellogbackend.repository.FriendshipRepository;
+import cz.upa.travellogbackend.repository.FollowRepository;
 import cz.upa.travellogbackend.repository.TripCommentRepository;
 import cz.upa.travellogbackend.repository.TripLikeRepository;
 import cz.upa.travellogbackend.repository.UserAchievementRepository;
@@ -55,7 +53,7 @@ public class ProfileService {
     private static final int PREVIEW_COMMENTS = 2;
 
     private final UserRepository userRepository;
-    private final FriendshipRepository friendshipRepository;
+    private final FollowRepository followRepository;
     private final UserVisitedCountryRepository visitRepository;
     private final UserAchievementRepository userAchievementRepository;
     private final PeopleMapper people;
@@ -67,18 +65,18 @@ public class ProfileService {
     private final RecapShareRepository recapShareRepository;
     private final RecapService recapService;
     private final MentionService mentionService;
-    private final FriendshipService friendshipService;
+    private final FollowService followService;
 
-    public ProfileService(UserRepository userRepository, FriendshipRepository friendshipRepository,
+    public ProfileService(UserRepository userRepository, FollowRepository followRepository,
                           UserVisitedCountryRepository visitRepository, UserAchievementRepository userAchievementRepository,
                           PeopleMapper people, VisitMapper visitMapper,
                           TripLikeRepository likeRepository, TripCommentRepository commentRepository,
                           UserSettingRepository settingRepository,
                           cz.upa.travellogbackend.repository.CommentLikeRepository commentLikeRepository,
                           RecapShareRepository recapShareRepository, RecapService recapService, MentionService mentionService,
-                          FriendshipService friendshipService) {
+                          FollowService followService) {
         this.userRepository = userRepository;
-        this.friendshipRepository = friendshipRepository;
+        this.followRepository = followRepository;
         this.visitRepository = visitRepository;
         this.userAchievementRepository = userAchievementRepository;
         this.people = people;
@@ -90,7 +88,7 @@ public class ProfileService {
         this.recapShareRepository = recapShareRepository;
         this.recapService = recapService;
         this.mentionService = mentionService;
-        this.friendshipService = friendshipService;
+        this.followService = followService;
     }
 
     // hledání podle uživatelského nebo celého jména (alespoň 2 znaky)
@@ -119,7 +117,7 @@ public class ProfileService {
 
         PersonDto person = people.toPerson(me, owner);
         if (!people.canView(me, owner)) {
-            FriendshipService.FollowCounts counts = friendshipService.counts(owner.getId());
+            FollowService.FollowCounts counts = followService.counts(owner.getId());
             return new ProfileDto(person, false, null, null, null, counts.followers(), counts.following());
         }
 
@@ -131,7 +129,7 @@ public class ProfileService {
                 .sorted(Comparator.comparing(ua -> ua.getEarnedAt(), Comparator.reverseOrder()))
                 .map(ua -> new ProfileDto.EarnedAchievement(ua.getAchievement().getCode(), ua.getEarnedAt()))
                 .toList();
-        FriendshipService.FollowCounts counts = friendshipService.counts(owner.getId());
+        FollowService.FollowCounts counts = followService.counts(owner.getId());
         return new ProfileDto(person, true, owner.getRegistrationYear(), trips, achievements, counts.followers(), counts.following());
     }
 
@@ -159,23 +157,22 @@ public class ProfileService {
         return new ProfileDto.TripView(people.toPerson(me, owner), visitMapper.toPublicDto(trip));
     }
 
-    // nové cesty a úspěchy přátel, jejichž soukromí to dovoluje, od nejnovějších;
+    // nové cesty a úspěchy lidí, které sleduji a jejichž soukromí to dovoluje, od nejnovějších;
     // v rozsahu ALL navíc aktivita cestovatelů, kteří ji sdílí se všemi (veřejný profil + sdílení se všemi)
     @Transactional(readOnly = true)
     public List<FeedItemDto> getFeed(String email, FeedScope scope, LocalDateTime before) {
         User me = findUser(email);
-        List<Friendship> friendships = friendshipRepository.findAllOfUser(me.getId(), FriendshipStatus.ACCEPTED);
-        List<User> friends = friendships.stream().map(f -> f.otherThan(me)).toList();
-        Map<Long, UserSetting> settings = people.settingsOf(friends);
-        Map<Long, Friendship> relations = friendships.stream()
-                .collect(Collectors.toMap(f -> f.otherThan(me).getId(), Function.identity()));
+        List<User> followed = followRepository.findFollowingOf(me.getId(), cz.upa.travellogbackend.model.FollowStatus.APPROVED).stream()
+                .map(cz.upa.travellogbackend.model.Follow::getFollowed).toList();
+        Map<Long, UserSetting> settings = people.settingsOf(followed);
+        PeopleMapper.Relation following = new PeopleMapper.Relation(cz.upa.travellogbackend.model.FollowStatus.APPROVED, null);
 
-        // přátelé, jejichž soukromí dovoluje profil vidět a kteří aktivitu nesdílí „jen sobě“
+        // sledovaní, jejichž soukromí dovoluje profil vidět a kteří aktivitu nesdílí „jen sobě“
         // zablokovaní uživatelé (v obou směrech) se v přehledu neukazují vůbec
         Set<Long> hidden = people.hiddenFrom(me);
-        List<User> visibleFriends = friends.stream()
+        List<User> visibleFriends = followed.stream()
                 .filter(friend -> !hidden.contains(friend.getId()))
-                .filter(friend -> people.canView(me, friend, relations.get(friend.getId()), settings.get(friend.getId())))
+                .filter(friend -> people.canView(me, friend, following, settings.get(friend.getId())))
                 .filter(friend -> settings.get(friend.getId()) == null
                         || settings.get(friend.getId()).getActivityAudience() != ActivityAudience.ONLY_ME)
                 .toList();
@@ -216,14 +213,14 @@ public class ProfileService {
                 userAchievementRepository.findRecentSharedByUserIds(List.of(me.getId()), before, page),
                 recapShareRepository.findRecentByUserIds(List.of(me.getId()), before, page), persons);
         UserSetting setting = settingRepository.findByUserId(me.getId()).orElse(null);
-        long friends = friendshipRepository.countOfUser(me.getId(), FriendshipStatus.ACCEPTED);
-        return new MyActivityDto(effectiveAudience(setting), friends, items);
+        long followers = followRepository.countByFollowedIdAndStatus(me.getId(), cz.upa.travellogbackend.model.FollowStatus.APPROVED);
+        return new MyActivityDto(effectiveAudience(setting), followers, items);
     }
 
     // komu se aktivita skutečně zobrazí (stejně jako v přehledu ostatních):
     // se soukromým profilem nikomu, se všemi jen s veřejným profilem
     static ActivityAudience effectiveAudience(UserSetting setting) {
-        if (setting == null) return ActivityAudience.FRIENDS;
+        if (setting == null) return ActivityAudience.FOLLOWERS;
         if (setting.getProfileVisibility() == cz.upa.travellogbackend.model.ProfileVisibility.PRIVATE
                 || setting.getActivityAudience() == ActivityAudience.ONLY_ME) {
             return ActivityAudience.ONLY_ME;
@@ -232,7 +229,7 @@ public class ProfileService {
                 && setting.getProfileVisibility() == cz.upa.travellogbackend.model.ProfileVisibility.PUBLIC) {
             return ActivityAudience.EVERYONE;
         }
-        return ActivityAudience.FRIENDS;
+        return ActivityAudience.FOLLOWERS;
     }
 
     // příspěvky z cest a sdílených úspěchů s počty reakcí, lajkujícími a náhledem komentářů, od nejnovějších

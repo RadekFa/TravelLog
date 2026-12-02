@@ -9,7 +9,7 @@ import type { Trip } from "../context/TripContext";
 import type { FeedItem, Person } from "../services/socialApi";
 
 const person = (id: number, username: string, fullName: string | null = null): Person =>
-  ({ id, username, fullName, avatarUrl: null, relation: "FRIEND", requestId: null });
+  ({ id, username, fullName, avatarUrl: null, relation: "FRIEND", followsMe: 'NONE' as const });
 
 const trip = (overrides: Partial<Trip> = {}): Trip => ({
   id: 7, country: { isoCode: "no", continent: "EU" }, arrivalDate: "2025-07-01", departureDate: "2025-07-08",

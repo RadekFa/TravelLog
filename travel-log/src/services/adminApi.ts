@@ -17,7 +17,7 @@ export interface AdminOverview {
   photoStorageBytes: number;
   routes: number;
   completedRoutes: number;
-  friendships: number;
+  follows: number;
   blockedUsers: number;
   activeLoginsLast7Days: number;
   failedLoginsLast7Days: number;

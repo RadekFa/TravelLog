@@ -80,7 +80,7 @@ describe("Odměny", () => {
 
 describe("Zmínka v odpovědi", () => {
   test("@jméno vede na profil toho, komu odpověď míří", () => {
-    const person = (id: number, username: string) => ({ id, username, fullName: null, avatarUrl: null, relation: "FRIEND" as const, requestId: null });
+    const person = (id: number, username: string) => ({ id, username, fullName: null, avatarUrl: null, relation: "FRIEND" as const, followsMe: 'NONE' as const });
     render(
       <LanguageProvider>
         <MemoryRouter>

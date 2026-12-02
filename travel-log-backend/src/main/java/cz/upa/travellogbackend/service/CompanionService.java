@@ -3,11 +3,10 @@ package cz.upa.travellogbackend.service;
 import cz.upa.travellogbackend.dto.PersonDto;
 import cz.upa.travellogbackend.dto.VisitDto;
 import cz.upa.travellogbackend.exception.NotFoundException;
-import cz.upa.travellogbackend.model.FriendshipStatus;
 import cz.upa.travellogbackend.model.TripCompanion;
 import cz.upa.travellogbackend.model.User;
 import cz.upa.travellogbackend.model.UserVisitedCountry;
-import cz.upa.travellogbackend.repository.FriendshipRepository;
+import cz.upa.travellogbackend.repository.FollowRepository;
 import cz.upa.travellogbackend.repository.TripCompanionRepository;
 import cz.upa.travellogbackend.repository.UserRepository;
 import cz.upa.travellogbackend.repository.UserVisitedCountryRepository;
@@ -33,17 +32,17 @@ public class CompanionService {
 
     private final UserVisitedCountryRepository visitRepository;
     private final TripCompanionRepository companionRepository;
-    private final FriendshipRepository friendshipRepository;
+    private final FollowRepository followRepository;
     private final UserRepository userRepository;
     private final PeopleMapper people;
     private final VisitMapper visitMapper;
 
     public CompanionService(UserVisitedCountryRepository visitRepository, TripCompanionRepository companionRepository,
-                            FriendshipRepository friendshipRepository, UserRepository userRepository,
+                            FollowRepository followRepository, UserRepository userRepository,
                             PeopleMapper people, VisitMapper visitMapper) {
         this.visitRepository = visitRepository;
         this.companionRepository = companionRepository;
-        this.friendshipRepository = friendshipRepository;
+        this.followRepository = followRepository;
         this.userRepository = userRepository;
         this.people = people;
         this.visitMapper = visitMapper;
@@ -69,8 +68,9 @@ public class CompanionService {
             if (current.contains(id)) continue;
             User friend = userRepository.findById(id).filter(u -> !u.isBlocked())
                     .orElseThrow(() -> new IllegalArgumentException("Only friends can be tagged"));
-            boolean accepted = friendshipRepository.findBetween(me.getId(), friend.getId())
-                    .filter(f -> f.getStatus() == FriendshipStatus.ACCEPTED).isPresent();
+            // přátelé = vzájemné schválené sledování
+            boolean accepted = followRepository.findByFollowerIdAndFollowedId(me.getId(), friend.getId()).filter(f -> f.isApproved()).isPresent()
+                    && followRepository.findByFollowerIdAndFollowedId(friend.getId(), me.getId()).filter(f -> f.isApproved()).isPresent();
             if (!accepted || people.isBlockedBetween(me, friend)) {
                 throw new IllegalArgumentException("Only friends can be tagged");
             }

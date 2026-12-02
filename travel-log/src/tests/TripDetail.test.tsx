@@ -136,15 +136,15 @@ describe("Detail cesty", () => {
 
   test("cizí cestu, kterou nesmí vidět, ukáže zamčenou s výzvou ke sledování autora", async () => {
     socialMock.trip.mockRejectedValue(new Error('HTTP 403'));
-    socialMock.tripOwner.mockResolvedValue({ id: 4, username: 'ina', fullName: null, avatarUrl: null, relation: 'NONE', requestId: null });
+    socialMock.tripOwner.mockResolvedValue({ id: 4, username: 'ina', fullName: null, avatarUrl: null, relation: 'NONE', followsMe: 'NONE' as const });
     renderAt('/trips/170');
     expect(await screen.findByText('Tuhle cestu zatím nevidíš')).toBeInTheDocument();
-    expect(screen.getByText('@ina sdílí cesty jen s přáteli. Sleduj ho – až se budete sledovat navzájem, cestu uvidíš.')).toBeInTheDocument();
+    expect(screen.getByText('@ina má soukromý účet. Požádej o sledování – až žádost schválí, cestu uvidíš.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Sledovat$/ })).toBeInTheDocument();
   });
 
   test("cizí cestu z Aktivity ukáže jen pro čtení s autorem", async () => {
-    const owner = { id: 4, username: 'hans3', fullName: null, avatarUrl: null, relation: 'FRIEND' as const, requestId: null };
+    const owner = { id: 4, username: 'hans3', fullName: null, avatarUrl: null, relation: 'FRIEND' as const, followsMe: 'NONE' as const };
     socialMock.trip.mockResolvedValue({
       owner,
       trip: trip({ id: 168, entries: [{ id: 7, entryDate: '2025-06-02', title: 'Louvre', text: 'Mona Lisa', mood: 'HAPPY', placeName: null, latitude: null, longitude: null }] }),

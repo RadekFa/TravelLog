@@ -31,15 +31,17 @@ public class UserSettingService {
     private final FileStorageService storage;
     private final FileUrlSigner signer;
     private final CountryRepository countryRepository;
+    private final FollowService followService;
 
     public UserSettingService(UserSettingRepository settingRepository, UserRepository userRepository,
                               FileStorageService storage, FileUrlSigner signer,
-                              CountryRepository countryRepository) {
+                              CountryRepository countryRepository, @org.springframework.context.annotation.Lazy FollowService followService) {
         this.settingRepository = settingRepository;
         this.userRepository = userRepository;
         this.storage = storage;
         this.signer = signer;
         this.countryRepository = countryRepository;
+        this.followService = followService;
     }
 
     @Transactional
@@ -55,7 +57,11 @@ public class UserSettingService {
         settings.setDarkModeEnabled(dto.isDarkModeEnabled());
         settings.setLanguage(dto.getLanguage());
         if (dto.getProfileVisibility() != null) {
+            // přepnutí na veřejný účet schválí čekající žádosti o sledování (jako na Instagramu)
+            boolean becomesPublic = dto.getProfileVisibility() == cz.upa.travellogbackend.model.ProfileVisibility.PUBLIC
+                    && settings.getProfileVisibility() != cz.upa.travellogbackend.model.ProfileVisibility.PUBLIC;
             settings.setProfileVisibility(dto.getProfileVisibility());
+            if (becomesPublic) followService.approveAllRequests(settings.getUser());
         }
         if (dto.getActivityAudience() != null) {
             settings.setActivityAudience(dto.getActivityAudience());

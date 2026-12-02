@@ -11,7 +11,7 @@ import PersonAvatar from "./PersonAvatar";
 import "../styles/componentsStyles/TripCompanions.scss";
 
 // spolucestující jako osoba pro avatar (bez fotky – tu ukazuje až jeho profil podle soukromí)
-const asPerson = (c: TripCompanion): Person => ({ id: c.id, username: c.username, fullName: null, avatarUrl: null, relation: "FRIEND", requestId: null });
+const asPerson = (c: TripCompanion): Person => ({ id: c.id, username: c.username, fullName: null, avatarUrl: null, relation: "FRIEND", followsMe: "APPROVED" });
 
 // výběr přátel, se kterými autor jel
 const CompanionPicker: React.FC<{ selected: number[]; onSave: (ids: number[]) => Promise<void>; onCancel: () => void }> = ({ selected, onSave, onCancel }) => {

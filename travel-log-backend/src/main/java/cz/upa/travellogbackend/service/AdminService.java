@@ -4,6 +4,7 @@ import cz.upa.travellogbackend.dto.AdminDtos;
 import cz.upa.travellogbackend.dto.PageResponse;
 import cz.upa.travellogbackend.exception.NotFoundException;
 import cz.upa.travellogbackend.model.*;
+import cz.upa.travellogbackend.repository.FollowRepository;
 import cz.upa.travellogbackend.repository.*;
 import cz.upa.travellogbackend.storage.FileStorageService;
 import cz.upa.travellogbackend.storage.FileUrlSigner;
@@ -41,7 +42,7 @@ public class AdminService {
     private final UserVisitedCountryRepository visitRepository;
     private final TripPhotoRepository photoRepository;
     private final PlannedRouteRepository routeRepository;
-    private final FriendshipRepository friendshipRepository;
+    private final FollowRepository followRepository;
     private final AdminActionRepository actionRepository;
     private final LoginEventRepository loginRepository;
     private final UserService userService;
@@ -51,14 +52,14 @@ public class AdminService {
 
     public AdminService(UserRepository userRepository, UserVisitedCountryRepository visitRepository,
                         TripPhotoRepository photoRepository, PlannedRouteRepository routeRepository,
-                        FriendshipRepository friendshipRepository, AdminActionRepository actionRepository,
+                        FollowRepository followRepository, AdminActionRepository actionRepository,
                         LoginEventRepository loginRepository, UserService userService,
                         AchievementService achievementService, FileStorageService storage, FileUrlSigner signer) {
         this.userRepository = userRepository;
         this.visitRepository = visitRepository;
         this.photoRepository = photoRepository;
         this.routeRepository = routeRepository;
-        this.friendshipRepository = friendshipRepository;
+        this.followRepository = followRepository;
         this.actionRepository = actionRepository;
         this.loginRepository = loginRepository;
         this.userService = userService;
@@ -83,7 +84,7 @@ public class AdminService {
                 photoRepository.sumSizeBytes(),
                 routeRepository.count(),
                 routeRepository.countByCompletedAtIsNotNull(),
-                friendshipRepository.countByStatus(FriendshipStatus.ACCEPTED),
+                followRepository.countByStatus(cz.upa.travellogbackend.model.FollowStatus.APPROVED),
                 userRepository.countByBlockedAtIsNotNull(),
                 loginRepository.countActiveUsersSince(weekAgo),
                 loginRepository.countFailedSince(weekAgo),

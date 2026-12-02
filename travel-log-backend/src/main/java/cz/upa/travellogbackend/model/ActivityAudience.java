@@ -6,6 +6,6 @@ sdílení se všemi platí jen s veřejným profilem (viz UserSettingRepository.
 */
 public enum ActivityAudience {
     ONLY_ME,  // nikomu – cesty zůstávají jen na profilu (podle soukromí profilu)
-    FRIENDS,  // jen přijatým přátelům (podle soukromí profilu)
+    FOLLOWERS, // sledujícím (podle soukromí profilu)
     EVERYONE  // i ostatním cestovatelům v přehledu „Vše“
 }

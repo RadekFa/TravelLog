@@ -27,7 +27,7 @@ const AdminStats: React.FC<{ overview: AdminOverview | null }> = ({ overview }) 
     { icon: Plane, tint: 'navy', label: t('admin.stat_trips'), value: overview.trips, sub: t('admin.stat_active_trips', { count: overview.activeUsersLast30Days }) },
     { icon: Camera, tint: 'ocean', label: t('admin.stat_photos'), value: overview.photos, sub: t('admin.stat_photos_sub', { size: formatBytes(overview.photoStorageBytes, lang) }) },
     { icon: Route, tint: 'soft', label: t('admin.stat_routes'), value: overview.routes, sub: t('admin.stat_routes_sub', { count: overview.completedRoutes }) },
-    { icon: HeartHandshake, tint: 'navy', label: t('admin.stat_friendships'), value: overview.friendships, sub: t('admin.stat_friendships_sub') },
+    { icon: HeartHandshake, tint: 'navy', label: t('admin.stat_friendships'), value: overview.follows, sub: t('admin.stat_friendships_sub') },
     { icon: KeyRound, tint: 'azure', label: t('admin.stat_failed_logins'), value: overview.failedLoginsLast7Days, sub: t('admin.stat_failed_logins_sub'),
       alert: overview.failedLoginsLast7Days > 0 },
     { icon: Ban, tint: 'ocean', label: t('admin.stat_blocked'), value: overview.blockedUsers, sub: t('admin.stat_blocked_sub') },

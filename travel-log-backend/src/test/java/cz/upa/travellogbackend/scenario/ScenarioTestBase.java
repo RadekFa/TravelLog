@@ -69,6 +69,20 @@ abstract class ScenarioTestBase {
         return new Traveler(traveler.id(), traveler.username(), traveler.email(), token);
     }
 
+    // přátelé = vzájemné sledování: oba se sledují a soukromý účet žádost schválí
+    void befriend(Traveler a, Traveler b) {
+        follow(a, b);
+        follow(b, a);
+    }
+
+    void follow(Traveler follower, Traveler followed) {
+        ApiClient.Response response = api.post("/api/follows/" + followed.id(), follower.token(), "{}");
+        assertEquals(200, response.status(), response.body());
+        if ("REQUESTED".equals(response.json().get("relation").asString())) {
+            assertEquals(200, api.post("/api/follows/requests/" + follower.id() + "/approve", followed.token(), "{}").status());
+        }
+    }
+
     ApiClient.Response addTrip(Traveler who, String countryCode, String from, String to, String note) {
         return api.post("/api/visits/add", who.token(), Map.of(
                 "countryCode", countryCode, "arrivalDate", from, "departureDate", to, "note", note == null ? "" : note));

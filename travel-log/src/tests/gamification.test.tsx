@@ -24,7 +24,7 @@ vi.mock('../services/adminApi', async (importOriginal) => ({
 vi.mock('../context/SettingsContext', () => ({ useSettings: () => ({ settings: { language: 'cs' } }) }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ token: 'token', user: { id: 1, role: 'ROLE_ADMIN' } }) }));
 
-const person = (id: number, username: string) => ({ id, username, fullName: null, avatarUrl: null, relation: 'FRIEND', requestId: null });
+const person = (id: number, username: string) => ({ id, username, fullName: null, avatarUrl: null, relation: 'FRIEND', followsMe: 'NONE' as const });
 
 const renderWithProviders = (ui: React.ReactElement) =>
   render(<LanguageProvider><AlertToastProvider><MemoryRouter>{ui}</MemoryRouter></AlertToastProvider></LanguageProvider>);

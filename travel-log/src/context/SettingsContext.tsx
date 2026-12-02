@@ -38,8 +38,8 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     darkModeEnabled: false,
     // nepřihlášený návštěvník dostane jazyk z dřívější volby nebo z prohlížeče
     language: detectInitialLanguage(),
-    profileVisibility: 'FRIENDS',
-    activityAudience: 'FRIENDS',
+    profileVisibility: 'FOLLOWERS',
+    activityAudience: 'FOLLOWERS',
     profilePictureUrl: null,
     homeCountry: null
   });

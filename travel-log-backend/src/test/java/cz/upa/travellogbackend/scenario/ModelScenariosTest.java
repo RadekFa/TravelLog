@@ -207,9 +207,7 @@ class ModelScenariosTest extends ScenarioTestBase {
         Traveler ota = register("ota");
         Traveler cizi = register("cizi");
         long tripId = addTrip(ema, "no", "2025-06-01", "2025-06-08", "Fjordy").json().get("visit").get("id").asLong();
-        assertEquals(200, api.post("/api/friends/requests", ota.token(), Map.of("userId", ema.id())).status());
-        long requestId = api.get("/api/friends/requests", ema.token()).json().get("incoming").get(0).get("id").asLong();
-        api.post("/api/friends/requests/" + requestId + "/accept", ema.token(), "{}");
+        befriend(ota, ema);
         String trip = "/api/trips/" + tripId;
 
         // přítel lajkuje (opakovaně se nezdvojí) a komentuje
@@ -402,20 +400,18 @@ class ModelScenariosTest extends ScenarioTestBase {
         Traveler tom = register("tom");
         Traveler pavla = register("pavla");
         Traveler cestovatel = register("cestovatel");
-        assertEquals(200, api.post("/api/friends/requests", pavla.token(), Map.of("userId", tom.id())).status());
-        long requestId = api.get("/api/friends/requests", tom.token()).json().get("incoming").get(0).get("id").asLong();
-        api.post("/api/friends/requests/" + requestId + "/accept", tom.token(), "{}");
+        befriend(pavla, tom);
         addTrip(pavla, "it", "2025-05-01", "2025-05-07", "Toskánsko");
         addTrip(cestovatel, "pt", "2025-06-01", "2025-06-09", "Lisabon");
 
         // výchozí: aktivita jen přátelům; cizí cestovatel není ani v přehledu „Vše“
         JsonNode defaults = api.get("/api/settings", cestovatel.token()).json();
-        assertEquals("FRIENDS", defaults.get("activityAudience").asString());
+        assertEquals("FOLLOWERS", defaults.get("activityAudience").asString());
         assertTrue(containsCode(api.get("/api/friends/feed", tom.token()).json(), "countryCode", "it"));
         assertFalse(containsCode(api.get("/api/friends/feed?scope=ALL", tom.token()).json(), "countryCode", "pt"));
 
         // sdílení se všemi bez veřejného profilu se neprojeví (cestu by nešlo otevřít)
-        Map<String, Object> everyoneFriendsProfile = new java.util.HashMap<>(settings("cs", false, 20, "FRIENDS"));
+        Map<String, Object> everyoneFriendsProfile = new java.util.HashMap<>(settings("cs", false, 20, "FOLLOWERS"));
         everyoneFriendsProfile.put("activityAudience", "EVERYONE");
         JsonNode saved = api.put("/api/settings/update", cestovatel.token(), everyoneFriendsProfile).json();
         assertEquals("EVERYONE", saved.get("activityAudience").asString());
@@ -427,7 +423,7 @@ class ModelScenariosTest extends ScenarioTestBase {
         JsonNode all = api.get("/api/friends/feed?scope=ALL", tom.token()).json();
         assertTrue(containsCode(all, "countryCode", "pt"));
         assertTrue(containsCode(all, "countryCode", "it"));
-        assertFalse(containsCode(api.get("/api/friends/feed?scope=FRIENDS", tom.token()).json(), "countryCode", "pt"));
+        assertFalse(containsCode(api.get("/api/friends/feed?scope=FOLLOWING", tom.token()).json(), "countryCode", "pt"));
         long publicTrip = 0;
         for (JsonNode item : all) {
             if ("pt".equals(item.get("countryCode").asString())) publicTrip = item.get("tripId").asLong();
@@ -441,7 +437,7 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertEquals("EVERYONE", api.get("/api/settings", cestovatel.token()).json().get("activityAudience").asString());
 
         // „jen mně“: aktivitu nevidí ani přátelé, profil s cestou ale zůstává přístupný
-        Map<String, Object> onlyMe = new java.util.HashMap<>(settings("cs", false, 20, "FRIENDS"));
+        Map<String, Object> onlyMe = new java.util.HashMap<>(settings("cs", false, 20, "FOLLOWERS"));
         onlyMe.put("activityAudience", "ONLY_ME");
         assertEquals(200, api.put("/api/settings/update", pavla.token(), onlyMe).status());
         assertFalse(containsCode(api.get("/api/friends/feed", tom.token()).json(), "countryCode", "it"));
@@ -476,9 +472,7 @@ class ModelScenariosTest extends ScenarioTestBase {
     void ms16_blockingAndCommentEdits() {
         Traveler ada = register("ada");
         Traveler bob = register("bob");
-        assertEquals(200, api.post("/api/friends/requests", bob.token(), Map.of("userId", ada.id())).status());
-        long requestId = api.get("/api/friends/requests", ada.token()).json().get("incoming").get(0).get("id").asLong();
-        api.post("/api/friends/requests/" + requestId + "/accept", ada.token(), "{}");
+        befriend(bob, ada);
         api.put("/api/settings/update", ada.token(), settings("cs", false, 20, "PUBLIC"));
         long tripId = addTrip(ada, "es", "2025-04-01", "2025-04-06", "Andalusie").json().get("visit").get("id").asLong();
         String trip = "/api/trips/" + tripId;
@@ -536,7 +530,7 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertFalse(api.get("/api/profiles/" + ada.id(), bob.token()).json().get("visible").asBoolean());
         assertEquals(403, api.get(trip + "/reactions", bob.token()).status());
         assertEquals(403, api.put(trip + "/like", bob.token(), Map.of()).status());
-        assertEquals(400, api.post("/api/friends/requests", bob.token(), Map.of("userId", ada.id())).status());
+        assertEquals(400, api.post("/api/follows/" + ada.id(), bob.token(), "{}").status());
         assertEquals(1, api.get(trip + "/reactions", ada.token()).json().get("comments").size(), "only ada's own reply stays visible");
         assertEquals(0, api.get("/api/profiles/search?q=" + ada.username(), bob.token()).json().size());
         assertFalse(containsCode(api.get("/api/friends/feed?scope=ALL", bob.token()).json(), "countryCode", "es"));
@@ -552,19 +546,17 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
-    @DisplayName("MS-17 Upozornění: reakce na cesty a komentáře, žádosti o přátelství, počet nepřečtených a jejich přečtení")
+    @DisplayName("MS-17 Upozornění: reakce na cesty a komentáře, žádosti o sledování, počet nepřečtených a jejich přečtení")
     void ms17_notifications() {
         Traveler eva = register("eva");
         Traveler filip = register("filip");
         Traveler gita = register("gita");
-        // žádost o přátelství a její přijetí
-        api.post("/api/friends/requests", filip.token(), Map.of("userId", eva.id()));
+        // žádost o sledování soukromého účtu a její schválení
+        assertEquals("REQUESTED", api.post("/api/follows/" + eva.id(), filip.token(), "{}").json().get("relation").asString());
         JsonNode evaStart = api.get("/api/notifications", eva.token()).json();
-        assertEquals("FRIEND_REQUEST", evaStart.get("items").get(0).get("type").asString());
-        assertTrue(evaStart.get("items").get(0).get("requestId").asLong() > 0);
-        long requestId = api.get("/api/friends/requests", eva.token()).json().get("incoming").get(0).get("id").asLong();
-        api.post("/api/friends/requests/" + requestId + "/accept", eva.token(), "{}");
-        assertEquals("FRIEND_ACCEPTED", api.get("/api/notifications", filip.token()).json().get("items").get(0).get("type").asString());
+        assertEquals("FOLLOW_REQUEST", evaStart.get("items").get(0).get("type").asString());
+        api.post("/api/follows/requests/" + filip.id() + "/approve", eva.token(), "{}");
+        assertEquals("FOLLOW_ACCEPTED", api.get("/api/notifications", filip.token()).json().get("items").get(0).get("type").asString());
         api.put("/api/settings/update", eva.token(), settings("cs", false, 20, "PUBLIC"));
 
         // reakce na cestu a komentáře; přečtení vynuluje počet, nová reakce ho zase zvýší
@@ -600,9 +592,7 @@ class ModelScenariosTest extends ScenarioTestBase {
     void ms18_achievementSharing() {
         Traveler hana = register("hana");
         Traveler ivo = register("ivo");
-        api.post("/api/friends/requests", ivo.token(), Map.of("userId", hana.id()));
-        long requestId = api.get("/api/friends/requests", hana.token()).json().get("incoming").get(0).get("id").asLong();
-        api.post("/api/friends/requests/" + requestId + "/accept", hana.token(), "{}");
+        befriend(ivo, hana);
         addTrip(hana, "pl", "2025-03-01", "2025-03-03", null);
 
         // získaný úspěch se sám do Aktivity nedostane
@@ -623,15 +613,15 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertTrue(containsCode(feed, "achievementCode", "first_step"));
         assertTrue(containsCode(feed, "note", "Konečně!"));
 
-        // moje aktivita: vlastní cesta i sdílený úspěch, komu se zobrazuje a počet přátel
+        // moje aktivita: vlastní cesta i sdílený úspěch, komu se zobrazuje a počet sledujících
         JsonNode mine = api.get("/api/friends/feed/mine", hana.token()).json();
-        assertEquals("FRIENDS", mine.get("audience").asString());
-        assertEquals(1, mine.get("friends").asLong());
+        assertEquals("FOLLOWERS", mine.get("audience").asString());
+        assertEquals(1, mine.get("followers").asLong());
         assertTrue(containsCode(mine.get("items"), "countryCode", "pl"));
         assertTrue(containsCode(mine.get("items"), "achievementCode", "first_step"));
         api.put("/api/settings/update", hana.token(), settings("cs", false, 20, "PRIVATE"));
         assertEquals("ONLY_ME", api.get("/api/friends/feed/mine", hana.token()).json().get("audience").asString());
-        api.put("/api/settings/update", hana.token(), settings("cs", false, 20, "FRIENDS"));
+        api.put("/api/settings/update", hana.token(), settings("cs", false, 20, "FOLLOWERS"));
 
         // úprava popisku a zrušení sdílení
         api.put("/api/achievements/first_step/share", hana.token(), Map.of("note", "Polsko!"));
@@ -717,9 +707,7 @@ class ModelScenariosTest extends ScenarioTestBase {
         Traveler ina = register("ina");
         Traveler kamarad = register("kamarad");
         Traveler cizi = register("cizinec");
-        assertEquals(200, api.post("/api/friends/requests", kamarad.token(), Map.of("userId", ina.id())).status());
-        long requestId = api.get("/api/friends/requests", ina.token()).json().get("incoming").get(0).get("id").asLong();
-        api.post("/api/friends/requests/" + requestId + "/accept", ina.token(), "{}");
+        befriend(kamarad, ina);
         int year = LocalDate.now().getYear() - 1;
         addTrip(ina, "it", (year - 1) + "-05-01", (year - 1) + "-05-04", null);
         long japan = addTrip(ina, "jp", year + "-07-01", year + "-07-10", null).json().get("visit").get("id").asLong();
@@ -766,12 +754,6 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertTrue(api.delete("/api/recap/" + year + "/share", ina.token()).json().get("sharedAt").isNull());
         assertFalse(containsCode(api.get("/api/friends/feed", kamarad.token()).json(), "type", "RECAP"));
         assertEquals(404, api.get("/api/recap/users/" + ina.id() + "/" + year, kamarad.token()).status());
-    }
-
-    private void befriend(Traveler a, Traveler b) {
-        assertEquals(200, api.post("/api/friends/requests", a.token(), Map.of("userId", b.id())).status());
-        long requestId = api.get("/api/friends/requests", b.token()).json().get("incoming").get(0).get("id").asLong();
-        api.post("/api/friends/requests/" + requestId + "/accept", b.token(), "{}");
     }
 
     private JsonNode reportedItem(JsonNode items, String type, long id) {
@@ -959,41 +941,53 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
-    @DisplayName("MS-24 Sledování: jednostranné sledování, vzájemné = přátelé, přestat sledovat a odebrat sledujícího, počty")
+    @DisplayName("MS-24 Sledování jako na Instagramu: veřejný účet hned, soukromý po schválení, vzájemné = přátelé, odebrání a počty")
     void ms24_following() {
         Traveler ali = register("ali");
         Traveler bea = register("bea");
+        Traveler cyril = register("cyril");
         long beaTrip = addTrip(bea, "hr", "2025-07-01", "2025-07-05", "Ostrovy").json().get("visit").get("id").asLong();
 
-        // ali sleduje beu: jednostranně, bea má profil jen pro přátele, takže ho ali zatím nevidí
-        assertEquals("REQUEST_SENT", api.post("/api/friends/requests", ali.token(), Map.of("userId", bea.id())).json().get("relation").asString());
+        // bea má soukromý účet (výchozí): sledování je žádost, dokud ji neschválí, profil ani cestu ali nevidí
+        assertEquals("REQUESTED", api.post("/api/follows/" + bea.id(), ali.token(), "{}").json().get("relation").asString());
         JsonNode beaProfile = api.get("/api/profiles/" + bea.id(), ali.token()).json();
         assertFalse(beaProfile.get("visible").asBoolean());
-        assertEquals(1, beaProfile.get("followers").asLong());
-        assertEquals(0, beaProfile.get("following").asLong());
+        assertEquals(0, beaProfile.get("followers").asLong());
         assertEquals(403, api.get("/api/profiles/trips/" + beaTrip, ali.token()).status());
-        assertEquals("REQUEST_RECEIVED", api.get("/api/profiles/" + ali.id(), bea.token()).json().get("user").get("relation").asString());
-        assertTrue(containsCode(api.get("/api/notifications", bea.token()).json().get("items"), "type", "FRIEND_REQUEST"));
+        assertEquals("REQUESTED", api.get("/api/profiles/" + ali.id(), bea.token()).json().get("user").get("followsMe").asString());
+        assertEquals(1, api.get("/api/follows/requests/count", bea.token()).json().get("incoming").asLong());
+        assertTrue(containsCode(api.get("/api/notifications", bea.token()).json().get("items"), "type", "FOLLOW_REQUEST"));
 
-        // bea sleduje zpět: jsou přátelé a vidí se
-        assertEquals("FRIEND", api.post("/api/friends/requests", bea.token(), Map.of("userId", ali.id())).json().get("relation").asString());
+        // schválením ji ali sleduje a vidí její cesty, i když ona jeho ne (nejsou přátelé)
+        assertEquals("APPROVED", api.post("/api/follows/requests/" + ali.id() + "/approve", bea.token(), "{}").json().get("followsMe").asString());
         assertTrue(api.get("/api/profiles/" + bea.id(), ali.token()).json().get("visible").asBoolean());
-        JsonNode counts = api.get("/api/friends/counts", ali.token()).json();
+        assertEquals(200, api.get("/api/profiles/trips/" + beaTrip, ali.token()).status());
+        assertEquals("FOLLOWING", api.get("/api/profiles/" + bea.id(), ali.token()).json().get("user").get("relation").asString());
+        assertEquals(0, api.get("/api/friends", ali.token()).json().size());
+        assertTrue(containsCode(api.get("/api/friends/feed", ali.token()).json(), "countryCode", "hr"));
+
+        // veřejný účet jde sledovat hned; vzájemné sledování = přátelé
+        api.put("/api/settings/update", ali.token(), settings("cs", false, 20, "PUBLIC"));
+        assertEquals("FRIEND", api.post("/api/follows/" + ali.id(), bea.token(), "{}").json().get("relation").asString());
+        assertTrue(containsCode(api.get("/api/notifications", ali.token()).json().get("items"), "type", "NEW_FOLLOWER"));
+        JsonNode counts = api.get("/api/follows/counts", ali.token()).json();
         assertEquals(1, counts.get("followers").asLong());
         assertEquals(1, counts.get("following").asLong());
         assertEquals(1, counts.get("friends").asLong());
 
-        // ali přestane sledovat: bea ho dál sleduje, přátelé už nejsou
-        assertEquals("REQUEST_RECEIVED", api.delete("/api/friends/" + bea.id(), ali.token()).json().get("relation").asString());
-        assertFalse(api.get("/api/profiles/" + bea.id(), ali.token()).json().get("visible").asBoolean());
-        assertEquals(0, api.get("/api/friends", ali.token()).json().size());
-        assertEquals("REQUEST_SENT", api.get("/api/profiles/" + ali.id(), bea.token()).json().get("user").get("relation").asString());
-        assertEquals(404, api.delete("/api/friends/" + bea.id(), ali.token()).status());
+        // přepnutí na veřejný účet schválí čekající žádosti
+        assertEquals("REQUESTED", api.post("/api/follows/" + bea.id(), cyril.token(), "{}").json().get("relation").asString());
+        api.put("/api/settings/update", bea.token(), settings("cs", false, 20, "PUBLIC"));
+        assertEquals("FOLLOWING", api.get("/api/profiles/" + bea.id(), cyril.token()).json().get("user").get("relation").asString());
 
-        // ali odebere bea ze sledujících: nesledují se vůbec
-        assertEquals("NONE", api.delete("/api/friends/followers/" + bea.id(), ali.token()).json().get("relation").asString());
-        assertEquals(404, api.delete("/api/friends/followers/" + bea.id(), ali.token()).status());
-        assertEquals(0, api.get("/api/friends/counts", bea.token()).json().get("following").asLong());
+        // přestat sledovat: bea dál sleduje aliho; odebrat sledujícího: cyril už beu nesleduje
+        assertEquals("NONE", api.delete("/api/follows/" + bea.id(), ali.token()).json().get("relation").asString());
+        assertEquals("APPROVED", api.get("/api/profiles/" + bea.id(), ali.token()).json().get("user").get("followsMe").asString());
+        assertEquals(0, api.get("/api/friends", ali.token()).json().size());
+        assertEquals(404, api.delete("/api/follows/" + bea.id(), ali.token()).status());
+        assertEquals("NONE", api.delete("/api/follows/followers/" + cyril.id(), bea.token()).json().get("followsMe").asString());
+        assertEquals(0, api.get("/api/follows/following", cyril.token()).json().size());
+        assertEquals(1, api.get("/api/follows/followers", ali.token()).json().size());
     }
 
     @Test
@@ -1133,7 +1127,7 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
-    @DisplayName("MS-05 Přátelé a soukromí: žádost, přijetí, viditelnost profilu, aktivita a žebříček")
+    @DisplayName("MS-05 Sledování a soukromí: žádost, schválení, přátelé, viditelnost profilu, aktivita a žebříček")
     void ms05_friendsAndPrivacy() {
         Traveler alice = register("alice");
         Traveler bob = register("bob");
@@ -1145,15 +1139,15 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertTrue(containsCode(found, "username", alice.username()));
         assertTrue(found.get(0).path("email").isMissingNode(), "search results must not contain e-mail");
 
-        assertEquals(200, api.post("/api/friends/requests", bob.token(), Map.of("userId", alice.id())).status());
-        long requestId = api.get("/api/friends/requests", alice.token()).json().get("incoming").get(0).get("id").asLong();
-        // žádost může přijmout jen adresát
-        assertEquals(403, api.post("/api/friends/requests/" + requestId + "/accept", bob.token(), "{}").status());
-        assertEquals(200, api.post("/api/friends/requests/" + requestId + "/accept", alice.token(), "{}").status());
+        // výchozí účet je soukromý: sledování je žádost, kterou schválí jen sledovaný
+        assertEquals("REQUESTED", api.post("/api/follows/" + alice.id(), bob.token(), "{}").json().get("relation").asString());
+        assertEquals(404, api.post("/api/follows/requests/" + alice.id() + "/approve", bob.token(), "{}").status());
+        // přátelé = vzájemné sledování (oba žádost schválí)
+        befriend(bob, alice);
         assertTrue(containsCode(api.get("/api/friends", bob.token()).json(), "username", alice.username()));
         assertTrue(isUnlocked(api.get("/api/achievements", alice.token()).json(), "social_traveler"));
 
-        // výchozí soukromí "jen přátelé": přítel profil vidí, cizí uživatel ne
+        // výchozí soukromý účet: schválený sledující profil vidí, cizí uživatel ne
         assertTrue(api.get("/api/profiles/" + alice.id(), bob.token()).json().get("visible").asBoolean());
         JsonNode hidden = api.get("/api/profiles/" + alice.id(), carol.token()).json();
         assertFalse(hidden.get("visible").asBoolean());
@@ -1190,7 +1184,7 @@ class ModelScenariosTest extends ScenarioTestBase {
 
         // administrátor je zároveň cestovatel
         assertEquals(200, addTrip(admin, "es", "2025-02-01", "2025-02-05", null).status());
-        assertEquals(200, api.post("/api/friends/requests", admin.token(), Map.of("userId", dana.id())).status());
+        assertEquals(200, api.post("/api/follows/" + dana.id(), admin.token(), "{}").status());
 
         // blokace: platný token přestane fungovat, přihlášení se odmítne a účet zmizí z hledání
         assertEquals(204, api.post("/api/admin/users/" + dana.id() + "/block", admin.token(), "{}").status());
@@ -1261,7 +1255,7 @@ class ModelScenariosTest extends ScenarioTestBase {
     void ms08_settingsAndAccount() {
         Traveler lucie = register("lucie");
 
-        ApiClient.Response saved = api.put("/api/settings/update", lucie.token(), settings("de", true, 40, "FRIENDS"));
+        ApiClient.Response saved = api.put("/api/settings/update", lucie.token(), settings("de", true, 40, "FOLLOWERS"));
         assertEquals(200, saved.status(), saved.body());
         JsonNode current = api.get("/api/settings", lucie.token()).json();
         assertEquals("de", current.get("language").asString());
@@ -1269,7 +1263,7 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertEquals(40, current.get("travelGoal").asInt());
 
         // domovská země: platný ISO kód se uloží, neznámý se odmítne, prázdná hodnota ji odebere
-        var withHome = new java.util.HashMap<>(settings("de", true, 40, "FRIENDS"));
+        var withHome = new java.util.HashMap<>(settings("de", true, 40, "FOLLOWERS"));
         withHome.put("homeCountry", "cz");
         assertEquals(200, api.put("/api/settings/update", lucie.token(), withHome).status());
         assertEquals("cz", api.get("/api/settings", lucie.token()).json().get("homeCountry").asString());
@@ -1278,7 +1272,7 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertEquals("cz", api.get("/api/settings", lucie.token()).json().get("homeCountry").asString());
 
         // cíl mimo rozsah 1–195 států se neuloží
-        assertEquals(400, api.put("/api/settings/update", lucie.token(), settings("de", true, 500, "FRIENDS")).status());
+        assertEquals(400, api.put("/api/settings/update", lucie.token(), settings("de", true, 500, "FOLLOWERS")).status());
 
         String newPassword = "NoveHeslo456";
         assertTrue(api.put("/api/account/password", lucie.token(),

@@ -164,19 +164,25 @@ INSERT IGNORE INTO user_visited_countries (id, user_id, country_code, arrival_da
 UPDATE user_settings SET profile_visibility = 'PUBLIC' WHERE user_id IN (4, 9, 10, 14);
 UPDATE user_settings SET profile_visibility = 'PRIVATE' WHERE user_id IN (5, 12);
 
--- přátelé: emma2 (jen přátelé), hans3 (veřejný), yuki4 (soukromý – ani přítel nevidí obsah);
--- žádosti: carlos5 a pierre6 čekají na test_test, test_test čeká na ahmed7
-INSERT IGNORE INTO friendships (requester_id, addressee_id, status, created_at, accepted_at) VALUES
-  (31, 3, 'ACCEPTED', '2025-03-01 10:00:00', '2025-03-01 18:00:00'),
-  (4, 31, 'ACCEPTED', '2025-04-12 09:00:00', '2025-04-12 21:00:00'),
-  (31, 5, 'ACCEPTED', '2025-05-20 14:00:00', '2025-05-21 08:00:00'),
-  (6, 31, 'PENDING', '2026-11-20 16:30:00', NULL),
-  (7, 31, 'PENDING', '2026-11-25 11:15:00', NULL),
-  (31, 8, 'PENDING', '2026-11-22 19:45:00', NULL),
-  (3, 4, 'ACCEPTED', '2024-08-01 12:00:00', '2024-08-02 12:00:00'),
-  (3, 9, 'ACCEPTED', '2024-09-10 12:00:00', '2024-09-10 15:00:00'),
-  (4, 10, 'ACCEPTED', '2025-01-05 12:00:00', '2025-01-06 12:00:00'),
-  (11, 3, 'PENDING', '2026-10-01 12:00:00', NULL);
+-- sledování (přátelé = vzájemné sledování): test_test se sleduje s emma2 (soukromý účet), hans3 (veřejný) a yuki4 (jen já);
+-- carlos5 a pierre6 žádají o sledování test_test, test_test žádá ahmed7
+INSERT IGNORE INTO follows (follower_id, followed_id, status, created_at, approved_at) VALUES
+  (31, 3, 'APPROVED', '2025-03-01 10:00:00', '2025-03-01 18:00:00'),
+  (3, 31, 'APPROVED', '2025-03-01 10:00:00', '2025-03-01 18:00:00'),
+  (4, 31, 'APPROVED', '2025-04-12 09:00:00', '2025-04-12 21:00:00'),
+  (31, 4, 'APPROVED', '2025-04-12 09:00:00', '2025-04-12 21:00:00'),
+  (31, 5, 'APPROVED', '2025-05-20 14:00:00', '2025-05-21 08:00:00'),
+  (5, 31, 'APPROVED', '2025-05-20 14:00:00', '2025-05-21 08:00:00'),
+  (6, 31, 'REQUESTED', '2026-11-20 16:30:00', NULL),
+  (7, 31, 'REQUESTED', '2026-11-25 11:15:00', NULL),
+  (31, 8, 'REQUESTED', '2026-11-22 19:45:00', NULL),
+  (3, 4, 'APPROVED', '2024-08-01 12:00:00', '2024-08-02 12:00:00'),
+  (4, 3, 'APPROVED', '2024-08-01 12:00:00', '2024-08-02 12:00:00'),
+  (3, 9, 'APPROVED', '2024-09-10 12:00:00', '2024-09-10 15:00:00'),
+  (9, 3, 'APPROVED', '2024-09-10 12:00:00', '2024-09-10 15:00:00'),
+  (4, 10, 'APPROVED', '2025-01-05 12:00:00', '2025-01-06 12:00:00'),
+  (10, 4, 'APPROVED', '2025-01-05 12:00:00', '2025-01-06 12:00:00'),
+  (11, 3, 'REQUESTED', '2026-10-01 12:00:00', NULL);
 
 -- Achievementy, na které mají demo uživatelé podle svých cest nárok.
 -- datum získání = večer posledního dne poslední cesty uživatele (realistické pořadí v aktivitě přátel)

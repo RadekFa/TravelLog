@@ -1,15 +1,19 @@
-// Volání API sociálního modulu (přátelé, žádosti, profily, aktivita).
+// Volání API sociálního modulu (sledování, přátelé = vzájemné sledování, profily, aktivita).
 // Chyby vyhazuje se zprávou ze serveru, aby je stránka mohla zobrazit.
 import { API_URL } from '../config/api';
 import type { Trip } from '../context/TripContext';
 import type { RecapSummary } from './recapApi';
 
-export type Relation = 'NONE' | 'FRIEND' | 'REQUEST_SENT' | 'REQUEST_RECEIVED' | 'BLOCKED';
-export type ProfileVisibility = 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
-// komu se zobrazuje moje aktivita; všem jen s veřejným profilem
-export type ActivityAudience = 'ONLY_ME' | 'FRIENDS' | 'EVERYONE';
-// rozsah přehledu Aktivita: jen přátelé, nebo i cestovatelé sdílející se všemi
-export type FeedScope = 'FRIENDS' | 'ALL';
+// můj vztah k cestovateli: nesleduji, požádal(a) jsem o sledování, sleduji, přátelé (vzájemně), zablokovaný
+export type Relation = 'NONE' | 'REQUESTED' | 'FOLLOWING' | 'FRIEND' | 'BLOCKED';
+// jestli on sleduje mě (REQUESTED = žádá, můžu schválit)
+export type FollowState = 'NONE' | 'REQUESTED' | 'APPROVED';
+// veřejný účet, soukromý účet (vidí schválení sledující), jen já
+export type ProfileVisibility = 'PUBLIC' | 'FOLLOWERS' | 'PRIVATE';
+// komu se zobrazuje moje aktivita; všem jen s veřejným účtem
+export type ActivityAudience = 'ONLY_ME' | 'FOLLOWERS' | 'EVERYONE';
+// rozsah přehledu Aktivita: lidé, které sleduji, nebo i cestovatelé sdílející se všemi
+export type FeedScope = 'FOLLOWING' | 'ALL';
 
 // jiný cestovatel z pohledu přihlášeného uživatele (bez e-mailu)
 export interface Person {
@@ -18,18 +22,19 @@ export interface Person {
   fullName: string | null;
   avatarUrl: string | null;
   relation: Relation;
-  requestId: number | null;
+  followsMe: FollowState;
 }
 
-export interface FriendRequest {
-  id: number;
+// čekající žádost o sledování
+export interface FollowRequest {
   user: Person;
   createdAt: string;
 }
 
-export interface FriendRequests {
-  incoming: FriendRequest[];
-  outgoing: FriendRequest[];
+// kdo žádá o sledování mě (ke schválení) a o čí sledování žádám já
+export interface FollowRequests {
+  incoming: FollowRequest[];
+  outgoing: FollowRequest[];
 }
 
 // profil cestovatele; při visible = false obsahuje jen základní údaje
@@ -80,7 +85,7 @@ export interface TripView {
 // moje aktivita: vlastní příspěvky, vyhodnocené publikum a počet přátel
 export interface MyActivity {
   audience: ActivityAudience;
-  friends: number;
+  followers: number;
   items: FeedItem[];
 }
 
@@ -120,25 +125,21 @@ const request = async <T>(token: string | null, path: string, init: RequestInit 
 export const socialApi = {
   friends: (token: string | null) => request<Person[]>(token, 'friends'),
   // po stránkách: before = datum posledního načteného příspěvku (bez něj první stránka)
-  feed: (token: string | null, scope: FeedScope = 'FRIENDS', before?: string) =>
+  feed: (token: string | null, scope: FeedScope = 'FOLLOWING', before?: string) =>
     request<FeedItem[]>(token, `friends/feed?scope=${scope}${before ? `&before=${encodeURIComponent(before)}` : ''}`),
   // vlastní příspěvky a komu se zobrazují
   myActivity: (token: string | null, before?: string) =>
     request<MyActivity>(token, `friends/feed/mine${before ? `?before=${encodeURIComponent(before)}` : ''}`),
-  requests: (token: string | null) => request<FriendRequests>(token, 'friends/requests'),
-  incomingCount: (token: string | null) => request<{ incoming: number }>(token, 'friends/requests/count'),
-  sendRequest: (token: string | null, userId: number) =>
-    request<Person>(token, 'friends/requests', { method: 'POST', body: JSON.stringify({ userId }) }),
-  acceptRequest: (token: string | null, requestId: number) =>
-    request<Person>(token, `friends/requests/${requestId}/accept`, { method: 'POST' }),
-  deleteRequest: (token: string | null, requestId: number) =>
-    request<void>(token, `friends/requests/${requestId}`, { method: 'DELETE' }),
-  // přestat sledovat (u přátel dál sleduje druhá strana) a odebrat sledujícího; vrací nový vztah
-  removeFriend: (token: string | null, userId: number) =>
-    request<Person>(token, `friends/${userId}`, { method: 'DELETE' }),
-  removeFollower: (token: string | null, userId: number) =>
-    request<Person>(token, `friends/followers/${userId}`, { method: 'DELETE' }),
-  followCounts: (token: string | null) => request<FollowCounts>(token, 'friends/counts'),
+  // sledování: každá akce vrací nový vztah k cestovateli
+  follow: (token: string | null, userId: number) => request<Person>(token, `follows/${userId}`, { method: 'POST' }),
+  unfollow: (token: string | null, userId: number) => request<Person>(token, `follows/${userId}`, { method: 'DELETE' }),
+  approve: (token: string | null, userId: number) => request<Person>(token, `follows/requests/${userId}/approve`, { method: 'POST' }),
+  removeFollower: (token: string | null, userId: number) => request<Person>(token, `follows/followers/${userId}`, { method: 'DELETE' }),
+  requests: (token: string | null) => request<FollowRequests>(token, 'follows/requests'),
+  incomingCount: (token: string | null) => request<{ incoming: number }>(token, 'follows/requests/count'),
+  followers: (token: string | null) => request<Person[]>(token, 'follows/followers'),
+  following: (token: string | null) => request<Person[]>(token, 'follows/following'),
+  followCounts: (token: string | null) => request<FollowCounts>(token, 'follows/counts'),
   // autor cesty, kterou přihlášený nesmí vidět
   tripOwner: (token: string | null, tripId: number) => request<Person>(token, `profiles/trips/${tripId}/owner`),
   search: (token: string | null, query: string) =>

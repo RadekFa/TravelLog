@@ -46,13 +46,13 @@ public class TripReactionService {
     private final AchievementService achievementService;
     private final CommentLikeRepository commentLikeRepository;
     private final MentionService mentionService;
-    private final cz.upa.travellogbackend.repository.FriendshipRepository friendshipRepository;
+    private final cz.upa.travellogbackend.repository.FollowRepository followRepository;
 
     public TripReactionService(UserVisitedCountryRepository visitRepository, UserRepository userRepository,
                                TripLikeRepository likeRepository, TripCommentRepository commentRepository,
                                PeopleMapper people, AchievementService achievementService,
                                CommentLikeRepository commentLikeRepository, MentionService mentionService,
-                               cz.upa.travellogbackend.repository.FriendshipRepository friendshipRepository) {
+                               cz.upa.travellogbackend.repository.FollowRepository followRepository) {
         this.visitRepository = visitRepository;
         this.userRepository = userRepository;
         this.likeRepository = likeRepository;
@@ -61,7 +61,7 @@ public class TripReactionService {
         this.achievementService = achievementService;
         this.commentLikeRepository = commentLikeRepository;
         this.mentionService = mentionService;
-        this.friendshipRepository = friendshipRepository;
+        this.followRepository = followRepository;
     }
 
     private static final int MENTION_CANDIDATES = 50;
@@ -82,8 +82,8 @@ public class TripReactionService {
         nearby.add(trip.getUser());
         List<TripComment> comments = commentRepository.findByVisitIdOldestFirst(trip.getId());
         for (int i = comments.size() - 1; i >= 0; i--) nearby.add(comments.get(i).getUser());
-        friendshipRepository.findAllOfUser(me.getId(), cz.upa.travellogbackend.model.FriendshipStatus.ACCEPTED).stream()
-                .map(f -> f.otherThan(me))
+        followRepository.findFollowingOf(me.getId(), cz.upa.travellogbackend.model.FollowStatus.APPROVED).stream()
+                .map(cz.upa.travellogbackend.model.Follow::getFollowed)
                 .sorted(java.util.Comparator.comparing(User::getUsername, String.CASE_INSENSITIVE_ORDER))
                 .forEach(nearby::add);
         String q = query == null ? "" : query.strip().toLowerCase();

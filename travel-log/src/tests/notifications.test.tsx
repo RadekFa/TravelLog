@@ -6,7 +6,7 @@ import NotificationBell from "../components/NotificationBell";
 import type { Person } from "../services/socialApi";
 
 const person = (id: number, username: string): Person =>
-  ({ id, username, fullName: null, avatarUrl: null, relation: "FRIEND", requestId: null });
+  ({ id, username, fullName: null, avatarUrl: null, relation: "FRIEND", followsMe: 'NONE' as const });
 
 const api = vi.hoisted(() => ({ get: vi.fn(), markSeen: vi.fn() }));
 vi.mock("../services/notificationsApi", () => ({ notificationsApi: api }));
@@ -17,11 +17,11 @@ const overview = (unread: number) => ({
   unread,
   items: [
     { type: "COMMENT_REPLY", actor: person(2, "ema"), date: "2026-11-30T10:00:00", tripId: 7, countryCode: "is",
-      text: "Taky tam chci!", requestId: null, unread: true },
-    { type: "FRIEND_REQUEST", actor: person(3, "ota"), date: "2026-11-29T10:00:00", tripId: null, countryCode: null,
-      text: null, requestId: 12, unread: unread > 1 },
+      text: "Taky tam chci!", followsMe: 'NONE' as const, unread: true },
+    { type: "FOLLOW_REQUEST", actor: person(3, "ota"), date: "2026-11-29T10:00:00", tripId: null, countryCode: null,
+      text: null, requestId: null, unread: unread > 1 },
     { type: "TRIP_LIKE", actor: person(4, "iva"), date: "2026-11-01T10:00:00", tripId: 7, countryCode: "is",
-      text: null, requestId: null, unread: false },
+      text: null, followsMe: 'NONE' as const, unread: false },
   ],
 });
 
@@ -41,7 +41,7 @@ describe("Upozornění (zvoneček)", () => {
     const panel = await screen.findByRole("dialog", { name: "Upozornění" });
     expect(panel).toHaveTextContent("ema ti odpověděl(a) na komentář u cesty: Island");
     expect(panel).toHaveTextContent("„Taky tam chci!“");
-    expect(panel).toHaveTextContent("ota tě začal(a) sledovat");
+    expect(panel).toHaveTextContent("ota žádá o sledování tvého účtu");
     expect(panel).toHaveTextContent("iva se líbí tvoje cesta: Island");
     // odkazy vedou na cestu a na žádosti o přátelství
     const links = panel.querySelectorAll("a");

@@ -9,7 +9,7 @@ import { activeMention, insertMention, splitMentions } from "../utils/mentions";
 import type { Person } from "../services/socialApi";
 
 const person = (id: number, username: string, fullName: string | null = null): Person =>
-  ({ id, username, fullName, avatarUrl: null, relation: "FRIEND", requestId: null });
+  ({ id, username, fullName, avatarUrl: null, relation: "FRIEND", followsMe: 'NONE' as const });
 
 const api = vi.hoisted(() => ({ mentionCandidates: vi.fn() }));
 vi.mock("../services/reactionsApi", () => ({ reactionsApi: api }));

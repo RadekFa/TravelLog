@@ -27,7 +27,7 @@ class AdminServiceTest {
     @Mock private UserVisitedCountryRepository visitRepository;
     @Mock private TripPhotoRepository photoRepository;
     @Mock private PlannedRouteRepository routeRepository;
-    @Mock private FriendshipRepository friendshipRepository;
+    @Mock private FollowRepository followRepository;
     @Mock private AdminActionRepository actionRepository;
     @Mock private LoginEventRepository loginRepository;
     @Mock private UserService userService;

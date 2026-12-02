@@ -5,7 +5,7 @@ import { LanguageProvider } from "../context/LanguageContext";
 import TripReactions from "../components/TripReactions";
 import type { TripReactions as Reactions } from "../services/reactionsApi";
 
-const person = (id: number, username: string) => ({ id, username, fullName: username, avatarUrl: null, relation: 'FRIEND' as const, requestId: null });
+const person = (id: number, username: string) => ({ id, username, fullName: username, avatarUrl: null, relation: 'FRIEND' as const, followsMe: 'NONE' as const });
 
 const reactions = (overrides: Partial<Reactions> = {}): Reactions => ({
   likes: 2, likedByMe: false, mine: false, likers: [person(2, 'ema'), person(3, 'ota')],

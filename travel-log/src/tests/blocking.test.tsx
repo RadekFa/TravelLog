@@ -13,7 +13,7 @@ vi.mock("../context/SettingsContext", () => ({ useSettings: () => ({ settings: {
 vi.mock("../context/FriendsContext", () => ({ useFriends: () => ({ refreshIncoming: vi.fn() }) }));
 vi.mock("../context/AlertToastContext", () => ({ useAlertToast: () => ({ showAlert: vi.fn() }) }));
 
-const blocked: Person = { id: 7, username: "bob", fullName: null, avatarUrl: null, relation: "BLOCKED", requestId: null };
+const blocked: Person = { id: 7, username: "bob", fullName: null, avatarUrl: null, relation: "BLOCKED", followsMe: 'NONE' as const };
 
 describe("Blokování a návrat zpět", () => {
   test("u zablokovaného cestovatele nabídne odblokování místo žádosti o přátelství", async () => {

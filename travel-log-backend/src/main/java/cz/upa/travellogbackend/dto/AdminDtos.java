@@ -21,7 +21,7 @@ public final class AdminDtos {
             long photoStorageBytes,
             long routes,
             long completedRoutes,
-            long friendships,
+            long follows,
             long blockedUsers,
             long activeLoginsLast7Days,
             long failedLoginsLast7Days,

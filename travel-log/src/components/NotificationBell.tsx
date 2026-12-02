@@ -20,8 +20,9 @@ const ICONS: Record<NotificationType, LucideIcon> = {
   COMMENT_REPLY: Reply,
   COMMENT_LIKE: Heart,
   COMMENT_MENTION: AtSign,
-  FRIEND_REQUEST: UserPlus,
-  FRIEND_ACCEPTED: UserCheck,
+  FOLLOW_REQUEST: UserPlus,
+  NEW_FOLLOWER: UserPlus,
+  FOLLOW_ACCEPTED: UserCheck,
   TRIP_COMPANION: Users,
   MODERATION_COMMENT: ShieldAlert,
   MODERATION_NOTE: ShieldAlert,
@@ -29,8 +30,8 @@ const ICONS: Record<NotificationType, LucideIcon> = {
 
 // kam upozornění vede
 const targetOf = (n: AppNotification) =>
-  n.type === "FRIEND_REQUEST" ? "/friends?tab=requests"
-    : n.type === "FRIEND_ACCEPTED" && n.actor ? `/users/${n.actor.id}`
+  n.type === "FOLLOW_REQUEST" ? "/friends?tab=requests"
+    : (n.type === "NEW_FOLLOWER" || n.type === "FOLLOW_ACCEPTED") && n.actor ? `/users/${n.actor.id}`
     : `/trips/${n.tripId}`;
 
 const NotificationItem: React.FC<{ item: AppNotification; onOpen: () => void }> = ({ item, onOpen }) => {

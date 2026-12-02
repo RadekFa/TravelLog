@@ -11,7 +11,7 @@ import type { ReportedItem } from "../services/reportsApi";
 import type { Person } from "../services/socialApi";
 
 const person = (id: number, username: string): Person =>
-  ({ id, username, fullName: null, avatarUrl: null, relation: "FRIEND", requestId: null });
+  ({ id, username, fullName: null, avatarUrl: null, relation: "FRIEND", followsMe: 'NONE' as const });
 
 const reports = vi.hoisted(() => ({ report: vi.fn(), list: vi.fn(), count: vi.fn(), resolve: vi.fn() }));
 const admin = vi.hoisted(() => ({ deletePhoto: vi.fn() }));
@@ -125,7 +125,7 @@ describe("Nahlášení obsahu – administrace", () => {
 describe("Upozornění od moderátora", () => {
   test("místo autora ukáže moderátora a vede na cestu", async () => {
     notifications.get.mockResolvedValue({ unread: 1, items: [
-      { type: "MODERATION_COMMENT", actor: null, date: "2026-12-02T09:00:00", tripId: 7, countryCode: "gr", text: null, requestId: null, unread: true },
+      { type: "MODERATION_COMMENT", actor: null, date: "2026-12-02T09:00:00", tripId: 7, countryCode: "gr", text: null, followsMe: 'NONE' as const, unread: true },
     ] });
     notifications.markSeen.mockResolvedValue(undefined);
     ui(<NotificationBell />);

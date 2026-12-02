@@ -9,7 +9,7 @@ import { countMedia, coverPhoto, isVideoFile, MediaTooLargeError, prepareMediaFo
 import type { FeedItem, Person } from "../services/socialApi";
 
 const person = (id: number, username: string): Person =>
-  ({ id, username, fullName: null, avatarUrl: null, relation: "FRIEND", requestId: null });
+  ({ id, username, fullName: null, avatarUrl: null, relation: "FRIEND", followsMe: 'NONE' as const });
 const ema = person(2, "ema");
 const ota = person(3, "ota");
 
@@ -52,7 +52,7 @@ const social = vi.hoisted(() => ({ feed: vi.fn(), block: vi.fn(), myActivity: vi
 vi.mock("../services/reactionsApi", () => ({ reactionsApi: api, COMMENT_MAX_LENGTH: 500 }));
 vi.mock("../services/socialApi", () => ({ socialApi: social }));
 vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ token: "token", user: { username: "ja" } }) }));
-vi.mock("../context/SettingsContext", () => ({ useSettings: () => ({ settings: { language: "cs", profileVisibility: "FRIENDS", activityAudience: "FRIENDS" } }) }));
+vi.mock("../context/SettingsContext", () => ({ useSettings: () => ({ settings: { language: "cs", profileVisibility: "FOLLOWERS", activityAudience: "FOLLOWERS" } }) }));
 vi.mock("../context/AchievementToastContext", () => ({ useAchievementToast: () => ({ showAchievement: vi.fn() }) }));
 vi.mock("../context/FriendsContext", () => ({ useFriends: () => ({ incomingRequests: 0 }) }));
 vi.mock("../context/AlertToastContext", () => ({ useAlertToast: () => ({ showAlert: vi.fn() }) }));
@@ -214,7 +214,7 @@ describe("Aktivita – proud příspěvků", () => {
     renderUi(<FriendsPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Načíst starší" }));
     expect(await screen.findByText("To je všechno – starší příspěvky už nejsou.")).toBeInTheDocument();
-    expect(social.feed).toHaveBeenLastCalledWith("token", "FRIENDS", "2026-11-11T10:00:00");
+    expect(social.feed).toHaveBeenLastCalledWith("token", "FOLLOWING", "2026-11-11T10:00:00");
     expect(document.querySelectorAll(".trip-post")).toHaveLength(21);
   });
 
@@ -230,14 +230,14 @@ describe("Aktivita – proud příspěvků", () => {
 describe("Moje aktivita", () => {
   test("ukáže, kdo aktivitu vidí, a vlastní příspěvky se štítkem bez lajku a nabídky", async () => {
     const me = { ...ema, id: 1, username: "ja", relation: "NONE" as const };
-    social.myActivity.mockResolvedValue({ audience: "FRIENDS", friends: 9, items: [
+    social.myActivity.mockResolvedValue({ audience: "FOLLOWERS", followers: 9, items: [
       tripItem({ user: me }),
       { ...tripItem({ user: me }), type: "ACHIEVEMENT", tripId: null, countryCode: null, achievementCode: "first_step", trip: null, note: "Konečně!" },
     ] });
     render(<LanguageProvider><MemoryRouter initialEntries={["/friends?tab=mine"]}><FriendsPage /></MemoryRouter></LanguageProvider>);
-    expect(await screen.findByText("Tvoji aktivitu vidí 9 přátel")).toBeInTheDocument();
+    expect(await screen.findByText("Tvoji aktivitu vidí 9 sledujících")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Změnit" })).toHaveAttribute("href", "/settings");
-    expect(screen.getAllByText("Vidí přátelé")).toHaveLength(2);
+    expect(screen.getAllByText("Vidí sledující")).toHaveLength(2);
     expect(screen.queryByRole("button", { name: "Možnosti příspěvku" })).toBeNull();
     expect(screen.getByRole("button", { name: "To se mi líbí" })).toBeDisabled();
     expect(screen.queryByText("veřejné")).toBeNull();

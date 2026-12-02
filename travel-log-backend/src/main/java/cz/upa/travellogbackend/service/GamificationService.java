@@ -3,8 +3,8 @@ package cz.upa.travellogbackend.service;
 import cz.upa.travellogbackend.dto.GamificationDtos;
 import cz.upa.travellogbackend.dto.PersonDto;
 import cz.upa.travellogbackend.exception.NotFoundException;
-import cz.upa.travellogbackend.model.FriendshipStatus;
 import cz.upa.travellogbackend.model.User;
+import cz.upa.travellogbackend.repository.FollowRepository;
 import cz.upa.travellogbackend.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,14 +48,14 @@ public class GamificationService {
     private final TripEntryRepository entryRepository;
     private final WishlistRepository wishlistRepository;
     private final UserChallengeRepository challengeRepository;
-    private final FriendshipRepository friendshipRepository;
+    private final FollowRepository followRepository;
     private final PeopleMapper people;
 
     public GamificationService(UserRepository userRepository, UserVisitedCountryRepository visitRepository,
                                UserAchievementRepository achievementRepository, TripPhotoRepository photoRepository,
                                TripEntryRepository entryRepository, WishlistRepository wishlistRepository,
                                UserChallengeRepository challengeRepository,
-                               FriendshipRepository friendshipRepository, PeopleMapper people) {
+                               FollowRepository followRepository, PeopleMapper people) {
         this.userRepository = userRepository;
         this.visitRepository = visitRepository;
         this.achievementRepository = achievementRepository;
@@ -63,7 +63,7 @@ public class GamificationService {
         this.entryRepository = entryRepository;
         this.wishlistRepository = wishlistRepository;
         this.challengeRepository = challengeRepository;
-        this.friendshipRepository = friendshipRepository;
+        this.followRepository = followRepository;
         this.people = people;
     }
 
@@ -109,8 +109,7 @@ public class GamificationService {
         User me = findUser(email);
         List<User> members = new ArrayList<>();
         members.add(me);
-        friendshipRepository.findAllOfUser(me.getId(), FriendshipStatus.ACCEPTED).stream()
-                .map(f -> f.otherThan(me))
+        followRepository.findFriendsOf(me.getId()).stream()
                 .filter(friend -> !friend.isBlocked() && people.canView(me, friend))
                 .forEach(members::add);
 
