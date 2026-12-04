@@ -336,22 +336,49 @@
   &:focus-visible { outline: 2px solid $color-accent-strong; outline-offset: 2px; }
 }
 
-// album: první fotka, za ní okraje dalších (balíček) a počet zbývajících
+// album: první fotka vepředu, druhá a třetí natočené za ní do stran (vějíř), počet zbývajících
 .chat-image.stack {
   position: relative;
   overflow: visible;
-  margin-top: 12px;
+  margin: 10px 16px 6px;
   background: none;
-  // vrstvy za fotkou vykukují nahoře, každá o kus užší
-  box-shadow:
-    0 -6px 0 -3px color-mix(in srgb, $color-text-dark 22%, $color-background),
-    0 -12px 0 -6px color-mix(in srgb, $color-text-dark 12%, $color-background);
 
-  img { position: relative; border-radius: 16px; }
+  // velikost určuje jen přední fotka, zadní leží pod ní ve stejném tvaru (velikost bloku neovlivní)
+  img { border: 2px solid $color-card-bg; border-radius: 16px; }
+
+  .chat-stack-front { position: relative; z-index: 2; box-shadow: 0 6px 18px rgba(4, 41, 64, 0.22); }
+
+  .chat-stack-back {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    transform-origin: 50% 90%;
+    box-shadow: 0 4px 12px rgba(4, 41, 64, 0.18);
+    transition: transform 0.25s $ease-out;
+
+    &.left { transform: translateX(-12px) rotate(-7deg) scale(0.93); }
+    &.right { z-index: 0; transform: translateX(12px) rotate(6deg) scale(0.9); }
+  }
+
+  // při najetí se vějíř trochu rozevře
+  &:hover {
+    .chat-stack-back.left { transform: translateX(-18px) rotate(-10deg) scale(0.93); }
+    .chat-stack-back.right { transform: translateX(18px) rotate(9deg) scale(0.9); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-image.stack .chat-stack-back { transition: none; }
 }
 
 .chat-album-count {
   position: absolute;
+  z-index: 3;
   right: 8px;
   bottom: 8px;
   display: inline-flex;

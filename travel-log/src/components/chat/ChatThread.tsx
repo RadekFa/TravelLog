@@ -482,7 +482,10 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
                           <button type="button" className={`chat-image${count > 1 ? ' stack' : ''}`}
                                   onClick={() => setLightbox({ messageId: message.id, index: 0 })}
                                   aria-label={count > 1 ? t('messages.open_album', { count }) : t('messages.open_photo')}>
-                            <img src={`${API_URL}${message.imageUrls[0]}`} alt="" onLoad={onMediaLoad} />
+                            {/* další fotky alba natočené za první (vějíř), nejvýš dvě */}
+                            {count > 2 && <img className="chat-stack-back right" src={`${API_URL}${message.imageUrls[2]}`} alt="" />}
+                            {count > 1 && <img className="chat-stack-back left" src={`${API_URL}${message.imageUrls[1]}`} alt="" />}
+                            <img className="chat-stack-front" src={`${API_URL}${message.imageUrls[0]}`} alt="" onLoad={onMediaLoad} />
                             {count > 1 && <span className="chat-album-count" aria-hidden><Images size={14} /> +{count - 1}</span>}
                           </button>
                         )}
