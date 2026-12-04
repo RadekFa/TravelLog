@@ -181,6 +181,34 @@ $color-text-dark-bg-55: color-mix(in srgb, $color-text-dark 35%, transparent);
   padding: $padding;
 }
 
+// tlačítka přiblížení v pravém dolním rohu mapy (světová mapa, poloha státu)
+@mixin map-controls {
+  @include glass(16px);
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 16px;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: $color-text-dark;
+    cursor: pointer;
+
+    &:hover:not(:disabled) { background: $color-accent-soft; color: $color-accent-text; }
+    &:disabled { opacity: 0.3; cursor: default; }
+  }
+}
+
 // jemná reakce na stisk
 @mixin pressable {
   transition: transform 0.2s $ease-out, box-shadow 0.25s $ease-out, background-color 0.2s ease, opacity 0.2s ease;

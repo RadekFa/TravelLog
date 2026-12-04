@@ -865,7 +865,8 @@ const cs = {
     visited_count_one: "{count} navštívený stát",
     visited_count_few: "{count} navštívené státy",
     visited_count_many: "{count} navštíveného státu",
-    visited_count_other: "{count} navštívených států"
+    visited_count_other: "{count} navštívených států",
+    reset_country: "Zpět na stát"
   },
   next_trip: {
     title: "Kam příště?",

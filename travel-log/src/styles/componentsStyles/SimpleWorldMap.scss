@@ -38,32 +38,8 @@
   }
 
   // tlačítka přiblížení v pravém dolním rohu
-  .map-controls {
-    @include glass(16px);
-    position: absolute;
-    right: 8px;
-    bottom: 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 4px;
-    border-radius: 16px;
+  .map-controls { @include map-controls; }
 
-    button {
-      display: grid;
-      place-items: center;
-      width: 34px;
-      height: 34px;
-      border: none;
-      border-radius: 12px;
-      background: transparent;
-      color: $color-text-dark;
-      cursor: pointer;
-
-      &:hover:not(:disabled) { background: $color-accent-soft; color: $color-accent-text; }
-      &:disabled { opacity: 0.3; cursor: default; }
-    }
-  }
 
   &.fullscreen {
     flex: 1;

@@ -152,7 +152,13 @@
 }
 
 .location-card {
+  position: relative;
   padding: 0;
+
+  .map-controls { @include map-controls; }
+  // tažení mapy
+  .rsm-zoomable-group { cursor: grab; }
+  .rsm-zoomable-group:active { cursor: grabbing; }
   overflow: hidden;
   background: color-mix(in srgb, $color-accent-strong 6%, $color-card-bg);
 

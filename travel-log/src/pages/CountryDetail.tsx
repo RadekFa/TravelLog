@@ -11,6 +11,7 @@ import CountryCard from "../components/CountryCard";
 import TripCard from "../components/TripCard";
 import WeatherCard from "../components/WeatherCard";
 import CountryLocationMap from "../components/CountryLocationMap";
+import ScrollRow from "../components/ScrollRow";
 import AddTripModal from "../components/AddTripModal";
 import WishButton from "../components/WishButton";
 import { useWishlist } from "../context/WishlistContext";
@@ -253,13 +254,13 @@ const CountryDetail = () => {
           {visits.length > 0 && <span className="chip chip-accent">{plural('detail_page.visited_times', visits.length)}</span>}
         </div>
         {visits.length > 0 ? (
-          <div className="visits-row">
+          <ScrollRow className="visits-row" itemCount={visits.length}>
             {visits.map((trip) => (
               <TripCard key={trip.id} to={`/trips/${trip.id}`} isoCode={iso} arrivalDate={trip.arrivalDate}
                         departureDate={trip.departureDate} photoCount={trip.photos.length} transportMode={trip.transportMode}
                         coverUrl={coverPhoto(trip.photos) ? `${API_URL}${coverPhoto(trip.photos)!.url}` : null} />
             ))}
-          </div>
+          </ScrollRow>
         ) : (
           <div className="card visits-empty">
             <div>
@@ -276,14 +277,14 @@ const CountryDetail = () => {
         {nearby.length > 0 && (
           <>
             <div className="section-title"><h2>{t('detail_page.nearby_title')}</h2></div>
-            <div className="nearby-row">
+            <ScrollRow className="nearby-row" itemCount={nearby.length}>
               {nearby.map(({ country: c, distance }) => (
                 <div key={c.isoCode} className="nearby-item">
                   <CountryCard isoCode={c.isoCode} population={c.population} visited={visitedCodes.has(c.isoCode)} />
                   <span className="nearby-distance">{t('detail_page.distance', { km: Math.round(distance).toLocaleString(lang) })}</span>
                 </div>
               ))}
-            </div>
+            </ScrollRow>
           </>
         )}
       </div>

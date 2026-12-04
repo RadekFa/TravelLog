@@ -1,0 +1,36 @@
+@use '../variables.scss' as *;
+
+// posuvná řada se šipkami (řada kontinentu, blízké státy, návštěvy v detailu státu)
+.scroll-container {
+  position: relative;
+
+  // kulaté skleněné šipky, které se objeví jen když je kam posouvat
+  .scroll-btn {
+    @include glass(16px);
+    position: absolute;
+    z-index: 5;
+    top: calc(50% - 9px);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: $color-text-dark;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) scale(0.85);
+    transition: opacity 0.25s ease, transform 0.25s $ease-out;
+
+    &.left { left: -8px; }
+    &.right { right: -8px; }
+
+    &.visible { opacity: 1; pointer-events: auto; transform: translateY(-50%); }
+    &:hover { transform: translateY(-50%) scale(1.06); }
+  }
+}
+
+// na dotykovém displeji se řada posouvá tažením
+@media (hover: none), (max-width: 600px) {
+  .scroll-container .scroll-btn { display: none; }
+}
