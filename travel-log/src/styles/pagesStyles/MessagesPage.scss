@@ -336,26 +336,34 @@
   &:focus-visible { outline: 2px solid $color-accent-strong; outline-offset: 2px; }
 }
 
-// album: jedna fotka v přirozeném poměru, víc fotek jako mřížka čtverců
-.chat-album {
-  display: grid;
-  gap: 3px;
-  width: 280px;
-  max-width: 100%;
-  overflow: hidden;
-  border-radius: 16px;
+// album: první fotka, za ní okraje dalších (balíček) a počet zbývajících
+.chat-image.stack {
+  position: relative;
+  overflow: visible;
+  margin-top: 12px;
+  background: none;
+  // vrstvy za fotkou vykukují nahoře, každá o kus užší
+  box-shadow:
+    0 -6px 0 -3px color-mix(in srgb, $color-text-dark 22%, $color-background),
+    0 -12px 0 -6px color-mix(in srgb, $color-text-dark 12%, $color-background);
 
-  &.single { width: auto; }
-  &.two { grid-template-columns: repeat(2, 1fr); }
-  &.three { grid-template-columns: repeat(3, 1fr); }
+  img { position: relative; border-radius: 16px; }
+}
 
-  &:not(.single) .chat-image {
-    border-radius: 0;
-    aspect-ratio: 1;
-    img { width: 100%; height: 100%; max-width: none; max-height: none; }
-  }
-  // lichý počet ve dvou sloupcích: první fotka přes celou šířku
-  &.two .chat-image:first-child:nth-last-child(odd) { grid-column: 1 / -1; aspect-ratio: 2; }
+.chat-album-count {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: $border-radius-pill;
+  background: rgba(4, 21, 33, 0.62);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 // soubory přetažené nad konverzaci

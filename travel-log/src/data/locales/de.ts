@@ -1692,10 +1692,10 @@ const de = {
     preview_photos: "📷 Fotos ({count})",
     too_many_images: "Du kannst einer Nachricht höchstens {max} Fotos anhängen.",
     drop_hint: "Fotos hier ablegen",
-    open_photo_n: "Foto {n} von {count} vergrößern",
     attached_photo_n: "Angehängtes Foto {n}",
     remove_photo_n: "Foto {n} entfernen",
-    preparing: "Wird vorbereitet…"
+    preparing: "Wird vorbereitet…",
+    open_album: "Fotos ansehen ({count})"
   },
   continents: {
     EU: "Europa",

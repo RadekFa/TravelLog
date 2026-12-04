@@ -1692,10 +1692,10 @@ const cs = {
     preview_photos: "📷 Fotky ({count})",
     too_many_images: "Do jedné zprávy můžeš přiložit nejvýš {max} fotek.",
     drop_hint: "Pusť fotky sem",
-    open_photo_n: "Zvětšit fotku {n} z {count}",
     attached_photo_n: "Přiložená fotka {n}",
     remove_photo_n: "Odebrat fotku {n}",
-    preparing: "Připravuji…"
+    preparing: "Připravuji…",
+    open_album: "Zobrazit fotky ({count})"
   },
   continents: {
     EU: "Evropa",

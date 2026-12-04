@@ -93,7 +93,8 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
   const [tripsOpen, setTripsOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [lightbox, setLightbox] = useState<number | null>(null);
+  // otevřené album v prohlížeči fotek: zpráva a index fotky
+  const [lightbox, setLightbox] = useState<{ messageId: number; index: number } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -379,10 +380,12 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
     return map;
   }, [conversation]);
 
-  // všechny obrázky konverzace pro prohlížeč fotek (popisek = text zprávy u prvního obrázku alba)
-  const photos: TripPhoto[] = useMemo(() => messages.flatMap((m) => m.imageUrls.map((url, i) => ({
-    id: m.id * 100 + i, url, caption: i === 0 ? m.body : null, createdAt: m.createdAt, entryId: null,
-  }))), [messages]);
+  // fotky alba pro prohlížeč (popisek = text zprávy u první fotky)
+  const lightboxMessage = lightbox ? messages.find((m) => m.id === lightbox.messageId) : undefined;
+  const albumPhotos: TripPhoto[] = useMemo(() => lightboxMessage ? lightboxMessage.imageUrls.map((url, i) => ({
+    id: lightboxMessage.id * 100 + i, url, caption: i === 0 ? lightboxMessage.body : null,
+    createdAt: lightboxMessage.createdAt, entryId: null,
+  })) : [], [lightboxMessage]);
 
   if (failed) {
     return (
@@ -462,7 +465,6 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
                   const sender = people.get(message.senderId);
                   const first = !sameRun(group.items[i - 1], message);
                   const last = !sameRun(message, group.items[i + 1]);
-                  const firstPhoto = message.imageUrls.length > 0 ? photos.findIndex((p) => p.id === message.id * 100) : -1;
                   const count = message.imageUrls.length;
                   return (
                     <li key={message.id} className={`chat-message${mine ? ' mine' : ''}${first ? ' first' : ''}${last ? ' last' : ''}`}>
@@ -476,14 +478,13 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
                           <span className="chat-sender">{sender?.username ?? t('messages.former_member')}</span>
                         )}
                         {count > 0 && (
-                          <div className={`chat-album${count === 1 ? ' single' : count <= 4 ? ' two' : ' three'}`}>
-                            {message.imageUrls.map((url, i) => (
-                              <button key={url} type="button" className="chat-image" onClick={() => setLightbox(firstPhoto + i)}
-                                      aria-label={count > 1 ? t('messages.open_photo_n', { n: i + 1, count }) : t('messages.open_photo')}>
-                                <img src={`${API_URL}${url}`} alt="" onLoad={onMediaLoad} />
-                              </button>
-                            ))}
-                          </div>
+                          // album: vidět je první fotka, další naznačuje „balíček“ za ní a počet; zbytek v prohlížeči
+                          <button type="button" className={`chat-image${count > 1 ? ' stack' : ''}`}
+                                  onClick={() => setLightbox({ messageId: message.id, index: 0 })}
+                                  aria-label={count > 1 ? t('messages.open_album', { count }) : t('messages.open_photo')}>
+                            <img src={`${API_URL}${message.imageUrls[0]}`} alt="" onLoad={onMediaLoad} />
+                            {count > 1 && <span className="chat-album-count" aria-hidden><Images size={14} /> +{count - 1}</span>}
+                          </button>
                         )}
                         {(message.trip || message.tripUnavailable) && <TripAttachment message={message} />}
                         {message.body && <p className="chat-bubble">{message.body}</p>}
@@ -582,9 +583,10 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
         </form>
       )}
 
-      {lightbox !== null && photos[lightbox] && (
+      {lightbox && albumPhotos[lightbox.index] && (
         <Suspense fallback={null}>
-          <PhotoLightbox photos={photos} index={lightbox} onIndexChange={setLightbox} onClose={() => setLightbox(null)} />
+          <PhotoLightbox photos={albumPhotos} index={lightbox.index}
+                         onIndexChange={(index) => setLightbox({ ...lightbox, index })} onClose={() => setLightbox(null)} />
         </Suspense>
       )}
       {settingsOpen && isGroup && (

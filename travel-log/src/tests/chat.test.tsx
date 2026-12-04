@@ -173,7 +173,7 @@ describe("Fotky ve zprávě", () => {
     await waitFor(() => expect(api.send).toHaveBeenCalled());
     const sent = api.send.mock.calls[0][2];
     expect(sent.images.map((f: File) => f.name)).toEqual(["a.jpg", "c.jpg"]);
-    expect(await screen.findByRole("button", { name: "Zvětšit fotku 2 z 2" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Zobrazit fotky (2)" })).toBeInTheDocument();
   });
 
   test("víc než deset fotek se nepřiloží a uživatel se to dozví", async () => {
