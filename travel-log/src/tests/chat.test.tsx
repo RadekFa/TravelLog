@@ -1,0 +1,171 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { LanguageProvider } from "../context/LanguageContext";
+import ChatThread from "../components/chat/ChatThread";
+import MessagesPage from "../pages/MessagesPage";
+import type { ChatEvent, ChatMessage, Conversation } from "../services/messagesApi";
+import type { Person } from "../services/socialApi";
+import { dayLabel, groupByDay, lastSeenState, mergeMessages, previewText } from "../utils/chat";
+
+const api = vi.hoisted(() => ({
+  list: vi.fn(), get: vi.fn(), messages: vi.fn(), send: vi.fn(), markRead: vi.fn(), accept: vi.fn(), decline: vi.fn(),
+}));
+const socket = vi.hoisted(() => ({
+  listeners: new Set<(event: unknown) => void>(),
+  sendTyping: vi.fn(),
+}));
+vi.mock("../services/messagesApi", () => ({ messagesApi: api }));
+vi.mock("../context/MessagesContext", () => ({
+  useMessages: () => ({
+    unread: { messages: 0, requests: 1 }, connected: true, sendTyping: socket.sendTyping, refreshUnread: () => {},
+    subscribe: (listener: (event: unknown) => void) => { socket.listeners.add(listener); return () => socket.listeners.delete(listener); },
+  }),
+}));
+vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ token: "t", user: { id: 1, username: "emma2" } }) }));
+vi.mock("../context/SettingsContext", () => ({ useSettings: () => ({ settings: { language: "cs", profilePictureUrl: null } }) }));
+vi.mock("../context/TripContext", () => ({ useTrips: () => ({ trips: [] }) }));
+vi.mock("../context/AlertToastContext", () => ({ useAlertToast: () => ({ showAlert: vi.fn() }) }));
+
+const t = (key: string, params?: Record<string, string | number>) => `${key}${params ? JSON.stringify(params) : ""}`;
+
+const person = (id: number, username: string): Person =>
+  ({ id, username, fullName: null, avatarUrl: null, relation: "FRIEND", followsMe: "APPROVED" });
+
+const message = (id: number, senderId: number, body: string | null, createdAt = "2026-12-04T10:00:00"): ChatMessage =>
+  ({ id, conversationId: 5, senderId, body, imageUrl: null, trip: null, tripUnavailable: false, createdAt });
+
+const direct = (overrides: Partial<Conversation> = {}): Conversation => ({
+  id: 5, type: "DIRECT", name: null, createdById: 1, status: "ACTIVE", pending: false, canSend: true,
+  members: [{ person: person(2, "lucas"), status: "ACTIVE", lastReadId: null }],
+  lastMessage: null, unread: 0, myLastReadId: null, ...overrides,
+});
+
+const emit = (event: ChatEvent) => act(() => { socket.listeners.forEach((listener) => listener(event)); });
+
+describe("Pomocné funkce chatu", () => {
+  test("zprávy seskupí po dnech a sloučí bez duplicit podle id", () => {
+    const a = message(1, 1, "a", "2026-12-03T22:00:00");
+    const b = message(2, 2, "b", "2026-12-04T08:00:00");
+    const merged = mergeMessages([b], [a, b]);
+    expect(merged.map((m) => m.id)).toEqual([1, 2]);
+    expect(groupByDay(merged).map((g) => g.day)).toEqual(["2026-12-03", "2026-12-04"]);
+  });
+
+  test("dnešek a včerejšek se popíší slovy, starší dny datem", () => {
+    const now = new Date(2026, 11, 4, 12);
+    expect(dayLabel("2026-12-04", "cs", now)).toBe("Dnes");
+    expect(dayLabel("2026-12-03", "cs", now)).toBe("Včera");
+    expect(dayLabel("2026-10-01", "cs", now)).toMatch(/1\. října/);
+  });
+
+  test("náhled poslední zprávy: moje s předponou, ve skupině jméno odesílatele, fotka slovem", () => {
+    const group = direct({ type: "GROUP", name: "Island", members: [{ person: person(2, "lucas"), status: "ACTIVE", lastReadId: null }] });
+    expect(previewText(message(1, 1, "Ahoj"), group, 1, t)).toBe('messages.preview_me{"text":"Ahoj"}');
+    expect(previewText(message(2, 2, "Čau"), group, 1, t)).toBe("lucas: Čau");
+    expect(previewText({ ...message(3, 2, null), imageUrl: "/x" }, direct(), 1, t)).toBe("messages.preview_photo");
+  });
+
+  test("„přečteno“ jen u mé poslední zprávy v osobní konverzaci", () => {
+    const conversation = direct({ members: [{ person: person(2, "lucas"), status: "ACTIVE", lastReadId: 7 }] });
+    expect(lastSeenState([message(7, 1, "x")], conversation, 1)).toEqual({ messageId: 7, seen: true });
+    expect(lastSeenState([message(8, 1, "x")], conversation, 1)).toEqual({ messageId: 8, seen: false });
+    expect(lastSeenState([message(8, 2, "x")], conversation, 1)).toBeNull();
+  });
+});
+
+const renderThread = () => render(
+  <LanguageProvider><MemoryRouter><ChatThread conversationId={5} onBack={() => {}} onRemoved={() => {}} /></MemoryRouter></LanguageProvider>,
+);
+
+describe("Otevřená konverzace", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    socket.listeners.clear();
+    api.markRead.mockResolvedValue(undefined);
+  });
+
+  test("ukáže zprávy, označí je jako přečtené a novou zprávu z WebSocketu připojí", async () => {
+    api.get.mockResolvedValue(direct());
+    api.messages.mockResolvedValue({ items: [message(1, 2, "Ahoj, kam letíš?")], hasMore: false });
+    renderThread();
+    expect(await screen.findByText("Ahoj, kam letíš?")).toBeInTheDocument();
+    await waitFor(() => expect(api.markRead).toHaveBeenCalledWith("t", 5, 1));
+
+    emit({ type: "TYPING", conversationId: 5, userId: 2 });
+    expect(screen.getByText("lucas píše…")).toBeInTheDocument();
+
+    emit({ type: "MESSAGE", conversationId: 5, userId: 2, message: message(2, 2, "Na Island!") });
+    expect(screen.getByText("Na Island!")).toBeInTheDocument();
+    expect(screen.queryByText("lucas píše…")).not.toBeInTheDocument();
+    await waitFor(() => expect(api.markRead).toHaveBeenCalledWith("t", 5, 2));
+
+    // událost z jiné konverzace se nezobrazí
+    emit({ type: "MESSAGE", conversationId: 9, userId: 2, message: { ...message(3, 2, "Jinde"), conversationId: 9 } });
+    expect(screen.queryByText("Jinde")).not.toBeInTheDocument();
+  });
+
+  test("Enter odešle zprávu, po přečtení druhou stranou se ukáže „Přečteno“", async () => {
+    api.get.mockResolvedValue(direct());
+    api.messages.mockResolvedValue({ items: [], hasMore: false });
+    api.send.mockResolvedValue(message(4, 1, "Jedu taky"));
+    renderThread();
+    const input = await screen.findByRole("textbox", { name: "Napiš zprávu…" });
+    fireEvent.change(input, { target: { value: "Jedu taky" } });
+    expect(socket.sendTyping).toHaveBeenCalledWith(5);
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(api.send).toHaveBeenCalledWith("t", 5, { body: "Jedu taky", image: undefined, tripId: null });
+    expect(await screen.findByText("Jedu taky")).toBeInTheDocument();
+    expect(screen.getByText(/Odesláno/)).toBeInTheDocument();
+    expect(input).toHaveValue("");
+
+    emit({ type: "READ", conversationId: 5, userId: 2, lastReadId: 4 });
+    expect(screen.getByText(/Přečteno/)).toBeInTheDocument();
+  });
+
+  test("žádost o zprávu: místo psaní přijmout / odmítnout, bez označení jako přečtené", async () => {
+    api.get.mockResolvedValue(direct({ status: "REQUEST", canSend: false }));
+    api.messages.mockResolvedValue({ items: [message(1, 2, "Ahoj, neznáme se")], hasMore: false });
+    api.accept.mockResolvedValue(direct());
+    renderThread();
+    expect(await screen.findByText("lucas ti chce poslat zprávu")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(api.markRead).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Přijmout" }));
+    expect(await screen.findByRole("textbox", { name: "Napiš zprávu…" })).toBeInTheDocument();
+  });
+});
+
+describe("Stránka zpráv", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    socket.listeners.clear();
+  });
+
+  test("rozdělí konverzace na Konverzace a Žádosti a po události seznam obnoví", async () => {
+    api.list.mockResolvedValue([
+      direct({ id: 5, lastMessage: message(1, 2, "Ahoj"), unread: 1 }),
+      direct({ id: 6, status: "REQUEST", members: [{ person: person(3, "noah"), status: "ACTIVE", lastReadId: null }],
+        lastMessage: { ...message(2, 3, "Můžu se zeptat?"), conversationId: 6 } }),
+    ]);
+    render(<LanguageProvider><MemoryRouter initialEntries={["/messages"]}>
+      <Routes><Route path="/messages" element={<MessagesPage />} /></Routes>
+    </MemoryRouter></LanguageProvider>);
+
+    const item = await screen.findByRole("link", { name: /lucas/ });
+    expect(item).toHaveAttribute("href", "/messages/5");
+    expect(screen.getByLabelText("Nepřečtené: 1")).toHaveTextContent("1");
+    expect(screen.queryByText("noah")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: /Žádosti/ }));
+    expect(screen.getByRole("link", { name: /noah/ })).toHaveAttribute("href", "/messages/6");
+
+    vi.useFakeTimers();
+    emit({ type: "CONVERSATION", conversationId: 5 });
+    act(() => { vi.advanceTimersByTime(400); });
+    vi.useRealTimers();
+    expect(api.list).toHaveBeenCalledTimes(2);
+    // počká na doběhnutí obnovení seznamu
+    await act(async () => {});
+  });
+});

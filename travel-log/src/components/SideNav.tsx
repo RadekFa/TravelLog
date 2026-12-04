@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { API_URL } from '../config/api';
 import { initialsAvatar } from '../utils/avatar';
-import { matchesPath, useNavItems, useSecondaryNavItems, type NavItem } from './navItems';
+import { matchesPath, useMessagesNavItem, useNavItems, useSecondaryNavItems, type NavItem } from './navItems';
 import '../styles/componentsStyles/SideNav.scss';
 
 interface SideNavProps {
@@ -20,7 +20,11 @@ const SideNav: React.FC<SideNavProps> = ({ onAddTrip }) => {
   const { user } = useAuth();
   const { settings } = useSettings();
   const { pathname } = useLocation();
-  const primary = useNavItems();
+  const navItems = useNavItems();
+  const messagesItem = useMessagesNavItem();
+  // zprávy hned za přáteli
+  const friendsAt = navItems.findIndex((item) => item.to === '/friends');
+  const primary = [...navItems.slice(0, friendsAt + 1), messagesItem, ...navItems.slice(friendsAt + 1)];
   const secondary = useSecondaryNavItems();
 
   // stránka z druhé skupiny (pas, odměny…) nebo nastavení má přednost před obecnější hlavní sekcí
@@ -43,7 +47,7 @@ const SideNav: React.FC<SideNavProps> = ({ onAddTrip }) => {
           <span className="side-nav-icon">
             <Icon size={21} strokeWidth={active ? 2.4 : 2} />
             {item.badge !== undefined && item.badge > 0 && (
-              <span className="menu-badge" aria-label={t('bottom_menu.friends_badge', { count: item.badge })}>
+              <span className="menu-badge" aria-label={item.badgeLabel ?? t('bottom_menu.friends_badge', { count: item.badge })}>
                 {item.badge > 9 ? '9+' : item.badge}
               </span>
             )}

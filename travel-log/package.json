@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@fontsource/caveat": "^5.1.0",
+    "@stomp/stompjs": "^7.5.0",
     "canvas-confetti": "^1.9.4",
     "formik": "^2.4.9",
     "framer-motion": "^12.34.3",

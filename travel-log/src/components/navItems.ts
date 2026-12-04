@@ -1,8 +1,9 @@
 import type React from 'react';
-import { BookUser, Compass, Earth, Gamepad2, Gift, Route, ShieldCheck, UserRound, Users } from 'lucide-react';
+import { BookUser, Compass, Earth, Gamepad2, Gift, MessageCircle, Route, ShieldCheck, UserRound, Users } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFriends } from '../context/FriendsContext';
 import { useAuth } from '../context/AuthContext';
+import { useMessages } from '../context/MessagesContext';
 
 export interface NavItem {
   to: string;
@@ -11,6 +12,8 @@ export interface NavItem {
   // další stránky, na kterých má položka svítit (detail země patří k objevování apod.)
   matches: string[];
   badge?: number;
+  // popisek odznaku pro čtečky (výchozí: žádosti o sledování)
+  badgeLabel?: string;
 }
 
 export const matchesPath = (pathname: string, prefixes: string[]) =>
@@ -34,6 +37,17 @@ export const useNavItems = (): NavItem[] => {
     items.push({ to: '/admin', label: t('bottom_menu.admin'), icon: ShieldCheck, matches: ['/admin'] });
   }
   return items;
+};
+
+// zprávy: na počítači položka v panelu, na telefonu čip vedle zvonečku (spodní menu má jen pět sekcí)
+export const useMessagesNavItem = (): NavItem => {
+  const { t } = useLanguage();
+  const { unread } = useMessages();
+  const count = unread.messages + unread.requests;
+  return {
+    to: '/messages', label: t('messages.title'), icon: MessageCircle, matches: ['/messages'],
+    badge: count, badgeLabel: t('messages.badge', { count }),
+  };
 };
 
 // stránky, které se na telefonu otevírají z profilu nebo objevování; na počítači je na ně místo přímo v panelu

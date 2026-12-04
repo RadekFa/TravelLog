@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { startedTrips } from "../utils/tripStatus";
-import { Ban, CalendarDays, ChevronLeft, Lock } from "lucide-react";
+import { Ban, CalendarDays, ChevronLeft, Lock, MessageCircle } from "lucide-react";
 import PersonAvatar from "../components/PersonAvatar";
 import FriendActionButton from "../components/FriendActionButton";
 import ConfirmPopover from "../components/ConfirmPopover";
@@ -13,6 +13,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import type { Trip } from "../context/TripContext";
 import { socialApi, type Person, type Profile } from "../services/socialApi";
+import { messagesApi } from "../services/messagesApi";
 import { countryFlag } from "../utils/countryAssets";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import MediaThumb from "../components/MediaThumb";
@@ -92,6 +93,16 @@ const UserProfilePage: React.FC = () => {
     }
   };
 
+  // osobní konverzace: s přítelem hned, s ostatními jako žádost o zprávu
+  const openChat = async () => {
+    try {
+      const conversation = await messagesApi.openDirect(token, person.id);
+      navigate(`/messages/${conversation.id}`);
+    } catch {
+      showAlert(t('messages.open_failed'), 'error');
+    }
+  };
+
   const trips = profile.trips ?? [];
   // statistiky profilu počítají jen cesty, které už začaly
   const countryCodes = new Set(startedTrips(trips).map((trip) => trip.country.isoCode));
@@ -121,6 +132,11 @@ const UserProfilePage: React.FC = () => {
         </div>
         <div className="user-profile-actions">
           <FriendActionButton person={person} onChange={updatePerson} allowRemove />
+          {person.relation !== "BLOCKED" && user?.id !== person.id && (
+            <button className="friend-action" onClick={openChat}>
+              <MessageCircle size={16} aria-hidden /> {t('messages.write')}
+            </button>
+          )}
           {person.relation !== "BLOCKED" && (
             <ConfirmPopover
               message={t('blocking.confirm', { name: person.username })} confirmLabel={t('blocking.block')} cancelLabel={t('social.no')}

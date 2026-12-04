@@ -24,12 +24,35 @@
   &:focus-visible { outline: 2px solid $color-accent-strong; outline-offset: 2px; }
 }
 
-// štítek se stavem mílí vlevo od zvonečku (odkaz na Odměny)
-.miles-chip {
+// zprávy vlevo od zvonečku – jen na telefonu a tabletu (na počítači jsou v postranním panelu)
+.messages-chip {
   position: fixed;
   z-index: 1100;
   top: 14px;
   right: 72px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid color-mix(in srgb, $color-text-dark 8%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, $color-card-bg 82%, transparent);
+  color: $color-text-dark;
+  box-shadow: $box-shadow-light;
+  backdrop-filter: blur(14px);
+  transition: transform 0.2s $ease-out, box-shadow 0.2s ease;
+
+  &:hover { transform: translateY(-1px); box-shadow: $box-shadow; }
+  &.active { color: $color-accent-text; }
+  &:focus-visible { outline: 2px solid $color-accent-strong; outline-offset: 2px; }
+}
+
+// štítek se stavem mílí vlevo od zpráv (odkaz na Odměny)
+.miles-chip {
+  position: fixed;
+  z-index: 1100;
+  top: 14px;
+  right: 128px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -211,15 +234,28 @@
 // kde obsah stránky (max. 1180 px) sahá pod zvoneček a míle, mají vlastní pruh nad stránkou (nepřekryjí tlačítka v hlavičkách)
 @media (max-width: 1439px) {
   .app-theme-container { padding-top: 58px; }
-  .notif-bell, .miles-chip { top: 8px; }
+  .notif-bell, .miles-chip, .messages-chip { top: 8px; }
   .notif-panel { top: 62px; }
 }
 
 @media (max-width: 520px) {
   .app-theme-container { padding-top: 54px; }
   .notif-bell { top: 6px; right: 10px; width: 42px; height: 42px; }
-  .miles-chip { top: 6px; right: 60px; height: 42px; padding: 0 13px 0 11px; }
+  .messages-chip { top: 6px; right: 60px; width: 42px; height: 42px; }
+  .miles-chip { top: 6px; right: 110px; height: 42px; padding: 0 13px 0 11px; }
   .notif-panel { top: 56px; right: 10px; width: calc(100vw - 20px); }
+}
+
+@media (min-width: 1024px) {
+  .messages-chip { display: none; }
+  .miles-chip { right: 72px; }
+}
+
+// otevřená konverzace na telefonu: celá obrazovka patří chatu
+@media (max-width: 1023px) {
+  .chat-open {
+    .notif-bell, .miles-chip, .messages-chip, .bottom-menu { display: none; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

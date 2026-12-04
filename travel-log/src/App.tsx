@@ -31,6 +31,7 @@ const PassportPage = lazy(() => import('./pages/PassportPage'));
 const TripPrintPage = lazy(() => import('./pages/TripPrintPage'));
 const QuizPage = lazy(() => import('./pages/QuizPage'));
 const RewardsPage = lazy(() => import('./pages/RewardsPage'));
+const MessagesPage = lazy(() => import('./pages/MessagesPage'));
 
 const PageLoader = () => (
   <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
@@ -83,6 +84,8 @@ const AppContent: React.FC = () => {
           <Route path="/quiz" element={<QuizPage />} />
           <Route path="/rewards" element={<RewardsPage />} />
           <Route path="/passport" element={<PassportPage />} />
+          <Route path="/messages" element={<MessagesPage />} />
+          <Route path="/messages/:id" element={<MessagesPage />} />
           <Route path="/admin" element={<ProtectedRoute adminOnly={true}><AdminPage /></ProtectedRoute>} />
         </Route>
         {/* deník cesty k tisku / uložení do PDF (bez ovládacích prvků aplikace) */}
