@@ -1,50 +1,24 @@
 import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Compass, Earth, Route, ShieldCheck, UserRound, Users } from 'lucide-react';
 import '../styles/componentsStyles/BottomMenu.scss';
 import { useLanguage } from '../context/LanguageContext';
-import { useFriends } from "../context/FriendsContext";
-import { useAuth } from '../context/AuthContext';
+import { matchesPath, useNavItems } from './navItems';
 
-interface MenuItem {
-  to: string;
-  label: string;
-  icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
-  // další stránky, na kterých má položka svítit (detail země patří k objevování apod.)
-  matches: string[];
-  badge?: number;
-}
-
-// plovoucí "ostrůvek" s hlavní navigací; administrátor má navíc vstup do administrace
+// plovoucí "ostrůvek" s hlavní navigací na telefonu a tabletu (na počítači ho nahrazuje postranní panel)
 const BottomMenu: React.FC = () => {
   const { t } = useLanguage();
-  const { incomingRequests } = useFriends();
-  const { user } = useAuth();
   const { pathname } = useLocation();
-
-  const items: MenuItem[] = [
-    { to: '/map', label: t('bottom_menu.home'), icon: Earth, matches: ['/map', '/trips'] },
-    { to: '/countries', label: t('bottom_menu.explore'), icon: Compass, matches: ['/countries', '/country', '/next', '/quiz'] },
-    { to: '/routes', label: t('bottom_menu.routes'), icon: Route, matches: ['/routes'] },
-    // odznak: žádosti o sledování čekající na mé schválení
-    { to: '/friends', label: t('bottom_menu.friends'), icon: Users, matches: ['/friends', '/users'], badge: incomingRequests },
-    { to: '/profile', label: t('bottom_menu.profile'), icon: UserRound, matches: ['/profile', '/settings', '/passport'] },
-  ];
-  if (user?.role === 'ROLE_ADMIN') {
-    items.push({ to: '/admin', label: t('bottom_menu.admin'), icon: ShieldCheck, matches: ['/admin'] });
-  }
-
-  const isActive = (item: MenuItem) => item.matches.some((prefix) => pathname === prefix || pathname.startsWith(prefix + '/'));
+  const items = useNavItems();
 
   return (
     <nav className="bottom-menu" aria-label={t('bottom_menu.label')}>
       <div className="bottom-menu-island">
         {items.map((item) => {
-          const active = isActive(item);
+          const active = matchesPath(pathname, item.matches);
           const Icon = item.icon;
           return (
-            <NavLink key={item.to} to={item.to} className={`bottom-menu-item${active ? ' active' : ''}`}
+            <Link key={item.to} to={item.to} className={`bottom-menu-item${active ? ' active' : ''}`}
                      aria-current={active ? 'page' : undefined} aria-label={item.label}>
               {/* zvýraznění aktivní položky se mezi položkami plynule přesouvá */}
               {active && <motion.span layoutId="bottom-menu-pill" className="bottom-menu-pill"
@@ -58,7 +32,7 @@ const BottomMenu: React.FC = () => {
                 )}
               </span>
               <span className="bottom-menu-label">{item.label}</span>
-            </NavLink>
+            </Link>
           );
         })}
       </div>

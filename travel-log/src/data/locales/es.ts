@@ -70,7 +70,8 @@ const es = {
     routes: "Rutas",
     admin: "Admin",
     label: "Navegación principal",
-    next: "¿A dónde ahora?"
+    next: "¿A dónde ahora?",
+    more: "Más"
   },
   add_trip: {
     add_title: "Añadir nuevo viaje",

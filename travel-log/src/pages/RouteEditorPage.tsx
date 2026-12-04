@@ -4,7 +4,6 @@ import { baseTranslations } from "../data/translations";
 import { ArrowDown, ArrowUp, CalendarClock, CheckCircle2, Trash2 } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import ConfirmPopover from "../components/ConfirmPopover";
-import BottomMenu from "../components/BottomMenu";
 import CountryPicker from "../components/CountryPicker";
 import DateRangeInput from "../components/DateRangeInput";
 import RouteMap from "../components/RouteMap";
@@ -328,7 +327,6 @@ const RouteEditorPage: React.FC = () => {
       </main>
       </div>
 
-      <BottomMenu />
     </div>
   );
 };

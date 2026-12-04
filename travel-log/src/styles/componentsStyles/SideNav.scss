@@ -1,0 +1,177 @@
+@use '../variables.scss' as *;
+
+// Postranní panel na počítači. Pod 1024 px ho nahrazuje spodní menu,
+// mezi 1024 a 1279 px se zúží na pruh ikon, od 1280 px má i popisky.
+
+.side-nav { display: none; }
+
+@media (min-width: 1024px) {
+  .side-nav {
+    position: fixed;
+    z-index: 900;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: var(--side-nav-width);
+    padding: 22px 14px 18px;
+    border-right: 1px solid $color-border;
+    background: $color-card-bg;
+    font-family: $font-family-primary;
+    text-align: left;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .side-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 10px 16px;
+    color: $color-text-dark;
+    text-decoration: none;
+
+    img { width: 32px; height: 32px; flex-shrink: 0; }
+    span { font-family: $font-family-header; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+    &:focus-visible { outline: 3px solid $color-accent-soft; border-radius: $border-radius; }
+  }
+
+  .side-nav-add {
+    @include pressable;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    margin-bottom: 14px;
+    border: none;
+    border-radius: $border-radius-pill;
+    background: $azure-500;
+    color: $navy-900;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(43, 195, 255, 0.28);
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover { background: $azure-400; box-shadow: 0 10px 26px rgba(43, 195, 255, 0.36); }
+    &:focus-visible { outline: 3px solid $color-accent-soft; outline-offset: 2px; }
+  }
+
+  .side-nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  }
+
+  .side-nav-heading {
+    margin: 18px 12px 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $color-text-secondary;
+  }
+
+  .side-nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 14px;
+    color: $color-text-secondary;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease, background 0.2s ease;
+
+    &:hover:not(.active) { color: $color-text-dark; background: $color-card-muted; }
+    &:focus-visible { outline: 3px solid $color-accent-soft; outline-offset: 1px; }
+    &.active { color: color-mix(in srgb, $color-accent-text 80%, $color-text-dark); }
+
+    .side-nav-pill {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      border-radius: inherit;
+      background: $color-accent-soft;
+    }
+
+    .side-nav-icon, .side-nav-label { position: relative; z-index: 1; }
+    .side-nav-icon { display: flex; flex-shrink: 0; }
+    .side-nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+
+  .side-nav-account {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid $color-separator;
+  }
+
+  .side-nav-user {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 8px;
+    border-radius: 14px;
+    color: $color-text-dark;
+    text-decoration: none;
+    transition: background 0.2s ease;
+
+    &:hover { background: $color-card-muted; }
+    &:focus-visible { outline: 3px solid $color-accent-soft; }
+
+    img { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; object-fit: cover; }
+  }
+
+  .side-nav-user-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    strong, small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    strong { font-size: 0.9rem; }
+    small { font-size: 0.78rem; color: $color-text-secondary; }
+  }
+
+  .side-nav-settings {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    color: $color-text-secondary;
+    transition: color 0.2s ease, background 0.2s ease;
+
+    &:hover { color: $color-text-dark; background: $color-card-muted; }
+    &.active { color: $color-accent-text; background: $color-accent-soft; }
+    &:focus-visible { outline: 3px solid $color-accent-soft; }
+  }
+}
+
+// pruh ikon: popisky se schovají (název ukáže bublina z atributu title)
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .side-nav { align-items: center; padding: 20px 10px 16px; }
+  .side-nav-brand { padding: 4px 0 16px; span { display: none; } }
+  .side-nav-add { width: 46px; padding: 0; }
+  .side-nav-links { width: 100%; }
+  .side-nav-heading { height: 1px; margin: 14px 10px; overflow: hidden; color: transparent; background: $color-separator; }
+  .side-nav-item { justify-content: center; padding: 0; }
+  .side-nav-label { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .side-nav-account { flex-direction: column; width: 100%; }
+  .side-nav-user { flex: none; justify-content: center; padding: 4px; }
+  .side-nav-user-text { display: none; }
+}

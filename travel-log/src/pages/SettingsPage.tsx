@@ -3,7 +3,6 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 
 import { LogOut } from "lucide-react";
-import BottomMenu from "../components/BottomMenu";
 import PageHeader from "../components/PageHeader";
 import TravelGoalSetting from "../components/TravelGoalSetting";
 import Preferences from "../components/Preferences";
@@ -44,7 +43,6 @@ const SettingsPage = () => {
         </button>
       </div>
 
-      <BottomMenu />
     </div>
   );
 };

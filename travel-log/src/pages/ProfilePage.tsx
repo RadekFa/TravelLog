@@ -4,7 +4,6 @@ import { Camera, Settings, Sparkles, BookUser } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext"; // Import lokalizace
-import BottomMenu from '../components/BottomMenu';
 import UserStats from '../components/UserStats';
 import Achievements from '../components/Achievements';
 import TaggedTrips from '../components/TaggedTrips';
@@ -230,7 +229,6 @@ const ProfilePage = () => {
         <ProfileCountries />
       </div>
 
-      <BottomMenu />
 
       {/* MODÁLNÍ MENU: Volby obrázku */}
       {isMenuOpen && (

@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Camera, CalendarClock, CalendarDays, ChevronLeft, Flag, Globe, Printer, ImagePlus, NotebookPen, Pencil, Route as RouteIcon, Video } from "lucide-react";
-import BottomMenu from "../components/BottomMenu";
 import AddTripModal from "../components/AddTripModal";
 import PhotoLightbox from "../components/PhotoLightbox";
 import TripDiary from "../components/TripDiary";
@@ -284,7 +283,6 @@ const TripDetail: React.FC = () => {
         <AddTripModal isOpen={isEditing} onClose={() => setIsEditing(false)} editTripId={trip.id} />
       )}
 
-      <BottomMenu />
     </div>
   );
 };

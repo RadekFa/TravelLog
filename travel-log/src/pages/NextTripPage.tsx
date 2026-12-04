@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import { ComposableMap, Geographies, Geography, useMapContext } from 'react-simple-maps';
 import { Compass, House, MapPin, Route as RouteIcon, RotateCcw, Users } from 'lucide-react';
-import BottomMenu from '../components/BottomMenu';
 import PageHeader from '../components/PageHeader';
 import DartIcon from '../components/DartIcon';
 import { useAuth } from '../context/AuthContext';
@@ -305,7 +304,6 @@ const NextTripPage: React.FC = () => {
           </div>
         )}
       </div>
-      <BottomMenu />
     </div>
   );
 };

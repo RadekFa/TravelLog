@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
-import BottomMenu from '../components/BottomMenu';
 import PageHeader from '../components/PageHeader';
 import AdminStats from '../components/AdminStats';
 import AdminActivityChart from '../components/AdminActivityChart';
@@ -103,7 +102,6 @@ const AdminPage = () => {
                 </div>
             </div>
 
-            <BottomMenu />
         </div>
     );
 };

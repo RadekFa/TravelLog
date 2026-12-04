@@ -7,7 +7,6 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTrips } from "../context/TripContext";
 import { useSettings } from "../context/SettingsContext";
-import BottomMenu from "../components/BottomMenu";
 import CountryCard from "../components/CountryCard";
 import TripCard from "../components/TripCard";
 import WeatherCard from "../components/WeatherCard";
@@ -121,7 +120,6 @@ const CountryDetail = () => {
     return (
       <div className="country-detail-page">
         <div className="page"><div className="country-hero skeleton" /></div>
-        <BottomMenu />
       </div>
     );
   }
@@ -136,7 +134,6 @@ const CountryDetail = () => {
             <button type="button" className="btn btn-secondary" onClick={() => navigate('/countries')}>{t('detail_page.back_to_list')}</button>
           </div>
         </div>
-        <BottomMenu />
       </div>
     );
   }
@@ -292,7 +289,6 @@ const CountryDetail = () => {
       </div>
 
       {isModalOpen && <AddTripModal isOpen={isModalOpen} onClose={() => setModalOpen(false)} initialCountry={iso} />}
-      <BottomMenu />
     </div>
   );
 };

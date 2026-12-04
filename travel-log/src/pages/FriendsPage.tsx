@@ -3,7 +3,6 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Globe, Search, Users } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import Leaderboard from "../components/Leaderboard";
-import BottomMenu from "../components/BottomMenu";
 import PersonAvatar from "../components/PersonAvatar";
 import FeedPost from "../components/FeedPost";
 import { AchievementPost, FeedStories } from "../components/FeedExtras";
@@ -420,7 +419,6 @@ const FriendsPage: React.FC = () => {
         </section>
       </div>
 
-      <BottomMenu />
     </div>
   );
 };

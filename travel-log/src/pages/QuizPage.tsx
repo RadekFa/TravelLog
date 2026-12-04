@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, ChevronLeft, Flag, Flame, Landmark, RotateCcw, Shuffle, Timer, Trophy, X } from "lucide-react";
 import PageHeader from "../components/PageHeader";
-import BottomMenu from "../components/BottomMenu";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
@@ -253,7 +252,6 @@ const QuizPage: React.FC = () => {
           </section>
         )}
       </div>
-      <BottomMenu />
     </div>
   );
 };

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { House, Plus, Plane } from 'lucide-react';
-import BottomMenu from '../components/BottomMenu';
 import PageHeader from '../components/PageHeader';
 import SimpleWorldMap, { MapLegendChips } from '../components/SimpleWorldMap';
 import CountryPicker from '../components/CountryPicker';
@@ -166,7 +165,6 @@ const MainPage: React.FC = () => {
 
             </div>
 
-            <BottomMenu />
         </div>
     );
 };

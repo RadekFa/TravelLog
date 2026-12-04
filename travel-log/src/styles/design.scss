@@ -423,6 +423,22 @@
   .page-header { padding-top: 24px; flex-wrap: wrap; }
 }
 
+// --- rozvržení na počítači: postranní panel místo spodního menu ---------------------------------
+:root { --side-nav-width: 0px; }
+
+@media (min-width: 1024px) {
+  :root { --side-nav-width: 88px; }
+  .app-main { padding-left: var(--side-nav-width); }
+  // dole už není plovoucí lišta, stačí běžné odsazení
+  .page { padding-bottom: 56px; }
+  .page-header { padding-top: 44px; }
+}
+
+@media (min-width: 1280px) {
+  :root { --side-nav-width: 252px; }
+  .page { padding-left: 40px; padding-right: 40px; }
+}
+
 // razítko do pasu (oslava uložení cesty, vytváří ho utils/celebrations.ts)
 .passport-stamp {
   position: fixed;

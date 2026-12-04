@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarDays, Plus, Route as RouteIcon } from "lucide-react";
 import PageHeader from "../components/PageHeader";
-import BottomMenu from "../components/BottomMenu";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { routesApi, type PlannedRoute } from "../services/routesApi";
@@ -104,7 +103,6 @@ const RoutesPage: React.FC = () => {
       </main>
       </div>
 
-      <BottomMenu />
     </div>
   );
 };

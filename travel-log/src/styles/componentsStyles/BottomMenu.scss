@@ -95,6 +95,11 @@
   to { opacity: 1; transform: none; }
 }
 
+// na počítači je navigace v postranním panelu (SideNav)
+@media (min-width: 1024px) {
+  .bottom-menu { display: none; }
+}
+
 // na úzkých displejích jen ikony
 @media (max-width: 560px) {
   .bottom-menu-item {

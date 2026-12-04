@@ -103,7 +103,8 @@ const cs = {
     routes: "Trasy",
     admin: "Admin",
     label: "Hlavní navigace",
-    next: "Kam příště?"
+    next: "Kam příště?",
+    more: "Další"
   },
   add_trip: {
     add_title: "Přidat novou cestu",

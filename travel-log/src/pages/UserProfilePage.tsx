@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { startedTrips } from "../utils/tripStatus";
 import { Ban, CalendarDays, ChevronLeft, Lock } from "lucide-react";
-import BottomMenu from "../components/BottomMenu";
 import PersonAvatar from "../components/PersonAvatar";
 import FriendActionButton from "../components/FriendActionButton";
 import ConfirmPopover from "../components/ConfirmPopover";
@@ -216,7 +215,6 @@ const UserProfilePage: React.FC = () => {
         />
       )}
 
-      <BottomMenu />
     </div>
   );
 };

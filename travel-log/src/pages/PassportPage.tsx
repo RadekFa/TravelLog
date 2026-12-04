@@ -1,7 +1,6 @@
 import React, { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, Download, Earth, Heart } from "lucide-react";
-import BottomMenu from "../components/BottomMenu";
 import { useAuth } from "../context/AuthContext";
 import { useTrips } from "../context/TripContext";
 import { useWishlist } from "../context/WishlistContext";
@@ -114,7 +113,6 @@ const PassportPage: React.FC = () => {
           <p className="passport-footnote">{plural('passport.remaining', TOTAL_COUNTRIES - stamps.length)}</p>
         )}
       </div>
-      <BottomMenu />
     </div>
   );
 };

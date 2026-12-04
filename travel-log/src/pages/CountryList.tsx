@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import DartIcon from "../components/DartIcon";
 import { Gamepad2, Search } from "lucide-react";
-import BottomMenu from "../components/BottomMenu";
 import PageHeader from "../components/PageHeader";
 import ContinentRow, { type ExploreCountry } from "../components/ContinentRow";
 import CountryCard from "../components/CountryCard";
@@ -148,7 +147,6 @@ const CountryList: React.FC = () => {
           </div>
         )}
       </div>
-      <BottomMenu />
     </div>
   );
 };

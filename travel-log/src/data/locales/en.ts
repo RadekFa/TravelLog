@@ -103,7 +103,8 @@ const en = {
     routes: "Routes",
     admin: "Admin",
     label: "Main navigation",
-    next: "Where next?"
+    next: "Where next?",
+    more: "More"
   },
   add_trip: {
     add_title: "Add New Trip",
