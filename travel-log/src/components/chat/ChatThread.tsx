@@ -210,15 +210,30 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
     }
   }, [messages, typing.length, conversation?.status]);
 
+  // od konce konverzace „odjede“ jen skutečný posun nahoru; posun prohlížeče při růstu obsahu
+  // (dočtené obrázky, ukotvení posunu) přilepení nezruší
+  const lastTop = useRef(0);
   const onScroll = () => {
     const box = scrollRef.current;
-    if (box) stick.current = box.scrollHeight - box.scrollTop - box.clientHeight < STICK_PX;
+    if (!box) return;
+    if (box.scrollHeight - box.scrollTop - box.clientHeight < STICK_PX) stick.current = true;
+    else if (box.scrollTop < lastTop.current - 2) stick.current = false;
+    lastTop.current = box.scrollTop;
   };
   // obrázek se načte později než text – u konce konverzace zůstaneme
   const onMediaLoad = () => {
     const box = scrollRef.current;
     if (box && stick.current) box.scrollTop = box.scrollHeight;
   };
+  // obsah může růst i bez události load (prohlížeč odkládá načítání obrázků mimo obrazovku)
+  const loaded = conversation !== null;
+  useEffect(() => {
+    const box = scrollRef.current;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => { if (stick.current) box.scrollTop = box.scrollHeight; });
+    Array.from(box.children).forEach((child) => observer.observe(child));
+    return () => observer.disconnect();
+  }, [loaded, messages.length]);
 
   const loadOlder = async () => {
     if (!messages.length || loadingOlder) return;
@@ -482,9 +497,10 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
                           <button type="button" className={`chat-image${count > 1 ? ' stack' : ''}`}
                                   onClick={() => setLightbox({ messageId: message.id, index: 0 })}
                                   aria-label={count > 1 ? t('messages.open_album', { count }) : t('messages.open_photo')}>
-                            {/* další fotky alba natočené za první (vějíř), nejvýš dvě */}
-                            {count > 2 && <img className="chat-stack-back right" src={`${API_URL}${message.imageUrls[2]}`} alt="" />}
-                            {count > 1 && <img className="chat-stack-back left" src={`${API_URL}${message.imageUrls[1]}`} alt="" />}
+                            {/* další fotky alba vykloněné za první na jednu stranu, nejvýš tři; čím dál, tím průhlednější */}
+                            {message.imageUrls.slice(1, 4).map((url, i) => ({ url, depth: i + 1 })).reverse().map(({ url, depth }) => (
+                              <img key={url} className={`chat-stack-back depth-${depth}`} src={`${API_URL}${url}`} alt="" />
+                            ))}
                             <img className="chat-stack-front" src={`${API_URL}${message.imageUrls[0]}`} alt="" onLoad={onMediaLoad} />
                             {count > 1 && <span className="chat-album-count" aria-hidden><Images size={14} /> +{count - 1}</span>}
                           </button>

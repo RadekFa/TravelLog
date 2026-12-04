@@ -336,39 +336,53 @@
   &:focus-visible { outline: 2px solid $color-accent-strong; outline-offset: 2px; }
 }
 
-// album: první fotka vepředu, druhá a třetí natočené za ní do stran (vějíř), počet zbývajících
+// album: první fotka vepředu, další vykloněné za ní na jednu stranu (do volného místa konverzace),
+// čím dál, tím menší a průhlednější; otáčí se kolem spodního rohu, takže nic nesahá pod fotku (na čas)
 .chat-image.stack {
   position: relative;
   overflow: visible;
-  margin: 10px 16px 6px;
+  // místo nad fotkou pro vykloněné zadní fotky
+  margin-top: 24px;
   background: none;
 
-  // velikost určuje jen přední fotka, zadní leží pod ní ve stejném tvaru (velikost bloku neovlivní)
-  img { border: 2px solid $color-card-bg; border-radius: 16px; }
+  img { border-radius: 16px; }
 
-  .chat-stack-front { position: relative; z-index: 2; box-shadow: 0 6px 18px rgba(4, 41, 64, 0.22); }
+  .chat-stack-front { position: relative; z-index: 4; box-shadow: 0 6px 18px rgba(4, 41, 64, 0.2); }
 
   .chat-stack-back {
     position: absolute;
-    z-index: 1;
     inset: 0;
     width: 100%;
     height: 100%;
     max-width: none;
     max-height: none;
     object-fit: cover;
-    transform-origin: 50% 90%;
-    box-shadow: 0 4px 12px rgba(4, 41, 64, 0.18);
+    // cizí zprávy (vlevo) se vyklání doprava – kolem pravého spodního rohu po směru hodin
+    transform-origin: 100% 100%;
     transition: transform 0.25s $ease-out;
 
-    &.left { transform: translateX(-12px) rotate(-7deg) scale(0.93); }
-    &.right { z-index: 0; transform: translateX(12px) rotate(6deg) scale(0.9); }
+    &.depth-1 { z-index: 3; opacity: 0.7; transform: rotate(5deg) scale(0.95); }
+    &.depth-2 { z-index: 2; opacity: 0.45; transform: rotate(10deg) scale(0.9); }
+    &.depth-3 { z-index: 1; opacity: 0.25; transform: rotate(15deg) scale(0.85); }
   }
 
-  // při najetí se vějíř trochu rozevře
   &:hover {
-    .chat-stack-back.left { transform: translateX(-18px) rotate(-10deg) scale(0.93); }
-    .chat-stack-back.right { transform: translateX(18px) rotate(9deg) scale(0.9); }
+    .chat-stack-back.depth-1 { transform: rotate(7deg) scale(0.95); }
+    .chat-stack-back.depth-2 { transform: rotate(13deg) scale(0.9); }
+    .chat-stack-back.depth-3 { transform: rotate(19deg) scale(0.85); }
+  }
+
+  // moje zprávy (vpravo) zrcadlově doleva
+  .mine & {
+    .chat-stack-back { transform-origin: 0 100%; }
+    .chat-stack-back.depth-1 { transform: rotate(-5deg) scale(0.95); }
+    .chat-stack-back.depth-2 { transform: rotate(-10deg) scale(0.9); }
+    .chat-stack-back.depth-3 { transform: rotate(-15deg) scale(0.85); }
+    &:hover {
+      .chat-stack-back.depth-1 { transform: rotate(-7deg) scale(0.95); }
+      .chat-stack-back.depth-2 { transform: rotate(-13deg) scale(0.9); }
+      .chat-stack-back.depth-3 { transform: rotate(-19deg) scale(0.85); }
+    }
   }
 }
 
@@ -378,7 +392,7 @@
 
 .chat-album-count {
   position: absolute;
-  z-index: 3;
+  z-index: 5;
   right: 8px;
   bottom: 8px;
   display: inline-flex;
