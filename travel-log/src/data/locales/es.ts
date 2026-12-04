@@ -866,7 +866,8 @@ const es = {
     visited_count_few: "{count} países visitados",
     visited_count_many: "{count} países visitados",
     visited_count_other: "{count} países visitados",
-    reset_country: "Volver al país"
+    reset_country: "Volver al país",
+    reset_route: "Volver a la ruta"
   },
   next_trip: {
     title: "¿A dónde ahora?",

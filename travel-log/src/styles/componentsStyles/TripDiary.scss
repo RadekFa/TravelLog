@@ -180,44 +180,48 @@
 
 // mapa měst z deníku
 .diary-map {
+  position: relative;
   margin-bottom: 18px;
   overflow: hidden;
   border-radius: $border-radius-lg;
   background: $color-card-muted;
 
   svg { display: block; width: 100%; height: auto; }
+  .rsm-zoomable-group { cursor: grab; }
+  .rsm-zoomable-group:active { cursor: grabbing; }
+  .map-controls { @include map-controls; }
 }
 
 // sousední státy jen jako tlumený podklad, navštívený stát jemně tónovaný s výrazným obrysem
 .diary-country {
   fill: var(--map-country-default);
   stroke: var(--map-country-stroke);
-  stroke-width: 0.6;
+  stroke-width: calc(0.6px * var(--map-k, 1));
   outline: none;
   opacity: 0.65;
 
   &.current {
     fill: color-mix(in srgb, var(--map-country-visited) 22%, var(--map-diary-land));
     stroke: color-mix(in srgb, var(--map-country-visited) 70%, var(--map-country-home));
-    stroke-width: 1.4;
+    stroke-width: calc(1.4px * var(--map-k, 1));
     opacity: 1;
   }
 }
 
-.diary-route-shadow { fill: none; stroke: rgba(255, 255, 255, 0.7); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.diary-route-shadow { fill: none; stroke: rgba(255, 255, 255, 0.7); stroke-width: calc(6px * var(--map-k, 1)); stroke-linecap: round; stroke-linejoin: round; }
 
 .diary-route-line {
   fill: none;
   stroke: var(--map-country-home);
-  stroke-width: 2.5;
-  stroke-dasharray: 7 7;
+  stroke-width: calc(2.5px * var(--map-k, 1));
+  stroke-dasharray: calc(7px * var(--map-k, 1));
   stroke-linecap: round;
   stroke-linejoin: round;
   animation: route-march 1.2s linear infinite;
 }
 
 @keyframes route-march {
-  to { stroke-dashoffset: -14; }
+  to { stroke-dashoffset: calc(-14px * var(--map-k, 1)); }
 }
 
 .diary-pin {

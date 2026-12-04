@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ComposableMap, Geographies, Geography, Line, Marker } from 'react-simple-maps';
+import { ComposableMap, Geographies, Geography, Line, Marker, ZoomableGroup } from 'react-simple-maps';
 import { WORLD_MAP_URL } from '../config/mapStyles';
+import { useLanguage } from '../context/LanguageContext';
 import { countryCentroids } from '../data/countryCentroids';
 import { mapScaleFor } from '../utils/geo';
 import type { DiaryStop } from '../utils/diary';
 import { placeLabels } from '../utils/mapLabels';
+import { useMapZoom } from '../utils/useMapZoom';
+import MapZoomControls from './MapZoomControls';
 
 interface Props {
   isoCode: string;
@@ -16,6 +19,9 @@ interface Props {
 
 const WIDTH = 800;
 const HEIGHT = 380;
+// měřítko, při kterém se do šířky mapy vejde celý svět (Mercator: obvod = 2π · měřítko)
+const WORLD_SCALE = WIDTH / (2 * Math.PI);
+const MAX_ZOOM = 8;
 const toRad = (deg: number) => (deg * Math.PI) / 180;
 const mercatorY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + toRad(lat) / 2));
 
@@ -81,59 +87,74 @@ const usePinScale = () => {
   return [ref, scale] as const;
 };
 
-// mapa cesty z deníku: očíslovaná města v pořadí návštěvy spojená trasou
+/*
+mapa cesty z deníku: očíslovaná města v pořadí návštěvy spojená trasou
+- přibližuje se tlačítky, kolečkem myši i tažením (useMapZoom); oddálit jde až na celý svět
+- špendlíky, popisky i čáry mají při přiblížení stále stejnou velikost (proměnná --map-k ve stylech)
+*/
 const DiaryMap: React.FC<Props> = ({ isoCode, areaKm2, stops, activeOrder, onSelect }) => {
+  const { t } = useLanguage();
   const [wrapperRef, pinScale] = usePinScale();
   const { center, scale } = useMemo(() => viewport(isoCode, areaKm2, stops), [isoCode, areaKm2, stops]);
+  const zoom = useMapZoom({ coordinates: center, zoom: 1 },
+    { minZoom: Math.min(1, WORLD_SCALE / scale), maxZoom: MAX_ZOOM, resetKey: `${isoCode}:${center.join(',')}:${scale}` });
+  const { coordinates: viewCenter, zoom: viewZoom } = zoom.position;
   const places = useMemo(() => groupPlaces(stops), [stops]);
-  // popisky se rozmístí tak, aby se blízká města nepřekrývala
+  // popisky se rozmístí tak, aby se blízká města nepřekrývala – podle aktuálního výřezu, takže se po přiblížení rozvolní
   const labels = useMemo(() => placeLabels(places.map((place) => ({
-    ...project(place.lon, place.lat, center, scale),
+    ...project(place.lon, place.lat, viewCenter, scale * viewZoom),
     radius: pinRadius(place.stops.map((s) => s.order).join('·')),
     text: place.name,
-  })), WIDTH, HEIGHT, pinScale), [places, center, scale, pinScale]);
+  })), WIDTH, HEIGHT, pinScale), [places, viewCenter, viewZoom, scale, pinScale]);
   const path = stops.map((s) => [s.lon, s.lat] as [number, number]);
+  const k = 1 / viewZoom;
+  // při oddálení pod výchozí výřez by se názvy měst překrývaly – zůstanou jen očíslované špendlíky
+  const showLabels = viewZoom >= 1 - 1e-6;
 
   return (
-    <div className="diary-map" ref={wrapperRef}>
+    <div className="diary-map" ref={wrapperRef} style={{ '--map-k': k } as React.CSSProperties}>
       <ComposableMap width={WIDTH} height={HEIGHT} projection="geoMercator" projectionConfig={{ center, scale }}>
-        <Geographies geography={WORLD_MAP_URL}>
-          {({ geographies }) => geographies.map((geo) => {
-            const current = geo.properties.iso === isoCode;
-            return <Geography key={geo.rsmKey} geography={geo} className={`diary-country${current ? ' current' : ''}`} />;
+        <ZoomableGroup {...zoom.groupProps}>
+          <Geographies geography={WORLD_MAP_URL}>
+            {({ geographies }) => geographies.map((geo) => {
+              const current = geo.properties.iso === isoCode;
+              return <Geography key={geo.rsmKey} geography={geo} className={`diary-country${current ? ' current' : ''}`} />;
+            })}
+          </Geographies>
+
+          {path.length > 1 && (
+            <>
+              <Line coordinates={path} className="diary-route-shadow" />
+              <Line coordinates={path} className="diary-route-line" />
+            </>
+          )}
+
+          {places.map((place, index) => {
+            const first = place.stops[0];
+            const numbers = place.stops.map((s) => s.order).join('·');
+            // širší špendlík pro více čísel
+            const radius = pinRadius(numbers);
+            const label = labels[index];
+            return (
+              <Marker key={place.name} coordinates={[place.lon, place.lat]}>
+                <g transform={`scale(${pinScale * k})`}>
+                <g className={`diary-pin${place.stops.some((s) => s.order === activeOrder) ? ' active' : ''}`}
+                   style={{ animationDelay: `${first.order * 0.12}s` }}
+                   onClick={() => onSelect?.(first)} role="button" tabIndex={0} aria-label={place.name}
+                   onKeyDown={(e) => { if (e.key === 'Enter') onSelect?.(first); }}>
+                  <rect x={-radius - 3} y={-14} width={(radius + 3) * 2} height={28} rx={14} className="diary-pin-halo" />
+                  <rect x={-radius} y={-11} width={radius * 2} height={22} rx={11} className="diary-pin-dot" />
+                  <text className="diary-pin-number" textAnchor="middle" dy="0.35em">{numbers}</text>
+                  {showLabels && <text className="diary-pin-label" textAnchor={label.anchor} x={label.x} y={label.y}>{place.name}</text>}
+                </g>
+                </g>
+              </Marker>
+            );
           })}
-        </Geographies>
-
-        {path.length > 1 && (
-          <>
-            <Line coordinates={path} className="diary-route-shadow" />
-            <Line coordinates={path} className="diary-route-line" />
-          </>
-        )}
-
-        {places.map((place, index) => {
-          const first = place.stops[0];
-          const numbers = place.stops.map((s) => s.order).join('·');
-          // širší špendlík pro více čísel
-          const radius = pinRadius(numbers);
-          const label = labels[index];
-          return (
-            <Marker key={place.name} coordinates={[place.lon, place.lat]}>
-              <g transform={`scale(${pinScale})`}>
-              <g className={`diary-pin${place.stops.some((s) => s.order === activeOrder) ? ' active' : ''}`}
-                 style={{ animationDelay: `${first.order * 0.12}s` }}
-                 onClick={() => onSelect?.(first)} role="button" tabIndex={0} aria-label={place.name}
-                 onKeyDown={(e) => { if (e.key === 'Enter') onSelect?.(first); }}>
-                <rect x={-radius - 3} y={-14} width={(radius + 3) * 2} height={28} rx={14} className="diary-pin-halo" />
-                <rect x={-radius} y={-11} width={radius * 2} height={22} rx={11} className="diary-pin-dot" />
-                <text className="diary-pin-number" textAnchor="middle" dy="0.35em">{numbers}</text>
-                <text className="diary-pin-label" textAnchor={label.anchor} x={label.x} y={label.y}>{place.name}</text>
-              </g>
-              </g>
-            </Marker>
-          );
-        })}
+        </ZoomableGroup>
       </ComposableMap>
+
+      <MapZoomControls zoom={zoom} resetLabel={t('map.reset_route')} />
     </div>
   );
 };

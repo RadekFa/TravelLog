@@ -1,12 +1,16 @@
 @use '../variables.scss' as *;
 
 .route-map {
+  position: relative;
   width: 100%;
   border-radius: $border-radius;
   background-color: color-mix(in srgb, $color-accent-strong 6%, $color-card-bg);
   overflow: hidden;
 
   svg { display: block; width: 100%; height: auto; }
+  .rsm-zoomable-group { cursor: grab; }
+  .rsm-zoomable-group:active { cursor: grabbing; }
+  .map-controls { @include map-controls; }
 
   .route-map-label {
     fill: #ffffff;
