@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ImagePlus, MapPinned, SendHorizontal, Settings2, X } from 'lucide-react';
+import { ChevronLeft, ImagePlus, Images, MapPinned, SendHorizontal, Settings2, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useMessages } from '../../context/MessagesContext';
@@ -21,6 +21,11 @@ const PhotoLightbox = lazy(() => import('../PhotoLightbox'));
 const GroupSettingsDialog = lazy(() => import('./GroupSettingsDialog'));
 
 const MAX_LENGTH = 2000;
+// nejvýš tolik obrázků v jedné zprávě (stejně jako na serveru)
+export const MAX_IMAGES = 10;
+// výčet formátů místo image/*: Android pak nabídne i procházení složek, ne jen galerii
+const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp';
+const isImage = (file: File) => file.type.startsWith('image/');
 // „píše…“ se posílá nejvýš jednou za pár sekund a u druhých zmizí, když další nepřijde
 const TYPING_SEND_MS = 3000;
 const TYPING_SHOW_MS = 5000;
@@ -81,7 +86,9 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [typing, setTyping] = useState<number[]>([]);
   const [text, setText] = useState('');
-  const [image, setImage] = useState<{ blob: Blob; url: string } | null>(null);
+  const [images, setImages] = useState<{ id: number; blob: Blob; url: string }[]>([]);
+  const [preparing, setPreparing] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [tripId, setTripId] = useState<number | null>(null);
   const [tripsOpen, setTripsOpen] = useState(false);
   const [sending, setSending] = useState(false);
@@ -100,6 +107,11 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
   const lastTypingSent = useRef(0);
   const typingTimers = useRef(new Map<number, number>());
   const markedRead = useRef(0);
+  const nextImageId = useRef(0);
+  // aktuální přílohy pro uvolnění náhledů při odchodu z konverzace
+  const imagesRef = useRef(images);
+  imagesRef.current = images;
+  const dragDepth = useRef(0);
 
   // načtení konverzace a posledních zpráv
   useEffect(() => {
@@ -223,13 +235,40 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
   };
 
   // --- psaní -------------------------------------------------------------------------------------
-  const clearImage = useCallback(() => {
-    setImage((current) => {
-      if (current) URL.revokeObjectURL(current.url);
-      return null;
-    });
-  }, []);
-  useEffect(() => clearImage, [clearImage]);
+  const removeImage = (id: number) => setImages((current) => {
+    current.filter((image) => image.id === id).forEach((image) => URL.revokeObjectURL(image.url));
+    return current.filter((image) => image.id !== id);
+  });
+  const clearImages = () => {
+    images.forEach((image) => URL.revokeObjectURL(image.url));
+    setImages([]);
+  };
+  useEffect(() => () => imagesRef.current.forEach((image) => URL.revokeObjectURL(image.url)), []);
+
+  // přidání vybraných, přetažených nebo vložených obrázků (zmenšení a odstranění EXIF jako u fotek cest)
+  const addFiles = async (files: File[]) => {
+    const candidates = files.filter(isImage);
+    if (files.length > 0 && candidates.length === 0) {
+      showAlert(t('messages.image_unsupported'), 'error');
+      return;
+    }
+    const free = MAX_IMAGES - images.length;
+    if (candidates.length > free) showAlert(t('messages.too_many_images', { max: MAX_IMAGES }), 'error');
+    const chosen = candidates.slice(0, Math.max(0, free));
+    if (chosen.length === 0) return;
+    setPreparing(true);
+    const results = await Promise.allSettled(chosen.map((file) => prepareImageForUpload(file)));
+    const ready = results.flatMap((result) => result.status === 'fulfilled'
+      ? [{ id: ++nextImageId.current, blob: result.value, url: URL.createObjectURL(result.value) }] : []);
+    const failed = results.filter((result) => result.status === 'rejected') as PromiseRejectedResult[];
+    if (failed.length > 0) {
+      showAlert(failed.some((f) => f.reason instanceof UnsupportedImageError)
+        ? t('messages.image_unsupported') : t('messages.image_failed'), 'error');
+    }
+    setImages((current) => [...current, ...ready].slice(0, MAX_IMAGES));
+    setPreparing(false);
+    inputRef.current?.focus();
+  };
 
   const onTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setText(e.target.value);
@@ -243,18 +282,44 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
     }
   };
 
-  const pickImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const pickImages = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
     e.target.value = '';
-    if (!file) return;
-    try {
-      const blob = await prepareImageForUpload(file);
-      clearImage();
-      setImage({ blob, url: URL.createObjectURL(blob) });
-      inputRef.current?.focus();
-    } catch (error) {
-      showAlert(error instanceof UnsupportedImageError ? t('messages.image_unsupported') : t('messages.image_failed'), 'error');
-    }
+    void addFiles(files);
+  };
+
+  // vložení obrázku ze schránky (Ctrl+V)
+  const onPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const files = Array.from(e.clipboardData.files).filter(isImage);
+    if (files.length === 0) return;
+    e.preventDefault();
+    void addFiles(files);
+  };
+
+  // přetažení souborů do okna konverzace
+  const hasFiles = (e: React.DragEvent) => e.dataTransfer.types.includes('Files');
+  const dropEnabled = !!conversation && conversation.status === 'ACTIVE' && conversation.canSend;
+  const onDragEnter = (e: React.DragEvent) => {
+    if (!dropEnabled || !hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth.current += 1;
+    setDragging(true);
+  };
+  const onDragOver = (e: React.DragEvent) => {
+    if (!dropEnabled || !hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  };
+  const onDragLeave = () => {
+    dragDepth.current = Math.max(0, dragDepth.current - 1);
+    if (dragDepth.current === 0) setDragging(false);
+  };
+  const onDrop = (e: React.DragEvent) => {
+    if (!dropEnabled || !hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth.current = 0;
+    setDragging(false);
+    void addFiles(Array.from(e.dataTransfer.files));
   };
 
   const closeTrips = useCallback(() => setTripsOpen(false), []);
@@ -262,17 +327,17 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
   const myTrips = useMemo(() => [...trips].sort((a, b) => b.arrivalDate.localeCompare(a.arrivalDate)), [trips]);
   const chosenTrip = trips.find((trip) => trip.id === tripId) ?? null;
 
-  const canSubmit = !sending && (text.trim().length > 0 || !!image || !!tripId);
+  const canSubmit = !sending && !preparing && (text.trim().length > 0 || images.length > 0 || !!tripId);
   const send = async () => {
     if (!canSubmit) return;
     setSending(true);
     try {
-      const sent = await messagesApi.send(token, conversationId, { body: text, image: image?.blob, tripId });
+      const sent = await messagesApi.send(token, conversationId, { body: text, images: images.map((image) => image.blob), tripId });
       stick.current = true;
       setMessages((current) => mergeMessages(current, [sent]));
       setText('');
       if (inputRef.current) inputRef.current.style.height = '';
-      clearImage();
+      clearImages();
       setTripId(null);
       lastTypingSent.current = 0;
     } catch {
@@ -314,9 +379,10 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
     return map;
   }, [conversation]);
 
-  const photos: TripPhoto[] = useMemo(() => messages.filter((m) => m.imageUrl).map((m) => ({
-    id: m.id, url: m.imageUrl as string, caption: m.body, createdAt: m.createdAt, entryId: null,
-  })), [messages]);
+  // všechny obrázky konverzace pro prohlížeč fotek (popisek = text zprávy u prvního obrázku alba)
+  const photos: TripPhoto[] = useMemo(() => messages.flatMap((m) => m.imageUrls.map((url, i) => ({
+    id: m.id * 100 + i, url, caption: i === 0 ? m.body : null, createdAt: m.createdAt, entryId: null,
+  }))), [messages]);
 
   if (failed) {
     return (
@@ -335,7 +401,14 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
   const typingNames = typing.map((id) => people.get(id)?.username).filter(Boolean) as string[];
 
   return (
-    <section className="chat-thread" aria-label={title}>
+    <section className={`chat-thread${dragging ? ' dragging' : ''}`} aria-label={title}
+             onDragEnter={onDragEnter} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
+      {dragging && (
+        <div className="chat-drop" aria-hidden>
+          <Images size={36} />
+          <strong>{t('messages.drop_hint')}</strong>
+        </div>
+      )}
       <header className="chat-header">
         <button type="button" className="chat-back" onClick={onBack} aria-label={t('messages.back')}><ChevronLeft size={24} /></button>
         {partner ? (
@@ -389,7 +462,8 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
                   const sender = people.get(message.senderId);
                   const first = !sameRun(group.items[i - 1], message);
                   const last = !sameRun(message, group.items[i + 1]);
-                  const photoIndex = message.imageUrl ? photos.findIndex((p) => p.id === message.id) : -1;
+                  const firstPhoto = message.imageUrls.length > 0 ? photos.findIndex((p) => p.id === message.id * 100) : -1;
+                  const count = message.imageUrls.length;
                   return (
                     <li key={message.id} className={`chat-message${mine ? ' mine' : ''}${first ? ' first' : ''}${last ? ' last' : ''}`}>
                       {!mine && (
@@ -401,11 +475,15 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
                         {isGroup && !mine && first && (
                           <span className="chat-sender">{sender?.username ?? t('messages.former_member')}</span>
                         )}
-                        {message.imageUrl && (
-                          <button type="button" className="chat-image" onClick={() => setLightbox(photoIndex)}
-                                  aria-label={t('messages.open_photo')}>
-                            <img src={`${API_URL}${message.imageUrl}`} alt="" onLoad={onMediaLoad} />
-                          </button>
+                        {count > 0 && (
+                          <div className={`chat-album${count === 1 ? ' single' : count <= 4 ? ' two' : ' three'}`}>
+                            {message.imageUrls.map((url, i) => (
+                              <button key={url} type="button" className="chat-image" onClick={() => setLightbox(firstPhoto + i)}
+                                      aria-label={count > 1 ? t('messages.open_photo_n', { n: i + 1, count }) : t('messages.open_photo')}>
+                                <img src={`${API_URL}${url}`} alt="" onLoad={onMediaLoad} />
+                              </button>
+                            ))}
+                          </div>
                         )}
                         {(message.trip || message.tripUnavailable) && <TripAttachment message={message} />}
                         {message.body && <p className="chat-bubble">{message.body}</p>}
@@ -448,14 +526,16 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
       ) : (
         <form className="chat-composer" onSubmit={(e) => { e.preventDefault(); void send(); }}>
           {conversation.pending && <p className="chat-pending">{t('messages.pending', { name: title })}</p>}
-          {(image || chosenTrip) && (
+          {(images.length > 0 || chosenTrip || preparing) && (
             <div className="chat-attachments">
-              {image && (
-                <span className="chat-attachment">
-                  <img src={image.url} alt={t('messages.attached_photo')} />
-                  <button type="button" onClick={clearImage} aria-label={t('messages.remove_attachment')}><X size={14} /></button>
+              {images.map((image, i) => (
+                <span key={image.id} className="chat-attachment">
+                  <img src={image.url} alt={t('messages.attached_photo_n', { n: i + 1 })} />
+                  <button type="button" onClick={() => removeImage(image.id)}
+                          aria-label={t('messages.remove_photo_n', { n: i + 1 })}><X size={14} /></button>
                 </span>
-              )}
+              ))}
+              {preparing && <span className="chat-attachment preparing" role="status">{t('messages.preparing')}</span>}
               {chosenTrip && (
                 <span className="chat-attachment trip">
                   <img src={countryFlag(chosenTrip.country.isoCode)} alt="" />
@@ -466,8 +546,9 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
             </div>
           )}
           <div className="chat-composer-row">
-            <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickImage} />
+            <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} multiple hidden onChange={pickImages} />
             <button type="button" className="chat-tool" onClick={() => fileRef.current?.click()}
+                    disabled={images.length >= MAX_IMAGES}
                     aria-label={t('messages.attach_photo')} title={t('messages.attach_photo')}>
               <ImagePlus size={21} />
             </button>
@@ -492,7 +573,7 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
               )}
             </div>
             <textarea ref={inputRef} className="chat-input" rows={1} value={text} maxLength={MAX_LENGTH}
-                      onChange={onTextChange} onKeyDown={onKeyDown}
+                      onChange={onTextChange} onKeyDown={onKeyDown} onPaste={onPaste}
                       placeholder={t('messages.placeholder')} aria-label={t('messages.placeholder')} />
             <button type="submit" className="chat-send" disabled={!canSubmit} aria-label={t('messages.send')} title={t('messages.send')}>
               <SendHorizontal size={20} />

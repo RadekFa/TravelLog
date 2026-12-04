@@ -19,7 +19,8 @@ export interface ChatMessage {
   conversationId: number;
   senderId: number;
   body: string | null;
-  imageUrl: string | null;
+  // album obrázků v pořadí výběru (prázdné, když zpráva obrázky nemá)
+  imageUrls: string[];
   trip: TripPreview | null;
   tripUnavailable: boolean;
   createdAt: string;
@@ -68,7 +69,7 @@ export type ChatEvent =
 
 export interface OutgoingMessage {
   body?: string;
-  image?: Blob | null;
+  images?: Blob[];
   tripId?: number | null;
 }
 
@@ -112,7 +113,7 @@ export const messagesApi = {
   send: (token: string | null, id: number, message: OutgoingMessage) => {
     const form = new FormData();
     if (message.body?.trim()) form.append('body', message.body);
-    if (message.image) form.append('image', message.image, 'image');
+    message.images?.forEach((image, i) => form.append('images', image, `image-${i + 1}.jpg`));
     if (message.tripId) form.append('tripId', String(message.tripId));
     return request<ChatMessage>(token, `/${id}/messages`, { method: 'POST', body: form });
   },

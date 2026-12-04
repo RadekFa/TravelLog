@@ -1682,13 +1682,19 @@ const cs = {
     placeholder: "Napiš zprávu…",
     send: "Odeslat",
     send_failed: "Zprávu se nepodařilo odeslat.",
-    attach_photo: "Přiložit fotku",
-    attached_photo: "Přiložená fotka",
+    attach_photo: "Přiložit fotky",
     share_trip: "Sdílet cestu",
     no_trips: "Zatím nemáš žádnou cestu ke sdílení.",
     remove_attachment: "Odebrat přílohu",
     image_unsupported: "Tento formát obrázku není podporovaný.",
-    image_failed: "Obrázek se nepodařilo připravit."
+    image_failed: "Obrázek se nepodařilo připravit.",
+    preview_photos: "📷 Fotky ({count})",
+    too_many_images: "Do jedné zprávy můžeš přiložit nejvýš {max} fotek.",
+    drop_hint: "Pusť fotky sem",
+    open_photo_n: "Zvětšit fotku {n} z {count}",
+    attached_photo_n: "Přiložená fotka {n}",
+    remove_photo_n: "Odebrat fotku {n}",
+    preparing: "Připravuji…"
   },
   continents: {
     EU: "Evropa",

@@ -79,14 +79,21 @@ class ApiClient {
 
     // formulář multipart/form-data s textovými poli a nepovinným souborem (zpráva s obrázkem)
     Response form(String path, String token, Map<String, String> fields, String fileField, String filename, byte[] content) {
+        return formFiles(path, token, fields, fileField,
+                content == null ? java.util.List.of() : java.util.List.of(Map.entry(filename, content)));
+    }
+
+    // formulář s několika soubory pod stejným názvem pole (album obrázků ve zprávě)
+    Response formFiles(String path, String token, Map<String, String> fields, String fileField,
+                       java.util.List<Map.Entry<String, byte[]>> files) {
         String boundary = "----travellog" + UUID.randomUUID();
         java.io.ByteArrayOutputStream body = new java.io.ByteArrayOutputStream();
         fields.forEach((name, value) -> body.writeBytes(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + name
                 + "\"\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n" + value + "\r\n").getBytes(StandardCharsets.UTF_8)));
-        if (content != null) {
+        for (Map.Entry<String, byte[]> file : files) {
             body.writeBytes(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + fileField + "\"; filename=\""
-                    + filename + "\"\r\nContent-Type: application/octet-stream\r\n\r\n").getBytes(StandardCharsets.UTF_8));
-            body.writeBytes(content);
+                    + file.getKey() + "\"\r\nContent-Type: application/octet-stream\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+            body.writeBytes(file.getValue());
             body.writeBytes("\r\n".getBytes(StandardCharsets.UTF_8));
         }
         body.writeBytes(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));

@@ -1682,13 +1682,19 @@ const es = {
     placeholder: "Escribe un mensaje…",
     send: "Enviar",
     send_failed: "No se pudo enviar el mensaje.",
-    attach_photo: "Adjuntar foto",
-    attached_photo: "Foto adjunta",
+    attach_photo: "Adjuntar fotos",
     share_trip: "Compartir un viaje",
     no_trips: "Aún no tienes viajes para compartir.",
     remove_attachment: "Quitar adjunto",
     image_unsupported: "Este formato de imagen no es compatible.",
-    image_failed: "No se pudo preparar la imagen."
+    image_failed: "No se pudo preparar la imagen.",
+    preview_photos: "📷 Fotos ({count})",
+    too_many_images: "Puedes adjuntar como máximo {max} fotos a un mensaje.",
+    drop_hint: "Suelta las fotos aquí",
+    open_photo_n: "Ampliar foto {n} de {count}",
+    attached_photo_n: "Foto adjunta {n}",
+    remove_photo_n: "Quitar foto {n}",
+    preparing: "Preparando…"
   },
   continents: {
     EU: "Europa",

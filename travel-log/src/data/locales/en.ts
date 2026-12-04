@@ -1682,13 +1682,19 @@ const en = {
     placeholder: "Write a message…",
     send: "Send",
     send_failed: "The message could not be sent.",
-    attach_photo: "Attach photo",
-    attached_photo: "Attached photo",
+    attach_photo: "Attach photos",
     share_trip: "Share a trip",
     no_trips: "You have no trips to share yet.",
     remove_attachment: "Remove attachment",
     image_unsupported: "This image format isn't supported.",
-    image_failed: "The image could not be prepared."
+    image_failed: "The image could not be prepared.",
+    preview_photos: "📷 Photos ({count})",
+    too_many_images: "You can attach at most {max} photos to one message.",
+    drop_hint: "Drop photos here",
+    open_photo_n: "Enlarge photo {n} of {count}",
+    attached_photo_n: "Attached photo {n}",
+    remove_photo_n: "Remove photo {n}",
+    preparing: "Preparing…"
   },
   continents: {
     EU: "Europe",

@@ -18,7 +18,7 @@ public final class MessageDtos {
     public record TripPreview(Long id, String countryCode, LocalDate arrivalDate, LocalDate departureDate,
                               String coverUrl, PersonDto owner) {}
 
-    public record MessageDto(Long id, Long conversationId, Long senderId, String body, String imageUrl,
+    public record MessageDto(Long id, Long conversationId, Long senderId, String body, List<String> imageUrls,
                              TripPreview trip, boolean tripUnavailable, LocalDateTime createdAt) {}
 
     // účastník a kam až konverzaci přečetl (pro „Přečteno“ u odeslané zprávy)

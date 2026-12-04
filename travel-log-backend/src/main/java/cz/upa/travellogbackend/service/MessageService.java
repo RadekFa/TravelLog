@@ -35,6 +35,8 @@ public class MessageService {
     static final int PAGE = 40;
     static final int MAX_GROUP_MEMBERS = 20;
     static final int MAX_NAME = 60;
+    // nejvýš tolik obrázků v jedné zprávě
+    static final int MAX_IMAGES = 10;
 
     private final ConversationRepository conversationRepository;
     private final ConversationMemberRepository memberRepository;
@@ -209,7 +211,7 @@ public class MessageService {
     }
 
     @Transactional
-    public MessageDto send(String email, Long conversationId, String body, MultipartFile image, Long tripId) {
+    public MessageDto send(String email, Long conversationId, String body, List<MultipartFile> images, Long tripId) {
         User me = findUser(email);
         ConversationMember mine = membership(conversationId, me);
         if (!mine.isActive()) throw new ForbiddenException("Accept the message request first");
@@ -227,14 +229,14 @@ public class MessageService {
         UserVisitedCountry trip = tripId == null ? null : tripRepository.findById(tripId)
                 .filter(t -> mentionService.canSee(me, t))
                 .orElseThrow(() -> new NotFoundException("Trip not found"));
-        String imagePath = null;
-        if (image != null && !image.isEmpty()) {
-            if (image.getSize() > maxImageBytes) throw new IllegalArgumentException("Image is too large");
-            imagePath = storage.storeImage(image, directory(conversationId)).path();
-        }
-        if (text == null && imagePath == null && trip == null) throw new IllegalArgumentException("Message is empty");
+        List<MultipartFile> files = images == null ? List.of() : images.stream().filter(f -> f != null && !f.isEmpty()).toList();
+        if (files.size() > MAX_IMAGES) throw new IllegalArgumentException("Too many images");
+        if (files.stream().anyMatch(f -> f.getSize() > maxImageBytes)) throw new IllegalArgumentException("Image is too large");
+        if (text == null && files.isEmpty() && trip == null) throw new IllegalArgumentException("Message is empty");
+        // soubory se při neúspěchu transakce zase smažou (úložiště)
+        List<String> imagePaths = files.stream().map(f -> storage.storeImage(f, directory(conversationId)).path()).toList();
 
-        Message message = messageRepository.save(new Message(conversation, me, text, imagePath, trip));
+        Message message = messageRepository.save(new Message(conversation, me, text, imagePaths, trip));
         conversation.setLastMessageAt(message.getCreatedAt());
         mine.markRead(message.getId());
         // přátelé si píšou bez žádosti – když se mezitím stali přáteli, žádost se přijme sama
@@ -316,7 +318,7 @@ public class MessageService {
     }
 
     private MessageDto toMessage(User viewer, Message message) {
-        String imageUrl = message.getImagePath() == null ? null : signer.signedUrl(message.getImagePath());
+        List<String> imageUrls = message.getImages().stream().map(image -> signer.signedUrl(image.getImagePath())).toList();
         UserVisitedCountry trip = message.getTrip();
         TripPreview preview = null;
         boolean unavailable = false;
@@ -332,7 +334,7 @@ public class MessageService {
             }
         }
         return new MessageDto(message.getId(), message.getConversation().getId(), message.getSender().getId(),
-                message.getBody(), imageUrl, preview, unavailable, message.getCreatedAt());
+                message.getBody(), imageUrls, preview, unavailable, message.getCreatedAt());
     }
 
     // ---------------------------------------------------------------- pomocné

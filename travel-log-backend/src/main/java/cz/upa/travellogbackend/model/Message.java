@@ -1,11 +1,16 @@
 package cz.upa.travellogbackend.model;
 
+import org.hibernate.annotations.BatchSize;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
 /*
-soukromá zpráva v konverzaci: text, obrázek nebo sdílená cesta (aspoň jedno z toho)
+soukromá zpráva v konverzaci: text, obrázky (album) nebo sdílená cesta (aspoň jedno z toho)
 */
 @Entity
 @Table(name = "messages")
@@ -28,9 +33,11 @@ public class Message {
     @Column(length = MAX_LENGTH)
     private String body;
 
-    // relativní cesta obrázku v úložišti (ven se posílá jen podepsaný odkaz)
-    @Column(name = "image_path")
-    private String imagePath;
+    // obrázky v pořadí výběru; u stránky zpráv se načtou dávkově jedním dotazem
+    @OneToMany(mappedBy = "message", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position ASC")
+    @BatchSize(size = 64)
+    private List<MessageImage> images = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "trip_id")
@@ -41,19 +48,21 @@ public class Message {
 
     protected Message() {}
 
-    public Message(Conversation conversation, User sender, String body, String imagePath, UserVisitedCountry trip) {
+    public Message(Conversation conversation, User sender, String body, List<String> imagePaths, UserVisitedCountry trip) {
         this.conversation = conversation;
         this.sender = sender;
         this.body = body;
-        this.imagePath = imagePath;
         this.trip = trip;
+        for (int i = 0; i < imagePaths.size(); i++) {
+            images.add(new MessageImage(this, imagePaths.get(i), i));
+        }
     }
 
     public Long getId() { return id; }
     public Conversation getConversation() { return conversation; }
     public User getSender() { return sender; }
     public String getBody() { return body; }
-    public String getImagePath() { return imagePath; }
+    public List<MessageImage> getImages() { return images; }
     public UserVisitedCountry getTrip() { return trip; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

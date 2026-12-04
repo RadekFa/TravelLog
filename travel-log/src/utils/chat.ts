@@ -58,7 +58,8 @@ export const listTime = (iso: string, lang: string, now: Date = new Date()): str
 // náhled poslední zprávy v seznamu konverzací
 export const previewText = (message: ChatMessage, conversation: Conversation, meId: number, t: Translate): string => {
   const content = message.body
-    ?? (message.imageUrl ? t('messages.preview_photo')
+    ?? (message.imageUrls.length > 1 ? t('messages.preview_photos', { count: message.imageUrls.length })
+      : message.imageUrls.length === 1 ? t('messages.preview_photo')
       : message.trip ? t('messages.preview_trip', { country: t(`countries.${message.trip.countryCode}`) })
         : t('messages.preview_trip_hidden'));
   if (message.senderId === meId) return t('messages.preview_me', { text: content });

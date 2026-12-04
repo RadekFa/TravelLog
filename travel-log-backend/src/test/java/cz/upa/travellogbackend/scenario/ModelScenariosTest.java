@@ -957,14 +957,21 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertEquals(conv, api.post("/api/conversations/direct/" + ali.id(), bea.token(), "{}").json().get("id").asLong());
         assertEquals(0, api.get("/api/conversations", bea.token()).json().size());
 
-        // text, obrázek a sdílená cesta; prázdná zpráva se neuloží
+        // text, album obrázků a sdílená cesta; prázdná zpráva ani víc než deset obrázků se neuloží
         String messages = "/api/conversations/" + conv + "/messages";
         ApiClient.Response hello = api.form(messages, ali.token(), Map.of("body", "  Ahoj, jedeš v létě?  "), null, null, null);
         assertEquals(201, hello.status(), hello.body());
         assertEquals("Ahoj, jedeš v létě?", hello.json().get("body").asString());
-        JsonNode photo = api.form(messages, ali.token(), Map.of(), "image", "lisabon.jpg", JPEG).json();
-        assertTrue(photo.get("imageUrl").asString().startsWith("/api/files/messages/" + conv + "/"), photo.toString());
-        assertEquals(200, api.get(photo.get("imageUrl").asString(), null).status());
+        JsonNode photo = api.formFiles(messages, ali.token(), Map.of(), "images",
+                List.of(Map.entry("lisabon.jpg", JPEG), Map.entry("porto.jpg", JPEG))).json();
+        assertEquals(2, photo.get("imageUrls").size(), photo.toString());
+        for (JsonNode url : photo.get("imageUrls")) {
+            assertTrue(url.asString().startsWith("/api/files/messages/" + conv + "/"), photo.toString());
+            assertEquals(200, api.get(url.asString(), null).status());
+        }
+        List<Map.Entry<String, byte[]>> eleven = java.util.stream.IntStream.range(0, 11)
+                .mapToObj(i -> Map.entry("p" + i + ".jpg", JPEG)).toList();
+        assertEquals(400, api.formFiles(messages, ali.token(), Map.of(), "images", eleven).status());
         JsonNode shared = api.form(messages, ali.token(), Map.of("tripId", String.valueOf(aliTrip)), null, null, null).json();
         assertEquals("pt", shared.get("trip").get("countryCode").asString());
         assertEquals(400, api.form(messages, ali.token(), Map.of("body", "   "), null, null, null).status());

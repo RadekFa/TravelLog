@@ -28,10 +28,6 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
             + " AND m.id > COALESCE(cm.lastReadId, 0) GROUP BY m.conversation.id")
     List<Object[]> countUnreadByConversation(@Param("userId") Long userId);
 
-    // obrázky konverzace (smazání souborů spolu s konverzací)
-    @Query("SELECT m.imagePath FROM Message m WHERE m.conversation.id = :conversationId AND m.imagePath IS NOT NULL")
-    List<String> findImagePaths(@Param("conversationId") Long conversationId);
-
     @Modifying
     @Query("DELETE FROM Message m WHERE m.conversation.id = :conversationId")
     void deleteByConversationId(@Param("conversationId") Long conversationId);

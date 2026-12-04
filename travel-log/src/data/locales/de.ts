@@ -1682,13 +1682,19 @@ const de = {
     placeholder: "Nachricht schreiben…",
     send: "Senden",
     send_failed: "Die Nachricht konnte nicht gesendet werden.",
-    attach_photo: "Foto anhängen",
-    attached_photo: "Angehängtes Foto",
+    attach_photo: "Fotos anhängen",
     share_trip: "Reise teilen",
     no_trips: "Du hast noch keine Reisen zum Teilen.",
     remove_attachment: "Anhang entfernen",
     image_unsupported: "Dieses Bildformat wird nicht unterstützt.",
-    image_failed: "Das Bild konnte nicht vorbereitet werden."
+    image_failed: "Das Bild konnte nicht vorbereitet werden.",
+    preview_photos: "📷 Fotos ({count})",
+    too_many_images: "Du kannst einer Nachricht höchstens {max} Fotos anhängen.",
+    drop_hint: "Fotos hier ablegen",
+    open_photo_n: "Foto {n} von {count} vergrößern",
+    attached_photo_n: "Angehängtes Foto {n}",
+    remove_photo_n: "Foto {n} entfernen",
+    preparing: "Wird vorbereitet…"
   },
   continents: {
     EU: "Europa",

@@ -25,7 +25,13 @@ vi.mock("../context/MessagesContext", () => ({
 vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ token: "t", user: { id: 1, username: "emma2" } }) }));
 vi.mock("../context/SettingsContext", () => ({ useSettings: () => ({ settings: { language: "cs", profilePictureUrl: null } }) }));
 vi.mock("../context/TripContext", () => ({ useTrips: () => ({ trips: [] }) }));
-vi.mock("../context/AlertToastContext", () => ({ useAlertToast: () => ({ showAlert: vi.fn() }) }));
+const alerts = vi.hoisted(() => ({ showAlert: vi.fn() }));
+vi.mock("../context/AlertToastContext", () => ({ useAlertToast: () => alerts }));
+// jsdom neumí kreslit do plátna – příprava fotky vrátí přímo soubor
+vi.mock("../utils/image", () => ({
+  UnsupportedImageError: class extends Error {},
+  prepareImageForUpload: (file: File) => Promise.resolve(file),
+}));
 
 const t = (key: string, params?: Record<string, string | number>) => `${key}${params ? JSON.stringify(params) : ""}`;
 
@@ -33,7 +39,7 @@ const person = (id: number, username: string): Person =>
   ({ id, username, fullName: null, avatarUrl: null, relation: "FRIEND", followsMe: "APPROVED" });
 
 const message = (id: number, senderId: number, body: string | null, createdAt = "2026-12-04T10:00:00"): ChatMessage =>
-  ({ id, conversationId: 5, senderId, body, imageUrl: null, trip: null, tripUnavailable: false, createdAt });
+  ({ id, conversationId: 5, senderId, body, imageUrls: [], trip: null, tripUnavailable: false, createdAt });
 
 const direct = (overrides: Partial<Conversation> = {}): Conversation => ({
   id: 5, type: "DIRECT", name: null, createdById: 1, status: "ACTIVE", pending: false, canSend: true,
@@ -63,7 +69,7 @@ describe("Pomocné funkce chatu", () => {
     const group = direct({ type: "GROUP", name: "Island", members: [{ person: person(2, "lucas"), status: "ACTIVE", lastReadId: null }] });
     expect(previewText(message(1, 1, "Ahoj"), group, 1, t)).toBe('messages.preview_me{"text":"Ahoj"}');
     expect(previewText(message(2, 2, "Čau"), group, 1, t)).toBe("lucas: Čau");
-    expect(previewText({ ...message(3, 2, null), imageUrl: "/x" }, direct(), 1, t)).toBe("messages.preview_photo");
+    expect(previewText({ ...message(3, 2, null), imageUrls: ["/x"] }, direct(), 1, t)).toBe("messages.preview_photo");
   });
 
   test("„přečteno“ jen u mé poslední zprávy v osobní konverzaci", () => {
@@ -114,7 +120,7 @@ describe("Otevřená konverzace", () => {
     fireEvent.change(input, { target: { value: "Jedu taky" } });
     expect(socket.sendTyping).toHaveBeenCalledWith(5);
     fireEvent.keyDown(input, { key: "Enter" });
-    expect(api.send).toHaveBeenCalledWith("t", 5, { body: "Jedu taky", image: undefined, tripId: null });
+    expect(api.send).toHaveBeenCalledWith("t", 5, { body: "Jedu taky", images: [], tripId: null });
     expect(await screen.findByText("Jedu taky")).toBeInTheDocument();
     expect(screen.getByText(/Odesláno/)).toBeInTheDocument();
     expect(input).toHaveValue("");
@@ -133,6 +139,63 @@ describe("Otevřená konverzace", () => {
     expect(api.markRead).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Přijmout" }));
     expect(await screen.findByRole("textbox", { name: "Napiš zprávu…" })).toBeInTheDocument();
+  });
+});
+
+describe("Fotky ve zprávě", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    socket.listeners.clear();
+    api.markRead.mockResolvedValue(undefined);
+    URL.createObjectURL = vi.fn(() => "blob:nahled");
+    URL.revokeObjectURL = vi.fn();
+  });
+
+  const jpeg = (name: string) => new File(["x"], name, { type: "image/jpeg" });
+
+  test("výběr více souborů najednou (i ze složek – konkrétní formáty místo image/*), odebrání a odeslání alba", async () => {
+    api.get.mockResolvedValue(direct());
+    api.messages.mockResolvedValue({ items: [], hasMore: false });
+    api.send.mockResolvedValue({ ...message(9, 1, null), imageUrls: ["/a", "/b"] });
+    const { container } = renderThread();
+    await screen.findByRole("textbox", { name: "Napiš zprávu…" });
+    const input = container.querySelector("input[type=file]") as HTMLInputElement;
+    expect(input.multiple).toBe(true);
+    expect(input.accept).not.toContain("image/*");
+    expect(input.accept).toContain("image/jpeg");
+
+    fireEvent.change(input, { target: { files: [jpeg("a.jpg"), jpeg("b.jpg"), jpeg("c.jpg")] } });
+    expect(await screen.findByAltText("Přiložená fotka 3")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Odebrat fotku 2" }));
+    expect(screen.queryByAltText("Přiložená fotka 3")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Odeslat" }));
+    await waitFor(() => expect(api.send).toHaveBeenCalled());
+    const sent = api.send.mock.calls[0][2];
+    expect(sent.images.map((f: File) => f.name)).toEqual(["a.jpg", "c.jpg"]);
+    expect(await screen.findByRole("button", { name: "Zvětšit fotku 2 z 2" })).toBeInTheDocument();
+  });
+
+  test("víc než deset fotek se nepřiloží a uživatel se to dozví", async () => {
+    api.get.mockResolvedValue(direct());
+    api.messages.mockResolvedValue({ items: [], hasMore: false });
+    const { container } = renderThread();
+    await screen.findByRole("textbox", { name: "Napiš zprávu…" });
+    const input = container.querySelector("input[type=file]") as HTMLInputElement;
+    fireEvent.change(input, { target: { files: Array.from({ length: 12 }, (_, i) => jpeg(`${i}.jpg`)) } });
+    expect(await screen.findByAltText("Přiložená fotka 10")).toBeInTheDocument();
+    expect(screen.queryByAltText("Přiložená fotka 11")).not.toBeInTheDocument();
+    expect(alerts.showAlert).toHaveBeenCalledWith("Do jedné zprávy můžeš přiložit nejvýš 10 fotek.", "error");
+    expect(screen.getByRole("button", { name: "Přiložit fotky" })).toBeDisabled();
+  });
+
+  test("vložení obrázku ze schránky do pole pro psaní", async () => {
+    api.get.mockResolvedValue(direct());
+    api.messages.mockResolvedValue({ items: [], hasMore: false });
+    renderThread();
+    const textbox = await screen.findByRole("textbox", { name: "Napiš zprávu…" });
+    fireEvent.paste(textbox, { clipboardData: { files: [jpeg("screenshot.png")] } });
+    expect(await screen.findByAltText("Přiložená fotka 1")).toBeInTheDocument();
   });
 });
 

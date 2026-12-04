@@ -94,10 +94,10 @@ public class MessageController {
     @ResponseStatus(HttpStatus.CREATED)
     public MessageDto send(@PathVariable Long id,
                            @RequestParam(required = false) String body,
-                           @RequestParam(required = false) MultipartFile image,
+                           @RequestParam(value = "images", required = false) List<MultipartFile> images,
                            @RequestParam(required = false) Long tripId,
                            Authentication auth) {
-        return messageService.send(auth.getName(), id, body, image, tripId);
+        return messageService.send(auth.getName(), id, body, images, tripId);
     }
 
     @PostMapping("/{id}/read")
