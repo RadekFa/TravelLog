@@ -53,6 +53,8 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/**").permitAll()
                         // soubory chrání podpis v odkazu (FileUrlSigner), ne JWT – obrázek token poslat neumí
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/files/**").permitAll()
+                        // WebSocket: prohlížeč při otevření spojení token poslat neumí, ověřuje se v rámci STOMP CONNECT (WebSocketConfig)
+                        .requestMatchers("/ws/**").permitAll()
 
                         // Povolit přihlášeným uživatelům přístup k jejich vlastním nastavením / profilu,
                         // pokud takové endpointy existují pod /api/users/me nebo /api/users/profile

@@ -937,6 +937,99 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-24 Soukromé zprávy: přátelé píšou rovnou, ostatním přijde žádost, skupina přátel, blokace")
+    void ms24_messages() {
+        Traveler ali = register("ali");
+        Traveler bea = register("bea");
+        Traveler cyril = register("cyril");
+        Traveler dana = register("dana");
+        Traveler emil = register("emil");
+        befriend(ali, bea);
+        befriend(ali, cyril);
+        long aliTrip = addTrip(ali, "pt", "2025-04-01", "2025-04-06", "Lisabon").json().get("visit").get("id").asLong();
+
+        // přátelé: konverzace je hned aktivní; opakované otevření vrátí tutéž, prázdná se v seznamu neukazuje
+        JsonNode direct = api.post("/api/conversations/direct/" + bea.id(), ali.token(), "{}").json();
+        long conv = direct.get("id").asLong();
+        assertEquals("ACTIVE", direct.get("status").asString());
+        assertFalse(direct.get("pending").asBoolean());
+        assertTrue(direct.get("canSend").asBoolean());
+        assertEquals(conv, api.post("/api/conversations/direct/" + ali.id(), bea.token(), "{}").json().get("id").asLong());
+        assertEquals(0, api.get("/api/conversations", bea.token()).json().size());
+
+        // text, obrázek a sdílená cesta; prázdná zpráva se neuloží
+        String messages = "/api/conversations/" + conv + "/messages";
+        ApiClient.Response hello = api.form(messages, ali.token(), Map.of("body", "  Ahoj, jedeš v létě?  "), null, null, null);
+        assertEquals(201, hello.status(), hello.body());
+        assertEquals("Ahoj, jedeš v létě?", hello.json().get("body").asString());
+        JsonNode photo = api.form(messages, ali.token(), Map.of(), "image", "lisabon.jpg", JPEG).json();
+        assertTrue(photo.get("imageUrl").asString().startsWith("/api/files/messages/" + conv + "/"), photo.toString());
+        assertEquals(200, api.get(photo.get("imageUrl").asString(), null).status());
+        JsonNode shared = api.form(messages, ali.token(), Map.of("tripId", String.valueOf(aliTrip)), null, null, null).json();
+        assertEquals("pt", shared.get("trip").get("countryCode").asString());
+        assertEquals(400, api.form(messages, ali.token(), Map.of("body", "   "), null, null, null).status());
+
+        // bea: tři nepřečtené zprávy od nejstarší; po přečtení nula a ali vidí, kam dočetla
+        assertEquals(3, api.get("/api/conversations/unread", bea.token()).json().get("messages").asLong());
+        JsonNode beaList = api.get("/api/conversations", bea.token()).json();
+        assertEquals(1, beaList.size());
+        assertEquals(3, beaList.get(0).get("unread").asLong());
+        JsonNode page = api.get(messages, bea.token()).json();
+        assertEquals(3, page.get("items").size());
+        assertEquals("Ahoj, jedeš v létě?", page.get("items").get(0).get("body").asString());
+        long lastId = page.get("items").get(2).get("id").asLong();
+        assertEquals(204, api.post("/api/conversations/" + conv + "/read", bea.token(), Map.of("messageId", lastId)).status());
+        assertEquals(0, api.get("/api/conversations/unread", bea.token()).json().get("messages").asLong());
+        assertEquals(lastId, api.get("/api/conversations/" + conv, ali.token()).json().get("members").get(0).get("lastReadId").asLong());
+
+        // cizí konverzace se tváří jako neexistující
+        assertEquals(404, api.get(messages, cyril.token()).status());
+        assertEquals(404, api.form(messages, cyril.token(), Map.of("body", "Ahoj"), null, null, null).status());
+
+        // dana není přítelkyně: její zpráva je pro aliho žádost; odpovědět může až po přijetí
+        long request = api.post("/api/conversations/direct/" + ali.id(), dana.token(), "{}").json().get("id").asLong();
+        String requestMessages = "/api/conversations/" + request + "/messages";
+        assertEquals(201, api.form(requestMessages, dana.token(), Map.of("body", "Můžu se zeptat na Lisabon?"), null, null, null).status());
+        assertTrue(api.get("/api/conversations/" + request, dana.token()).json().get("pending").asBoolean());
+        assertEquals(1, api.get("/api/conversations/unread", ali.token()).json().get("requests").asLong());
+        assertEquals("REQUEST", api.get("/api/conversations/" + request, ali.token()).json().get("status").asString());
+        assertEquals(403, api.form(requestMessages, ali.token(), Map.of("body", "Jasně"), null, null, null).status());
+        assertEquals("ACTIVE", api.post("/api/conversations/" + request + "/accept", ali.token(), "{}").json().get("status").asString());
+        assertEquals(201, api.form(requestMessages, ali.token(), Map.of("body", "Jasně, ptej se"), null, null, null).status());
+        assertFalse(api.get("/api/conversations/" + request, dana.token()).json().get("pending").asBoolean());
+        assertEquals(0, api.get("/api/conversations/unread", ali.token()).json().get("requests").asLong());
+
+        // odmítnutá žádost zmizí oběma
+        long spam = api.post("/api/conversations/direct/" + bea.id(), emil.token(), "{}").json().get("id").asLong();
+        api.form("/api/conversations/" + spam + "/messages", emil.token(), Map.of("body", "Kup si můj průvodce!"), null, null, null);
+        assertEquals(204, api.post("/api/conversations/" + spam + "/decline", bea.token(), "{}").status());
+        assertEquals(404, api.get("/api/conversations/" + spam, emil.token()).status());
+        assertEquals(1, api.get("/api/conversations", bea.token()).json().size());
+
+        // skupina jen z vlastních přátel; zpráva od člena dorazí ostatním, odchodem člen konverzaci ztratí
+        assertEquals(400, api.post("/api/conversations/groups", ali.token(),
+                Map.of("name", "Výlet", "memberIds", List.of(bea.id(), dana.id()))).status());
+        JsonNode group = api.post("/api/conversations/groups", ali.token(),
+                Map.of("name", "Portugalsko 2026", "memberIds", List.of(bea.id(), cyril.id()))).json();
+        long groupId = group.get("id").asLong();
+        assertEquals("GROUP", group.get("type").asString());
+        assertEquals(2, group.get("members").size());
+        assertEquals(201, api.form("/api/conversations/" + groupId + "/messages", cyril.token(), Map.of("body", "Beru stan!"), null, null, null).status());
+        assertEquals(1, api.get("/api/conversations/unread", bea.token()).json().get("messages").asLong());
+        assertEquals("Portugalsko", api.put("/api/conversations/" + groupId + "/name", bea.token(), Map.of("name", "Portugalsko")).json().get("name").asString());
+        assertEquals(204, api.delete("/api/conversations/" + groupId + "/members/me", cyril.token()).status());
+        assertEquals(404, api.get("/api/conversations/" + groupId, cyril.token()).status());
+        assertEquals(1, api.get("/api/conversations/" + groupId, ali.token()).json().get("members").size());
+
+        // po zablokování psát nejde, konverzace zůstane jen ke čtení
+        assertEquals(200, api.put("/api/blocks/" + ali.id(), bea.token(), "{}").status());
+        assertEquals(403, api.form(messages, ali.token(), Map.of("body", "Haló?"), null, null, null).status());
+        assertFalse(api.get("/api/conversations/" + conv, ali.token()).json().get("canSend").asBoolean());
+        assertEquals(403, api.post("/api/conversations/direct/" + bea.id(), ali.token(), "{}").status());
+        assertEquals(3, api.get(messages, ali.token()).json().get("items").size());
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");
