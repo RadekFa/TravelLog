@@ -359,6 +359,7 @@
     object-fit: cover;
     // cizí zprávy (vlevo) se vyklání doprava – kolem pravého spodního rohu po směru hodin
     transform-origin: 100% 100%;
+    box-shadow: 0 4px 14px rgba(4, 41, 64, 0.16);
     transition: transform 0.25s $ease-out;
 
     &.depth-1 { z-index: 3; opacity: 0.7; transform: rotate(5deg) scale(0.95); }

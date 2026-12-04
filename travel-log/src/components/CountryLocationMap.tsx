@@ -22,8 +22,9 @@ const STEP = 2;
 /*
 poloha státu: přiblížená mapa se zvýrazněným státem a hlavním městem
 - tlačítka přiblíží / oddálí (až na celý svět) a vrátí pohled na stát; mapou jde posouvat tažením
-- kolečko myši mapu nepřibližuje, aby šla stránka plynule posouvat; na dotykovém displeji
-  se nepřiblížená mapa táhne až dvěma prsty
+- kolečkem myši (a sevřením prstů na touchpadu) se přibližuje k místu pod kurzorem; na nejmenším
+  či největším přiblížení kolečko posouvá stránku; na dotykovém displeji se nepřiblížená mapa táhne
+  až dvěma prsty, aby šla stránka posouvat
 */
 const CountryLocationMap: React.FC<Props> = ({ isoCode, areaKm2, capital }) => {
   const { t } = useLanguage();
@@ -45,9 +46,9 @@ const CountryLocationMap: React.FC<Props> = ({ isoCode, areaKm2, capital }) => {
   const isStart = position.zoom === 1 && position.coordinates[0] === lon && position.coordinates[1] === lat;
 
   const filterZoomEvent = useCallback((event: Event) => {
-    if (event.type === 'wheel') return false;
     const mouse = event as MouseEvent;
-    if (mouse.ctrlKey || mouse.button) return false;
+    // Ctrl + kolečko posílá touchpad při sevření prstů – i to přibližuje mapu (jako výchozí filtr knihovny)
+    if ((mouse.ctrlKey && event.type !== 'wheel') || mouse.button) return false;
     if (event.type.startsWith('touch') && position.zoom <= 1) return (event as TouchEvent).touches?.length > 1;
     return true;
   }, [position.zoom]) as unknown as (element: SVGElement) => boolean;

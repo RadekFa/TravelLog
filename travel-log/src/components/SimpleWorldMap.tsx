@@ -83,7 +83,8 @@ const SimpleWorldMap: React.FC<Props> = ({ visitedCodes: otherVisited, expandabl
     // (knihovna předává událost, typy v @types/react-simple-maps uvádějí chybně SVG prvek)
     const filterZoomEvent = useCallback((event: Event) => {
         const mouse = event as MouseEvent;
-        if (mouse.ctrlKey || mouse.button) return false; // stejně jako výchozí filtr knihovny
+        // stejně jako výchozí filtr knihovny: Ctrl + kolečko (sevření prstů na touchpadu) přibližuje mapu
+        if ((mouse.ctrlKey && event.type !== 'wheel') || mouse.button) return false;
         if (fullscreen) return true;
         if (event.type.startsWith('touch') && zoomLevel <= 1) return (event as TouchEvent).touches?.length > 1;
         return true;
