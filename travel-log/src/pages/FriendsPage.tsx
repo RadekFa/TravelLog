@@ -8,6 +8,8 @@ import FeedPost from "../components/FeedPost";
 import { AchievementPost, FeedStories } from "../components/FeedExtras";
 import FriendActionButton from "../components/FriendActionButton";
 import FeedLoadMore, { type FeedPaging } from "../components/FeedLoadMore";
+import FeedAside from "../components/FeedAside";
+import { useIsDesktop } from "../utils/useMediaQuery";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useFriends } from "../context/FriendsContext";
@@ -387,10 +389,13 @@ const FriendsPage: React.FC = () => {
   const tab: Tab = legacy ? "people" : TABS.includes(requested as Tab) ? (requested as Tab) : "activity";
   const requestedList = legacy ? LEGACY_TABS[requested] : searchParams.get("list");
   const list: PeopleList = PEOPLE_LISTS.includes(requestedList as PeopleList) ? (requestedList as PeopleList) : "friends";
+  // na počítači je vedle proudu příspěvků místo na přehled (sledující, žádosti, žebříček)
+  const isDesktop = useIsDesktop();
+  const withAside = isDesktop && (tab === "activity" || tab === "mine");
 
   return (
     <div className="friends-page">
-      <div className="page friends-layout">
+      <div className={`page friends-layout${withAside ? " with-aside" : ""}`}>
         <PageHeader title={t('social.title')} subtitle={t('social.subtitle')} />
 
         <nav className="segmented friends-tabs" role="tablist">
@@ -408,15 +413,18 @@ const FriendsPage: React.FC = () => {
           ))}
         </nav>
 
-        <section className="friends-panel fade-in-up" role="tabpanel" key={tab}>
-          {tab === "activity" && <ActivityTab />}
-          {tab === "mine" && <MyActivityTab />}
-          {tab === "leaderboard" && <Leaderboard />}
-          {tab === "people" && (
-            <PeopleTab list={list} focusSearch={requested === "find"}
-                       onList={(next) => setSearchParams({ tab: "people", list: next }, { replace: true })} />
-          )}
-        </section>
+        <div className={withAside ? "friends-split" : undefined}>
+          <section className="friends-panel fade-in-up" role="tabpanel" key={tab}>
+            {tab === "activity" && <ActivityTab />}
+            {tab === "mine" && <MyActivityTab />}
+            {tab === "leaderboard" && <Leaderboard />}
+            {tab === "people" && (
+              <PeopleTab list={list} focusSearch={requested === "find"}
+                         onList={(next) => setSearchParams({ tab: "people", list: next }, { replace: true })} />
+            )}
+          </section>
+          {withAside && <FeedAside />}
+        </div>
       </div>
 
     </div>

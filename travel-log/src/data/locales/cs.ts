@@ -1593,6 +1593,17 @@ const cs = {
     people_text: "Sleduj přátele a uvidíš jejich cesty v Aktivitě.",
     people_cta: "Najít"
   },
+  feed_aside: {
+    label: "Přehled vedle aktivity",
+    requests_title: "Žádosti o sledování",
+    requests_waiting_one: "{count} čeká na tvoje schválení",
+    requests_waiting_few: "{count} čekají na tvoje schválení",
+    requests_waiting_many: "{count} čeká na tvoje schválení",
+    requests_waiting_other: "{count} čeká na tvoje schválení",
+    leaderboard_all: "Celý žebříček",
+    find_title: "Najdi další cestovatele",
+    find_text: "Hledej podle jména nebo uživatelského jména a sleduj jejich cesty."
+  },
   continents: {
     EU: "Evropa",
     AS: "Asie",

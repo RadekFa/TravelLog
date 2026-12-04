@@ -1593,6 +1593,17 @@ const es = {
     people_text: "Sigue a tus amigos y verás sus viajes en Actividad.",
     people_cta: "Buscar"
   },
+  feed_aside: {
+    label: "Resumen junto a la actividad",
+    requests_title: "Solicitudes de seguimiento",
+    requests_waiting_one: "{count} espera tu aprobación",
+    requests_waiting_few: "{count} esperan tu aprobación",
+    requests_waiting_many: "{count} esperan tu aprobación",
+    requests_waiting_other: "{count} esperan tu aprobación",
+    leaderboard_all: "Clasificación completa",
+    find_title: "Encuentra más viajeros",
+    find_text: "Busca por nombre o usuario y sigue sus viajes."
+  },
   continents: {
     EU: "Europa",
     AS: "Asia",

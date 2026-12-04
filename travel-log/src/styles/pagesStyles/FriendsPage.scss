@@ -7,6 +7,18 @@
 
 .friends-layout { max-width: 860px; }
 
+// na počítači: proud příspěvků a vedle něj přehled (FeedAside)
+.friends-layout.with-aside { max-width: 1020px; }
+
+.friends-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 32px;
+  align-items: start;
+
+  .feed-column { margin: 0; }
+}
+
 .friends-tabs {
   margin-bottom: 20px;
 

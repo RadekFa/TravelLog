@@ -1593,6 +1593,17 @@ const en = {
     people_text: "Follow friends to see their trips in Activity.",
     people_cta: "Find"
   },
+  feed_aside: {
+    label: "Overview next to activity",
+    requests_title: "Follow requests",
+    requests_waiting_one: "{count} waiting for your approval",
+    requests_waiting_few: "{count} waiting for your approval",
+    requests_waiting_many: "{count} waiting for your approval",
+    requests_waiting_other: "{count} waiting for your approval",
+    leaderboard_all: "Full leaderboard",
+    find_title: "Find more travellers",
+    find_text: "Search by name or username and follow their trips."
+  },
   continents: {
     EU: "Europe",
     AS: "Asia",
