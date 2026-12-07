@@ -1,21 +1,25 @@
 import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ImagePlus, Images, MapPinned, SendHorizontal, Settings2, X } from 'lucide-react';
+import { ArrowDown, ChevronLeft, ImagePlus, Images, MapPinned, Reply, SendHorizontal, Settings2, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useMessages } from '../../context/MessagesContext';
 import { useTrips } from '../../context/TripContext';
 import { useAlertToast } from '../../context/AlertToastContext';
 import type { TripPhoto } from '../../context/TripContext';
-import { API_URL } from '../../config/api';
 import { messagesApi, type ChatMessage, type Conversation } from '../../services/messagesApi';
 import type { Person } from '../../services/socialApi';
 import { countryFlag } from '../../utils/countryAssets';
 import { prepareImageForUpload, UnsupportedImageError } from '../../utils/image';
 import { useDismiss } from '../../utils/floating';
-import { clockTime, conversationTitle, dayLabel, directPartner, groupByDay, lastSeenState, mergeMessages } from '../../utils/chat';
-import PersonAvatar from '../PersonAvatar';
+import {
+  applyUpdate, conversationTitle, dayLabel, directPartner, firstUnreadId, groupByDay, lastSeenState, mergeMessages,
+  quoteText, toReplyPreview,
+} from '../../utils/chat';
+import { loadDraft, saveDraft } from '../../utils/chatDrafts';
 import ChatAvatar from './ChatAvatar';
+import ChatDialog from './ChatDialog';
+import ChatMessageItem from './ChatMessageItem';
 
 const PhotoLightbox = lazy(() => import('../PhotoLightbox'));
 const GroupSettingsDialog = lazy(() => import('./GroupSettingsDialog'));
@@ -33,6 +37,8 @@ const TYPING_SHOW_MS = 5000;
 const RUN_GAP_MS = 5 * 60_000;
 // pod touto vzdáleností od konce se okno při nové zprávě posune dolů
 const STICK_PX = 120;
+// zvýraznění citované zprávy po přeskočení na ni
+const HIGHLIGHT_MS = 1600;
 
 interface Props {
   conversationId: number;
@@ -45,31 +51,12 @@ const sameRun = (a: ChatMessage | undefined, b: ChatMessage | undefined) =>
   !!a && !!b && a.senderId === b.senderId
   && Math.abs(new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) < RUN_GAP_MS;
 
-// sdílená cesta ve zprávě
-const TripAttachment: React.FC<{ message: ChatMessage }> = ({ message }) => {
-  const { t, lang } = useLanguage();
-  if (!message.trip) {
-    return message.tripUnavailable ? <p className="chat-trip unavailable">{t('messages.trip_unavailable')}</p> : null;
-  }
-  const trip = message.trip;
-  const format = (date: string) => new Date(date).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
-  return (
-    <Link to={`/trips/${trip.id}`} className="chat-trip">
-      {trip.coverUrl
-        ? <img className="chat-trip-cover" src={`${API_URL}${trip.coverUrl}`} alt="" loading="lazy" />
-        : <span className="chat-trip-cover placeholder"><img src={countryFlag(trip.countryCode)} alt="" /></span>}
-      <span className="chat-trip-text">
-        <strong><img src={countryFlag(trip.countryCode)} alt="" /> {t(`countries.${trip.countryCode}`)}</strong>
-        <small>{format(trip.arrivalDate)} – {format(trip.departureDate)}</small>
-        <small>@{trip.owner.username}</small>
-      </span>
-    </Link>
-  );
-};
-
 /*
 otevřená konverzace: zprávy po dnech, dočítání starších, „píše…“, „přečteno“, žádost o zprávu
 a pole pro psaní s přílohou (fotka nebo vlastní cesta)
+- odpověď s citací, reakce emoji a smazání vlastní zprávy (viz ChatMessageItem)
+- oddělovač „Nové zprávy“ před první nepřečtenou a tlačítko dolů s počtem zpráv, které mezitím přišly
+- rozepsaný text zůstává uložený pro každou konverzaci zvlášť
 */
 const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
   const { token, user } = useAuth();
@@ -85,7 +72,18 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
   const [hasMore, setHasMore] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [typing, setTyping] = useState<number[]>([]);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(() => loadDraft(meId, conversationId));
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+  // zpráva s ukázanými akcemi (dotykový displej) a zvýrazněná zpráva po kliknutí na citaci
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [highlightId, setHighlightId] = useState<number | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<ChatMessage | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  // první nepřečtená zpráva při otevření konverzace (oddělovač „Nové zprávy“)
+  const [unreadFrom, setUnreadFrom] = useState<number | null>(null);
+  const [atBottom, setAtBottom] = useState(true);
+  // zprávy od ostatních, které přišly, zatímco jsem byl(a) výš v konverzaci
+  const [missed, setMissed] = useState(0);
   const [images, setImages] = useState<{ id: number; blob: Blob; url: string }[]>([]);
   const [preparing, setPreparing] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -113,6 +111,9 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
   const imagesRef = useRef(images);
   imagesRef.current = images;
   const dragDepth = useRef(0);
+  const initialScrollDone = useRef(false);
+  const lastTop = useRef(0);
+  const highlightTimer = useRef<number | undefined>(undefined);
 
   // načtení konverzace a posledních zpráv
   useEffect(() => {
@@ -123,10 +124,11 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
         setConversation(data);
         setMessages(page.items);
         setHasMore(page.hasMore);
+        setUnreadFrom(firstUnreadId(page.items, data.myLastReadId, meId));
       })
       .catch(() => { if (!ignore) setFailed(true); });
     return () => { ignore = true; };
-  }, [token, conversationId]);
+  }, [token, conversationId, meId]);
 
   // po obnovení spojení se doplní zprávy, které přišly během výpadku
   const wasConnected = useRef(connected);
@@ -153,7 +155,15 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
       case 'MESSAGE':
         setMessages((current) => mergeMessages(current, [event.message]));
         stopTyping(event.message.senderId);
+        if (event.message.senderId !== meId && !stick.current) setMissed((n) => n + 1);
         break;
+      case 'UPDATED': {
+        const updated = event.message;
+        setMessages((current) => applyUpdate(current, updated));
+        // rozepsaná odpověď na zprávu, kterou autor mezitím smazal, se zruší
+        if (updated.deleted) setReplyTo((current) => current?.id === updated.id ? null : current);
+        break;
+      }
       case 'READ':
         setConversation((current) => current && {
           ...current,
@@ -180,7 +190,10 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
 
   useEffect(() => {
     const timers = typingTimers.current;
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      window.clearTimeout(highlightTimer.current);
+    };
   }, []);
 
   // přečtení: poslední zpráva od druhých, když je okno vidět (u žádosti až po přijetí)
@@ -202,6 +215,17 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
   useLayoutEffect(() => {
     const box = scrollRef.current;
     if (!box) return;
+    // po otevření: k oddělovači „Nové zprávy“, pokud je nad koncem; jinak na konec
+    if (!initialScrollDone.current) {
+      initialScrollDone.current = true;
+      const divider = box.querySelector<HTMLElement>('.chat-unread-divider');
+      if (divider) {
+        box.scrollTop += divider.getBoundingClientRect().top - box.getBoundingClientRect().top - 12;
+        stick.current = box.scrollHeight - box.scrollTop - box.clientHeight < STICK_PX;
+        lastTop.current = box.scrollTop;
+        return;
+      }
+    }
     if (prependFrom.current !== null) {
       box.scrollTop += box.scrollHeight - prependFrom.current;
       prependFrom.current = null;
@@ -212,25 +236,37 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
 
   // od konce konverzace „odjede“ jen skutečný posun nahoru; posun prohlížeče při růstu obsahu
   // (dočtené obrázky, ukotvení posunu) přilepení nezruší
-  const lastTop = useRef(0);
   const onScroll = () => {
     const box = scrollRef.current;
     if (!box) return;
-    if (box.scrollHeight - box.scrollTop - box.clientHeight < STICK_PX) stick.current = true;
+    const near = box.scrollHeight - box.scrollTop - box.clientHeight < STICK_PX;
+    if (near) stick.current = true;
     else if (box.scrollTop < lastTop.current - 2) stick.current = false;
     lastTop.current = box.scrollTop;
+    setAtBottom(near);
+    if (near) setMissed(0);
+  };
+  const jumpToLatest = () => {
+    const box = scrollRef.current;
+    if (!box) return;
+    stick.current = true;
+    setMissed(0);
+    const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    box.scrollTo({ top: box.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
   };
   // obrázek se načte později než text – u konce konverzace zůstaneme
   const onMediaLoad = () => {
     const box = scrollRef.current;
     if (box && stick.current) box.scrollTop = box.scrollHeight;
   };
-  // obsah může růst i bez události load (prohlížeč odkládá načítání obrázků mimo obrazovku)
+  // obsah může růst i bez události load (prohlížeč odkládá načítání obrázků mimo obrazovku);
+  // okno se zase zmenší, když nad polem pro psaní přibude citace nebo přílohy
   const loaded = conversation !== null;
   useEffect(() => {
     const box = scrollRef.current;
     if (!box || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => { if (stick.current) box.scrollTop = box.scrollHeight; });
+    observer.observe(box);
     Array.from(box.children).forEach((child) => observer.observe(child));
     return () => observer.disconnect();
   }, [loaded, messages.length]);
@@ -286,11 +322,20 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
     inputRef.current?.focus();
   };
 
+  // výška pole podle textu (do výšky dané ve stylech), i pro uložený koncept po otevření
+  const fitInput = (input: HTMLTextAreaElement) => {
+    input.style.height = 'auto';
+    input.style.height = `${input.scrollHeight}px`;
+  };
+  const canWrite = !!conversation && conversation.status === 'ACTIVE' && conversation.canSend;
+  useLayoutEffect(() => {
+    if (canWrite && inputRef.current && inputRef.current.value) fitInput(inputRef.current);
+  }, [canWrite]);
+
   const onTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setText(e.target.value);
-    // pole roste s textem (do výšky danou ve stylech)
-    e.target.style.height = 'auto';
-    e.target.style.height = `${e.target.scrollHeight}px`;
+    saveDraft(meId, conversationId, e.target.value);
+    fitInput(e.target);
     const now = Date.now();
     if (e.target.value && now - lastTypingSent.current > TYPING_SEND_MS) {
       lastTypingSent.current = now;
@@ -314,7 +359,7 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
 
   // přetažení souborů do okna konverzace
   const hasFiles = (e: React.DragEvent) => e.dataTransfer.types.includes('Files');
-  const dropEnabled = !!conversation && conversation.status === 'ACTIVE' && conversation.canSend;
+  const dropEnabled = canWrite;
   const onDragEnter = (e: React.DragEvent) => {
     if (!dropEnabled || !hasFiles(e)) return;
     e.preventDefault();
@@ -348,10 +393,15 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
     if (!canSubmit) return;
     setSending(true);
     try {
-      const sent = await messagesApi.send(token, conversationId, { body: text, images: images.map((image) => image.blob), tripId });
+      const sent = await messagesApi.send(token, conversationId,
+        { body: text, images: images.map((image) => image.blob), tripId, replyToId: replyTo?.id });
       stick.current = true;
       setMessages((current) => mergeMessages(current, [sent]));
       setText('');
+      saveDraft(meId, conversationId, '');
+      setReplyTo(null);
+      // po vlastní odpovědi už oddělovač nových zpráv nemá smysl
+      setUnreadFrom(null);
       if (inputRef.current) inputRef.current.style.height = '';
       clearImages();
       setTripId(null);
@@ -369,7 +419,59 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       void send();
+    } else if (e.key === 'Escape' && replyTo) {
+      e.preventDefault();
+      setReplyTo(null);
     }
+  };
+
+  // --- akce se zprávami --------------------------------------------------------------------------
+  const startReply = (message: ChatMessage) => {
+    setReplyTo(message);
+    inputRef.current?.focus();
+  };
+
+  const react = async (message: ChatMessage, code: string | null) => {
+    try {
+      const updated = code
+        ? await messagesApi.react(token, conversationId, message.id, code)
+        : await messagesApi.unreact(token, conversationId, message.id);
+      setMessages((current) => applyUpdate(current, updated));
+    } catch {
+      showAlert(t('messages.action_failed'), 'error');
+    }
+  };
+
+  const deleteMessage = async () => {
+    if (!confirmDelete) return;
+    const target = confirmDelete;
+    setDeleting(true);
+    try {
+      await messagesApi.deleteMessage(token, conversationId, target.id);
+      const placeholder: ChatMessage = { ...target, body: null, imageUrls: [], trip: null, tripUnavailable: false,
+        replyTo: null, reactions: [], deleted: true };
+      setMessages((current) => applyUpdate(current, placeholder));
+      if (replyTo?.id === target.id) setReplyTo(null);
+      setConfirmDelete(null);
+    } catch {
+      showAlert(t('messages.action_failed'), 'error');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  // kliknutí na citaci: přeskočí na původní zprávu (pokud je načtená) a krátce ji zvýrazní
+  const showQuoted = (messageId: number) => {
+    const target = scrollRef.current?.querySelector<HTMLElement>(`#chat-message-${messageId}`);
+    if (!target) {
+      showAlert(t('messages.quote_not_loaded'), 'info');
+      return;
+    }
+    const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+    setHighlightId(messageId);
+    window.clearTimeout(highlightTimer.current);
+    highlightTimer.current = window.setTimeout(() => setHighlightId(null), HIGHLIGHT_MS);
   };
 
   // --- žádost o zprávu ---------------------------------------------------------------------------
@@ -452,6 +554,7 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
         )}
       </header>
 
+      <div className="chat-scroll-wrap">
       <div className="chat-scroll" ref={scrollRef} onScroll={onScroll}>
         {hasMore && (
           <div className="chat-older">
@@ -475,50 +578,20 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
             <li key={group.day} className="chat-day">
               <h3 className="chat-day-label"><span>{dayLabel(group.day, lang)}</span></h3>
               <ol>
-                {group.items.map((message, i) => {
-                  const mine = message.senderId === meId;
-                  const sender = people.get(message.senderId);
-                  const first = !sameRun(group.items[i - 1], message);
-                  const last = !sameRun(message, group.items[i + 1]);
-                  const count = message.imageUrls.length;
-                  return (
-                    <li key={message.id} className={`chat-message${mine ? ' mine' : ''}${first ? ' first' : ''}${last ? ' last' : ''}`}>
-                      {!mine && (
-                        <span className="chat-message-avatar">
-                          {last && (sender ? <PersonAvatar person={sender} size={30} /> : <span className="chat-avatar-empty" />)}
-                        </span>
-                      )}
-                      <div className="chat-message-body">
-                        {isGroup && !mine && first && (
-                          <span className="chat-sender">{sender?.username ?? t('messages.former_member')}</span>
-                        )}
-                        {count > 0 && (
-                          // album: vidět je první fotka, další naznačuje „balíček“ za ní a počet; zbytek v prohlížeči
-                          <button type="button" className={`chat-image${count > 1 ? ' stack' : ''}`}
-                                  onClick={() => setLightbox({ messageId: message.id, index: 0 })}
-                                  aria-label={count > 1 ? t('messages.open_album', { count }) : t('messages.open_photo')}>
-                            {/* další fotky alba vykloněné za první na jednu stranu, nejvýš tři; čím dál, tím průhlednější */}
-                            {message.imageUrls.slice(1, 4).map((url, i) => ({ url, depth: i + 1 })).reverse().map(({ url, depth }) => (
-                              <img key={url} className={`chat-stack-back depth-${depth}`} src={`${API_URL}${url}`} alt="" />
-                            ))}
-                            <img className="chat-stack-front" src={`${API_URL}${message.imageUrls[0]}`} alt="" onLoad={onMediaLoad} />
-                            {count > 1 && <span className="chat-album-count" aria-hidden><Images size={14} /> +{count - 1}</span>}
-                          </button>
-                        )}
-                        {(message.trip || message.tripUnavailable) && <TripAttachment message={message} />}
-                        {message.body && <p className="chat-bubble">{message.body}</p>}
-                        {last && (
-                          <time className="chat-time" dateTime={message.createdAt}>
-                            {clockTime(message.createdAt, lang)}
-                            {seen?.messageId === message.id && (
-                              <span className="chat-seen"> · {seen.seen ? t('messages.seen') : t('messages.sent')}</span>
-                            )}
-                          </time>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
+                {group.items.map((message, i) => (
+                  <React.Fragment key={message.id}>
+                    {message.id === unreadFrom && (
+                      <li className="chat-unread-divider" role="separator"><span>{t('messages.new_messages')}</span></li>
+                    )}
+                    <ChatMessageItem message={message} meId={meId} people={people} isGroup={isGroup}
+                                     first={!sameRun(group.items[i - 1], message)} last={!sameRun(message, group.items[i + 1])}
+                                     status={seen?.messageId === message.id ? (seen.seen ? t('messages.seen') : t('messages.sent')) : null}
+                                     canInteract={canWrite} selected={selectedId === message.id} highlighted={highlightId === message.id}
+                                     onSelect={setSelectedId} onReply={startReply} onReact={react} onDelete={setConfirmDelete}
+                                     onOpenImages={(m) => setLightbox({ messageId: m.id, index: 0 })}
+                                     onQuoteClick={showQuoted} onMediaLoad={onMediaLoad} />
+                  </React.Fragment>
+                ))}
               </ol>
             </li>
           ))}
@@ -530,6 +603,15 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
             {t('messages.typing', { name: typingNames.join(', ') })}
           </p>
         )}
+      </div>
+      {!atBottom && (
+        <button type="button" className="chat-jump" onClick={jumpToLatest}
+                aria-label={missed > 0 ? t('messages.new_below', { count: missed }) : t('messages.jump_latest')}
+                title={t('messages.jump_latest')}>
+          <ArrowDown size={20} />
+          {missed > 0 && <span className="chat-jump-count" aria-hidden>{missed > 99 ? '99+' : missed}</span>}
+        </button>
+      )}
       </div>
 
       {conversation.status === 'REQUEST' ? (
@@ -546,6 +628,18 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
       ) : (
         <form className="chat-composer" onSubmit={(e) => { e.preventDefault(); void send(); }}>
           {conversation.pending && <p className="chat-pending">{t('messages.pending', { name: title })}</p>}
+          {replyTo && (
+            <div className="chat-replying">
+              <Reply size={18} aria-hidden />
+              <span>
+                <strong>{replyTo.senderId === meId ? t('messages.replying_own')
+                  : t('messages.replying_to', { name: people.get(replyTo.senderId)?.username ?? t('messages.former_member') })}</strong>
+                <small>{quoteText(toReplyPreview(replyTo), t)}</small>
+              </span>
+              <button type="button" onClick={() => { setReplyTo(null); inputRef.current?.focus(); }}
+                      aria-label={t('messages.cancel_reply')} title={t('messages.cancel_reply')}><X size={16} /></button>
+            </div>
+          )}
           {(images.length > 0 || chosenTrip || preparing) && (
             <div className="chat-attachments">
               {images.map((image, i) => (
@@ -607,6 +701,19 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
           <PhotoLightbox photos={albumPhotos} index={lightbox.index}
                          onIndexChange={(index) => setLightbox({ ...lightbox, index })} onClose={() => setLightbox(null)} />
         </Suspense>
+      )}
+      {confirmDelete && (
+        <ChatDialog title={t('messages.delete_title')} onClose={() => { if (!deleting) setConfirmDelete(null); }} className="chat-confirm">
+          <p>{t('messages.delete_text')}</p>
+          <div className="share-dialog-actions">
+            <button type="button" className="btn btn-ghost" onClick={() => setConfirmDelete(null)} disabled={deleting}>
+              {t('messages.cancel')}
+            </button>
+            <button type="button" className="btn btn-danger" onClick={() => void deleteMessage()} disabled={deleting}>
+              {t('messages.delete')}
+            </button>
+          </div>
+        </ChatDialog>
       )}
       {settingsOpen && isGroup && (
         <Suspense fallback={null}>

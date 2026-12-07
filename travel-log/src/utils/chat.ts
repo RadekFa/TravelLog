@@ -1,4 +1,4 @@
-import type { ChatMessage, Conversation } from '../services/messagesApi';
+import type { ChatMessage, Conversation, MessageReaction, ReplyPreview } from '../services/messagesApi';
 import type { Person } from '../services/socialApi';
 import { matchesSearch } from './search';
 
@@ -58,7 +58,7 @@ export const listTime = (iso: string, lang: string, now: Date = new Date()): str
 
 // náhled poslední zprávy v seznamu konverzací
 export const previewText = (message: ChatMessage, conversation: Conversation, meId: number, t: Translate): string => {
-  const content = message.body
+  const content = message.deleted ? t('messages.deleted') : message.body
     ?? (message.imageUrls.length > 1 ? t('messages.preview_photos', { count: message.imageUrls.length })
       : message.imageUrls.length === 1 ? t('messages.preview_photo')
       : message.trip ? t('messages.preview_trip', { country: t(`countries.${message.trip.countryCode}`) })
@@ -94,3 +94,56 @@ export const conversationMatches = (conversation: Conversation, query: string, t
     ...conversation.members.flatMap(({ person }) => [person.fullName, person.username]),
     conversation.lastMessage?.body,
   ]);
+
+// reakce, které lze na zprávu dát (kód ukládá server, emoji jen frontend)
+export const REACTIONS = { HEART: '❤️', LAUGH: '😂', WOW: '😮', SAD: '😢', LIKE: '👍', FIRE: '🔥' } as const;
+export type ReactionCode = keyof typeof REACTIONS;
+export const REACTION_CODES = Object.keys(REACTIONS) as ReactionCode[];
+
+export interface ReactionGroup {
+  code: ReactionCode;
+  userIds: number[];
+  mine: boolean;
+}
+
+// reakce pod zprávou seskupené podle emoji (v pevném pořadí nabídky); neznámé kódy se přeskočí
+export const groupReactions = (reactions: MessageReaction[], meId: number): ReactionGroup[] =>
+  REACTION_CODES.flatMap((code) => {
+    const userIds = reactions.filter((r) => r.reaction === code).map((r) => r.userId);
+    return userIds.length ? [{ code, userIds, mine: userIds.includes(meId) }] : [];
+  });
+
+export const myReaction = (message: ChatMessage, meId: number): string | null =>
+  message.reactions.find((r) => r.userId === meId)?.reaction ?? null;
+
+// náhled zprávy pro citaci v poli pro psaní (stejný tvar, jaký vrací server u odpovědi)
+export const toReplyPreview = (message: ChatMessage): ReplyPreview => ({
+  id: message.id, senderId: message.senderId, body: message.body, imageCount: message.imageUrls.length,
+  trip: !!message.trip || message.tripUnavailable, deleted: message.deleted,
+});
+
+// text citace: obsah zprávy, nebo popis přílohy
+export const quoteText = (reply: ReplyPreview, t: Translate): string => {
+  if (reply.deleted) return t('messages.deleted');
+  if (reply.body) return reply.body;
+  if (reply.imageCount > 1) return t('messages.preview_photos', { count: reply.imageCount });
+  if (reply.imageCount === 1) return t('messages.preview_photo');
+  return reply.trip ? t('messages.quote_trip') : '';
+};
+
+/*
+změna existující zprávy (reakce, smazání) – nahradí ji v seznamu; u smazané zprávy se vyprázdní
+i citace v odpovědích na ni; zprávu, která v seznamu není (starší, nedočtená), nepřidává
+*/
+export const applyUpdate = (messages: ChatMessage[], updated: ChatMessage): ChatMessage[] =>
+  messages.map((m) => {
+    if (m.id === updated.id) return updated;
+    if (updated.deleted && m.replyTo?.id === updated.id && !m.replyTo.deleted) {
+      return { ...m, replyTo: { ...m.replyTo, body: null, imageCount: 0, trip: false, deleted: true } };
+    }
+    return m;
+  });
+
+// první nepřečtená zpráva od ostatních (před ní se ukáže oddělovač „Nové zprávy“)
+export const firstUnreadId = (messages: ChatMessage[], myLastReadId: number | null, meId: number): number | null =>
+  messages.find((m) => m.id > (myLastReadId ?? 0) && m.senderId !== meId && !m.deleted)?.id ?? null;

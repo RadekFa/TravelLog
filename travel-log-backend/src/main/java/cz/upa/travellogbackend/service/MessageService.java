@@ -37,6 +37,8 @@ public class MessageService {
     static final int MAX_NAME = 60;
     // nejvýš tolik obrázků v jedné zprávě
     static final int MAX_IMAGES = 10;
+    // délka citovaného textu u odpovědi
+    static final int REPLY_PREVIEW = 140;
 
     private final ConversationRepository conversationRepository;
     private final ConversationMemberRepository memberRepository;
@@ -211,18 +213,15 @@ public class MessageService {
     }
 
     @Transactional
-    public MessageDto send(String email, Long conversationId, String body, List<MultipartFile> images, Long tripId) {
+    public MessageDto send(String email, Long conversationId, String body, List<MultipartFile> images, Long tripId,
+                           Long replyToId) {
         User me = findUser(email);
         ConversationMember mine = membership(conversationId, me);
-        if (!mine.isActive()) throw new ForbiddenException("Accept the message request first");
+        List<ConversationMember> all = requireCanWrite(mine, me);
         Conversation conversation = mine.getConversation();
-        List<ConversationMember> all = memberRepository.findByConversationIds(List.of(conversationId));
         List<ConversationMember> others = all.stream().filter(m -> !m.getUser().getId().equals(me.getId())).toList();
-        if (others.isEmpty()) throw new ForbiddenException("Nobody else is in this conversation");
-        if (!conversation.isGroup()) {
-            User other = others.get(0).getUser();
-            if (other.isBlocked() || people.isBlockedBetween(me, other)) throw new ForbiddenException("Messaging is not possible");
-        }
+        Message replyTo = replyToId == null ? null : messageIn(conversationId, replyToId);
+        if (replyTo != null && replyTo.isDeleted()) throw new IllegalArgumentException("Cannot reply to a deleted message");
 
         String text = body == null || body.isBlank() ? null : body.strip();
         if (text != null && text.length() > Message.MAX_LENGTH) throw new IllegalArgumentException("Message is too long");
@@ -236,7 +235,7 @@ public class MessageService {
         // soubory se při neúspěchu transakce zase smažou (úložiště)
         List<String> imagePaths = files.stream().map(f -> storage.storeImage(f, directory(conversationId)).path()).toList();
 
-        Message message = messageRepository.save(new Message(conversation, me, text, imagePaths, trip));
+        Message message = messageRepository.save(new Message(conversation, me, text, imagePaths, trip, replyTo));
         conversation.setLastMessageAt(message.getCreatedAt());
         mine.markRead(message.getId());
         // přátelé si píšou bez žádosti – když se mezitím stali přáteli, žádost se přijme sama
@@ -248,14 +247,47 @@ public class MessageService {
         return toMessage(me, message);
     }
 
+    // reakce na zprávu (každý účastník jednu, další reakce tu předchozí nahradí); ostatní ji uvidí hned
+    @Transactional
+    public MessageDto react(String email, Long conversationId, Long messageId, String reaction) {
+        User me = findUser(email);
+        requireCanWrite(membership(conversationId, me), me);
+        if (reaction == null || !MessageReaction.CODES.contains(reaction)) throw new IllegalArgumentException("Unknown reaction");
+        Message message = messageIn(conversationId, messageId);
+        if (message.isDeleted()) throw new IllegalArgumentException("Message was deleted");
+        message.react(me, reaction);
+        notifyUpdated(message);
+        return toMessage(me, message);
+    }
+
+    @Transactional
+    public MessageDto unreact(String email, Long conversationId, Long messageId) {
+        User me = findUser(email);
+        membership(conversationId, me);
+        Message message = messageIn(conversationId, messageId);
+        if (message.unreact(me)) notifyUpdated(message);
+        return toMessage(me, message);
+    }
+
+    // smazání vlastní zprávy: obsah i obrázky zmizí u všech, v konverzaci zůstane „Zpráva byla smazána“
+    @Transactional
+    public void delete(String email, Long conversationId, Long messageId) {
+        User me = findUser(email);
+        membership(conversationId, me);
+        Message message = messageIn(conversationId, messageId);
+        if (!message.getSender().getId().equals(me.getId())) throw new ForbiddenException("Only the sender can delete a message");
+        if (message.isDeleted()) return;
+        message.delete().forEach(storage::deleteAfterCommit);
+        notifyUpdated(message);
+        logger.info("User {} deleted message {}", me.getId(), messageId);
+    }
+
     // dočetl(a) jsem konverzaci po zadanou zprávu – ostatní uvidí „Přečteno“
     @Transactional
     public void markRead(String email, Long conversationId, Long messageId) {
         User me = findUser(email);
         ConversationMember mine = membership(conversationId, me);
-        Message message = messageRepository.findById(messageId)
-                .filter(m -> m.getConversation().getId().equals(conversationId))
-                .orElseThrow(() -> new NotFoundException("Message not found"));
+        Message message = messageIn(conversationId, messageId);
         if (mine.markRead(message.getId())) {
             notifyMembers(conversationId, ChatEvent.read(conversationId, me.getId(), message.getId()));
         }
@@ -333,8 +365,18 @@ public class MessageService {
                 unavailable = true;
             }
         }
+        Message replyTo = message.getReplyTo();
+        ReplyPreview reply = replyTo == null ? null : new ReplyPreview(replyTo.getId(), replyTo.getSender().getId(),
+                replyTo.getBody() == null ? null : shorten(replyTo.getBody()), replyTo.getImages().size(),
+                replyTo.getTrip() != null, replyTo.isDeleted());
+        List<ReactionDto> reactions = message.getReactions().stream()
+                .map(r -> new ReactionDto(r.getUser().getId(), r.getReaction())).toList();
         return new MessageDto(message.getId(), message.getConversation().getId(), message.getSender().getId(),
-                message.getBody(), imageUrls, preview, unavailable, message.getCreatedAt());
+                message.getBody(), imageUrls, preview, unavailable, reply, reactions, message.isDeleted(), message.getCreatedAt());
+    }
+
+    private static String shorten(String text) {
+        return text.length() <= REPLY_PREVIEW ? text : text.substring(0, REPLY_PREVIEW).strip() + "…";
     }
 
     // ---------------------------------------------------------------- pomocné
@@ -342,6 +384,31 @@ public class MessageService {
     private Map<Long, Long> unreadByConversation(User me) {
         return messageRepository.countUnreadByConversation(me.getId()).stream()
                 .collect(Collectors.toMap(row -> (Long) row[0], row -> (Long) row[1]));
+    }
+
+    // změněnou zprávu dostane každý účastník ze svého pohledu (náhled sdílené cesty podle jeho oprávnění)
+    private void notifyUpdated(Message message) {
+        memberRepository.findByConversationIds(List.of(message.getConversation().getId()))
+                .forEach(m -> notifier.send(m.getUser().getEmail(), ChatEvent.updated(toMessage(m.getUser(), message))));
+    }
+
+    // psát (a reagovat) jde jen v přijaté konverzaci, kde je ještě někdo další a nikdo nikoho nezablokoval; vrací všechny účastníky
+    private List<ConversationMember> requireCanWrite(ConversationMember mine, User me) {
+        if (!mine.isActive()) throw new ForbiddenException("Accept the message request first");
+        List<ConversationMember> all = memberRepository.findByConversationIds(List.of(mine.getConversation().getId()));
+        List<ConversationMember> others = all.stream().filter(m -> !m.getUser().getId().equals(me.getId())).toList();
+        if (others.isEmpty()) throw new ForbiddenException("Nobody else is in this conversation");
+        if (!mine.getConversation().isGroup()) {
+            User other = others.get(0).getUser();
+            if (other.isBlocked() || people.isBlockedBetween(me, other)) throw new ForbiddenException("Messaging is not possible");
+        }
+        return all;
+    }
+
+    private Message messageIn(Long conversationId, Long messageId) {
+        return messageRepository.findById(messageId)
+                .filter(m -> m.getConversation().getId().equals(conversationId))
+                .orElseThrow(() -> new NotFoundException("Message not found"));
     }
 
     private void notifyMembers(Long conversationId, ChatEvent event) {

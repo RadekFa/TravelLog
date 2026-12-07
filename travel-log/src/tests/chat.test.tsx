@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { LanguageProvider } from "../context/LanguageContext";
@@ -6,10 +6,13 @@ import ChatThread from "../components/chat/ChatThread";
 import MessagesPage from "../pages/MessagesPage";
 import type { ChatEvent, ChatMessage, Conversation } from "../services/messagesApi";
 import type { Person } from "../services/socialApi";
-import { dayLabel, groupByDay, lastSeenState, mergeMessages, previewText } from "../utils/chat";
+import {
+  applyUpdate, dayLabel, firstUnreadId, groupByDay, groupReactions, lastSeenState, mergeMessages, previewText, quoteText,
+} from "../utils/chat";
 
 const api = vi.hoisted(() => ({
   list: vi.fn(), get: vi.fn(), messages: vi.fn(), send: vi.fn(), markRead: vi.fn(), accept: vi.fn(), decline: vi.fn(),
+  react: vi.fn(), unreact: vi.fn(), deleteMessage: vi.fn(),
 }));
 const socket = vi.hoisted(() => ({
   listeners: new Set<(event: unknown) => void>(),
@@ -39,7 +42,7 @@ const person = (id: number, username: string): Person =>
   ({ id, username, fullName: null, avatarUrl: null, relation: "FRIEND", followsMe: "APPROVED" });
 
 const message = (id: number, senderId: number, body: string | null, createdAt = "2026-12-04T10:00:00"): ChatMessage =>
-  ({ id, conversationId: 5, senderId, body, imageUrls: [], trip: null, tripUnavailable: false, createdAt });
+  ({ id, conversationId: 5, senderId, body, imageUrls: [], trip: null, tripUnavailable: false, replyTo: null, reactions: [], deleted: false, createdAt });
 
 const direct = (overrides: Partial<Conversation> = {}): Conversation => ({
   id: 5, type: "DIRECT", name: null, createdById: 1, status: "ACTIVE", pending: false, canSend: true,
@@ -72,6 +75,36 @@ describe("Pomocné funkce chatu", () => {
     expect(previewText({ ...message(3, 2, null), imageUrls: ["/x"] }, direct(), 1, t)).toBe("messages.preview_photo");
   });
 
+  test("reakce seskupí podle emoji v pořadí nabídky a označí moji", () => {
+    const groups = groupReactions([
+      { userId: 2, reaction: "FIRE" }, { userId: 1, reaction: "HEART" }, { userId: 3, reaction: "FIRE" }, { userId: 4, reaction: "XXX" },
+    ], 1);
+    expect(groups).toEqual([
+      { code: "HEART", userIds: [1], mine: true },
+      { code: "FIRE", userIds: [2, 3], mine: false },
+    ]);
+  });
+
+  test("smazání zprávy vyprázdní i citace v odpovědích; nová zpráva se změnou nepřidá", () => {
+    const original = message(1, 2, "Kdy letíš?");
+    const reply = { ...message(2, 1, "V pátek"), replyTo: { id: 1, senderId: 2, body: "Kdy letíš?", imageCount: 0, trip: false, deleted: false } };
+    const deleted = { ...original, body: null, deleted: true };
+    const result = applyUpdate([original, reply], deleted);
+    expect(result[0].deleted).toBe(true);
+    expect(result[1].replyTo).toEqual({ id: 1, senderId: 2, body: null, imageCount: 0, trip: false, deleted: true });
+    expect(applyUpdate([original], message(9, 2, "jiná"))).toEqual([original]);
+    expect(previewText(deleted, direct(), 1, t)).toBe("messages.deleted");
+    expect(quoteText(result[1].replyTo!, t)).toBe("messages.deleted");
+    expect(quoteText({ id: 3, senderId: 2, body: null, imageCount: 2, trip: false, deleted: false }, t)).toBe('messages.preview_photos{"count":2}');
+  });
+
+  test("první nepřečtená je první cizí zpráva za mou hranicí přečtení", () => {
+    const list = [message(1, 2, "a"), message(2, 1, "b"), message(3, 1, "c"), message(4, 2, "d")];
+    expect(firstUnreadId(list, 1, 1)).toBe(4);
+    expect(firstUnreadId(list, null, 1)).toBe(1);
+    expect(firstUnreadId(list, 4, 1)).toBeNull();
+  });
+
   test("„přečteno“ jen u mé poslední zprávy v osobní konverzaci", () => {
     const conversation = direct({ members: [{ person: person(2, "lucas"), status: "ACTIVE", lastReadId: 7 }] });
     expect(lastSeenState([message(7, 1, "x")], conversation, 1)).toEqual({ messageId: 7, seen: true });
@@ -88,6 +121,7 @@ describe("Otevřená konverzace", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     socket.listeners.clear();
+    localStorage.clear();
     api.markRead.mockResolvedValue(undefined);
   });
 
@@ -127,6 +161,97 @@ describe("Otevřená konverzace", () => {
 
     emit({ type: "READ", conversationId: 5, userId: 2, lastReadId: 4 });
     expect(screen.getByText(/Přečteno/)).toBeInTheDocument();
+  });
+
+  test("odpověď na zprávu: citace nad polem, odeslání s odkazem na zprávu, Escape odpověď zruší", async () => {
+    api.get.mockResolvedValue(direct());
+    api.messages.mockResolvedValue({ items: [message(1, 2, "Kdy letíš?")], hasMore: false });
+    api.send.mockResolvedValue({ ...message(2, 1, "V pátek"),
+      replyTo: { id: 1, senderId: 2, body: "Kdy letíš?", imageCount: 0, trip: false, deleted: false } });
+    renderThread();
+    await screen.findByText("Kdy letíš?");
+    const input = screen.getByRole("textbox", { name: "Napiš zprávu…" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Odpovědět" }));
+    expect(screen.getByText("Odpovídáš uživateli lucas")).toBeInTheDocument();
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(screen.queryByText("Odpovídáš uživateli lucas")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Odpovědět" }));
+    fireEvent.change(input, { target: { value: "V pátek" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(api.send).toHaveBeenCalledWith("t", 5, { body: "V pátek", images: [], tripId: null, replyToId: 1 });
+    expect(await screen.findByRole("button", { name: "Odpověď na zprávu od lucas: Kdy letíš?" })).toBeInTheDocument();
+    expect(screen.queryByText("Odpovídáš uživateli lucas")).not.toBeInTheDocument();
+  });
+
+  test("reakce: výběr emoji, čip pod zprávou, opětovným klepnutím se zruší; reakce druhých přijdou WebSocketem", async () => {
+    api.get.mockResolvedValue(direct());
+    const original = message(1, 2, "Fotka z Islandu");
+    api.messages.mockResolvedValue({ items: [original], hasMore: false });
+    api.react.mockResolvedValue({ ...original, reactions: [{ userId: 1, reaction: "HEART" }] });
+    api.unreact.mockResolvedValue(original);
+    renderThread();
+    await screen.findByText("Fotka z Islandu");
+
+    fireEvent.click(screen.getByRole("button", { name: "Reagovat" }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Srdce" }));
+    expect(api.react).toHaveBeenCalledWith("t", 5, 1, "HEART");
+    const chip = await screen.findByRole("button", { name: "Srdce: Ty" });
+    expect(chip).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(chip);
+    await waitFor(() => expect(api.unreact).toHaveBeenCalledWith("t", 5, 1));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Srdce: Ty" })).not.toBeInTheDocument());
+
+    emit({ type: "UPDATED", conversationId: 5, message: { ...original, reactions: [{ userId: 2, reaction: "LAUGH" }] } });
+    expect(screen.getByRole("button", { name: "Smích: lucas" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  test("smazání vlastní zprávy po potvrzení; cizí zprávu smazat nejde", async () => {
+    api.get.mockResolvedValue(direct());
+    api.messages.mockResolvedValue({ items: [message(1, 2, "Ahoj"), message(2, 1, "Překlep")], hasMore: false });
+    api.deleteMessage.mockResolvedValue(undefined);
+    renderThread();
+    await screen.findByText("Překlep");
+    const deletes = screen.getAllByRole("button", { name: "Smazat" });
+    expect(deletes).toHaveLength(1);
+
+    fireEvent.click(deletes[0]);
+    expect(screen.getByRole("dialog", { name: "Smazat zprávu?" })).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Smazat" }));
+    await waitFor(() => expect(api.deleteMessage).toHaveBeenCalledWith("t", 5, 2));
+    expect(await screen.findByText("Zpráva byla smazána")).toBeInTheDocument();
+    expect(screen.queryByText("Překlep")).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  test("oddělovač „Nové zprávy“ stojí před první nepřečtenou zprávou", async () => {
+    api.get.mockResolvedValue(direct({ myLastReadId: 1 }));
+    api.messages.mockResolvedValue({ items: [message(1, 2, "Stará"), message(2, 2, "Nová"), message(3, 2, "Ještě novější")], hasMore: false });
+    renderThread();
+    await screen.findByText("Nová");
+    const divider = screen.getByRole("separator");
+    expect(divider).toHaveTextContent("Nové zprávy");
+    expect(divider.nextElementSibling).toHaveAttribute("id", "chat-message-2");
+  });
+
+  test("rozepsaný text zůstane uložený pro konverzaci a po odeslání zmizí", async () => {
+    api.get.mockResolvedValue(direct());
+    api.messages.mockResolvedValue({ items: [], hasMore: false });
+    api.send.mockResolvedValue(message(4, 1, "Ahoj"));
+    const first = renderThread();
+    const input = await screen.findByRole("textbox", { name: "Napiš zprávu…" });
+    fireEvent.change(input, { target: { value: "Rozepsaná zpráva" } });
+    first.unmount();
+
+    renderThread();
+    const again = await screen.findByRole("textbox", { name: "Napiš zprávu…" });
+    expect(again).toHaveValue("Rozepsaná zpráva");
+    fireEvent.change(again, { target: { value: "Ahoj" } });
+    fireEvent.keyDown(again, { key: "Enter" });
+    await waitFor(() => expect(again).toHaveValue(""));
+    expect(localStorage.getItem("chat-draft:1:5")).toBeNull();
   });
 
   test("žádost o zprávu: místo psaní přijmout / odmítnout, bez označení jako přečtené", async () => {

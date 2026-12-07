@@ -13,7 +13,8 @@ import java.util.List;
 public interface MessageRepository extends JpaRepository<Message, Long> {
 
     // nejnovější zprávy konverzace (od nejnovější); before = id, od kterého se dočítají starší
-    @Query("SELECT m FROM Message m JOIN FETCH m.sender LEFT JOIN FETCH m.trip WHERE m.conversation.id = :conversationId"
+    @Query("SELECT m FROM Message m JOIN FETCH m.sender LEFT JOIN FETCH m.trip LEFT JOIN FETCH m.replyTo"
+            + " WHERE m.conversation.id = :conversationId"
             + " AND (:before IS NULL OR m.id < :before) ORDER BY m.id DESC")
     List<Message> findPage(@Param("conversationId") Long conversationId, @Param("before") Long before, Pageable page);
 
@@ -25,7 +26,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     // počty nepřečtených zpráv od ostatních po konverzacích: [id konverzace, počet]
     @Query("SELECT m.conversation.id, COUNT(m) FROM Message m, ConversationMember cm"
             + " WHERE cm.user.id = :userId AND cm.conversation = m.conversation AND m.sender.id <> :userId"
-            + " AND m.id > COALESCE(cm.lastReadId, 0) GROUP BY m.conversation.id")
+            + " AND m.deletedAt IS NULL AND m.id > COALESCE(cm.lastReadId, 0) GROUP BY m.conversation.id")
     List<Object[]> countUnreadByConversation(@Param("userId") Long userId);
 
     @Modifying

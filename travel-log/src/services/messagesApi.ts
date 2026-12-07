@@ -14,6 +14,22 @@ export interface TripPreview {
   owner: Person;
 }
 
+// citovaná zpráva v odpovědi (jen náhled; smazaná citace má deleted = true a žádný obsah)
+export interface ReplyPreview {
+  id: number;
+  senderId: number;
+  body: string | null;
+  imageCount: number;
+  trip: boolean;
+  deleted: boolean;
+}
+
+// kód reakce (HEART, LAUGH…) – emoji k němu drží frontend (viz REACTIONS v utils/chat)
+export interface MessageReaction {
+  userId: number;
+  reaction: string;
+}
+
 export interface ChatMessage {
   id: number;
   conversationId: number;
@@ -23,6 +39,10 @@ export interface ChatMessage {
   imageUrls: string[];
   trip: TripPreview | null;
   tripUnavailable: boolean;
+  replyTo: ReplyPreview | null;
+  reactions: MessageReaction[];
+  // smazaná zpráva zůstane v konverzaci jako zástupná bez obsahu
+  deleted: boolean;
   createdAt: string;
 }
 
@@ -63,6 +83,8 @@ export interface UnreadCounts {
 // událost z WebSocketu (viz ChatEvent na backendu)
 export type ChatEvent =
   | { type: 'MESSAGE'; conversationId: number; message: ChatMessage; userId: number }
+  // změna existující zprávy (reakce, smazání)
+  | { type: 'UPDATED'; conversationId: number; message: ChatMessage }
   | { type: 'READ'; conversationId: number; userId: number; lastReadId: number }
   | { type: 'TYPING'; conversationId: number; userId: number }
   | { type: 'CONVERSATION' | 'REMOVED'; conversationId: number };
@@ -71,6 +93,7 @@ export interface OutgoingMessage {
   body?: string;
   images?: Blob[];
   tripId?: number | null;
+  replyToId?: number | null;
 }
 
 const request = async <T>(token: string | null, path: string, init: RequestInit = {}): Promise<T> => {
@@ -115,8 +138,16 @@ export const messagesApi = {
     if (message.body?.trim()) form.append('body', message.body);
     message.images?.forEach((image, i) => form.append('images', image, `image-${i + 1}.jpg`));
     if (message.tripId) form.append('tripId', String(message.tripId));
-    return request<ChatMessage>(token, `/${id}/messages`, { method: 'POST', body: form });
+    const query = message.replyToId ? `?replyToId=${message.replyToId}` : '';
+    return request<ChatMessage>(token, `/${id}/messages${query}`, { method: 'POST', body: form });
   },
+  // jedna reakce na člověka: nová přepíše předchozí
+  react: (token: string | null, id: number, messageId: number, reaction: string) =>
+    request<ChatMessage>(token, `/${id}/messages/${messageId}/reaction`, { method: 'PUT', body: JSON.stringify({ reaction }) }),
+  unreact: (token: string | null, id: number, messageId: number) =>
+    request<ChatMessage>(token, `/${id}/messages/${messageId}/reaction`, { method: 'DELETE' }),
+  deleteMessage: (token: string | null, id: number, messageId: number) =>
+    request<void>(token, `/${id}/messages/${messageId}`, { method: 'DELETE' }),
   markRead: (token: string | null, id: number, messageId: number) =>
     request<void>(token, `/${id}/read`, { method: 'POST', body: JSON.stringify({ messageId }) }),
 };

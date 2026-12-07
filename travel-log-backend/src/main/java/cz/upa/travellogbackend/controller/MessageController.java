@@ -89,15 +89,35 @@ public class MessageController {
         return messageService.messages(auth.getName(), id, before);
     }
 
-    // zpráva jako formulář: text, nepovinný obrázek a nepovinná sdílená cesta
+    // zpráva jako formulář: text, nepovinné obrázky, nepovinná sdílená cesta a zpráva, na kterou odpovídá
     @PostMapping(value = "/{id}/messages", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public MessageDto send(@PathVariable Long id,
                            @RequestParam(required = false) String body,
                            @RequestParam(value = "images", required = false) List<MultipartFile> images,
                            @RequestParam(required = false) Long tripId,
+                           @RequestParam(required = false) Long replyToId,
                            Authentication auth) {
-        return messageService.send(auth.getName(), id, body, images, tripId);
+        return messageService.send(auth.getName(), id, body, images, tripId, replyToId);
+    }
+
+    // smazání vlastní zprávy
+    @DeleteMapping("/{id}/messages/{messageId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id, @PathVariable Long messageId, Authentication auth) {
+        messageService.delete(auth.getName(), id, messageId);
+    }
+
+    // moje reakce na zprávu: nastavit / změnit a zrušit
+    @PutMapping("/{id}/messages/{messageId}/reaction")
+    public MessageDto react(@PathVariable Long id, @PathVariable Long messageId, @RequestBody ReactionRequest request,
+                            Authentication auth) {
+        return messageService.react(auth.getName(), id, messageId, request.reaction());
+    }
+
+    @DeleteMapping("/{id}/messages/{messageId}/reaction")
+    public MessageDto unreact(@PathVariable Long id, @PathVariable Long messageId, Authentication auth) {
+        return messageService.unreact(auth.getName(), id, messageId);
     }
 
     @PostMapping("/{id}/read")

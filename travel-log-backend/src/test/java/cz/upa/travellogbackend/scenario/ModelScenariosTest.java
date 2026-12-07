@@ -1037,6 +1037,76 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-25 Zprávy: odpověď s citací, reakce emoji a smazání vlastní zprávy")
+    void ms25_messageRepliesReactions() {
+        Traveler ali = register("ali");
+        Traveler bea = register("bea");
+        Traveler cyril = register("cyril");
+        befriend(ali, bea);
+        befriend(ali, cyril);
+        long conv = api.post("/api/conversations/direct/" + bea.id(), ali.token(), "{}").json().get("id").asLong();
+        long other = api.post("/api/conversations/direct/" + cyril.id(), ali.token(), "{}").json().get("id").asLong();
+        String messages = "/api/conversations/" + conv + "/messages";
+
+        // odpověď nese náhled citované zprávy; citovat jde jen zprávu ze stejné konverzace
+        long question = api.form(messages, ali.token(), Map.of("body", "Kdy letíš?"), null, null, null).json().get("id").asLong();
+        long foreign = api.form("/api/conversations/" + other + "/messages", ali.token(), Map.of("body", "Ahoj"), null, null, null)
+                .json().get("id").asLong();
+        JsonNode reply = api.form(messages + "?replyToId=" + question, bea.token(), Map.of("body", "V pátek"), null, null, null).json();
+        assertEquals(question, reply.get("replyTo").get("id").asLong(), reply.toString());
+        assertEquals("Kdy letíš?", reply.get("replyTo").get("body").asString());
+        assertEquals(ali.id(), reply.get("replyTo").get("senderId").asLong());
+        assertEquals(404, api.form(messages + "?replyToId=" + foreign, bea.token(), Map.of("body", "?"), null, null, null).status());
+
+        // reakce: jedna na člověka (další ji přepíše), neznámý kód se odmítne, zrušením zmizí
+        String reaction = messages + "/" + question + "/reaction";
+        assertEquals("HEART", api.put(reaction, bea.token(), Map.of("reaction", "HEART")).json().get("reactions").get(0).get("reaction").asString());
+        JsonNode changed = api.put(reaction, bea.token(), Map.of("reaction", "FIRE")).json();
+        assertEquals(1, changed.get("reactions").size(), changed.toString());
+        assertEquals("FIRE", changed.get("reactions").get(0).get("reaction").asString());
+        assertEquals(bea.id(), changed.get("reactions").get(0).get("userId").asLong());
+        assertEquals(2, api.put(reaction, ali.token(), Map.of("reaction", "LIKE")).json().get("reactions").size());
+        assertEquals(400, api.put(reaction, bea.token(), Map.of("reaction", "POOP")).status());
+        assertEquals(404, api.put(reaction, cyril.token(), Map.of("reaction", "HEART")).status());
+        assertEquals(1, api.delete(reaction, bea.token()).json().get("reactions").size());
+
+        // smazat jde jen vlastní zprávu; zůstane po ní zástupná zpráva bez obsahu a obrázků
+        long photo = api.formFiles(messages, ali.token(), Map.of("body", "Mapa letiště"), "images",
+                List.of(Map.entry("letiste.jpg", JPEG))).json().get("id").asLong();
+        long answer = api.form(messages + "?replyToId=" + photo, bea.token(), Map.of("body", "Díky!"), null, null, null).json().get("id").asLong();
+        assertEquals(403, api.delete(messages + "/" + photo, bea.token()).status());
+        assertEquals(204, api.delete(messages + "/" + photo, ali.token()).status());
+        JsonNode items = api.get(messages, bea.token()).json().get("items");
+        JsonNode deleted = null;
+        JsonNode quoting = null;
+        for (JsonNode item : items) {
+            if (item.get("id").asLong() == photo) deleted = item;
+            if (item.get("id").asLong() == answer) quoting = item;
+        }
+        assertNotNull(deleted, items.toString());
+        assertTrue(deleted.get("deleted").asBoolean());
+        assertTrue(deleted.get("body").isNull());
+        assertEquals(0, deleted.get("imageUrls").size());
+        assertNotNull(quoting, items.toString());
+        assertTrue(quoting.get("replyTo").get("deleted").asBoolean(), quoting.toString());
+
+        // na smazanou zprávu už nejde odpovědět ani reagovat
+        assertEquals(400, api.form(messages + "?replyToId=" + photo, bea.token(), Map.of("body", "?"), null, null, null).status());
+        assertEquals(400, api.put(messages + "/" + photo + "/reaction", bea.token(), Map.of("reaction", "SAD")).status());
+
+        // po smazání účtu zmizí jeho zprávy i reakce, citace u ostatních se jen odpojí
+        api.put(messages + "/" + answer + "/reaction", ali.token(), Map.of("reaction", "WOW"));
+        Traveler admin = registerAdmin("moderator");
+        assertEquals(200, api.delete("/api/users/" + ali.id(), admin.token()).status());
+        JsonNode left = api.get(messages, bea.token()).json().get("items");
+        assertEquals(2, left.size(), left.toString());
+        assertEquals("V pátek", left.get(0).get("body").asString());
+        assertTrue(left.get(0).get("replyTo").isNull(), left.toString());
+        assertEquals("Díky!", left.get(1).get("body").asString());
+        assertEquals(0, left.get(1).get("reactions").size());
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");

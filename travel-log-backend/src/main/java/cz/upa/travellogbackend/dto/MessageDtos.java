@@ -18,8 +18,16 @@ public final class MessageDtos {
     public record TripPreview(Long id, String countryCode, LocalDate arrivalDate, LocalDate departureDate,
                               String coverUrl, PersonDto owner) {}
 
+    // citovaná zpráva u odpovědi: zkrácený text a co dalšího obsahovala (obrázky, cesta), případně že byla smazána
+    public record ReplyPreview(Long id, Long senderId, String body, int imageCount, boolean trip, boolean deleted) {}
+
+    // reakce účastníka (kód HEART, LAUGH…)
+    public record ReactionDto(Long userId, String reaction) {}
+
+    // smazaná zpráva nemá obsah ani reakce, jen deleted = true
     public record MessageDto(Long id, Long conversationId, Long senderId, String body, List<String> imageUrls,
-                             TripPreview trip, boolean tripUnavailable, LocalDateTime createdAt) {}
+                             TripPreview trip, boolean tripUnavailable, ReplyPreview replyTo, List<ReactionDto> reactions,
+                             boolean deleted, LocalDateTime createdAt) {}
 
     // účastník a kam až konverzaci přečetl (pro „Přečteno“ u odeslané zprávy)
     public record MemberDto(PersonDto person, ConversationMember.Status status, Long lastReadId) {}
@@ -47,14 +55,19 @@ public final class MessageDtos {
 
     public record ReadRequest(Long messageId) {}
 
+    public record ReactionRequest(String reaction) {}
+
     /*
     událost poslaná přes WebSocket jednomu uživateli
-    MESSAGE = nová zpráva, READ = někdo dočetl, TYPING = někdo píše, CONVERSATION = změna konverzace
-    (přijatá žádost, nový účastník, přejmenování), REMOVED = konverzace pro mě skončila
+    MESSAGE = nová zpráva, UPDATED = změněná zpráva (reakce, smazání), READ = někdo dočetl, TYPING = někdo píše,
+    CONVERSATION = změna konverzace (přijatá žádost, nový účastník, přejmenování), REMOVED = konverzace pro mě skončila
     */
     public record ChatEvent(String type, Long conversationId, MessageDto message, Long userId, Long lastReadId) {
         public static ChatEvent message(MessageDto message) {
             return new ChatEvent("MESSAGE", message.conversationId(), message, message.senderId(), null);
+        }
+        public static ChatEvent updated(MessageDto message) {
+            return new ChatEvent("UPDATED", message.conversationId(), message, null, null);
         }
         public static ChatEvent read(Long conversationId, Long userId, Long lastReadId) {
             return new ChatEvent("READ", conversationId, null, userId, lastReadId);

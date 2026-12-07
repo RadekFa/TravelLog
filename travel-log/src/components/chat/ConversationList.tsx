@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import type { Conversation } from '../../services/messagesApi';
 import { conversationTitle, listTime, previewText } from '../../utils/chat';
+import { loadDraft } from '../../utils/chatDrafts';
 import ChatAvatar from './ChatAvatar';
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
   emptyText: string;
 }
 
-// seznam konverzací: avatar, název, náhled poslední zprávy, čas a počet nepřečtených
+// seznam konverzací: avatar, název, náhled poslední zprávy (nebo rozepsaného konceptu), čas a počet nepřečtených
 const ConversationList: React.FC<Props> = ({ conversations, activeId, meId, emptyText }) => {
   const { t, lang } = useLanguage();
 
@@ -24,6 +25,8 @@ const ConversationList: React.FC<Props> = ({ conversations, activeId, meId, empt
         const active = conversation.id === activeId;
         const unread = conversation.unread > 0 && conversation.status === 'ACTIVE';
         const last = conversation.lastMessage;
+        // koncept u otevřené konverzace je vidět v poli pro psaní
+        const draft = active ? '' : loadDraft(meId, conversation.id).trim();
         return (
           <li key={conversation.id}>
             <Link to={`/messages/${conversation.id}`} className={`chat-list-item${active ? ' active' : ''}${unread ? ' unread' : ''}`}
@@ -35,7 +38,8 @@ const ConversationList: React.FC<Props> = ({ conversations, activeId, meId, empt
                   {last && <time dateTime={last.createdAt}>{listTime(last.createdAt, lang)}</time>}
                 </span>
                 <span className="chat-list-preview">
-                  {last ? previewText(last, conversation, meId, t)
+                  {draft ? <span className="chat-list-draft">{t('messages.draft', { text: draft })}</span>
+                    : last ? previewText(last, conversation, meId, t)
                     : conversation.type === 'GROUP' ? t('messages.group_created') : ''}
                 </span>
               </span>
