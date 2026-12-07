@@ -69,7 +69,12 @@ public class FileStorageService {
         String extension = image.map(ImageType::getExtension).orElseGet(() -> video.get().getExtension());
         String contentType = image.map(ImageType::getContentType).orElseGet(() -> video.get().getContentType());
         try (InputStream in = file.getInputStream()) {
-            return new StoredMedia(write(in, extension, directory), contentType, file.getSize(), video.isPresent());
+            String path = write(in, extension, directory);
+            // poloha a další metadata se z videa odstraní hned po uložení (u fotek to dělá prohlížeč při zmenšení)
+            if (video.isPresent() && video.get() != VideoType.WEBM) {
+                VideoMetadata.strip(resolve(path));
+            }
+            return new StoredMedia(path, contentType, file.getSize(), video.isPresent());
         } catch (IOException e) {
             throw new UncheckedIOException("Could not store file", e);
         }

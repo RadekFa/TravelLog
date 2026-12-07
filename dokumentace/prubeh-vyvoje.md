@@ -34,7 +34,7 @@ Funkčně je aplikace téměř hotová. Poslední práce byla celková kontrola 
 Seřazeno podle priority. Hotové položky přesuň do deníku.
 
 1. **Odstranění známých omezení** (rozpracováno 7. 12. 2026):
-   - [ ] Videa: odstranit metadata s polohou (GPS) z MP4/MOV na serveru.
+   - [x] Videa: odstranit metadata s polohou (GPS) z MP4/MOV na serveru.
    - [ ] Kvíz: server nesmí v datech otázky posílat správnou odpověď (dnes posílá ISO kód správného státu a vlajka se načítá z `/flags/{iso}.svg`).
    - [ ] Denní a týdenní obnova (denní odměna, kolo štěstí, denní úkoly, výzvy) podle časového pásma uživatele, ne serveru.
 2. **Odložená část C kontroly aplikace** (jen vzhled): sjednotit modální okna, třídy tlačítek v administraci a u přátel, hlavičky profilů, duplicitní klíče překladů „no“.
@@ -55,7 +55,7 @@ Dokumentace (`dokumentace/*.md` a PDF) zaostává za kódem přibližně od 2. 1
 
 ## Známá omezení
 
-- Video: metadata s polohou se zatím neodstraňují (fotky ano – překreslením přes canvas v prohlížeči). *Řeší se.*
+- WebM videa se neupravují (z prohlížeče ani z telefonů polohu běžně nenesou). Videa nahraná před 7. 12. 2026 zůstala beze změny.
 - Kvíz: správnou odpověď lze vyčíst z dat otázky. *Řeší se.*
 - Denní obnova odměn a výzev běží podle času serveru. *Řeší se.*
 - Náčrt trasy v tisku deníku je schematický (bez mapových dlaždic).
@@ -87,3 +87,8 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
 - Kontrola aplikace B (`21bba7e`): šířky stránek, zarovnání hlaviček, detail státu na telefonu (sloupec utíkal mimo obrazovku), jednotné prázdné stavy, potvrzení před odebráním fotky / opuštěním cesty / smazáním výdaje, jednotný formát rozsahu dat, název „Travel Log“. Položky balicího seznamu se záměrně mažou bez potvrzení (snadno se přidají znovu).
 - Odložena část C kontroly (jen vzhled, viz Další kroky).
 - Založen tento deník a [CLAUDE.md](../CLAUDE.md); pomocný skript `travel-log/scripts/merge-locales.cjs` přesunut do repozitáře.
+
+### 7. 12. 2026 – omezení 1/3: poloha ve videích
+- Nová třída `storage/VideoMetadata`: po uložení MP4/MOV projde boxy souboru a metadata (`udta`, `meta` v kořeni, v `moov` i ve stopách `trak`, XMP v `uuid`) přejmenuje na `free` a přepíše nulami.
+- Proč ne mazání: posunula by se data videa a rozbily odkazy v tabulkách stop. Přepsání zachová velikost i odkazy a nepotřebuje ffmpeg na serveru.
+- Ověřeno testy (`VideoMetadataTest`) i na skutečných videích z ffmpeg (MOV s metadaty jako z iPhonu, MP4 s hlavičkou na konci i na začátku): poloha v souboru nezůstala, video se dekóduje bez chyb.
