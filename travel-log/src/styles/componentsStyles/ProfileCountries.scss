@@ -42,7 +42,14 @@
 
 .trip-photo-card {
   position: relative;
+  border-radius: $border-radius-lg;
+  box-shadow: $box-shadow-light;
   animation: fade-in-up 0.45s $ease-out backwards;
+  transition: transform 0.25s $ease-out, box-shadow 0.25s ease;
+
+  &:has(.trip-photo-link:hover) { transform: translateY(-3px); box-shadow: $box-shadow; }
+  // obrys zaměření kreslí obal, odkaz ho kvůli clip-path oříznout nesmí
+  &:has(.trip-photo-link:focus-visible) { outline: 3px solid $color-accent-strong; outline-offset: 2px; }
 
   // otevřená bublina potvrzení musí ležet nad sousedními kartami
   &:has(.confirm-popover) { z-index: 20; }
@@ -53,15 +60,14 @@
     aspect-ratio: 4 / 5;
     overflow: hidden;
     border-radius: $border-radius-lg;
+    // clip-path drží zaoblené rohy i během animace zvětšené fotky (overflow + border-radius
+    // v Chromiu s grafickou akcelerací při najetí myší rohy ztrácí); stín a zvednutí proto nese obal karty
+    clip-path: inset(0 round $border-radius-lg);
     background: $color-navy;
-    box-shadow: $box-shadow-light;
     color: #ffffff;
     text-decoration: none;
     isolation: isolate;
-    transition: transform 0.25s $ease-out, box-shadow 0.25s ease;
-
-    &:hover { transform: translateY(-3px); box-shadow: $box-shadow; }
-    &:focus-visible { outline: 3px solid $color-accent-strong; outline-offset: 2px; }
+    &:focus-visible { outline: none; }
 
     > img:first-child, picture img {
       position: absolute;

@@ -11,7 +11,7 @@ interface ScrollRowProps {
   itemCount: number;
 }
 
-// vodorovně posuvná řada karet: na dotykovém displeji tažením, myší přes šipky po stranách
+// vodorovně posuvná řada karet: na dotykovém displeji tažením, myší kolečkem nebo šipkami po stranách
 const ScrollRow: React.FC<ScrollRowProps> = ({ className, children, itemCount }) => {
   const { t } = useLanguage();
   const rowRef = useRef<HTMLDivElement>(null);
@@ -37,6 +37,24 @@ const ScrollRow: React.FC<ScrollRowProps> = ({ className, children, itemCount })
       observer.disconnect();
     };
   }, [checkScroll, itemCount]);
+
+  // svislé kolečko myši nad řadou ji posouvá do strany; na začátku a na konci řady (a mimo ni) posouvá stránku
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const onWheel = (event: WheelEvent) => {
+      // vodorovné gesto touchpadu, Shift + kolečko a přibližování (Ctrl) řeší prohlížeč sám
+      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      const max = row.scrollWidth - row.clientWidth;
+      const delta = event.deltaMode === 1 ? event.deltaY * 40 : event.deltaMode === 2 ? event.deltaY * row.clientWidth : event.deltaY;
+      if (max <= 0 || (delta < 0 && row.scrollLeft <= 1) || (delta > 0 && row.scrollLeft >= max - 1)) return;
+      event.preventDefault();
+      row.scrollBy({ left: delta });
+    };
+    // React registruje kolečko jako pasivní – pro zrušení svislého posunu stránky je potřeba vlastní posluchač
+    row.addEventListener("wheel", onWheel, { passive: false });
+    return () => row.removeEventListener("wheel", onWheel);
+  }, []);
 
   const scrollBy = (direction: 1 | -1) => {
     const row = rowRef.current;

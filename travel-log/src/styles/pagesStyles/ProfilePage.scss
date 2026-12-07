@@ -275,3 +275,6 @@
 // odznaky pod jménem: titul a odkaz na cestovní pas
 .profile-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .profile-passport-link { text-decoration: none; transition: background-color 0.2s ease; &:hover { background: rgba(255, 255, 255, 0.28); } }
+
+// rok v kostce pod statistikami (dřív ho odsazoval společný sloupec s rozpisem XP)
+.profile-page .year-review { margin-top: 16px; }
