@@ -1,0 +1,89 @@
+# Průběh vývoje – deník a předávka
+
+Tento soubor slouží k tomu, aby šlo na práci kdykoli navázat: po pauze, na jiném počítači nebo s jiným účtem Claude. Obsahuje aktuální stav, co zbývá, co má pokrýt text práce a chronologický deník. Pokyny pro Clauda (konvence, příkazy, zásady) jsou v [CLAUDE.md](../CLAUDE.md) v kořeni repozitáře.
+
+## Jak navázat po pauze
+
+1. `git pull`, pak `git log --oneline -15` – co se stalo naposledy.
+2. Přečti si sekce **Další kroky** a **Deník** níže (poslední záznamy).
+3. Spusť MySQL, backend (`cd travel-log-backend && ./mvnw spring-boot:run`) a frontend (`cd travel-log && npm install && npm run dev`).
+4. Ověř, že vše prochází: `./mvnw -o test` (bez `-o`, pokud chybí závislosti v lokálním Maven repozitáři) a `npx tsc -b && npx eslint src && npx vitest run`.
+5. Pokud je po delší pauze potřeba aktualizovat závislosti, dělej to odděleně od nové práce a po každém kroku spusť kontroly.
+
+## Aktuální stav (7. 12. 2026)
+
+Funkčně je aplikace téměř hotová. Poslední práce byla celková kontrola aplikace (chyby, vzhled, sjednocení) a teď odstranění známých omezení.
+
+**Hotové moduly:**
+- Účty: registrace, přihlášení (JWT), nastavení (jazyk cs/en/es/de, tmavý režim, viditelnost profilu, publikum aktivity), změna hesla, zrušení účtu, blokování uživatelů, historie přihlášení.
+- Státy: katalog 196 států, detail státu s počasím, mapa světa s navštívenými státy, „Kam příště?“, seznam přání se splněnými sny.
+- Cesty (jedna cesta = jeden stát): poznámka, fotky a videa (podepsané adresy souborů), deník po dnech s náladou a místy na mapě, rozpočet s převodem měn, balicí seznam, spolucestující (označení přátel), tisk a PDF deníku, plánované cesty s odpočtem.
+- Trasy: plánování trasy přes více států, propojení s plánovanými cestami.
+- Komunita: sledování jako Instagram (veřejný/soukromý účet, žádosti), přátelé = vzájemné sledování, aktivita (přátelé / vše), moje aktivita, reakce, komentáře s odpověďmi, lajky a @zmínkami, upozornění (zvoneček), nahlášení obsahu.
+- Zprávy: konverzace 1:1 a skupiny, žádosti o zprávu, obrázky, sdílení cesty, odpověď s citací, reakce emoji, mazání, nepřečtené, koncepty, WebSocket.
+- Hra: úrovně a XP, úspěchy (se sdílením do aktivity), žebříček přátel, cestovní pas s razítky, zeměpisný kvíz, týdenní a měsíční výzvy, odměny za míle (denní odměna, kolo štěstí, denní úkoly, obchod), Rok v cestování.
+- Administrace: přehled, uživatelé, log aktivit, přihlášení, fronta moderace nahlášeného obsahu.
+- Rozhraní: rozložení pro počítač (postranní panel) a telefon (plovoucí spodní menu, pět sekcí se záložkami), filtrování a hledání v cestách, konverzacích a upozorněních, jednotné stavy načítání, chyb a prázdných seznamů.
+
+**Testy:** backend 101 testů (služby + modelové scénáře MS-01 až MS-25 v `scenario/ModelScenariosTest.java`), frontend 225 testů (Vitest).
+
+**Poslední migrace:** `V35__message_replies_reactions.sql`.
+
+## Další kroky
+
+Seřazeno podle priority. Hotové položky přesuň do deníku.
+
+1. **Odstranění známých omezení** (rozpracováno 7. 12. 2026):
+   - [ ] Videa: odstranit metadata s polohou (GPS) z MP4/MOV na serveru.
+   - [ ] Kvíz: server nesmí v datech otázky posílat správnou odpověď (dnes posílá ISO kód správného státu a vlajka se načítá z `/flags/{iso}.svg`).
+   - [ ] Denní a týdenní obnova (denní odměna, kolo štěstí, denní úkoly, výzvy) podle časového pásma uživatele, ne serveru.
+2. **Odložená část C kontroly aplikace** (jen vzhled): sjednotit modální okna, třídy tlačítek v administraci a u přátel, hlavičky profilů, duplicitní klíče překladů „no“.
+3. **Rychlost:** úvodní balík ~366 kB a administrace ~382 kB (gzip ~120 kB) – mapovou knihovnu načítat jen na stránkách s mapou.
+4. **Text práce a dokumentace** – až po uzavření funkcí, viz další sekce.
+5. **Zveřejnění do portfolia** (odloženo 4. 12. 2026): frontend na Vercel, backend v Dockeru na Render, MySQL na Aiven nebo TiDB Cloud (případně Oracle Cloud Always Free). Pozor: fotky leží na disku (`app.storage.root`) a na Render free se při novém nasazení ztratí. Chybí `Dockerfile`, `vercel.json` (přesměrování pro SPA), demo data pro veřejnou instanci a návod.
+
+## Co musí pokrýt text práce a dokumentace
+
+Dokumentace (`dokumentace/*.md` a PDF) zaostává za kódem přibližně od 2. 12. 2026. Doplnit:
+
+- **Migrace** V11–V35 (popis tabulek a důvodů; dřívější V1–V10 jsou popsané).
+- **Modelové scénáře** MS-09 až MS-25 (mimo jiné MS-20 Rok v cestování, MS-21 nahlášení, MS-22 spolucestující, MS-25 odpovědi, reakce a mazání zpráv).
+- **Funkční požadavky** pro: sledování a soukromí, aktivitu a upozornění, odměny a míle, Rok v cestování, nahlášení a moderaci, tisk deníku, spolucestující, zprávy (včetně WebSocketu), nové rozložení a navigaci, filtrování a hledání.
+- **Návrh:** model sledování (follows), zprávy (konverzace, členství, žádosti, reakce), podepsané adresy souborů, ukládání souborů na disk, překlady ve frontendu (zásada „v DB jen nutná data“).
+- **Testování:** počty testů a co pokrývají, kontrola přístupnosti (axe) a snímky na 1366/390 px.
+- **Známá omezení** (aktuální seznam v další sekci).
+
+## Známá omezení
+
+- Video: metadata s polohou se zatím neodstraňují (fotky ano – překreslením přes canvas v prohlížeči). *Řeší se.*
+- Kvíz: správnou odpověď lze vyčíst z dat otázky. *Řeší se.*
+- Denní obnova odměn a výzev běží podle času serveru. *Řeší se.*
+- Náčrt trasy v tisku deníku je schematický (bez mapových dlaždic).
+- Fotky se zbavují metadat v prohlížeči; obrázek nahraný přímo přes API (mimo aplikaci) by je ponechal.
+
+## Deník
+
+Novější záznamy přidávej **na konec**. Formát: datum, co se udělalo, důležitá rozhodnutí a proč, co zůstalo otevřené. Odkazuj na commity.
+
+### Leden–květen 2026 – původní verze
+První verze frontendu (seznam zemí, úvodní stránka) a backendu (Spring Boot, JWT, administrace). Repozitář původně `RadekFa/TravelLogNew`, později přejmenován na `RadekFa/TravelLog`.
+
+### 26.–27. 11. 2026 – přestavba
+Úklid repozitáře, přestavba databáze na Flyway migrace (v DB jen nutná data, texty do překladů), čeština, nový designový systém (odstíny tmavě modré a azurové), plovoucí lišta, domovská stránka, detail státu s počasím, blokace uživatelů, historie přihlášení, gamifikace a úspěchy.
+
+### 28.–30. 11. 2026 – cesty a hra
+Deník cesty po dnech, seznam přání, plánované cesty s odpočtem, trasy propojené s cestami, zeměpisný kvíz, týdenní a měsíční výzvy, nový přihlašovací formulář, sdílení aktivity (přátelé / všichni / jen já).
+
+### 1.–2. 12. 2026 – komunita
+Upozornění, sdílení úspěchů, Moje aktivita, odměny za míle, @zmínky, Rok v cestování, nahlášení obsahu a moderace, tisk a PDF deníku, spolucestující. Přechod na model sledování jako Instagram (V31, tabulka `friendships` nahrazena `follows`).
+
+### 4. 12. 2026 – rozhraní pro počítač a zprávy
+Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromých zpráv (konverzace, skupiny, WebSocket). Rozhodnuto odložit zveřejnění do portfolia.
+
+### 7. 12. 2026 – navigace, chat, kontrola aplikace
+- Navigace s pěti sekcemi a záložkami, filtrování a hledání (cesty, konverzace, upozornění).
+- Chat: odpověď s citací, reakce emoji, mazání zpráv, oddělovač nových zpráv, koncepty (`e49f3bc`, migrace V35, scénář MS-25).
+- Kontrola aplikace A (`df0fadb`): chyby načítání se ukazují se „Zkusit znovu“ místo věčného načítání, jednotné komponenty stavů, tlačítka Zpět, drobné chyby.
+- Kontrola aplikace B (`21bba7e`): šířky stránek, zarovnání hlaviček, detail státu na telefonu (sloupec utíkal mimo obrazovku), jednotné prázdné stavy, potvrzení před odebráním fotky / opuštěním cesty / smazáním výdaje, jednotný formát rozsahu dat, název „Travel Log“. Položky balicího seznamu se záměrně mažou bez potvrzení (snadno se přidají znovu).
+- Odložena část C kontroly (jen vzhled, viz Další kroky).
+- Založen tento deník a [CLAUDE.md](../CLAUDE.md); pomocný skript `travel-log/scripts/merge-locales.cjs` přesunut do repozitáře.
