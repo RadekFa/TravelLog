@@ -87,8 +87,8 @@ public class SecurityConfig {
 
         // Přidány hlavičky s velkými písmeny, aby neodmítal standardní browser requests
         configuration.setAllowedHeaders(Arrays.asList(
-                "Authorization", "Content-Type", "X-Auth-Token",
-                "authorization", "content-type", "x-auth-token"
+                "Authorization", "Content-Type", "X-Auth-Token", "X-Time-Zone",
+                "authorization", "content-type", "x-auth-token", "x-time-zone"
         ));
         configuration.setExposedHeaders(Arrays.asList("X-Auth-Token", "x-auth-token"));
         configuration.setAllowCredentials(true); // Důležité pro posílání cookies/auth hlaviček cross-origin

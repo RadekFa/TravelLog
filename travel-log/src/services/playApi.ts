@@ -2,6 +2,7 @@
 import { API_URL } from '../config/api';
 import type { UnlockedAchievement } from '../context/TripContext';
 import type { QuizQuestion } from '../utils/quiz';
+import { timeZoneHeader } from '../utils/date';
 
 export type QuizMode = 'FLAGS' | 'CAPITALS' | 'MIXED';
 
@@ -70,5 +71,5 @@ export const playApi = {
     request<QuizAnswerResult>(token, `quiz/rounds/${roundId}/answers`, {
       method: 'POST', body: JSON.stringify({ index, answer }),
     }),
-  challenges: (token: string | null) => request<ChallengeOverview>(token, 'challenges'),
+  challenges: (token: string | null) => request<ChallengeOverview>(token, 'challenges', { headers: timeZoneHeader() }),
 };

@@ -89,9 +89,9 @@ public class ChallengeService {
     }
 
     @Transactional
-    public ChallengeDtos.Overview getOverview(String email) {
+    public ChallengeDtos.Overview getOverview(String email, UserTime time) {
         User user = userRepository.findByEmail(email).orElseThrow(() -> new NotFoundException("User not found"));
-        LocalDate today = LocalDate.now();
+        LocalDate today = time.today();
         LocalDate week = weekStart(today);
         LocalDate month = today.withDayOfMonth(1);
 
@@ -102,10 +102,10 @@ public class ChallengeService {
         List<String> newly = new ArrayList<>();
         Map<String, Long> current = new HashMap<>();
         for (LocalDate w : List.of(week, week.minusWeeks(1))) {
-            for (Definition d : weeklyFor(w)) record(user, d, w, w.plusWeeks(1), stored, newly, w.equals(week) ? current : null);
+            for (Definition d : weeklyFor(w)) record(user, d, w, w.plusWeeks(1), time, stored, newly, w.equals(week) ? current : null);
         }
         for (LocalDate m : List.of(month, month.minusMonths(1))) {
-            for (Definition d : MONTHLY) record(user, d, m, m.plusMonths(1), stored, newly, m.equals(month) ? current : null);
+            for (Definition d : MONTHLY) record(user, d, m, m.plusMonths(1), time, stored, newly, m.equals(month) ? current : null);
         }
         List<AchievementDto> unlocked = newly.isEmpty() ? List.of() : achievementService.syncAchievements(user);
 
@@ -127,9 +127,9 @@ public class ChallengeService {
                 unlocked);
     }
 
-    private void record(User user, Definition d, LocalDate from, LocalDate to, Set<String> stored, List<String> newly,
+    private void record(User user, Definition d, LocalDate from, LocalDate to, UserTime time, Set<String> stored, List<String> newly,
                         Map<String, Long> current) {
-        long progress = progress(user.getId(), d.metric(), from, to);
+        long progress = progress(user.getId(), d.metric(), from, to, time);
         if (current != null) current.put(d.code(), progress);
         String key = key(d.code(), from);
         if (progress >= d.target() && !stored.contains(key)) {
@@ -149,8 +149,8 @@ public class ChallengeService {
         return code + "@" + periodStart;
     }
 
-    // pokrok výzvy = počet záznamů vzniklých v období [from, to); používají ho i denní úkoly (RewardService)
-    long progress(Long userId, Metric metric, LocalDate from, LocalDate to) {
+    // pokrok výzvy = počet záznamů vzniklých v období [from, to) kalendáře uživatele; používají ho i denní úkoly (RewardService)
+    long progress(Long userId, Metric metric, LocalDate from, LocalDate to, UserTime time) {
         String jpql = switch (metric) {
             case DIARY_ENTRIES -> "SELECT COUNT(e) FROM TripEntry e WHERE e.visit.user.id = :u AND e.createdAt >= :from AND e.createdAt < :to";
             case PHOTOS -> "SELECT COUNT(p) FROM TripPhoto p WHERE p.visit.user.id = :u AND p.contentType LIKE 'image/%' "
@@ -169,13 +169,13 @@ public class ChallengeService {
             return em.createQuery("SELECT COUNT(DISTINCT v.country.isoCode) FROM UserVisitedCountry v WHERE v.user.id = :u " +
                             "AND v.arrivalDate >= :from AND v.arrivalDate < :to AND v.arrivalDate <= :today AND NOT EXISTS (" +
                             "SELECT o.id FROM UserVisitedCountry o WHERE o.user = v.user AND o.country = v.country AND o.arrivalDate < :from)", Long.class)
-                    .setParameter("u", userId).setParameter("from", from).setParameter("to", to).setParameter("today", LocalDate.now())
+                    .setParameter("u", userId).setParameter("from", from).setParameter("to", to).setParameter("today", time.today())
                     .getSingleResult();
         }
         return em.createQuery(jpql, Long.class)
                 .setParameter("u", userId)
-                .setParameter("from", from.atStartOfDay())
-                .setParameter("to", to.atStartOfDay())
+                .setParameter("from", time.startOf(from))
+                .setParameter("to", time.startOf(to))
                 .getSingleResult();
     }
 }

@@ -4,6 +4,7 @@ import cz.upa.travellogbackend.dto.ChallengeDtos;
 import cz.upa.travellogbackend.dto.QuizDtos;
 import cz.upa.travellogbackend.service.ChallengeService;
 import cz.upa.travellogbackend.service.QuizService;
+import cz.upa.travellogbackend.service.UserTime;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -43,7 +44,8 @@ public class PlayController {
 
     // přehled výzev; zároveň uloží nově splněné výzvy (vrací je v newlyCompleted)
     @GetMapping("/challenges")
-    public ChallengeDtos.Overview challenges(Authentication auth) {
-        return challengeService.getOverview(auth.getName());
+    public ChallengeDtos.Overview challenges(@RequestHeader(value = UserTime.HEADER, required = false) String timeZone,
+                                             Authentication auth) {
+        return challengeService.getOverview(auth.getName(), UserTime.of(timeZone));
     }
 }

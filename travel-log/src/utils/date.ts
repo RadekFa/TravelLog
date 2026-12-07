@@ -13,3 +13,10 @@ export const fromIsoDate = (value: string | null): Date | null => {
   const [year, month, day] = value.split('-').map(Number);
   return new Date(year, month - 1, day);
 };
+
+// časové pásmo prohlížeče pro server: denní odměny, úkoly a výzvy se obnovují o půlnoci uživatele
+// (např. { 'X-Time-Zone': 'Europe/Prague' }; když ho prohlížeč nezná, server použije své pásmo)
+export const timeZoneHeader = (): Record<string, string> => {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return zone ? { 'X-Time-Zone': zone } : {};
+};

@@ -98,45 +98,45 @@ public class RewardService {
     }
 
     @Transactional(readOnly = true)
-    public RewardDtos.Overview overview(String email) {
-        return overview(findUser(email), LocalDate.now());
+    public RewardDtos.Overview overview(String email, UserTime time) {
+        return overview(findUser(email), time.today(), time);
     }
 
     // denní odměna: den v cyklu podle série končící včera
     @Transactional
-    public RewardDtos.Overview checkin(String email) {
+    public RewardDtos.Overview checkin(String email, UserTime time) {
         User me = findUser(email);
-        LocalDate today = LocalDate.now();
+        LocalDate today = time.today();
         if (transactions.existsByUserIdAndReasonAndRef(me.getId(), Reason.CHECKIN, today.toString())) {
             throw new IllegalArgumentException("Daily reward already claimed");
         }
         int day = streakEnding(checkinDays(me), today.minusDays(1)) % CHECKIN_REWARDS.size() + 1;
         transactions.save(new MileTransaction(me, CHECKIN_REWARDS.get(day - 1), Reason.CHECKIN, today.toString()));
-        return overview(me, today);
+        return overview(me, today, time);
     }
 
     // kolo štěstí: výseč losuje server podle vah
     @Transactional
-    public RewardDtos.SpinResult spin(String email) {
+    public RewardDtos.SpinResult spin(String email, UserTime time) {
         User me = findUser(email);
-        LocalDate today = LocalDate.now();
+        LocalDate today = time.today();
         int used = spinsToday(me, today);
-        if (used >= allowedSpins(me, today)) {
+        if (used >= allowedSpins(me, today, time)) {
             throw new IllegalArgumentException("No spins left today");
         }
         int segment = drawSegment();
         int amount = WHEEL_SEGMENTS.get(segment);
         transactions.save(new MileTransaction(me, amount, Reason.WHEEL, today + "#" + (used + 1)));
-        return new RewardDtos.SpinResult(segment, amount, overview(me, today));
+        return new RewardDtos.SpinResult(segment, amount, overview(me, today, time));
     }
 
     @Transactional
-    public RewardDtos.Overview claimQuest(String email, String code) {
+    public RewardDtos.Overview claimQuest(String email, String code, UserTime time) {
         User me = findUser(email);
-        LocalDate today = LocalDate.now();
+        LocalDate today = time.today();
         QuestDefinition quest = questsOf(today).stream().filter(q -> q.code().equals(code)).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Quest is not available today"));
-        if (progress(me, quest, today) < quest.target()) {
+        if (progress(me, quest, today, time) < quest.target()) {
             throw new IllegalArgumentException("Quest is not completed yet");
         }
         String ref = today + ":" + code;
@@ -144,40 +144,40 @@ public class RewardService {
             throw new IllegalArgumentException("Quest reward already claimed");
         }
         transactions.save(new MileTransaction(me, QUEST_REWARD, Reason.QUEST, ref));
-        return overview(me, today);
+        return overview(me, today, time);
     }
 
     // bonus za všechny tři vyzvednuté úkoly dne
     @Transactional
-    public RewardDtos.Overview claimQuestBonus(String email) {
+    public RewardDtos.Overview claimQuestBonus(String email, UserTime time) {
         User me = findUser(email);
-        LocalDate today = LocalDate.now();
+        LocalDate today = time.today();
         boolean allClaimed = questsOf(today).stream()
                 .allMatch(q -> transactions.existsByUserIdAndReasonAndRef(me.getId(), Reason.QUEST, today + ":" + q.code()));
         if (!allClaimed || transactions.existsByUserIdAndReasonAndRef(me.getId(), Reason.QUEST_BONUS, today.toString())) {
             throw new IllegalArgumentException("Quest bonus is not available");
         }
         transactions.save(new MileTransaction(me, QUEST_BONUS, Reason.QUEST_BONUS, today.toString()));
-        return overview(me, today);
+        return overview(me, today, time);
     }
 
     @Transactional
-    public RewardDtos.Overview buy(String email, String code) {
+    public RewardDtos.Overview buy(String email, String code, UserTime time) {
         User me = findUser(email);
         ShopReward reward = ShopReward.of(code);
         if (transactions.balanceOf(me.getId()) < reward.cost) {
             throw new IllegalArgumentException("Not enough miles");
         }
         boolean voucher = "VOUCHER".equals(reward.kind);
-        LocalDate today = LocalDate.now();
+        LocalDate today = time.today();
         RewardPurchase purchase = purchases.save(new RewardPurchase(me, reward.code, reward.cost,
                 voucher ? voucherCode() : null, voucher ? today.plusDays(VOUCHER_VALID_DAYS) : null));
         transactions.save(new MileTransaction(me, -reward.cost, Reason.PURCHASE, "purchase:" + purchase.getId()));
         logger.info("User {} bought reward {} for {} miles", me.getId(), reward.code, reward.cost);
-        return overview(me, today);
+        return overview(me, today, time);
     }
 
-    private RewardDtos.Overview overview(User me, LocalDate today) {
+    private RewardDtos.Overview overview(User me, LocalDate today, UserTime time) {
         Set<LocalDate> days = checkinDays(me);
         boolean claimedToday = days.contains(today);
         int streak = claimedToday ? streakEnding(days, today) : streakEnding(days, today.minusDays(1));
@@ -185,11 +185,11 @@ public class RewardService {
         int day = claimedToday ? (streak - 1) % CHECKIN_REWARDS.size() + 1 : streak % CHECKIN_REWARDS.size() + 1;
         RewardDtos.Checkin checkin = new RewardDtos.Checkin(claimedToday, streak, day, CHECKIN_REWARDS);
 
-        int spinsLeft = Math.max(0, allowedSpins(me, today) - spinsToday(me, today));
+        int spinsLeft = Math.max(0, allowedSpins(me, today, time) - spinsToday(me, today));
 
         Set<String> claimedQuests = new HashSet<>(transactions.findRefs(me.getId(), Reason.QUEST));
         List<RewardDtos.Quest> quests = questsOf(today).stream().map(q -> {
-            long progress = Math.min(progress(me, q, today), q.target());
+            long progress = Math.min(progress(me, q, today, time), q.target());
             return new RewardDtos.Quest(q.code(), q.target(), progress, progress >= q.target(),
                     claimedQuests.contains(today + ":" + q.code()), QUEST_REWARD);
         }).toList();
@@ -217,8 +217,8 @@ public class RewardService {
         return pool.subList(0, QUESTS_PER_DAY);
     }
 
-    private long progress(User me, QuestDefinition quest, LocalDate today) {
-        return challengeService.progress(me.getId(), quest.metric(), today, today.plusDays(1));
+    private long progress(User me, QuestDefinition quest, LocalDate today, UserTime time) {
+        return challengeService.progress(me.getId(), quest.metric(), today, today.plusDays(1), time);
     }
 
     private Set<LocalDate> checkinDays(User me) {
@@ -240,9 +240,9 @@ public class RewardService {
     }
 
     // jedno točení denně zdarma a k tomu dnes koupená extra točení
-    private int allowedSpins(User me, LocalDate today) {
+    private int allowedSpins(User me, LocalDate today, UserTime time) {
         return 1 + (int) purchases.countByUserIdAndRewardCodeAndCreatedAtGreaterThanEqual(
-                me.getId(), ShopReward.EXTRA_SPIN.code, today.atStartOfDay());
+                me.getId(), ShopReward.EXTRA_SPIN.code, time.startOf(today));
     }
 
     private int drawSegment() {

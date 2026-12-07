@@ -36,7 +36,7 @@ Seřazeno podle priority. Hotové položky přesuň do deníku.
 1. **Odstranění známých omezení** (rozpracováno 7. 12. 2026):
    - [x] Videa: odstranit metadata s polohou (GPS) z MP4/MOV na serveru.
    - [ ] Kvíz: server nesmí v datech otázky posílat správnou odpověď (dnes posílá ISO kód správného státu a vlajka se načítá z `/flags/{iso}.svg`).
-   - [ ] Denní a týdenní obnova (denní odměna, kolo štěstí, denní úkoly, výzvy) podle časového pásma uživatele, ne serveru.
+   - [x] Denní a týdenní obnova (denní odměna, kolo štěstí, denní úkoly, výzvy) podle časového pásma uživatele, ne serveru.
 2. **Odložená část C kontroly aplikace** (jen vzhled): sjednotit modální okna, třídy tlačítek v administraci a u přátel, hlavičky profilů, duplicitní klíče překladů „no“.
 3. **Rychlost:** úvodní balík ~366 kB a administrace ~382 kB (gzip ~120 kB) – mapovou knihovnu načítat jen na stránkách s mapou.
 4. **Text práce a dokumentace** – až po uzavření funkcí, viz další sekce.
@@ -57,7 +57,7 @@ Dokumentace (`dokumentace/*.md` a PDF) zaostává za kódem přibližně od 2. 1
 
 - WebM videa se neupravují (z prohlížeče ani z telefonů polohu běžně nenesou). Videa nahraná před 7. 12. 2026 zůstala beze změny.
 - Kvíz: správnou odpověď lze vyčíst z dat otázky. *Řeší se.*
-- Denní obnova odměn a výzev běží podle času serveru. *Řeší se.*
+- Časové pásmo posílá prohlížeč, takže si ho uživatel může změnit. Den tím posune nejvýš o jeden a odměny jsou vázané na datum, takže nic navíc nezíská. Ostatní „dnes“ (zda cesta už začala, úspěchy, žebříček) se dál počítá podle data serveru – rozdíl je nejvýš pár hodin kolem půlnoci.
 - Náčrt trasy v tisku deníku je schematický (bez mapových dlaždic).
 - Fotky se zbavují metadat v prohlížeči; obrázek nahraný přímo přes API (mimo aplikaci) by je ponechal.
 
@@ -92,3 +92,9 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
 - Nová třída `storage/VideoMetadata`: po uložení MP4/MOV projde boxy souboru a metadata (`udta`, `meta` v kořeni, v `moov` i ve stopách `trak`, XMP v `uuid`) přejmenuje na `free` a přepíše nulami.
 - Proč ne mazání: posunula by se data videa a rozbily odkazy v tabulkách stop. Přepsání zachová velikost i odkazy a nepotřebuje ffmpeg na serveru.
 - Ověřeno testy (`VideoMetadataTest`) i na skutečných videích z ffmpeg (MOV s metadaty jako z iPhonu, MP4 s hlavičkou na konci i na začátku): poloha v souboru nezůstala, video se dekóduje bez chyb.
+
+### 7. 12. 2026 – omezení 2/3: den podle časového pásma uživatele
+- Prohlížeč posílá své pásmo v hlavičce `X-Time-Zone` (`utils/date.ts` → `timeZoneHeader`) u odměn a výzev. Backend z ní vytvoří `service/UserTime` (dnešní datum uživatele a převod jeho půlnoci do času serveru, protože `createdAt` se ukládá v čase serveru).
+- Platí pro denní odměnu, kolo štěstí, denní úkoly a bonus, týdenní a měsíční výzvy. Neplatné pásmo nebo posun mimo −12 až +14 h = pásmo serveru. Hlavička je povolená v CORS (`SecurityConfig`).
+- Proč hlavička a ne uložené pásmo v nastavení: cestovateli se den přepne podle místa, kde právě je, a není potřeba migrace.
+- Ověřeno: `UserTimeTest` a naživo – pro `Pacific/Kiritimati` (už další den) server vrátil jiné denní úkoly než pro `Europe/Prague`.
