@@ -43,10 +43,10 @@ const FriendActionButton: React.FC<Props> = ({ person, onChange, allowRemove = f
   // žádost o sledování mě: schválit nebo odmítnout (zobrazí se před vlastním tlačítkem sledování)
   const requestActions = person.followsMe === 'REQUESTED' && person.relation !== 'BLOCKED' && (
     <>
-      <button className="friend-action primary" disabled={busy} onClick={() => run(() => socialApi.approve(token, person.id))}>
+      <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => run(() => socialApi.approve(token, person.id))}>
         <Check size={16} /> {t('social.approve')}
       </button>
-      <button className="friend-action subtle" disabled={busy} onClick={() => run(() => socialApi.removeFollower(token, person.id))}>
+      <button className="btn btn-outline btn-sm" disabled={busy} onClick={() => run(() => socialApi.removeFollower(token, person.id))}>
         {t('social.decline')}
       </button>
     </>
@@ -56,7 +56,7 @@ const FriendActionButton: React.FC<Props> = ({ person, onChange, allowRemove = f
     switch (person.relation) {
       case 'NONE':
         return (
-          <button className={`friend-action ${requestActions ? 'subtle' : 'primary'}`} disabled={busy} onClick={follow}>
+          <button className={`btn btn-sm ${requestActions ? 'btn-outline' : 'btn-primary'}`} disabled={busy} onClick={follow}>
             <UserPlus size={16} /> {t(person.followsMe === 'APPROVED' ? 'social.follow_back' : 'social.follow')}
           </button>
         );
@@ -65,21 +65,21 @@ const FriendActionButton: React.FC<Props> = ({ person, onChange, allowRemove = f
         return (
           <>
             <span className="friend-action-status"><Clock size={16} /> {t('social.requested')}</span>
-            <button className="friend-action subtle" disabled={busy} onClick={unfollow}>{t('social.cancel_request')}</button>
+            <button className="btn btn-outline btn-sm" disabled={busy} onClick={unfollow}>{t('social.cancel_request')}</button>
           </>
         );
       case 'FOLLOWING':
         return (
           <>
             <span className="friend-action-status" title={t('social.following_hint')}><UserCheck size={16} /> {t('social.following')}</span>
-            <button className="friend-action subtle" disabled={busy} onClick={unfollow}>{t('social.unfollow')}</button>
+            <button className="btn btn-outline btn-sm" disabled={busy} onClick={unfollow}>{t('social.unfollow')}</button>
           </>
         );
       case 'BLOCKED':
         return (
           <>
             <span className="friend-action-status"><Ban size={16} /> {t('blocking.blocked_label')}</span>
-            <button className="friend-action subtle" disabled={busy} onClick={() => run(() => socialApi.unblock(token, person.id))}>
+            <button className="btn btn-outline btn-sm" disabled={busy} onClick={() => run(() => socialApi.unblock(token, person.id))}>
               {t('blocking.unblock')}
             </button>
           </>
@@ -91,10 +91,10 @@ const FriendActionButton: React.FC<Props> = ({ person, onChange, allowRemove = f
           <>
             <span className="friend-action-status friend"><Users size={16} /> {t('social.friends_label')}</span>
             <ConfirmPopover
-              message={t('social.unfollow_confirm', { name: person.username })} confirmLabel={t('social.unfollow')} cancelLabel={t('social.no')}
+              message={t('social.unfollow_confirm', { name: person.username })} confirmLabel={t('social.unfollow')} cancelLabel={t('common.no')}
               align="end" onConfirm={unfollow}
               renderTrigger={(toggle, open) => (
-                <button className="friend-action subtle" onClick={toggle} aria-expanded={open} disabled={busy}
+                <button className="btn btn-outline btn-sm" onClick={toggle} aria-expanded={open} disabled={busy}
                         title={t('social.unfollow')} aria-label={t('social.unfollow')}>
                   <UserMinus size={16} />
                 </button>

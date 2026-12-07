@@ -38,26 +38,8 @@
   align-items: start;
 }
 
-.admin-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border: 1px solid $color-border;
-  border-radius: $border-radius-pill;
-  background: transparent;
-  color: $color-text-dark;
-  font: 600 0.85rem $font-family-primary;
-  cursor: pointer;
 
-  &.danger { background: $color-error; border-color: $color-error; color: #ffffff; }
-  &.danger-outline { color: $color-error-text; border-color: color-mix(in srgb, $color-error 40%, transparent); }
-  &.load-more { margin-top: 16px; }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-}
-
-
-.admin-more { display: flex; justify-content: center; }
+.admin-more { display: flex; justify-content: center; margin-top: 16px; }
 
 // --- nejnavštěvovanější státy ----------------------------------------------------
 .admin-top-countries {
@@ -420,7 +402,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  a.admin-btn { text-decoration: none; margin-right: auto; }
+  .report-open-trip { margin-right: auto; }
 }
 
 .report-resolution {

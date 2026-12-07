@@ -41,7 +41,7 @@ const ReportDialog: React.FC<Props> = ({ targetType, targetId, onClose }) => {
 
   return (
     <Modal onClose={onClose} labelledBy="report-dialog-title" className="dialog report-dialog" onSubmit={submit}>
-      <button type="button" className="dialog-close" onClick={onClose} aria-label={t("trip_detail.close")}><X size={18} /></button>
+      <button type="button" className="dialog-close" onClick={onClose} aria-label={t("common.close")}><X size={18} /></button>
       <span className="report-dialog-icon"><Flag size={26} aria-hidden /></span>
       <h2 id="report-dialog-title">{t(`report.title_${targetType}`)}</h2>
       <p className="dialog-hint">{t("report.hint")}</p>
@@ -64,7 +64,7 @@ const ReportDialog: React.FC<Props> = ({ targetType, targetId, onClose }) => {
       </div>
       {failed && <p className="dialog-error" role="alert">{t("report.failed")}</p>}
       <div className="dialog-actions">
-        <button type="button" className="btn btn-ghost" onClick={onClose}>{t("report.cancel")}</button>
+        <button type="button" className="btn btn-ghost" onClick={onClose}>{t("common.cancel")}</button>
         <button type="submit" className="btn btn-danger-solid" disabled={!reason || busy}><Flag size={16} aria-hidden /> {t("report.submit")}</button>
       </div>
     </Modal>

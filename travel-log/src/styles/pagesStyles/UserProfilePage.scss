@@ -21,25 +21,24 @@
   text-align: left;
   isolation: isolate;
 
-  &::before {
+  // stejné světelné skvrny jako v hlavičce vlastního profilu
+  &::before,
+  &::after {
     content: '';
     position: absolute;
     z-index: -1;
-    width: 320px;
-    height: 320px;
-    right: -100px;
-    top: -150px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(43, 195, 255, 0.45), transparent 70%);
   }
+  &::before { width: 340px; height: 340px; right: -120px; top: -160px; background: radial-gradient(circle, rgba(43, 195, 255, 0.45), transparent 70%); }
+  &::after { width: 260px; height: 260px; left: -80px; bottom: -150px; background: radial-gradient(circle, rgba(10, 143, 209, 0.35), transparent 70%); }
 
   .user-profile-back { position: absolute; top: 16px; left: 16px; }
 
   .user-profile-identity { display: flex; align-items: center; gap: 20px; min-width: 0; }
   .user-profile-avatar { border: 3px solid rgba(255, 255, 255, 0.85); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
 
-  h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; }
-  .user-profile-fullname { margin: 2px 0 0; opacity: 0.85; }
+  h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -0.02em; }
+  .user-profile-username { margin: 2px 0 0; opacity: 0.7; }
   .user-profile-since { margin: 6px 0 0; font-size: 0.85rem; opacity: 0.65; }
   .user-profile-follows { margin: 6px 0 0; font-size: 0.9rem; opacity: 0.9; strong { font-weight: 800; } }
 }
@@ -154,11 +153,21 @@
 }
 
 
-@media (max-width: 640px) {
+// na tabletu akce pod jménem (jako úroveň na vlastním profilu)
+@media (max-width: 900px) {
+  .user-profile-header { flex-direction: column; align-items: flex-start; }
+}
+
+// na telefonu vše pod sebou a na střed, stejně jako vlastní profil
+@media (max-width: 560px) {
   .user-profile-header {
     flex-direction: column;
-    align-items: flex-start;
-    padding: 70px 20px 22px;
+    align-items: center;
+    padding: 64px 18px 24px;
+    text-align: center;
+
+    .user-profile-identity { flex-direction: column; gap: 14px; }
+    .user-profile-actions { justify-content: center; }
   }
 }
 
@@ -170,12 +179,12 @@
   flex-wrap: wrap;
   gap: 8px;
 
-  .friend-action:not(.primary) {
-    border-color: rgba(255, 255, 255, 0.28);
+  .btn:not(.btn-primary) {
     background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
     color: #ffffff;
 
-    &:hover:not(:disabled) { border-color: $azure-300; background: rgba(255, 255, 255, 0.18); }
+    &:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); box-shadow: inset 0 0 0 1px $azure-300; }
   }
 
   .friend-action-status:not(.friend) { color: rgba(255, 255, 255, 0.8); }

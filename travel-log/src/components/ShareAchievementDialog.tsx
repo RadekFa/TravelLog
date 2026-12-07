@@ -38,7 +38,7 @@ const ShareAchievementDialog: React.FC<Props> = ({ achievement, onShare, onUnsha
 
   return (
     <Modal onClose={onClose} labelledBy="share-achievement-title" className="dialog">
-      <button type="button" className="dialog-close" onClick={onClose} aria-label={t('trip_detail.close')}><X size={18} /></button>
+      <button type="button" className="dialog-close" onClick={onClose} aria-label={t('common.close')}><X size={18} /></button>
       <span className="dialog-icon"
             dangerouslySetInnerHTML={{ __html: achievementIcons[achievement.code] ?? fallbackAchievementIcon }} />
       <h2 id="share-achievement-title">{t(`achievements.${achievement.code}.title`)}</h2>

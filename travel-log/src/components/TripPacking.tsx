@@ -226,7 +226,7 @@ const TripPacking: React.FC<{ trip: Trip }> = ({ trip }) => {
             <button type="button" className="btn btn-primary btn-sm" onClick={addSuggestions} disabled={busy || chosen.size === 0}>
               <Plus size={16} /> {plural('packing.add_selected', chosen.size)}
             </button>
-            {items.length > 0 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowSuggestions(false)}>{t('add_trip.cancel')}</button>}
+            {items.length > 0 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowSuggestions(false)}>{t('common.cancel')}</button>}
           </div>
         </div>
       ) : (

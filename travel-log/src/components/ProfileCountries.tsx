@@ -93,11 +93,11 @@ const ProfileCountries = () => {
             <Pencil size={14} />
           </button>
           <ConfirmPopover
-            message={t('profile.delete_confirm')} confirmLabel={t('profile.yes')} cancelLabel={t('profile.no')}
+            message={t('profile.delete_confirm')} confirmLabel={t('common.yes')} cancelLabel={t('common.no')}
             align="end" onConfirm={() => handleDelete(trip.id)}
             renderTrigger={(toggle, open) => (
-              <button type="button" className={`delete${open ? ' active' : ''}`} title={t('profile.delete')}
-                      aria-label={t('profile.delete')} aria-expanded={open} onClick={toggle}>
+              <button type="button" className={`delete${open ? ' active' : ''}`} title={t('common.delete')}
+                      aria-label={t('common.delete')} aria-expanded={open} onClick={toggle}>
                 <Trash2 size={14} />
               </button>
             )}

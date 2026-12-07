@@ -61,6 +61,9 @@ npx tsc -b && npx eslint src && npx vitest run && npm run build   # všechny kon
 - Komentáře v kódu česky, krátce a k věci (proč, ne co).
 - Stavy obsahu: `components/StateMessage.tsx` – `LoadingState`, `ErrorState` (s `onRetry`), `EmptyState` (`compact` uvnitř karet). Krátké nápovědy v kartách třídou `.empty-hint`.
 - Potvrzení nevratných akcí: `components/ConfirmPopover.tsx`.
+- Modální okna: `components/Modal.tsx` (vrstva, Escape, klik vedle, fokus, zámek posouvání). Malé okno třídou `dialog` (+ `dialog-form`, `dialog-close`, `dialog-actions`… v `Modal.scss`), velký formulář `sheet` s `sheet` prop.
+- Tlačítka jen přes `.btn` (`btn-primary`, `btn-secondary`, `btn-outline`, `btn-ghost`, `btn-danger`, `btn-danger-solid`, `btn-sm`), žádné vlastní třídy tlačítek po stránkách.
+- Obecné texty (ano, ne, zrušit, smazat, uložit, zpět, zavřít, odebrat) jsou v `common.*`, nepřidávej jejich kopie do sekcí.
 - Chyby akcí: `useAlertToast().showAlert(text, 'error')`. Chyba API nese stav: `ApiError` v `services/socialApi.ts`.
 - Katalog států: `services/countriesApi.ts` (`loadCountries`, `TOTAL_COUNTRIES = 196`) a hook `utils/useCountries.ts`.
 - Formát dat: `utils/format.ts` – `formatDateRange`, `tripDays`. Stav cesty: `utils/tripStatus.ts`.

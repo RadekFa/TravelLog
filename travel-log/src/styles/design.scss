@@ -146,6 +146,9 @@
   &.btn-secondary { background: $color-accent-soft; color: $color-accent-text; }
   &.btn-ghost { background: transparent; color: $color-text-dark; }
   &.btn-ghost:hover:not(:disabled) { background: $color-card-muted; }
+  // vedlejší akce v seznamech a kartách (sledování, moderace): obrys bez výplně
+  &.btn-outline { background: transparent; color: $color-text-dark; box-shadow: inset 0 0 0 1px $color-border; }
+  &.btn-outline:hover:not(:disabled) { box-shadow: inset 0 0 0 1px $color-accent-strong; }
   &.btn-danger { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error-text; }
   &.btn-danger-solid { background: $color-error; color: #ffffff; }
   &.btn-sm { min-height: 34px; padding: 0 14px; font-size: 0.85rem; }

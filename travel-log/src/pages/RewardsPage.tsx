@@ -208,7 +208,7 @@ const RewardsPage: React.FC = () => {
                   ) : (
                     <ConfirmPopover
                       message={t("rewards.shop_confirm", { name: t(`rewards.shop_${item.code}`), miles: miles(item.cost) })}
-                      confirmLabel={t("rewards.shop_buy")} cancelLabel={t("trip_detail.no")} danger={false}
+                      confirmLabel={t("rewards.shop_buy")} cancelLabel={t("common.no")} danger={false}
                       onConfirm={() => run(() => rewardsApi.buy(token, item.code), () => t("rewards.shop_toast", { name: t(`rewards.shop_${item.code}`) }))}
                       renderTrigger={(toggle, open) => (
                         <button type="button" className="btn btn-sm btn-primary" onClick={toggle} aria-expanded={open} disabled={busy}>

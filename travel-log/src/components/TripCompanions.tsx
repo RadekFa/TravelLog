@@ -78,8 +78,8 @@ const CompanionPicker: React.FC<{ selected: number[]; onSave: (ids: number[]) =>
           </>
         )}
       <div className="companion-actions">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>{t("companions.cancel")}</button>
-        <button type="button" className="btn btn-primary btn-sm" disabled={busy || friends === null} onClick={save}>{t("companions.save")}</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>{t("common.cancel")}</button>
+        <button type="button" className="btn btn-primary btn-sm" disabled={busy || friends === null} onClick={save}>{t("common.save")}</button>
       </div>
     </div>
   );

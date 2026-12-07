@@ -265,7 +265,7 @@ const RouteEditorPage: React.FC = () => {
             </button>
             {!isNew && (
               <ConfirmPopover
-                message={t('routes.delete_confirm')} confirmLabel={t('routes.yes')} cancelLabel={t('routes.no')} align="start"
+                message={t('routes.delete_confirm')} confirmLabel={t('common.yes')} cancelLabel={t('common.no')} align="start"
                 onConfirm={remove}
                 renderTrigger={(toggle, open) => (
                   <button type="button" className="btn btn-ghost" onClick={toggle} aria-expanded={open} disabled={busy}>

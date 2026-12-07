@@ -563,7 +563,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ isLogin, toggleAuth }) => {
               ) : (
                 <div className="btn-row">
                   <button type="button" className="secondary-btn" onClick={() => setStep(1)}>
-                    <ArrowLeft size={18} aria-hidden /> {t('auth.back')}
+                    <ArrowLeft size={18} aria-hidden /> {t('common.back')}
                   </button>
                   <button type="submit" disabled={isSubmitting} className="submit-btn">
                     {isSubmitting && <LoaderCircle className="spin" size={18} aria-hidden />}

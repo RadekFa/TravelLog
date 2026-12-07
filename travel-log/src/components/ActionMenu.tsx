@@ -80,7 +80,7 @@ const ActionMenu: React.FC<Props> = ({ items, label, align = "end", className, i
             <div className="action-menu-confirm" role="alertdialog" aria-label={pending.confirm!.message}>
               <p>{pending.confirm!.message}</p>
               <div>
-                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setPending(null)}>{t('trip_detail.no')}</button>
+                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setPending(null)}>{t('common.no')}</button>
                 <button type="button" className="btn btn-sm btn-danger-solid" onClick={() => run(pending)} disabled={busy} autoFocus>
                   {pending.confirm!.confirmLabel}
                 </button>

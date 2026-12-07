@@ -253,7 +253,7 @@ const ProfilePage = () => {
                 <p>{t('profile.remove_confirm')}</p>
               </div>
               <button className="menu-action red" onClick={handleRemovePhoto} autoFocus>{t('common.remove')}</button>
-              <button className="menu-action cancel" onClick={() => setConfirmRemove(false)}>{t('profile.cancel')}</button>
+              <button className="menu-action cancel" onClick={() => setConfirmRemove(false)}>{t('common.cancel')}</button>
             </>
           ) : (
             <>
@@ -266,7 +266,7 @@ const ProfilePage = () => {
                 <button className="menu-action red" onClick={() => setConfirmRemove(true)}>{t('profile.remove_current')}</button>
               )}
 
-              <button className="menu-action cancel" onClick={() => setIsMenuOpen(false)}>{t('profile.cancel')}</button>
+              <button className="menu-action cancel" onClick={() => setIsMenuOpen(false)}>{t('common.cancel')}</button>
             </>
           )}
         </Modal>
@@ -321,8 +321,8 @@ const ProfilePage = () => {
           </div>
 
           <div className="dialog-actions">
-            <button type="button" className="btn btn-secondary" onClick={cancelCrop}>{t('profile.back')}</button>
-            <button type="button" className="btn btn-primary" onClick={handleSaveCroppedPhoto}>{t('profile.save')}</button>
+            <button type="button" className="btn btn-secondary" onClick={cancelCrop}>{t('common.back')}</button>
+            <button type="button" className="btn btn-primary" onClick={handleSaveCroppedPhoto}>{t('common.save')}</button>
           </div>
         </Modal>
       )}

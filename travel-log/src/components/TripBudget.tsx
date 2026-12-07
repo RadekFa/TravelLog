@@ -150,8 +150,8 @@ const TripBudget: React.FC<{ trip: Trip }> = ({ trip }) => {
           <input className="input" inputMode="decimal" value={budgetInput} onChange={(e) => setBudgetInput(e.target.value)}
                  placeholder={t('budget.budget_placeholder')} aria-label={t('budget.planned')} autoFocus />
           <CurrencySelect value={budgetCurrency} onChange={setBudgetCurrency} label={t('budget.currency')} />
-          <button type="button" className="btn btn-primary btn-sm" onClick={saveBudget} disabled={busy}><Check size={16} /> {t('budget.save')}</button>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditingBudget(false)}>{t('add_trip.cancel')}</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={saveBudget} disabled={busy}><Check size={16} /> {t('common.save')}</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditingBudget(false)}>{t('common.cancel')}</button>
         </div>
       )}
 

@@ -199,7 +199,7 @@ const NewChatDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           </p>
           <FriendChecklist friends={friends} selected={selected} onToggle={toggle} limitReached={selected.size >= MAX_GROUP_MEMBERS} />
           <div className="dialog-actions">
-            <button type="button" className="btn btn-ghost" onClick={onClose}>{t('messages.cancel')}</button>
+            <button type="button" className="btn btn-ghost" onClick={onClose}>{t('common.cancel')}</button>
             <button type="submit" className="btn btn-primary" disabled={!canCreate}>{t('messages.create_group')}</button>
           </div>
         </form>

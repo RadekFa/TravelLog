@@ -88,7 +88,7 @@ const GroupSettingsDialog: React.FC<Props> = ({ conversation, onClose, onUpdated
           <span className="chat-rename-row">
             <input className="input" value={name} maxLength={MAX_GROUP_NAME} onChange={(e) => setName(e.target.value)} />
             <button type="submit" className="btn btn-secondary" disabled={busy || !name.trim() || name.trim() === conversation.name}>
-              {t('messages.save')}
+              {t('common.save')}
             </button>
           </span>
         </label>
@@ -102,7 +102,7 @@ const GroupSettingsDialog: React.FC<Props> = ({ conversation, onClose, onUpdated
                              onToggle={toggle} limitReached={selected.size >= free} />
             <div className="dialog-actions">
               <button type="button" className="btn btn-ghost" onClick={() => { setAdding(false); setSelected(new Set()); }}>
-                {t('messages.cancel')}
+                {t('common.cancel')}
               </button>
               <button type="button" className="btn btn-primary" disabled={busy || selected.size === 0} onClick={addMembers}>
                 {t('messages.add_selected')}
@@ -143,7 +143,7 @@ const GroupSettingsDialog: React.FC<Props> = ({ conversation, onClose, onUpdated
       {error && <p className="dialog-error" role="alert">{error}</p>}
 
       <div className="dialog-actions">
-        <ConfirmPopover message={t('messages.leave_confirm')} confirmLabel={t('messages.leave')} cancelLabel={t('social.no')}
+        <ConfirmPopover message={t('messages.leave_confirm')} confirmLabel={t('messages.leave')} cancelLabel={t('common.no')}
                         align="start" onConfirm={leave}
                         renderTrigger={(toggleConfirm, open) => (
                           <button type="button" className="btn btn-danger dialog-secondary" onClick={toggleConfirm}
@@ -151,7 +151,7 @@ const GroupSettingsDialog: React.FC<Props> = ({ conversation, onClose, onUpdated
                             <LogOut size={16} aria-hidden /> {t('messages.leave')}
                           </button>
                         )} />
-        <button type="button" className="btn btn-ghost" onClick={onClose}>{t('messages.close')}</button>
+        <button type="button" className="btn btn-ghost" onClick={onClose}>{t('common.close')}</button>
       </div>
     </ChatDialog>
   );

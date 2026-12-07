@@ -25,7 +25,7 @@ Funkčně je aplikace téměř hotová. Poslední práce: celková kontrola apli
 - Administrace: přehled, uživatelé, log aktivit, přihlášení, fronta moderace nahlášeného obsahu.
 - Rozhraní: rozložení pro počítač (postranní panel) a telefon (plovoucí spodní menu, pět sekcí se záložkami), filtrování a hledání v cestách, konverzacích a upozorněních, jednotné stavy načítání, chyb a prázdných seznamů.
 
-**Testy:** backend 114 testů (služby + modelové scénáře MS-01 až MS-25 v `scenario/ModelScenariosTest.java`), frontend 229 testů (Vitest).
+**Testy:** backend 114 testů (služby + modelové scénáře MS-01 až MS-25 v `scenario/ModelScenariosTest.java`), frontend 233 testů (Vitest).
 
 **Poslední migrace:** `V35__message_replies_reactions.sql`.
 
@@ -37,7 +37,7 @@ Seřazeno podle priority. Hotové položky přesuň do deníku.
    - [x] Videa: odstranit metadata s polohou (GPS) z MP4/MOV na serveru.
    - [x] Kvíz: server nesmí v datech otázky posílat správnou odpověď (dnes posílá ISO kód správného státu a vlajka se načítá z `/flags/{iso}.svg`).
    - [x] Denní a týdenní obnova (denní odměna, kolo štěstí, denní úkoly, výzvy) podle časového pásma uživatele, ne serveru.
-2. **Odložená část C kontroly aplikace** (jen vzhled): sjednotit modální okna, třídy tlačítek v administraci a u přátel, hlavičky profilů, duplicitní klíče překladů „no“.
+2. **Část C kontroly aplikace** (hotovo 7. 12. 2026, viz deník).
 3. **Rychlost** (hotovo 7. 12. 2026, viz deník): hlavní stránka po přihlášení stahuje o čtvrtinu méně JS. Zbylé větší části jsou nutné: React a router (~240 kB), český překlad (~95 kB), mapa (~100 kB, jen na stránkách s mapou), administrace s grafy (~380 kB, jen pro administrátora). Další úspora by vyžadovala načítat i výchozí překlad za běhu – nevyplatí se.
 4. **Text práce a dokumentace** – až po uzavření funkcí, viz další sekce.
 5. **Zveřejnění do portfolia** (odloženo 4. 12. 2026): frontend na Vercel, backend v Dockeru na Render, MySQL na Aiven nebo TiDB Cloud (případně Oracle Cloud Always Free). Pozor: fotky leží na disku (`app.storage.root`) a na Render free se při novém nasazení ztratí. Chybí `Dockerfile`, `vercel.json` (přesměrování pro SPA), demo data pro veřejnou instanci a návod.
@@ -120,3 +120,11 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
 - Okno přidání cesty (s knihovnou oslav canvas-confetti) se na hlavní stránce načte až po otevření, stejně jako už bylo v AppShell.
 - Mapa, grafy administrace i formulář přihlášení už byly líně načítané dřív.
 - Ověřeno: všechny kontroly frontendu (229 testů) a v prohlížeči na 1366 i 390 px – zvýraznění po přechodech sedí přesně na aktivní položce, na stránce nastavení se skryje.
+
+### 7. 12. 2026 – kontrola aplikace C (jednotný vzhled)
+- Modální okna (`0b675a9`): všech šest oken (přidání cesty, zápis do deníku, sdílení úspěchu, nahlášení, dialogy chatu, profilová fotka) používá společný rámeček `components/Modal.tsx`. Stejná vrstva pod oknem, zavření Escapem a klikem vedle, zámek posouvání stránky, fokus zůstává v okně a po zavření se vrátí na tlačítko, které okno otevřelo. Escape zavře jen nejvyšší okno. Styly malých oken přesunuty z `Achievements.scss` do `Modal.scss` (třídy `dialog-*` místo `share-dialog-*`). Okna profilové fotky dřív neměla roli dialogu ani Escape. Test `modal.test.tsx`.
+- Tlačítka: vlastní třídy `admin-btn` (administrace) a `friend-action` (sledování) nahrazeny společnými `.btn`. Přibyla varianta `btn-outline` (obrys bez výplně) pro vedlejší akce v seznamech.
+- Hlavička cizího profilu stejně jako vlastního: velké jméno, pod ním @přezdívka, stejná velikost fotky a písma, na telefonu vše na střed.
+- Překlady: 28 kopií obecných textů (ano, ne, zrušit, smazat, uložit, zpět, zavřít, odebrat) v různých sekcích sloučeno do `common.*`. Slučovaly se jen klíče se stejným textem ve všech čtyřech jazycích (např. `detail_page.back` má ve španělštině „Volver“, ne „Atrás“, takže zůstal).
+- Drobnost: v moderaci se tečka mezi autorem a státem zalamovala na nový řádek.
+- Ověřeno: frontend 233 testů, kontrola, že všechny použité klíče překladů existují (1358), a snímky oken, profilů a administrace na 1366/768/390 px ve světlém i tmavém režimu.

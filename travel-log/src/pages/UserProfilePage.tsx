@@ -132,14 +132,15 @@ const UserProfilePage: React.FC = () => {
     <div className="user-profile-page">
       <div className="page">
       <header className="user-profile-header fade-in-up">
-        <button className="icon-btn icon-btn-glass user-profile-back" onClick={goBack} aria-label={t('profile_view.back')}>
+        <button className="icon-btn icon-btn-glass user-profile-back" onClick={goBack} aria-label={t('common.back')}>
           <ChevronLeft size={22} />
         </button>
         <div className="user-profile-identity">
-          <PersonAvatar person={person} size={96} className="user-profile-avatar" />
+          <PersonAvatar person={person} size={112} className="user-profile-avatar" />
           <div>
-            <h1>{person.username}</h1>
-            {person.fullName && <p className="user-profile-fullname">{person.fullName}</p>}
+            {/* stejné pořadí jako na vlastním profilu: jméno, pod ním @přezdívka */}
+            <h1>{person.fullName || person.username}</h1>
+            <p className="user-profile-username">@{person.username}</p>
             <p className="user-profile-follows">
               <strong>{profile.followers}</strong> {plural('follows.followers', profile.followers)}
               <span aria-hidden> · </span>
@@ -151,16 +152,16 @@ const UserProfilePage: React.FC = () => {
         <div className="user-profile-actions">
           <FriendActionButton person={person} onChange={updatePerson} allowRemove />
           {person.relation !== "BLOCKED" && user?.id !== person.id && (
-            <button className="friend-action" onClick={openChat}>
+            <button className="btn btn-outline btn-sm" onClick={openChat}>
               <MessageCircle size={16} aria-hidden /> {t('messages.write')}
             </button>
           )}
           {person.relation !== "BLOCKED" && (
             <ConfirmPopover
-              message={t('blocking.confirm', { name: person.username })} confirmLabel={t('blocking.block')} cancelLabel={t('social.no')}
+              message={t('blocking.confirm', { name: person.username })} confirmLabel={t('blocking.block')} cancelLabel={t('common.no')}
               align="end" onConfirm={() => blockPerson()}
               renderTrigger={(toggle, open) => (
-                <button className="friend-action subtle" onClick={toggle} aria-expanded={open}
+                <button className="btn btn-outline btn-sm" onClick={toggle} aria-expanded={open}
                         title={t('blocking.block')} aria-label={t('blocking.block')}>
                   <Ban size={16} />
                 </button>

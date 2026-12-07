@@ -73,7 +73,7 @@ const ReportCard: React.FC<{ item: ReportedItem; onResolve: (item: ReportedItem,
                 </a>
                 {!item.resolution && (
                   <ConfirmPopover
-                    message={t("admin.delete_photo_confirm")} confirmLabel={t("admin.yes")} cancelLabel={t("admin.no")} align="start"
+                    message={t("admin.delete_photo_confirm")} confirmLabel={t("common.yes")} cancelLabel={t("common.no")} align="start"
                     onConfirm={() => deletePhoto(photo.id)}
                     renderTrigger={(toggle, open) => (
                       <button type="button" className="report-photo-delete" aria-expanded={open} onClick={toggle} aria-label={t("admin.delete_photo")}>
@@ -95,27 +95,27 @@ const ReportCard: React.FC<{ item: ReportedItem; onResolve: (item: ReportedItem,
       )}
 
       <footer className="report-card-actions">
-        <Link to={`/trips/${item.tripId}`} className="admin-btn"><ExternalLink size={14} aria-hidden /> {t("admin_reports.open_trip")}</Link>
+        <Link to={`/trips/${item.tripId}`} className="btn btn-outline btn-sm report-open-trip"><ExternalLink size={14} aria-hidden /> {t("admin_reports.open_trip")}</Link>
         {item.resolution ? (
           <span className={`report-resolution ${item.resolution.toLowerCase()}`}>
             {t(`admin_reports.resolution_${item.resolution}`)} · {item.resolvedBy ?? "—"} · {item.resolvedAt && timeAgo(item.resolvedAt, lang)}
           </span>
         ) : (
           <>
-            <button type="button" className="admin-btn" disabled={busy} onClick={() => resolve("KEEP")}>
+            <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => resolve("KEEP")}>
               <Check size={14} aria-hidden /> {t("admin_reports.keep")}
             </button>
             {item.exists && (comment || item.text) && (
-              <button type="button" className="admin-btn danger-outline" disabled={busy} onClick={() => resolve("REMOVE")}>
+              <button type="button" className="btn btn-danger btn-sm" disabled={busy} onClick={() => resolve("REMOVE")}>
                 <Trash2 size={14} aria-hidden /> {t(`admin_reports.remove_${item.targetType}`)}
               </button>
             )}
             {item.canBlock && (
               <ConfirmPopover
-                message={t("admin_reports.block_confirm", { name: item.owner.username })} confirmLabel={t("admin.yes")} cancelLabel={t("admin.no")}
+                message={t("admin_reports.block_confirm", { name: item.owner.username })} confirmLabel={t("common.yes")} cancelLabel={t("common.no")}
                 onConfirm={() => resolve("BLOCK_USER")}
                 renderTrigger={(toggle, open) => (
-                  <button type="button" className="admin-btn danger" aria-expanded={open} onClick={toggle} disabled={busy}>
+                  <button type="button" className="btn btn-danger-solid btn-sm" aria-expanded={open} onClick={toggle} disabled={busy}>
                     <Ban size={14} aria-hidden /> {t("admin_reports.block")}
                   </button>
                 )}

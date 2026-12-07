@@ -257,8 +257,8 @@ const TripDiary: React.FC<Props> = ({ trip, onOpenPhoto, readOnly = false }) => 
                                     aria-label={t('trip_diary.edit_entry')}><Pencil size={15} /></button>
                             <ConfirmPopover
                               message={t('trip_diary.delete_confirm')}
-                              confirmLabel={t('trip_detail.yes')}
-                              cancelLabel={t('trip_detail.no')}
+                              confirmLabel={t('common.yes')}
+                              cancelLabel={t('common.no')}
                               align="end"
                               onConfirm={() => deleteEntry(trip.id, entry.id)}
                               renderTrigger={(toggle, open) => (

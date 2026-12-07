@@ -173,7 +173,7 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId, initialCou
 
       <header className="sheet-header">
         <h2 id="add-trip-title">{editTripId ? t('add_trip.edit_title') : t('add_trip.add_title')}</h2>
-        <button type="button" className="icon-btn" onClick={onClose} aria-label={t('add_trip.cancel')}><X size={20} /></button>
+        <button type="button" className="icon-btn" onClick={onClose} aria-label={t('common.cancel')}><X size={20} /></button>
       </header>
 
       <div className="sheet-body">
@@ -262,7 +262,7 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId, initialCou
       </div>
 
       <footer className="sheet-footer">
-        <button onClick={onClose} className="btn btn-ghost" type="button">{t('add_trip.cancel')}</button>
+        <button onClick={onClose} className="btn btn-ghost" type="button">{t('common.cancel')}</button>
         <button className="btn btn-primary btn-lg" onClick={handleSave} disabled={!isValid || saving} type="button">
           {editTripId ? t('add_trip.save_btn') : t('add_trip.add_btn')}
         </button>

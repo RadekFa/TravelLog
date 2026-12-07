@@ -76,7 +76,7 @@ const PhotoLightbox: React.FC<Props> = ({ photos, index, onIndexChange, onClose,
   return (
     <div className="lightbox-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={t('trip_detail.photos_title')}>
       <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
-        <button className="lightbox-close" onClick={onClose} aria-label={t('trip_detail.close')}>
+        <button className="lightbox-close" onClick={onClose} aria-label={t('common.close')}>
           <X size={22} />
         </button>
 
@@ -119,7 +119,7 @@ const PhotoLightbox: React.FC<Props> = ({ photos, index, onIndexChange, onClose,
 
           {onDelete && (
             <ConfirmPopover
-              message={t('trip_detail.delete_photo_confirm')} confirmLabel={t('trip_detail.yes')} cancelLabel={t('trip_detail.no')}
+              message={t('trip_detail.delete_photo_confirm')} confirmLabel={t('common.yes')} cancelLabel={t('common.no')}
               align="end" onConfirm={deletePhoto}
               renderTrigger={(toggle, open) => (
                 <button className="lightbox-delete" onClick={toggle} aria-expanded={open} disabled={busy}

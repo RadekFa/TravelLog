@@ -52,8 +52,8 @@ const CommentItem: React.FC<Omit<Props, "comments" | "hiddenReplies" | "onShowRe
   const menu: ActionMenuItem[] = [
     ...(comment.canEdit ? [{ key: "edit", label: t('reactions.edit'), icon: Pencil, onSelect: () => setEditing(comment.id) }] : []),
     ...(comment.canDelete ? [{
-      key: "delete", label: t('reactions.delete'), icon: Trash2, danger: true, onSelect: () => onDelete(comment),
-      confirm: { message: t('reactions.delete_confirm'), confirmLabel: t('reactions.delete') },
+      key: "delete", label: t('common.delete'), icon: Trash2, danger: true, onSelect: () => onDelete(comment),
+      confirm: { message: t('reactions.delete_confirm'), confirmLabel: t('common.delete') },
     }] : []),
     // cizí komentář jde nahlásit administrátorovi
     ...(!mine && comment.id > 0 ? [{ key: "report", label: t('report.menu_COMMENT'), icon: Flag, onSelect: () => setReporting(true) }] : []),

@@ -707,10 +707,10 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
           <p>{t('messages.delete_text')}</p>
           <div className="dialog-actions">
             <button type="button" className="btn btn-ghost" onClick={() => setConfirmDelete(null)} disabled={deleting}>
-              {t('messages.cancel')}
+              {t('common.cancel')}
             </button>
             <button type="button" className="btn btn-danger" onClick={() => void deleteMessage()} disabled={deleting}>
-              {t('messages.delete')}
+              {t('common.delete')}
             </button>
           </div>
         </ChatDialog>

@@ -21,7 +21,7 @@ const HomeCountrySetting: React.FC = () => {
             <img src={countryFlag(home)} alt="" />
             <strong>{t(`countries.${home}`)}</strong>
             <button type="button" className="btn btn-sm btn-ghost" onClick={() => updateSettings({ homeCountry: null })}>
-              {t('home.remove')}
+              {t('common.remove')}
             </button>
           </div>
         ) : (

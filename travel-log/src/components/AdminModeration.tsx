@@ -69,16 +69,17 @@ const AdminModeration: React.FC = () => {
                 <MediaThumb photo={{ ...photo, entryId: null }} alt={photo.caption ?? ""} />
               </a>
               <figcaption>
-                <strong>{photo.owner.username}</strong> · {t(`countries.${photo.countryCode}`)}
+                {/* autor a stát na jednom řádku (popisek je sloupec) */}
+                <div><strong>{photo.owner.username}</strong> · {t(`countries.${photo.countryCode}`)}</div>
                 <span>{formatDate(photo.createdAt)}</span>
                 {photo.caption && <em>{photo.caption}</em>}
               </figcaption>
               <ConfirmPopover
-                message={t('admin.delete_photo_confirm')} confirmLabel={t('admin.yes')} cancelLabel={t('admin.no')} align="start"
+                message={t('admin.delete_photo_confirm')} confirmLabel={t('common.yes')} cancelLabel={t('common.no')} align="start"
                 onConfirm={() => run(() => adminApi.deletePhoto(token, photo.id),
                   () => photos.setItems((items) => items.filter((p) => p.id !== photo.id)))}
                 renderTrigger={(toggle, open) => (
-                  <button className="admin-btn danger-outline" aria-expanded={open} onClick={toggle}>
+                  <button className="btn btn-danger btn-sm" aria-expanded={open} onClick={toggle}>
                     <Trash2 size={14} /> {t('admin.delete_photo')}
                   </button>
                 )}
@@ -86,7 +87,7 @@ const AdminModeration: React.FC = () => {
             </figure>
           ))}
         </div>
-        {photos.hasMore && <button className="admin-btn load-more" onClick={photos.loadMore}>{t('admin.load_more')}</button>}
+        {photos.hasMore && <div className="admin-more"><button className="btn btn-secondary" onClick={photos.loadMore}>{t('admin.load_more')}</button></div>}
       </div>
 
       <div className="admin-panel">
@@ -100,11 +101,11 @@ const AdminModeration: React.FC = () => {
               </div>
               <p>{note.note}</p>
               <ConfirmPopover
-                message={t('admin.clear_note_confirm')} confirmLabel={t('admin.yes')} cancelLabel={t('admin.no')} align="start"
+                message={t('admin.clear_note_confirm')} confirmLabel={t('common.yes')} cancelLabel={t('common.no')} align="start"
                 onConfirm={() => run(() => adminApi.clearNote(token, note.tripId),
                   () => notes.setItems((items) => items.filter((n) => n.tripId !== note.tripId)))}
                 renderTrigger={(toggle, open) => (
-                  <button className="admin-btn danger-outline" aria-expanded={open} onClick={toggle}>
+                  <button className="btn btn-danger btn-sm" aria-expanded={open} onClick={toggle}>
                     <Trash2 size={14} /> {t('admin.clear_note')}
                   </button>
                 )}
@@ -112,7 +113,7 @@ const AdminModeration: React.FC = () => {
             </li>
           ))}
         </ul>
-        {notes.hasMore && <button className="admin-btn load-more" onClick={notes.loadMore}>{t('admin.load_more')}</button>}
+        {notes.hasMore && <div className="admin-more"><button className="btn btn-secondary" onClick={notes.loadMore}>{t('admin.load_more')}</button></div>}
       </div>
     </div>
   );

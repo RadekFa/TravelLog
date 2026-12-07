@@ -175,7 +175,7 @@ const ChatMessageItem: React.FC<Props> = ({
           )}
           {mine && (
             <button type="button" className="chat-action danger" onClick={() => { onSelect(null); onDelete(message); }}
-                    aria-label={t('messages.delete')} title={t('messages.delete')}>
+                    aria-label={t('common.delete')} title={t('common.delete')}>
               <Trash2 size={16} />
             </button>
           )}

@@ -124,7 +124,7 @@ const AdminUsers: React.FC<{ onShowLogins: (user: { id: number; username: string
                   </button>
                 ) : (
                   <ConfirmPopover
-                    message={t('admin.block_confirm')} confirmLabel={t('profile.yes')} cancelLabel={t('profile.no')} align="end"
+                    message={t('admin.block_confirm')} confirmLabel={t('common.yes')} cancelLabel={t('common.no')} align="end"
                     onConfirm={() => run(() => adminApi.block(token, u.id), t('admin.alert_blocked', { name: u.username }))}
                     renderTrigger={(toggle, open) => (
                       <button className="admin-icon-action warning" title={t('admin.block')} aria-label={t('admin.block')}
@@ -142,15 +142,15 @@ const AdminUsers: React.FC<{ onShowLogins: (user: { id: number; username: string
                   {isAdmin ? <ShieldMinus size={17} /> : <ShieldPlus size={17} />}
                 </button>
                 {isMe ? (
-                  <button className="admin-icon-action danger" title={t('admin.delete')} aria-label={t('admin.delete')} disabled>
+                  <button className="admin-icon-action danger" title={t('common.delete')} aria-label={t('common.delete')} disabled>
                     <Trash2 size={17} />
                   </button>
                 ) : (
                   <ConfirmPopover
-                    message={t('admin.delete_confirm')} confirmLabel={t('profile.yes')} cancelLabel={t('profile.no')} align="end"
+                    message={t('admin.delete_confirm')} confirmLabel={t('common.yes')} cancelLabel={t('common.no')} align="end"
                     onConfirm={() => run(() => adminApi.deleteUser(token, u.id), t('admin.alert_deleted'))}
                     renderTrigger={(toggle, open) => (
-                      <button className="admin-icon-action danger" title={t('admin.delete')} aria-label={t('admin.delete')}
+                      <button className="admin-icon-action danger" title={t('common.delete')} aria-label={t('common.delete')}
                               aria-expanded={open} onClick={toggle}>
                         <Trash2 size={17} />
                       </button>

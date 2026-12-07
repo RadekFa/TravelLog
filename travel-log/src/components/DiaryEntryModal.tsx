@@ -102,7 +102,7 @@ const DiaryEntryModal: React.FC<Props> = ({ trip, entry, initialDate, onClose, o
     <Modal onClose={onClose} labelledBy="diary-entry-title" className="sheet diary-sheet" sheet>
       <header className="sheet-header">
         <h2 id="diary-entry-title">{entry ? t('trip_diary.edit_title') : t('trip_diary.new_title')}</h2>
-        <button type="button" className="icon-btn" onClick={onClose} aria-label={t('add_trip.cancel')}><X size={20} /></button>
+        <button type="button" className="icon-btn" onClick={onClose} aria-label={t('common.cancel')}><X size={20} /></button>
       </header>
 
       <div className="sheet-body">
@@ -197,7 +197,7 @@ const DiaryEntryModal: React.FC<Props> = ({ trip, entry, initialDate, onClose, o
       </div>
 
       <footer className="sheet-footer">
-        <button onClick={onClose} className="btn btn-ghost" type="button">{t('add_trip.cancel')}</button>
+        <button onClick={onClose} className="btn btn-ghost" type="button">{t('common.cancel')}</button>
         <button className="btn btn-primary btn-lg" onClick={handleSave} disabled={!isValid || saving} type="button">
           {entry ? t('trip_diary.save') : t('trip_diary.add')}
         </button>
