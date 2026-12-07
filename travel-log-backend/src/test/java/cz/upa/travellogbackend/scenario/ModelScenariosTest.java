@@ -2,6 +2,7 @@ package cz.upa.travellogbackend.scenario;
 
 import cz.upa.travellogbackend.model.QuizRound;
 import cz.upa.travellogbackend.repository.QuizRoundRepository;
+import cz.upa.travellogbackend.service.QuizService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,21 +35,21 @@ class ModelScenariosTest extends ScenarioTestBase {
     @Autowired
     QuizRoundRepository quizRoundRepository;
 
+    // správné odpovědi kola zná jen server; test si je přečte z uloženého kola v databázi
+    private List<Integer> correctOptions(long roundId) {
+        return QuizService.decode(quizRoundRepository.findById(roundId).orElseThrow().getQuestions()).stream()
+                .map(q -> q.options().indexOf(q.isoCode())).toList();
+    }
+
     // odehraje kolo kvízu přes API: prvních `correct` otázek zodpoví správně, zbytek špatně; vrátí poslední odpověď
     private ApiClient.Response playQuiz(Traveler who, String mode, int correct) {
-        JsonNode round = api.post("/api/quiz/rounds", who.token(), Map.of("mode", mode)).json();
-        String answers = "/api/quiz/rounds/" + round.get("id").asLong() + "/answers";
-        JsonNode questions = round.get("questions");
+        JsonNode round = api.post("/api/quiz/rounds", who.token(), Map.of("mode", mode, "lang", "cs")).json();
+        long roundId = round.get("id").asLong();
+        List<Integer> right = correctOptions(roundId);
         ApiClient.Response last = null;
-        for (int i = 0; i < questions.size(); i++) {
-            String subject = questions.get(i).get("isoCode").asString();
-            String choice = subject;
-            if (i >= correct) {
-                for (JsonNode option : questions.get(i).get("options")) {
-                    if (!option.asString().equals(subject)) { choice = option.asString(); break; }
-                }
-            }
-            last = api.post(answers, who.token(), Map.of("index", i, "answer", choice));
+        for (int i = 0; i < round.get("questions").size(); i++) {
+            int choice = i < correct ? right.get(i) : (right.get(i) + 1) % 4;
+            last = api.post("/api/quiz/rounds/" + roundId + "/answers", who.token(), Map.of("index", i, "option", choice));
             assertEquals(200, last.status(), last.body());
         }
         return last;
@@ -343,31 +344,44 @@ class ModelScenariosTest extends ScenarioTestBase {
         assertEquals(400, api.post("/api/quiz/rounds", zoe.token(), Map.of("mode", "HISTORY")).status());
         long roundId = round.get("id").asLong();
         String answers = "/api/quiz/rounds/" + roundId + "/answers";
+        List<Integer> right = correctOptions(roundId);
+        List<QuizService.Asked> asked = QuizService.decode(quizRoundRepository.findById(roundId).orElseThrow().getQuestions());
+
+        // otázka správnou odpověď neprozradí: u vlajky chybí stát úplně, obrázek vydá server bez názvu
+        assertTrue(questions.get(0).get("prompt").isNull());
+        assertFalse(questions.get(0).has("isoCode"), "otázka nemá pole se správnou odpovědí");
+        ApiClient.Response flag = api.get("/api/quiz/rounds/" + roundId + "/flags/0", zoe.token());
+        assertEquals(200, flag.status());
+        assertTrue(flag.body().contains("<svg"));
+        assertFalse(flag.body().contains("Flag of"));
+        assertEquals(404, api.get("/api/quiz/rounds/" + roundId + "/flags/0", ota.token()).status());
+        assertEquals(404, api.get("/api/quiz/rounds/" + roundId + "/flags/10", zoe.token()).status());
 
         // cizí kolo neexistuje; odpovídá se jen na aktuální otázku, popořadě a každou jen jednou
-        assertEquals(404, api.post(answers, ota.token(), Map.of("index", 0, "answer", "cz")).status());
-        assertEquals(400, api.post(answers, zoe.token(), Map.of("index", 1, "answer", "cz")).status());
-        String firstAnswer = questions.get(0).get("isoCode").asString();
-        JsonNode first = api.post(answers, zoe.token(), Map.of("index", 0, "answer", firstAnswer)).json();
+        assertEquals(404, api.post(answers, ota.token(), Map.of("index", 0, "option", 0)).status());
+        assertEquals(400, api.post(answers, zoe.token(), Map.of("index", 1, "option", 0)).status());
+        assertEquals(400, api.post(answers, zoe.token(), Map.of("index", 0, "option", 4)).status());
+        JsonNode first = api.post(answers, zoe.token(), Map.of("index", 0, "option", right.get(0))).json();
         assertTrue(first.get("correct").asBoolean());
+        assertEquals(right.get(0), first.get("correctOption").asInt());
+        assertEquals(asked.get(0).isoCode(), first.get("answer").asString(), "stát se hráč dozví až po odpovědi");
         assertEquals(1, first.get("score").asInt());
         assertFalse(first.get("finished").asBoolean());
-        assertEquals(400, api.post(answers, zoe.token(), Map.of("index", 0, "answer", firstAnswer)).status());
+        assertEquals(400, api.post(answers, zoe.token(), Map.of("index", 0, "option", right.get(0))).status());
 
         // po vypršení limitu se ani správná volba nezapočítá (začátek otázky se posune přímo v databázi)
         QuizRound stored = quizRoundRepository.findById(roundId).orElseThrow();
         stored.setQuestionStartedAt(LocalDateTime.now().minusSeconds(30));
         quizRoundRepository.save(stored);
-        String secondAnswer = questions.get(1).get("isoCode").asString();
-        JsonNode late = api.post(answers, zoe.token(), Map.of("index", 1, "answer", secondAnswer)).json();
+        JsonNode late = api.post(answers, zoe.token(), Map.of("index", 1, "option", right.get(1))).json();
         assertFalse(late.get("correct").asBoolean());
         assertTrue(late.get("timedOut").asBoolean());
-        assertEquals(secondAnswer, late.get("correctAnswer").asString());
+        assertEquals(right.get(1), late.get("correctOption").asInt());
         assertEquals(1, late.get("score").asInt());
 
         // nové kolo zahodí nedohrané; nedohrané kolo se do statistik nepočítá
         ApiClient.Response perfect = playQuiz(zoe, "CAPITALS", 10);
-        assertEquals(404, api.post(answers, zoe.token(), Map.of("index", 2, "answer", "cz")).status());
+        assertEquals(404, api.post(answers, zoe.token(), Map.of("index", 2, "option", 0)).status());
         assertTrue(perfect.json().get("finished").asBoolean());
         assertEquals(10, perfect.json().get("score").asInt());
         assertEquals(1, perfect.json().get("stats").get("rounds").asLong());

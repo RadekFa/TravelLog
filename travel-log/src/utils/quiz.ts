@@ -2,10 +2,20 @@
 
 export type QuestionKind = 'flag' | 'capital' | 'country_of_capital';
 
+// možnost: stát (isoCode, název přeloží aplikace) nebo hotový název hlavního města (label)
+export interface QuizOption {
+  isoCode: string | null;
+  label: string | null;
+}
+
+// otázka bez správné odpovědi (tu zná jen server):
+// - flag: prompt chybí, vlajku vydá server (playApi.quizFlag), možnosti = státy
+// - capital: prompt = ISO kód státu, na jehož hlavní město se ptá, možnosti = názvy měst
+// - country_of_capital: prompt = název hlavního města, možnosti = státy
 export interface QuizQuestion {
   kind: QuestionKind;
-  isoCode: string;       // stát, na který se otázka ptá (správná odpověď)
-  options: string[];     // ISO kódy čtyř možností v náhodném pořadí
+  prompt: string | null;
+  options: QuizOption[];
 }
 
 export const QUESTIONS_PER_ROUND = 10;

@@ -28,6 +28,8 @@ import java.util.stream.Stream;
 /*
 zeměpisný kvíz řízený serverem: kolo otázek vybírá server, odpovědi přijímá po jedné ve správném pořadí,
 hlídá časový limit a skóre počítá sám; výsledek uloží po poslední odpovědi
+- hráč dostane otázky bez správné odpovědi: u vlajky jen adresu obrázku, u hlavních měst hotové názvy
+  (QuizAssets), odpovídá pořadím možnosti; stát, na který se otázka ptala, se dozví až po odpovědi
 výsledek se počítá do úspěchů (počet kol, kolo bez chyby, správné odpovědi celkem), týdenních výzev a denních úkolů
 */
 @Service
@@ -45,15 +47,20 @@ public class QuizService {
     private final CountryRepository countryRepository;
     private final UserRepository userRepository;
     private final AchievementService achievementService;
+    private final QuizAssets assets;
     private final Random random = new SecureRandom();
 
+    // otázka, jak ji zná server: typ, stát, na který se ptá (správná odpověď), a ISO kódy možností v pořadí pro hráče
+    public record Asked(String kind, String isoCode, List<String> options) {}
+
     public QuizService(QuizResultRepository quizRepository, QuizRoundRepository roundRepository, CountryRepository countryRepository,
-                       UserRepository userRepository, AchievementService achievementService) {
+                       UserRepository userRepository, AchievementService achievementService, QuizAssets assets) {
         this.quizRepository = quizRepository;
         this.roundRepository = roundRepository;
         this.countryRepository = countryRepository;
         this.userRepository = userRepository;
         this.achievementService = achievementService;
+        this.assets = assets;
     }
 
     @Transactional(readOnly = true)
@@ -63,12 +70,41 @@ public class QuizService {
 
     // nové kolo; případné nedohrané kolo se zahodí
     @Transactional
-    public QuizDtos.Round startRound(String email, QuizResult.Mode mode) {
+    public QuizDtos.Round startRound(String email, QuizResult.Mode mode, String language) {
         User user = findUser(email);
         roundRepository.deleteByUser(user.getId());
-        List<QuizDtos.Question> questions = buildQuestions(countryRepository.findAll(), mode, QUESTIONS_PER_ROUND, random);
+        List<Asked> questions = buildQuestions(countryRepository.findAll(), mode, QUESTIONS_PER_ROUND, random);
         QuizRound round = roundRepository.save(new QuizRound(user, mode, encode(questions)));
-        return new QuizDtos.Round(round.getId(), SECONDS_PER_QUESTION, questions);
+        return new QuizDtos.Round(round.getId(), SECONDS_PER_QUESTION,
+                questions.stream().map(q -> forPlayer(q, language)).toList());
+    }
+
+    // otázka pro hráče bez správné odpovědi (viz QuizDtos.Question)
+    QuizDtos.Question forPlayer(Asked question, String language) {
+        return switch (question.kind()) {
+            case "capital" -> new QuizDtos.Question(question.kind(), question.isoCode(), question.options().stream()
+                    .map(iso -> new QuizDtos.Option(null, assets.capital(language, iso))).toList());
+            case "country_of_capital" -> new QuizDtos.Question(question.kind(), assets.capital(language, question.isoCode()),
+                    countryOptions(question));
+            default -> new QuizDtos.Question(question.kind(), null, countryOptions(question));
+        };
+    }
+
+    private static List<QuizDtos.Option> countryOptions(Asked question) {
+        return question.options().stream().map(iso -> new QuizDtos.Option(iso, null)).toList();
+    }
+
+    // vlajka k otázce kola (jen pro jeho hráče a jen u otázek na vlajku)
+    @Transactional(readOnly = true)
+    public byte[] flag(String email, Long roundId, int index) {
+        User user = findUser(email);
+        QuizRound round = roundRepository.findByIdAndUserId(roundId, user.getId())
+                .orElseThrow(() -> new NotFoundException("Quiz round not found"));
+        List<Asked> questions = decode(round.getQuestions());
+        if (index < 0 || index >= questions.size() || !questions.get(index).kind().equals("flag")) {
+            throw new NotFoundException("Flag question not found");
+        }
+        return assets.flag(questions.get(index).isoCode());
     }
 
     @Transactional
@@ -81,15 +117,16 @@ public class QuizService {
             roundRepository.delete(round);
             throw new IllegalArgumentException("Quiz round has expired");
         }
-        List<QuizDtos.Question> questions = decode(round.getQuestions());
+        List<Asked> questions = decode(round.getQuestions());
         // odpovídá se jen na aktuální otázku, popořadě a každou jednou
         if (request.index() != round.getAnswered() || request.index() >= questions.size()) {
             throw new IllegalArgumentException("Answer must be for the current question");
         }
-        QuizDtos.Question question = questions.get(request.index());
+        Asked question = questions.get(request.index());
         boolean timedOut = Duration.between(round.getQuestionStartedAt(), now)
                 .compareTo(Duration.ofSeconds(SECONDS_PER_QUESTION + GRACE_SECONDS)) > 0;
-        boolean correct = !timedOut && question.isoCode().equals(request.answer());
+        int correctOption = question.options().indexOf(question.isoCode());
+        boolean correct = !timedOut && request.option() != null && request.option() == correctOption;
         round.recordAnswer(correct, now);
 
         boolean finished = round.getAnswered() == questions.size();
@@ -102,12 +139,12 @@ public class QuizService {
             unlocked = achievementService.syncAchievements(user);
             stats = stats(user.getId());
         }
-        return new QuizDtos.AnswerResponse(correct, question.isoCode(), timedOut, round.getAnswered(), round.getCorrect(),
+        return new QuizDtos.AnswerResponse(correct, correctOption, question.isoCode(), timedOut, round.getAnswered(), round.getCorrect(),
                 questions.size(), finished, stats, unlocked);
     }
 
     // kolo: různé státy, chybné možnosti přednostně ze stejného kontinentu (aby otázka nebyla příliš snadná)
-    static List<QuizDtos.Question> buildQuestions(List<Country> countries, QuizResult.Mode mode, int count, Random random) {
+    static List<Asked> buildQuestions(List<Country> countries, QuizResult.Mode mode, int count, Random random) {
         List<Country> pool = new ArrayList<>(countries);
         Collections.shuffle(pool, random);
         return pool.subList(0, Math.min(count, pool.size())).stream().map(answer -> {
@@ -122,7 +159,7 @@ public class QuizService {
                     .limit(OPTIONS - 1).map(Country::getIsoCode).toList());
             options.add(answer.getIsoCode());
             Collections.shuffle(options, random);
-            return new QuizDtos.Question(kindFor(mode, random), answer.getIsoCode(), options);
+            return new Asked(kindFor(mode, random), answer.getIsoCode(), options);
         }).toList();
     }
 
@@ -134,15 +171,16 @@ public class QuizService {
         };
     }
 
-    static String encode(List<QuizDtos.Question> questions) {
+    static String encode(List<Asked> questions) {
         return questions.stream().map(q -> q.kind() + "|" + q.isoCode() + "|" + String.join(",", q.options()))
                 .collect(Collectors.joining(";"));
     }
 
-    static List<QuizDtos.Question> decode(String text) {
+    // uložené otázky kola (používá je i test modelových scénářů, aby znal správné odpovědi)
+    public static List<Asked> decode(String text) {
         return Arrays.stream(text.split(";")).map(part -> {
             String[] fields = part.split("\\|");
-            return new QuizDtos.Question(fields[0], fields[1], List.of(fields[2].split(",")));
+            return new Asked(fields[0], fields[1], List.of(fields[2].split(",")));
         }).toList();
     }
 

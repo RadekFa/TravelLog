@@ -98,6 +98,19 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- vlajky pro kvíz: server je vydává bez prozrazující adresy (jediný zdroj zůstává ve frontendu) -->
+            <resource>
+                <directory>../travel-log/public/flags</directory>
+                <targetPath>quiz-flags</targetPath>
+                <includes>
+                    <include>*.svg</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

@@ -28,7 +28,7 @@ Bakalářská práce „Webová aplikace cestovatelský deník“. Jediný vývo
 # backend (port 8080; DB a tajemství přes proměnné prostředí, výchozí hodnoty v application.properties)
 cd travel-log-backend
 ./mvnw spring-boot:run
-./mvnw -o test                       # testy backendu (101 testů, včetně modelových scénářů MS-01 až MS-25)
+./mvnw -o test                       # testy backendu (109 testů, včetně modelových scénářů MS-01 až MS-25)
 ./mvnw -o -q -DskipTests package     # jar pro spuštění: java -jar target/travel-log-backend-0.0.1-SNAPSHOT.jar
 
 # frontend (port 5173)
@@ -49,6 +49,8 @@ npx tsc -b && npx eslint src && npx vitest run && npm run build   # všechny kon
 - **Schéma jen přes Flyway.** Nová změna = nová migrace `V{n}__popis.sql`, nikdy neupravuj už použitou. `ddl-auto=validate`. Poslední migrace: viz deník vývoje.
 - **Jedna cesta = jeden stát.** Plánované trasy pracují jen se státy (žádná města ani geokódování), pokud to uživatel sám znovu neotevře.
 - **Žádná placená API.**
+- **Kvíz neprozrazuje odpověď:** otázka pro hráče nesmí obsahovat kód správného státu. Vlajky vydává server, názvy hlavních měst má server v `quiz/capitals_*.properties`. Po změně sekce `capitals` v překladech spusť `node scripts/export-quiz-capitals.cjs` (hlídá to test `quizCapitals.test.ts`).
+- **Den podle uživatele:** odměny a výzvy počítají „dnes“ v časovém pásmu z hlavičky `X-Time-Zone` (`service/UserTime`, `utils/date.ts` → `timeZoneHeader`). Nové denní funkce dělej stejně.
 - **Překlady:** každý nový text do všech čtyř jazyků. Pomůcka: `node scripts/merge-locales.cjs <doplnky.cjs> src/data/locales` (ze složky `travel-log`), která vloží klíče a ověří, že všechny jazyky mají stejné klíče.
 - **Sledování jako Instagram** (tabulka `follows`, V31): řádek pro každý směr se stavem `APPROVED`/`REQUESTED`. Viditelnost profilu `PUBLIC` (sledování hned), `FOLLOWERS` (soukromý účet, sledování = žádost), `PRIVATE` (jen já). Přátelé = vzájemné schválené sledování (žebříček, spolucestující, zprávy). Obsah jen pro sledující nikdy neukazuj neschváleným, ani zmíněným (@jméno), kteří cestu vidět nesmí – ti dostanou upozornění bez textu a uvidí zamčenou cestu.
 - **Zprávy:** přátelé si píšou volně, ostatní posílají žádost o zprávu (příjemce ji přijme/odmítne). Blokovaní psát nemohou. 1:1 i skupiny, text, obrázky, sdílení cesty, odpovědi s citací, reakce, mazání. Doručování přes WebSocket. Administrátor nečte soukromé zprávy, jen nahlášené.

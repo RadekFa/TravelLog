@@ -8,13 +8,14 @@ import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import { playApi, type QuizAnswerResult, type QuizMode, type QuizStats } from "../services/playApi";
-import { pointsFor, QUESTIONS_PER_ROUND, SECONDS_PER_QUESTION, type QuizQuestion } from "../utils/quiz";
+import { pointsFor, QUESTIONS_PER_ROUND, SECONDS_PER_QUESTION, type QuizOption, type QuizQuestion } from "../utils/quiz";
 import { countryFlag } from "../utils/countryAssets";
 import { celebrate } from "../utils/celebrations";
 import "../styles/pagesStyles/QuizPage.scss";
 
 type Phase = 'start' | 'playing' | 'done';
-type Answer = { chosen: string | null; correct: boolean; points: number };
+// chosen = pořadí zvolené možnosti (null = vypršel čas), answer = stát, na který se otázka ptala (pro přehled chyb)
+type Answer = { chosen: number | null; correct: boolean; points: number; answer: string };
 
 const FEEDBACK_MS = 1200;
 const MODES: { mode: QuizMode; icon: typeof Flag }[] = [
@@ -24,7 +25,8 @@ const MODES: { mode: QuizMode; icon: typeof Flag }[] = [
 ];
 
 // zeměpisný kvíz: kolo 10 otázek (vlajky, hlavní města, mix) s časovým limitem, sérií a body
-// otázky vybírá a odpovědi vyhodnocuje server (počítá skóre i čas), stránka jen zobrazuje průběh
+// otázky vybírá a odpovědi vyhodnocuje server (počítá skóre i čas), stránka jen zobrazuje průběh;
+// správnou odpověď otázka neobsahuje – stránka ji zjistí až z vyhodnocení
 const QuizPage: React.FC = () => {
   const { token } = useAuth();
   const { t, plural, lang } = useLanguage();
@@ -40,7 +42,9 @@ const QuizPage: React.FC = () => {
   const [timeLeft, setTimeLeft] = useState(SECONDS_PER_QUESTION);
   const [locked, setLocked] = useState(false);
   // odpověď na aktuální otázku, než se přejde na další (zvýraznění správné a chybné možnosti)
-  const [pending, setPending] = useState<{ chosen: string | null; correct: boolean; correctAnswer: string } | null>(null);
+  const [pending, setPending] = useState<{ chosen: number | null; correct: boolean; correctOption: number } | null>(null);
+  // vlajky otázek kola (adresy obrázků v paměti prohlížeče podle pořadí otázky)
+  const [flags, setFlags] = useState<Record<number, string>>({});
   const deadline = useRef(0);
   const timers = useRef<number[]>([]);
   // brání dvojímu odeslání odpovědi (klik a vypršení času ve stejnou chvíli); server by druhou odmítl
@@ -50,6 +54,8 @@ const QuizPage: React.FC = () => {
     playApi.quizStats(token).then(setStats).catch(() => { /* statistika není nutná */ });
   }, [token]);
   useEffect(() => () => timers.current.forEach((id) => clearTimeout(id)), []);
+  // vlajky předchozího kola se uvolní z paměti
+  useEffect(() => () => Object.values(flags).forEach((url) => URL.revokeObjectURL(url)), [flags]);
 
   const index = answers.length;
   const question = questions[index];
@@ -71,7 +77,7 @@ const QuizPage: React.FC = () => {
     }));
   }, [t, showAchievement]);
 
-  const answer = useCallback(async (choice: string | null) => {
+  const answer = useCallback(async (choice: number | null) => {
     if (!question || roundId === null || answeringRef.current) return;
     answeringRef.current = true;
     setLocked(true);
@@ -86,7 +92,10 @@ const QuizPage: React.FC = () => {
       setPhase('start');
       return;
     }
-    const next = [...answers, { chosen: choice, correct: result.correct, points: pointsFor(result.correct, secondsLeft, result.correct ? streak + 1 : 0) }];
+    const next = [...answers, {
+      chosen: choice, correct: result.correct, answer: result.answer,
+      points: pointsFor(result.correct, secondsLeft, result.correct ? streak + 1 : 0),
+    }];
     timers.current.push(window.setTimeout(() => {
       setAnswers(next);
       setPending(null);
@@ -99,7 +108,7 @@ const QuizPage: React.FC = () => {
       }
     }, FEEDBACK_MS));
     // okamžitá zpětná vazba: vyhodnocení serveru se zobrazí hned, další otázka po krátké pauze
-    setPending({ chosen: choice, correct: result.correct, correctAnswer: result.correctAnswer });
+    setPending({ chosen: choice, correct: result.correct, correctOption: result.correctOption });
   }, [question, roundId, token, index, answers, streak, finish, t]);
 
   // odpočet času na otázku; po vypršení se otázka počítá jako chybná
@@ -119,7 +128,11 @@ const QuizPage: React.FC = () => {
     setStarting(true);
     setError(null);
     try {
-      const round = await playApi.startQuiz(token, selected);
+      const round = await playApi.startQuiz(token, selected, lang);
+      // vlajky se načtou předem, aby se čas na otázku neukrajoval čekáním na obrázek
+      const loaded = await Promise.all(round.questions.map(async (q, i) =>
+        q.kind === 'flag' ? [i, await playApi.quizFlag(token, round.id, i)] as const : null));
+      setFlags(Object.fromEntries(loaded.filter((entry) => entry !== null)));
       timers.current.forEach((id) => clearTimeout(id));
       answeringRef.current = false;
       setRoundId(round.id);
@@ -137,9 +150,11 @@ const QuizPage: React.FC = () => {
     } finally {
       setStarting(false);
     }
-  }, [token, t]);
+  }, [token, t, lang]);
 
-  const optionLabel = (iso: string, kind: QuizQuestion['kind']) => kind === 'capital' ? t(`capitals.${iso}`) : t(`countries.${iso}`);
+  // možnost je buď stát (název z překladů), nebo hotový název hlavního města ze serveru
+  const optionLabel = (option: QuizOption) => option.label ?? t(`countries.${option.isoCode}`);
+  const questionKey = (q: QuizQuestion, i: number) => `${roundId}-${i}-${q.kind}`;
 
   return (
     <div className="quiz-page">
@@ -178,7 +193,7 @@ const QuizPage: React.FC = () => {
             <div className="quiz-topbar">
               <ol className="quiz-dots" aria-label={t('quiz.question_of', { current: index + 1, total: questions.length })}>
                 {questions.map((q, i) => (
-                  <li key={q.isoCode} className={i < answers.length ? (answers[i].correct ? 'correct' : 'wrong') : i === index ? 'current' : ''} />
+                  <li key={questionKey(q, i)} className={i < answers.length ? (answers[i].correct ? 'correct' : 'wrong') : i === index ? 'current' : ''} />
                 ))}
               </ol>
               <span className="quiz-points"><Trophy size={15} /> {points.toLocaleString(lang)}</span>
@@ -188,31 +203,31 @@ const QuizPage: React.FC = () => {
               <span style={{ width: `${(timeLeft / SECONDS_PER_QUESTION) * 100}%` }} className={timeLeft < 5 ? 'hurry' : ''} />
             </div>
 
-            <div className="quiz-question" key={question.isoCode}>
+            <div className="quiz-question" key={questionKey(question, index)}>
               <p className="quiz-kicker">{t('quiz.question_of', { current: index + 1, total: questions.length })}</p>
               {question.kind === 'flag' && (
                 <>
-                  <img className="quiz-flag" src={countryFlag(question.isoCode)} alt={t('quiz.flag_alt')} />
+                  <img className="quiz-flag" src={flags[index]} alt={t('quiz.flag_alt')} />
                   <h2>{t('quiz.q_flag')}</h2>
                 </>
               )}
               {question.kind === 'capital' && (
-                <h2>{t('quiz.q_capital', { country: t(`countries.${question.isoCode}`) })}</h2>
+                <h2>{t('quiz.q_capital', { country: t(`countries.${question.prompt}`) })}</h2>
               )}
               {question.kind === 'country_of_capital' && (
-                <h2>{t('quiz.q_country_of_capital', { capital: t(`capitals.${question.isoCode}`) })}</h2>
+                <h2>{t('quiz.q_country_of_capital', { capital: question.prompt ?? '' })}</h2>
               )}
             </div>
 
             <div className="quiz-options">
-              {question.options.map((iso, i) => {
+              {question.options.map((option, i) => {
                 const state = pending
-                  ? iso === pending.correctAnswer ? 'right' : iso === pending.chosen ? 'wrong' : 'dim'
+                  ? i === pending.correctOption ? 'right' : i === pending.chosen ? 'wrong' : 'dim'
                   : '';
                 return (
-                  <button key={iso} type="button" className={`quiz-option ${state}`} disabled={locked} onClick={() => answer(iso)}>
+                  <button key={i} type="button" className={`quiz-option ${state}`} disabled={locked} onClick={() => answer(i)}>
                     <span className="quiz-option-key">{String.fromCharCode(65 + i)}</span>
-                    <span>{optionLabel(iso, question.kind)}</span>
+                    <span>{optionLabel(option)}</span>
                     {state === 'right' && <Check size={18} strokeWidth={3} />}
                     {state === 'wrong' && <X size={18} strokeWidth={3} />}
                   </button>
@@ -240,11 +255,11 @@ const QuizPage: React.FC = () => {
               <div className="quiz-review">
                 <h3>{t('quiz.review')}</h3>
                 <ul>
-                  {questions.map((q, i) => !answers[i]?.correct && (
-                    <li key={q.isoCode}>
-                      <img src={countryFlag(q.isoCode)} alt="" />
-                      <span><strong>{t(`countries.${q.isoCode}`)}</strong> · {t(`capitals.${q.isoCode}`)}</span>
-                      <Link to={`/country/${q.isoCode}`}>{t('quiz.learn')}</Link>
+                  {answers.map((a, i) => !a.correct && (
+                    <li key={i}>
+                      <img src={countryFlag(a.answer)} alt="" />
+                      <span><strong>{t(`countries.${a.answer}`)}</strong> · {t(`capitals.${a.answer}`)}</span>
+                      <Link to={`/country/${a.answer}`}>{t('quiz.learn')}</Link>
                     </li>
                   ))}
                 </ul>

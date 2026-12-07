@@ -1,11 +1,13 @@
 package cz.upa.travellogbackend.service;
 
 import cz.upa.travellogbackend.dto.QuizDtos;
+import cz.upa.travellogbackend.exception.NotFoundException;
 import cz.upa.travellogbackend.model.Continent;
 import cz.upa.travellogbackend.model.Country;
 import cz.upa.travellogbackend.model.QuizResult;
 import org.junit.jupiter.api.Test;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -34,10 +36,10 @@ class QuizServiceTest {
 
     @Test
     void buildQuestions_DistinctCountriesWithFourDistinctOptionsIncludingAnswer() {
-        List<QuizDtos.Question> questions = QuizService.buildQuestions(world(), QuizResult.Mode.MIXED, 10, new Random(7));
+        List<QuizService.Asked> questions = QuizService.buildQuestions(world(), QuizResult.Mode.MIXED, 10, new Random(7));
         assertEquals(10, questions.size());
         Set<String> subjects = new HashSet<>();
-        for (QuizDtos.Question q : questions) {
+        for (QuizService.Asked q : questions) {
             assertTrue(subjects.add(q.isoCode()), "each country is asked once per round");
             assertEquals(4, q.options().size());
             assertEquals(4, new HashSet<>(q.options()).size());
@@ -48,9 +50,9 @@ class QuizServiceTest {
 
     @Test
     void buildQuestions_WrongOptionsPreferSameContinent() {
-        List<QuizDtos.Question> questions = QuizService.buildQuestions(world(), QuizResult.Mode.FLAGS, 14, new Random(3));
+        List<QuizService.Asked> questions = QuizService.buildQuestions(world(), QuizResult.Mode.FLAGS, 14, new Random(3));
         Set<String> europe = Set.of("cz", "sk", "pl", "de", "at", "fr", "it", "es");
-        for (QuizDtos.Question q : questions) {
+        for (QuizService.Asked q : questions) {
             assertEquals("flag", q.kind());
             if (europe.contains(q.isoCode())) assertTrue(europe.containsAll(q.options()), "enough European options exist");
         }
@@ -58,16 +60,61 @@ class QuizServiceTest {
 
     @Test
     void buildQuestions_CapitalsModeAsksOnlyAboutCapitals() {
-        for (QuizDtos.Question q : QuizService.buildQuestions(world(), QuizResult.Mode.CAPITALS, 10, new Random(1))) {
+        for (QuizService.Asked q : QuizService.buildQuestions(world(), QuizResult.Mode.CAPITALS, 10, new Random(1))) {
             assertTrue(Set.of("capital", "country_of_capital").contains(q.kind()));
         }
     }
 
     @Test
     void encodeDecode_RoundTripFitsColumn() {
-        List<QuizDtos.Question> questions = QuizService.buildQuestions(world(), QuizResult.Mode.MIXED, 10, new Random(11));
+        List<QuizService.Asked> questions = QuizService.buildQuestions(world(), QuizResult.Mode.MIXED, 10, new Random(11));
         String encoded = QuizService.encode(questions);
         assertTrue(encoded.length() <= 600);
         assertEquals(questions, QuizService.decode(encoded));
+    }
+
+    @Test
+    void forPlayer_QuestionDoesNotRevealAnswer() {
+        QuizService service = new QuizService(null, null, null, null, null, new QuizAssets());
+        for (QuizService.Asked q : QuizService.buildQuestions(world(), QuizResult.Mode.MIXED, 14, new Random(5))) {
+            QuizDtos.Question shown = service.forPlayer(q, "cs");
+            assertEquals(q.kind(), shown.kind());
+            assertEquals(4, shown.options().size());
+            switch (q.kind()) {
+                case "flag" -> {
+                    // stát pozná jen ten, kdo pozná vlajku; obrázek vydá server podle kola a pořadí otázky
+                    assertNull(shown.prompt());
+                    assertEquals(q.options(), shown.options().stream().map(QuizDtos.Option::isoCode).toList());
+                }
+                case "capital" -> {
+                    // ptá se na stát, možnosti jsou jen názvy měst bez kódů
+                    assertEquals(q.isoCode(), shown.prompt());
+                    shown.options().forEach(o -> assertNull(o.isoCode()));
+                    assertTrue(shown.options().stream().anyMatch(o -> o.label().equals(new QuizAssets().capital("cs", q.isoCode()))));
+                }
+                default -> {
+                    // ptá se názvem města, kód státu v otázce není
+                    assertEquals(new QuizAssets().capital("cs", q.isoCode()), shown.prompt());
+                    assertNotEquals(q.isoCode(), shown.prompt());
+                    assertEquals(q.options(), shown.options().stream().map(QuizDtos.Option::isoCode).toList());
+                }
+            }
+        }
+    }
+
+    @Test
+    void assets_CapitalsInLanguageAndFlagsWithoutNames() {
+        QuizAssets assets = new QuizAssets();
+        assertEquals("Praha", assets.capital("cs", "cz"));
+        assertEquals("Prague", assets.capital("xx", "cz"), "neznámý jazyk = angličtina");
+
+        String nepal = new String(assets.flag("np"), StandardCharsets.UTF_8);
+        assertTrue(nepal.contains("<svg"));
+        assertFalse(nepal.contains("Nepal"));
+        assertFalse(nepal.contains("<title") || nepal.contains("<desc"));
+        assertThrows(NotFoundException.class, () -> assets.flag("../application"));
+
+        assertEquals("<svg><rect/><g/></svg>", QuizAssets.withoutText(
+                "<svg><!-- Flag of X --><title>Flag of X</title><rect/><desc id=\"d\">X</desc><metadata/><g/></svg>"));
     }
 }

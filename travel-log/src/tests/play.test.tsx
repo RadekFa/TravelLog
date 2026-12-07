@@ -7,12 +7,12 @@ import ChallengesCard from "../components/ChallengesCard";
 import GameReminder from "../components/GameReminder";
 import QuizPage from "../pages/QuizPage";
 
-// kolo, jak ho sestaví server
+// kolo, jak ho pošle server: otázky na vlajku bez správné odpovědi (stát pozná jen z obrázku)
 const ROUND = {
   id: 5,
   secondsPerQuestion: 15,
   questions: ['cz', 'sk', 'pl', 'de', 'at', 'hu', 'fr', 'it', 'es', 'pt'].map((isoCode) => ({
-    kind: 'flag' as const, isoCode, options: [isoCode, 'jp', 'cn', 'in'],
+    kind: 'flag' as const, prompt: null, options: [isoCode, 'jp', 'cn', 'in'].map((iso) => ({ isoCode: iso, label: null })),
   })),
 };
 
@@ -30,6 +30,7 @@ const apiMock = vi.hoisted(() => ({
   quizStats: vi.fn(async () => ({ rounds: 3, perfectRounds: 1, totalCorrect: 24, bestPercent: 100 })),
   startQuiz: vi.fn(),
   answerQuiz: vi.fn(),
+  quizFlag: vi.fn(async (_token: string, _round: number, index: number) => `blob:flag-${index}`),
   challenges: vi.fn(),
 }));
 const alertMock = vi.hoisted(() => ({ showAlert: vi.fn() }));
@@ -50,20 +51,23 @@ describe("Kvíz – stránka", () => {
   test("ukáže statistiku, kolo načte ze serveru a zvýrazní správnou odpověď podle jeho vyhodnocení", async () => {
     apiMock.startQuiz.mockResolvedValue(ROUND);
     apiMock.answerQuiz.mockResolvedValue({
-      correct: false, correctAnswer: 'cz', timedOut: false, answered: 1, score: 0, total: 10, finished: false, stats: null, newlyUnlocked: [],
+      correct: false, correctOption: 0, answer: 'cz', timedOut: false, answered: 1, score: 0, total: 10, finished: false, stats: null, newlyUnlocked: [],
     });
     renderUi(<QuizPage />);
     expect(await screen.findByText('odehraných kol')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^Vlajky/ }));
     expect(await screen.findByText('Které zemi patří tahle vlajka?')).toBeInTheDocument();
-    expect(apiMock.startQuiz).toHaveBeenCalledWith('token', 'FLAGS');
+    expect(apiMock.startQuiz).toHaveBeenCalledWith('token', 'FLAGS', 'cs');
+    // vlajku vydá server podle kola a pořadí otázky, ne podle kódu státu
+    expect(screen.getByRole('img', { name: /vlajka/i })).toHaveAttribute('src', 'blob:flag-0');
+    expect(apiMock.quizFlag).toHaveBeenCalledTimes(10);
     const options = screen.getAllByRole('button').filter((b) => b.classList.contains('quiz-option'));
     expect(options).toHaveLength(4);
     // odpověď vyhodnotí server: zvolená možnost je chybná, správná se zvýrazní
     fireEvent.click(options[1]);
     await waitFor(() => expect(document.querySelector('.quiz-option.right')).not.toBeNull());
     expect(apiMock.answerQuiz).toHaveBeenCalledTimes(1);
-    expect(apiMock.answerQuiz).toHaveBeenCalledWith('token', 5, 0, 'jp');
+    expect(apiMock.answerQuiz).toHaveBeenCalledWith('token', 5, 0, 1);
     expect(document.querySelector('.quiz-option.right')).toHaveTextContent('Česko');
     expect(document.querySelector('.quiz-option.wrong')).toHaveTextContent('Japonsko');
   });

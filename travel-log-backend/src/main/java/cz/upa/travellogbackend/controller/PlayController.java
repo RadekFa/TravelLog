@@ -6,6 +6,8 @@ import cz.upa.travellogbackend.service.ChallengeService;
 import cz.upa.travellogbackend.service.QuizService;
 import cz.upa.travellogbackend.service.UserTime;
 import jakarta.validation.Valid;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,7 +34,13 @@ public class PlayController {
     // nové kolo kvízu: otázky vybere server
     @PostMapping("/quiz/rounds")
     public QuizDtos.Round startQuizRound(@Valid @RequestBody QuizDtos.StartRequest request, Authentication auth) {
-        return quizService.startRound(auth.getName(), request.mode());
+        return quizService.startRound(auth.getName(), request.mode(), request.lang());
+    }
+
+    // vlajka k otázce kola (adresa neprozradí stát; obrázek je bez textových metadat)
+    @GetMapping(value = "/quiz/rounds/{id}/flags/{index}", produces = "image/svg+xml")
+    public ResponseEntity<byte[]> quizFlag(@PathVariable Long id, @PathVariable int index, Authentication auth) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(quizService.flag(auth.getName(), id, index));
     }
 
     // odpověď na aktuální otázku kola; server ji vyhodnotí a po poslední otázce uloží výsledek

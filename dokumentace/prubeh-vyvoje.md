@@ -12,7 +12,7 @@ Tento soubor slouží k tomu, aby šlo na práci kdykoli navázat: po pauze, na 
 
 ## Aktuální stav (7. 12. 2026)
 
-Funkčně je aplikace téměř hotová. Poslední práce byla celková kontrola aplikace (chyby, vzhled, sjednocení) a teď odstranění známých omezení.
+Funkčně je aplikace téměř hotová. Poslední práce: celková kontrola aplikace (chyby, vzhled, sjednocení) a odstranění tří známých omezení (poloha ve videích, kvíz, časové pásmo).
 
 **Hotové moduly:**
 - Účty: registrace, přihlášení (JWT), nastavení (jazyk cs/en/es/de, tmavý režim, viditelnost profilu, publikum aktivity), změna hesla, zrušení účtu, blokování uživatelů, historie přihlášení.
@@ -25,7 +25,7 @@ Funkčně je aplikace téměř hotová. Poslední práce byla celková kontrola 
 - Administrace: přehled, uživatelé, log aktivit, přihlášení, fronta moderace nahlášeného obsahu.
 - Rozhraní: rozložení pro počítač (postranní panel) a telefon (plovoucí spodní menu, pět sekcí se záložkami), filtrování a hledání v cestách, konverzacích a upozorněních, jednotné stavy načítání, chyb a prázdných seznamů.
 
-**Testy:** backend 101 testů (služby + modelové scénáře MS-01 až MS-25 v `scenario/ModelScenariosTest.java`), frontend 225 testů (Vitest).
+**Testy:** backend 109 testů (služby + modelové scénáře MS-01 až MS-25 v `scenario/ModelScenariosTest.java`), frontend 229 testů (Vitest).
 
 **Poslední migrace:** `V35__message_replies_reactions.sql`.
 
@@ -33,9 +33,9 @@ Funkčně je aplikace téměř hotová. Poslední práce byla celková kontrola 
 
 Seřazeno podle priority. Hotové položky přesuň do deníku.
 
-1. **Odstranění známých omezení** (rozpracováno 7. 12. 2026):
+1. **Odstranění známých omezení** (hotovo 7. 12. 2026, ponecháno pro přehled):
    - [x] Videa: odstranit metadata s polohou (GPS) z MP4/MOV na serveru.
-   - [ ] Kvíz: server nesmí v datech otázky posílat správnou odpověď (dnes posílá ISO kód správného státu a vlajka se načítá z `/flags/{iso}.svg`).
+   - [x] Kvíz: server nesmí v datech otázky posílat správnou odpověď (dnes posílá ISO kód správného státu a vlajka se načítá z `/flags/{iso}.svg`).
    - [x] Denní a týdenní obnova (denní odměna, kolo štěstí, denní úkoly, výzvy) podle časového pásma uživatele, ne serveru.
 2. **Odložená část C kontroly aplikace** (jen vzhled): sjednotit modální okna, třídy tlačítek v administraci a u přátel, hlavičky profilů, duplicitní klíče překladů „no“.
 3. **Rychlost:** úvodní balík ~366 kB a administrace ~382 kB (gzip ~120 kB) – mapovou knihovnu načítat jen na stránkách s mapou.
@@ -56,7 +56,8 @@ Dokumentace (`dokumentace/*.md` a PDF) zaostává za kódem přibližně od 2. 1
 ## Známá omezení
 
 - WebM videa se neupravují (z prohlížeče ani z telefonů polohu běžně nenesou). Videa nahraná před 7. 12. 2026 zůstala beze změny.
-- Kvíz: správnou odpověď lze vyčíst z dat otázky. *Řeší se.*
+- Kvíz: vlajku ze serveru lze porovnat bajt po bajtu se soubory vlajek aplikace a odpovědi u hlavních měst lze dohledat v překladech – to už ale odpovídá vyhledání odpovědi jinde (znalost, ne únik dat).
+- Backend při sestavení bere vlajky z `../travel-log/public/flags` (pom.xml) – při nasazení v Dockeru musí být v kontextu sestavení celý repozitář, nejen složka backendu.
 - Časové pásmo posílá prohlížeč, takže si ho uživatel může změnit. Den tím posune nejvýš o jeden a odměny jsou vázané na datum, takže nic navíc nezíská. Ostatní „dnes“ (zda cesta už začala, úspěchy, žebříček) se dál počítá podle data serveru – rozdíl je nejvýš pár hodin kolem půlnoci.
 - Náčrt trasy v tisku deníku je schematický (bez mapových dlaždic).
 - Fotky se zbavují metadat v prohlížeči; obrázek nahraný přímo přes API (mimo aplikaci) by je ponechal.
@@ -98,3 +99,11 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
 - Platí pro denní odměnu, kolo štěstí, denní úkoly a bonus, týdenní a měsíční výzvy. Neplatné pásmo nebo posun mimo −12 až +14 h = pásmo serveru. Hlavička je povolená v CORS (`SecurityConfig`).
 - Proč hlavička a ne uložené pásmo v nastavení: cestovateli se den přepne podle místa, kde právě je, a není potřeba migrace.
 - Ověřeno: `UserTimeTest` a naživo – pro `Pacific/Kiritimati` (už další den) server vrátil jiné denní úkoly než pro `Europe/Prague`.
+
+### 7. 12. 2026 – omezení 3/3: kvíz neprozradí odpověď
+- Otázka pro hráče už neobsahuje kód správného státu. U vlajky chybí stát úplně a obrázek vydává server na `GET /api/quiz/rounds/{id}/flags/{index}` bez textových metadat (některé vlajky měly `<title>Flag of …</title>`). U „Jaké je hlavní město…?“ jsou možnosti hotové názvy měst ze serveru a u „Čí je to hlavní město?“ je hotový název města v otázce.
+- Odpovídá se pořadím možnosti (`option` 0–3). Server vrátí pořadí správné možnosti a stát, na který se ptal (pro přehled chyb na konci).
+- Server proto zná názvy hlavních měst: `travel-log-backend/src/main/resources/quiz/capitals_{cs,en,es,de}.properties`, generované z překladů příkazem `node scripts/export-quiz-capitals.cjs` (ze složky `travel-log`). Shodu hlídá test `src/tests/quizCapitals.test.ts`. Vlajky se při sestavení kopírují z frontendu (`pom.xml`, `quiz-flags/`), zdroj zůstává jeden.
+- Proč takhle: dokud aplikace dostává kód otázky i kódy možností ze stejné tabulky, je odpověď jen porovnání kódů. Stačí, aby jedna strana přišla jako hotový text nebo obrázek.
+- Ověřeno: `QuizServiceTest` (otázka nikdy neobsahuje odpověď, vlajky bez názvu), upravený scénář MS-14 (správné odpovědi čte test z uloženého kola v DB) a živé kolo v prohlížeči (režim Mix i Vlajky, vlajky se načtou, vyhodnocení zvýrazní správnou možnost).
+- Testy: backend 109, frontend 229.

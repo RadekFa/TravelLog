@@ -23,7 +23,8 @@ export interface QuizRound {
 // vyhodnocení odpovědi serverem; po poslední otázce i statistika a nově získané úspěchy
 export interface QuizAnswerResult {
   correct: boolean;
-  correctAnswer: string;
+  correctOption: number;  // pořadí správné možnosti
+  answer: string;         // stát, na který se otázka ptala (ISO kód)
   timedOut: boolean;
   answered: number;
   score: number;
@@ -64,12 +65,21 @@ const request = async <T>(token: string | null, path: string, init: RequestInit 
 
 export const playApi = {
   quizStats: (token: string | null) => request<QuizStats>(token, 'quiz/stats'),
-  startQuiz: (token: string | null, mode: QuizMode) =>
-    request<QuizRound>(token, 'quiz/rounds', { method: 'POST', body: JSON.stringify({ mode }) }),
-  // answer = ISO kód zvolené možnosti, null = vypršel čas
-  answerQuiz: (token: string | null, roundId: number, index: number, answer: string | null) =>
+  // lang = jazyk aplikace pro názvy hlavních měst, které posílá server
+  startQuiz: (token: string | null, mode: QuizMode, lang: string) =>
+    request<QuizRound>(token, 'quiz/rounds', { method: 'POST', body: JSON.stringify({ mode, lang }) }),
+  // option = pořadí zvolené možnosti, null = vypršel čas
+  answerQuiz: (token: string | null, roundId: number, index: number, option: number | null) =>
     request<QuizAnswerResult>(token, `quiz/rounds/${roundId}/answers`, {
-      method: 'POST', body: JSON.stringify({ index, answer }),
+      method: 'POST', body: JSON.stringify({ index, option }),
     }),
+  // vlajka k otázce kola jako adresa obrázku v paměti prohlížeče (adresa souboru by stát prozradila)
+  quizFlag: async (token: string | null, roundId: number, index: number): Promise<string> => {
+    const response = await fetch(`${API_URL}/api/quiz/rounds/${roundId}/flags/${index}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return URL.createObjectURL(await response.blob());
+  },
   challenges: (token: string | null) => request<ChallengeOverview>(token, 'challenges', { headers: timeZoneHeader() }),
 };
