@@ -1,0 +1,5 @@
+# do sestavení backendu jde jen jeho kód a vlajky z frontendu
+**
+!travel-log-backend/pom.xml
+!travel-log-backend/src/**
+!travel-log/public/flags/**

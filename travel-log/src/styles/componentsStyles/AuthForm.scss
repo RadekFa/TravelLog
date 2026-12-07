@@ -394,6 +394,27 @@
     &:hover { background: color-mix(in srgb, $color-text-dark 10%, transparent); color: $color-text-dark; }
   }
 
+  // veřejná ukázka: přihlášení jako demo uživatel
+  .auth-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+
+    small { color: $color-text-secondary; font-size: 0.8rem; text-align: center; }
+    .secondary-btn:disabled { opacity: 0.7; cursor: progress; }
+  }
+
+  .auth-demo-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: $color-text-secondary;
+    font-size: 0.8rem;
+
+    &::before, &::after { content: ''; flex: 1; border-top: 1px solid $color-separator; }
+  }
+
   .btn-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);

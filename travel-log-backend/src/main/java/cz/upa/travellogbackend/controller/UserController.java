@@ -3,6 +3,8 @@ package cz.upa.travellogbackend.controller;
 import cz.upa.travellogbackend.dto.AdminDtos; // DTO administrace
 import cz.upa.travellogbackend.dto.UserRegistrationDto; // Import DTO
 import cz.upa.travellogbackend.service.AdminService; // Správa uživatelů se záznamem akcí
+import cz.upa.travellogbackend.service.DemoService; // Demo účet veřejné ukázky
+import org.springframework.beans.factory.ObjectProvider; // Volitelná služba (demo režim)
 import cz.upa.travellogbackend.model.LoginEvent; // Výsledek pokusu o přihlášení
 import cz.upa.travellogbackend.model.User; // Import entity
 import cz.upa.travellogbackend.security.JwtUtils; // Třída pro generování tokenů
@@ -38,18 +40,20 @@ public class UserController {
     private final JwtUtils jwtUtils; // Odkaz na generátor tokenů
     private final AdminService adminService; // Zásahy administrátora do uživatelských účtů
     private final LoginHistoryService loginHistory; // Záznam pokusů o přihlášení
+    private final ObjectProvider<DemoService> demo; // Jen s app.demo.enabled=true
 
     /**
      * Konstruktor pro Dependency Injection bez využití Lomboku.
      */
     public UserController(UserService userService,
                           PasswordEncoder passwordEncoder, JwtUtils jwtUtils, AdminService adminService,
-                          LoginHistoryService loginHistory) {
+                          LoginHistoryService loginHistory, ObjectProvider<DemoService> demo) {
         this.userService = userService; // Nastavení služby
         this.passwordEncoder = passwordEncoder; // Nastavení encoderu
         this.jwtUtils = jwtUtils; // Nastavení utility pro JWT
         this.adminService = adminService; // Nastavení služby administrace
         this.loginHistory = loginHistory;
+        this.demo = demo;
     }
 
     @PostMapping("/login") // Očekává HTTP POST požadavek na /api/users/login
@@ -77,20 +81,35 @@ public class UserController {
             return ResponseEntity.status(403).body("Account is blocked.");
         }
 
-        String token = jwtUtils.generateToken(user.getEmail(), user.getRole());
         loginHistory.record(user, LoginEvent.Outcome.SUCCESS, request);
         logger.info("Login successful for user: {}", user.getEmail());
+        return ResponseEntity.ok(loginBody(user));
+    }
 
+    // přihlášení do veřejné ukázky bez hesla (tlačítko „Vyzkoušet demo“); mimo demo režim neexistuje
+    @PostMapping("/demo")
+    public ResponseEntity<?> loginDemo(@RequestParam(required = false) String language, HttpServletRequest request) {
+        DemoService demoService = demo.getIfAvailable();
+        if (demoService == null) {
+            return ResponseEntity.notFound().build();
+        }
+        User user = demoService.login(language);
+        loginHistory.record(user, LoginEvent.Outcome.SUCCESS, request);
+        return ResponseEntity.ok(loginBody(user));
+    }
+
+    // odpověď po přihlášení: token a údaje pro frontend
+    private Map<String, Object> loginBody(User user) {
         // Map.of nepřipouští null, celé jméno ale může chybět
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("token", token); // Předání tokenu pro budoucí požadavky
+        body.put("token", jwtUtils.generateToken(user.getEmail(), user.getRole())); // Předání tokenu pro budoucí požadavky
         body.put("id", user.getId()); // ID pro rozpoznání vlastního účtu ve frontendu
         body.put("email", user.getEmail());
         body.put("role", user.getRole()); // Zjištění práv ve frontendu
         body.put("username", user.getUsername()); // Jméno pro zobrazení v UI
         body.put("fullName", user.getFullName() != null ? user.getFullName() : "");
         body.put("registrationYear", user.getRegistrationYear());
-        return ResponseEntity.ok(body);
+        return body;
     }
 
     @PostMapping("/register") // Očekává HTTP POST požadavek na /api/users/register

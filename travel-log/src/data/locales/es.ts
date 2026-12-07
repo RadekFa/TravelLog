@@ -334,7 +334,12 @@ const es = {
     panel_title: "Todo tu mundo viajero en un solo lugar",
     panel_point1: "Colorea el mapa de los países visitados",
     panel_point2: "Escribe un diario con fotos y lugares",
-    panel_point3: "Supera retos y colecciona insignias"
+    panel_point3: "Supera retos y colecciona insignias",
+    demo_or: "o",
+    demo_try: "Probar la demo",
+    demo_loading: "Preparando la demo…",
+    demo_hint: "Una cuenta de ejemplo con viajes y amigos, sin registro. Los cambios se restablecen cada noche.",
+    demo_failed: "No se pudo abrir la demo. Puede que el servidor aún se esté activando, inténtalo de nuevo en un momento."
   },
   admin: {
     title: "Administración",
@@ -703,7 +708,8 @@ const es = {
     delete_warning: "Se eliminarán para siempre tus viajes, fotos, rutas y amistades. No se puede deshacer.",
     delete_password_label: "Introduce tu contraseña para confirmar",
     delete_button: "Eliminar mi cuenta",
-    delete_failed: "No se pudo eliminar la cuenta."
+    delete_failed: "No se pudo eliminar la cuenta.",
+    demo_note: "Esta es una cuenta de demostración compartida: no se puede cambiar la contraseña ni eliminar la cuenta, y todo se restablece cada noche. Puedes crear tu propia cuenta cuando quieras."
   },
   common: {
     back: "Atrás",

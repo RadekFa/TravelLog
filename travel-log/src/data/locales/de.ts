@@ -334,7 +334,12 @@ const de = {
     panel_title: "Deine ganze Reisewelt an einem Ort",
     panel_point1: "Färbe die Karte deiner besuchten Länder",
     panel_point2: "Schreibe ein Reisetagebuch mit Fotos und Orten",
-    panel_point3: "Meistere Challenges und sammle Abzeichen"
+    panel_point3: "Meistere Challenges und sammle Abzeichen",
+    demo_or: "oder",
+    demo_try: "Demo ausprobieren",
+    demo_loading: "Demo wird vorbereitet…",
+    demo_hint: "Ein Beispielkonto mit Reisen und Freunden, ohne Registrierung. Änderungen werden jede Nacht zurückgesetzt.",
+    demo_failed: "Die Demo konnte nicht geöffnet werden. Der Server wacht vielleicht noch auf, bitte versuche es gleich noch einmal."
   },
   admin: {
     title: "Verwaltung",
@@ -703,7 +708,8 @@ const de = {
     delete_warning: "Deine Reisen, Fotos, Routen und Freundschaften werden dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.",
     delete_password_label: "Gib zur Bestätigung dein Passwort ein",
     delete_button: "Mein Konto löschen",
-    delete_failed: "Das Konto konnte nicht gelöscht werden."
+    delete_failed: "Das Konto konnte nicht gelöscht werden.",
+    demo_note: "Dies ist ein gemeinsames Demokonto: Das Passwort kann nicht geändert und das Konto nicht gelöscht werden, und alles wird jede Nacht zurückgesetzt. Du kannst jederzeit ein eigenes Konto erstellen."
   },
   common: {
     back: "Zurück",

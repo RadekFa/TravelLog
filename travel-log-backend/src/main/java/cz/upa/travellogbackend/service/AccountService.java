@@ -1,11 +1,13 @@
 package cz.upa.travellogbackend.service;
 
 import cz.upa.travellogbackend.dto.AccountDtos;
+import cz.upa.travellogbackend.exception.ForbiddenException;
 import cz.upa.travellogbackend.exception.NotFoundException;
 import cz.upa.travellogbackend.model.User;
 import cz.upa.travellogbackend.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,11 +25,14 @@ public class AccountService {
     private final UserRepository userRepository;
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
+    private final ObjectProvider<DemoService> demo;
 
-    public AccountService(UserRepository userRepository, UserService userService, PasswordEncoder passwordEncoder) {
+    public AccountService(UserRepository userRepository, UserService userService, PasswordEncoder passwordEncoder,
+                          ObjectProvider<DemoService> demo) {
         this.userRepository = userRepository;
         this.userService = userService;
         this.passwordEncoder = passwordEncoder;
+        this.demo = demo;
     }
 
     @Transactional(readOnly = true)
@@ -51,6 +56,7 @@ public class AccountService {
     @Transactional
     public void changePassword(String email, AccountDtos.PasswordChange change) {
         User user = findUser(email);
+        requireNotDemo(user);
         verifyPassword(user, change.currentPassword());
         user.setPassword(passwordEncoder.encode(change.newPassword()));
         logger.info("User {} changed their password", user.getId());
@@ -59,6 +65,7 @@ public class AccountService {
     @Transactional
     public void deleteAccount(String email, AccountDtos.AccountDeletion deletion) {
         User user = findUser(email);
+        requireNotDemo(user);
         verifyPassword(user, deletion.password());
         if ("ROLE_ADMIN".equals(user.getRole())) {
             // administrátorský účet ruší jiný administrátor, aby systém nezůstal bez správce
@@ -66,6 +73,16 @@ public class AccountService {
         }
         userService.deleteUser(user.getId());
         logger.info("User {} deleted their account", user.getId());
+    }
+
+    // sdílený demo účet si návštěvník nesmí přivlastnit ani ho ostatním smazat
+    private void requireNotDemo(User user) {
+        if (isDemo(user)) throw new ForbiddenException("Not available in the demo account");
+    }
+
+    private boolean isDemo(User user) {
+        DemoService demoService = demo.getIfAvailable();
+        return demoService != null && demoService.isDemoUser(user);
     }
 
     private void verifyPassword(User user, String password) {
@@ -79,8 +96,8 @@ public class AccountService {
                 .orElseThrow(() -> new NotFoundException("User not found"));
     }
 
-    private static AccountDtos.Account toDto(User user) {
+    private AccountDtos.Account toDto(User user) {
         return new AccountDtos.Account(user.getId(), user.getEmail(), user.getUsername(), user.getFullName(),
-                user.getBirthDate(), user.getRegistrationYear(), user.getRole());
+                user.getBirthDate(), user.getRegistrationYear(), user.getRole(), isDemo(user));
     }
 }

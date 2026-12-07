@@ -25,7 +25,7 @@ Funkčně je aplikace téměř hotová. Poslední práce: celková kontrola apli
 - Administrace: přehled, uživatelé, log aktivit, přihlášení, fronta moderace nahlášeného obsahu.
 - Rozhraní: rozložení pro počítač (postranní panel) a telefon (plovoucí spodní menu, pět sekcí se záložkami), filtrování a hledání v cestách, konverzacích a upozorněních, jednotné stavy načítání, chyb a prázdných seznamů.
 
-**Testy:** backend 115 testů (služby + modelové scénáře MS-01 až MS-26 v `scenario/ModelScenariosTest.java`), frontend 236 testů (Vitest).
+**Testy:** backend 116 testů (služby + modelové scénáře MS-01 až MS-26 v `scenario/ModelScenariosTest.java` + demo režim v `scenario/DemoModeTest.java`), frontend 240 testů (Vitest).
 
 **Poslední migrace:** `V36__message_reports.sql`.
 
@@ -40,7 +40,7 @@ Seřazeno podle priority. Hotové položky přesuň do deníku.
 2. **Část C kontroly aplikace** (hotovo 7. 12. 2026, viz deník).
 3. **Rychlost** (hotovo 7. 12. 2026, viz deník): hlavní stránka po přihlášení stahuje o čtvrtinu méně JS. Zbylé větší části jsou nutné: React a router (~240 kB), český překlad (~95 kB), mapa (~100 kB, jen na stránkách s mapou), administrace s grafy (~380 kB, jen pro administrátora). Další úspora by vyžadovala načítat i výchozí překlad za běhu – nevyplatí se.
 4. **Text práce a dokumentace** – podklady připravené (viz další sekce). Nesoulad v sekci 6 podkladů (nahlašování soukromých zpráv) je vyřešený doplněním funkce.
-5. **Zveřejnění do portfolia** (odloženo 4. 12. 2026): frontend na Vercel, backend v Dockeru na Render, MySQL na Aiven nebo TiDB Cloud (případně Oracle Cloud Always Free). Pozor: fotky leží na disku (`app.storage.root`) a na Render free se při novém nasazení ztratí. Chybí `Dockerfile`, `vercel.json` (přesměrování pro SPA), demo data pro veřejnou instanci a návod.
+5. **Zveřejnění do portfolia** – připraveno 7. 12. 2026, ale zatím se **nenasazuje** (uživatel to zatím nechce veřejně). Hotové: `Dockerfile`, `vercel.json`, demo režim s tlačítkem „Vyzkoušet demo“ a noční obnovou, první správce z proměnných a návod [nasazeni.md](nasazeni.md) (Vercel + Render + Aiven). Až se bude nasazovat: založit účty, projít návod. Otevřené: na Render free se nahrané fotky při uspání ztratí – případně doplnit úložiště S3 (Cloudflare R2, Backblaze B2) nebo zvolit server s trvalým diskem.
 
 ## Co musí pokrýt text práce a dokumentace
 
@@ -141,3 +141,13 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
 - Migrace V36: `content_reports.trip_id` smí být prázdné (zpráva nepatří k cestě) a `CHECK` typu cíle zná `MESSAGE`. Nová akce `DELETE_MESSAGE` v záznamu akcí a typ upozornění `MODERATION_MESSAGE`.
 - Při tom doplněny chybějící překlady názvů akcí „Smazání komentáře“ a „Vyřízení nahlášení“ v záznamu akcí (zobrazoval se klíč).
 - Ověřeno: nový scénář MS-26, backend 115 testů, frontend 236 testů (dialog, fronta, upozornění, tlačítko v chatu i v žádosti o zprávu), v prohlížeči na 1366 i 390 px ve světlém i tmavém režimu (nahlášení přes UI, karta ve frontě, vyřízení).
+
+### 7. 12. 2026 – příprava veřejné ukázky (zatím bez nasazení)
+- Uživatel zatím nechce aplikaci veřejně nasazovat, ale chce mít připravenou ukázku s demo účtem a noční obnovou. Vše je ve výchozím stavu vypnuté, vývoj ani testy se nemění.
+- `Dockerfile` a `.dockerignore` v kořeni: sestavení v obrazu Maven, běh na JRE 17 pod neprivilegovaným uživatelem, profil `prod`, omezení paměti. Sestavuje se z kořene, protože backend bere vlajky kvízu z `travel-log/public/flags`.
+- Demo režim (`DEMO_ENABLED=true`, `service/DemoService`): při startu a každou noc ve 4:00 se demo účet (`emma2`) smaže i se vším, co v ukázce vznikl, a ukázková data se nahrají znovu (v jedné transakci). Otisky hesel ukázkových uživatelů se nahradí nepoužitelnou hodnotou a administrátor z ukázkových dat se smaže, takže se heslem z vývoje na veřejnou ukázku přihlásit nejde.
+- `POST /api/users/demo`: přihlášení bez hesla tlačítkem „Vyzkoušet demo“ (frontend s `VITE_DEMO=true`). Účet převezme jazyk zvolený na úvodní stránce. Demo účtu nejde změnit heslo ani ho smazat (403), v nastavení je místo toho vysvětlení (`Account.demo`).
+- `service/AdminBootstrap`: první správce nové instance z `ADMIN_EMAIL` a `ADMIN_PASSWORD`, jen když účet ještě neexistuje.
+- Konfigurace: port z `PORT`, v produkci logy jen na standardní výstup a menší počet spojení do DB (`DB_POOL_SIZE`). Frontend: `vercel.json` (přesměrování na `index.html`), `.env.example`, `.env` se ignoruje.
+- Návod [nasazeni.md](nasazeni.md): Vercel + Render + Aiven, proměnné prostředí, postup a omezení bezplatného provozu (uspání, mazání disku na Renderu, jedna instance kvůli WebSocketu).
+- Ověřeno: `DemoModeTest` (vlastní databáze `travel_log_demo_test`), obraz sestavený v Dockeru a spuštěný s limitem 512 MB (zabírá ~380 MB, start ~15–20 s) proti čisté databázi: 36 migrací, ukázková data, správce z proměnných. Tlačítko demo prokliknuté na 1366 i 390 px (mapa, komunita, nastavení s vysvětlením, čeština zůstane). Backend 116 testů, frontend 240.

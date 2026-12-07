@@ -334,7 +334,12 @@ const cs = {
     panel_title: "Celý tvůj cestovatelský svět na jednom místě",
     panel_point1: "Vybarvi mapu navštívených zemí",
     panel_point2: "Piš deník z cest s fotkami a místy",
-    panel_point3: "Plň výzvy a sbírej odznaky"
+    panel_point3: "Plň výzvy a sbírej odznaky",
+    demo_or: "nebo",
+    demo_try: "Vyzkoušet demo",
+    demo_loading: "Připravuji ukázku…",
+    demo_hint: "Ukázkový účet s cestami a přáteli, bez registrace. Změny se každou noc vrátí.",
+    demo_failed: "Ukázku se nepodařilo otevřít. Server se možná ještě probouzí, zkus to prosím za chvíli znovu."
   },
   admin: {
     title: "Administrace",
@@ -703,7 +708,8 @@ const cs = {
     delete_warning: "Trvale smaže tvé cesty, fotky, trasy i přátelství. Nelze to vrátit zpět.",
     delete_password_label: "Pro potvrzení zadej své heslo",
     delete_button: "Zrušit můj účet",
-    delete_failed: "Účet se nepodařilo zrušit."
+    delete_failed: "Účet se nepodařilo zrušit.",
+    demo_note: "Tohle je sdílený ukázkový účet: heslo nejde změnit ani účet smazat a vše se každou noc vrátí do původního stavu. Vlastní účet si můžeš kdykoli založit."
   },
   common: {
     back: "Zpět",

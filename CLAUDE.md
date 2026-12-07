@@ -28,7 +28,7 @@ Bakalářská práce „Webová aplikace cestovatelský deník“. Jediný vývo
 # backend (port 8080; DB a tajemství přes proměnné prostředí, výchozí hodnoty v application.properties)
 cd travel-log-backend
 ./mvnw spring-boot:run
-./mvnw -o test                       # testy backendu (115 testů, včetně modelových scénářů MS-01 až MS-26)
+./mvnw -o test                       # testy backendu (116 testů, včetně modelových scénářů MS-01 až MS-26 a testu demo režimu)
 ./mvnw -o -q -DskipTests package     # jar pro spuštění: java -jar target/travel-log-backend-0.0.1-SNAPSHOT.jar
 
 # frontend (port 5173)
@@ -41,6 +41,7 @@ npx tsc -b && npx eslint src && npx vitest run && npm run build   # všechny kon
 - Java 17 je v `pom.xml` záměrně, nepřepínej ji.
 - Změnu backendu je potřeba přeložit a backend restartovat. Frontend se obnoví sám (Vite).
 - Druhé, zkušební prostředí pro snímky obrazovky: backend na 8081 s databází `travel_log_feed_check` (`DB_URL=... CORS_ALLOWED_ORIGINS=http://localhost:5174 java -jar ... --server.port=8081`), frontend `VITE_API_URL=http://localhost:8081 npx vite --port 5174`. Demo účty (např. `emma2@travel.com`, `hans3@travel.com`, `admin`, `test@test.com`) mají společné heslo – zeptej se na něj uživatele (do repozitáře ho záměrně nepíšeme).
+- **Nasazení / veřejná ukázka:** `Dockerfile` v kořeni (sestavuje se z kořene kvůli vlajkám kvízu), `travel-log/vercel.json`, profil `prod`, demo režim (`DEMO_ENABLED`, `service/DemoService`) a první správce z `ADMIN_EMAIL`/`ADMIN_PASSWORD` (`service/AdminBootstrap`). Návod: [dokumentace/nasazeni.md](dokumentace/nasazeni.md). Uživatel zatím **nechce nic veřejně nasazovat** – účty na hostingu nezakládej, dokud o to nepožádá.
 - Snímky obrazovky a kontrola přístupnosti: Playwright z `travel-log/node_modules` s prohlížečem Edge (`C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe`), šířky 1366 px (počítač) a 390 px (telefon), světlý i tmavý režim.
 
 ## Zásady návrhu (dohodnuté s uživatelem)

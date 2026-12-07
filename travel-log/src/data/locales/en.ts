@@ -334,7 +334,12 @@ const en = {
     panel_title: "Your whole travel world in one place",
     panel_point1: "Colour in a map of visited countries",
     panel_point2: "Keep a travel diary with photos and places",
-    panel_point3: "Complete challenges and collect badges"
+    panel_point3: "Complete challenges and collect badges",
+    demo_or: "or",
+    demo_try: "Try the demo",
+    demo_loading: "Preparing the demo…",
+    demo_hint: "A sample account with trips and friends, no sign-up needed. Changes are reset every night.",
+    demo_failed: "The demo could not be opened. The server may still be waking up, please try again in a moment."
   },
   admin: {
     title: "Administration",
@@ -703,7 +708,8 @@ const en = {
     delete_warning: "This permanently deletes your trips, photos, routes and friendships. It cannot be undone.",
     delete_password_label: "Enter your password to confirm",
     delete_button: "Delete my account",
-    delete_failed: "Account could not be deleted."
+    delete_failed: "Account could not be deleted.",
+    demo_note: "This is a shared demo account: the password cannot be changed, the account cannot be deleted and everything is reset every night. You can create your own account at any time."
   },
   common: {
     back: "Back",

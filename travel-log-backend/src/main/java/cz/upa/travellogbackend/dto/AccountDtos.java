@@ -15,8 +15,9 @@ public final class AccountDtos {
 
     private AccountDtos() {}
 
+    // demo = sdílený účet veřejné ukázky (heslo nejde změnit ani účet smazat)
     public record Account(Long id, String email, String username, String fullName, LocalDate birthDate,
-                          int registrationYear, String role) {}
+                          int registrationYear, String role, boolean demo) {}
 
     public record ProfileUpdate(
             @NotBlank @Size(max = 100, message = "Full name must be at most 100 characters") String fullName,

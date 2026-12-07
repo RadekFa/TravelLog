@@ -22,7 +22,7 @@ vi.mock('../context/AuthContext', () => ({
 
 const account = {
   id: 31, email: 'test@test.com', username: 'test_test', fullName: 'Test Test',
-  birthDate: '2000-01-01', registrationYear: 2026, role: 'ROLE_USER',
+  birthDate: '2000-01-01', registrationYear: 2026, role: 'ROLE_USER', demo: false,
 };
 
 const renderSettings = () =>
@@ -95,6 +95,15 @@ describe("Správa účtu", () => {
     mocks.api.get.mockResolvedValue({ ...account, role: 'ROLE_ADMIN' });
     renderSettings();
     await screen.findByDisplayValue('test_test');
+    expect(screen.queryByRole('button', { name: 'Zrušit můj účet' })).toBeNull();
+  });
+
+  test("sdílený demo účet: profil jde upravit, heslo ani zrušení účtu ne", async () => {
+    mocks.api.get.mockResolvedValue({ ...account, demo: true });
+    renderSettings();
+    await screen.findByDisplayValue('test_test');
+    expect(screen.getByText(/Tohle je sdílený ukázkový účet/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Současné heslo')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Zrušit můj účet' })).toBeNull();
   });
 });

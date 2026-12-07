@@ -30,3 +30,8 @@ src/styles/**/*.css.map
 # výsledky UI scénářů (Playwright)
 e2e-report/
 test-results/
+
+# proměnné prostředí (adresa API, demo) se do repozitáře nedávají, vzor je v .env.example
+.env
+.env.*
+!.env.example

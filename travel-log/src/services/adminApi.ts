@@ -97,6 +97,8 @@ export interface Account {
   birthDate: string | null;
   registrationYear: number;
   role: string;
+  // sdílený účet veřejné ukázky: heslo nejde změnit ani účet smazat
+  demo: boolean;
 }
 
 // chyba API se zprávou ze serveru (např. "Username is already taken!") a stavovým kódem

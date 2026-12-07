@@ -120,6 +120,10 @@ const AccountSettings: React.FC = () => {
 
       <hr />
 
+      {account.demo ? (
+        // sdílený účet veřejné ukázky: heslo ani smazání účtu nejsou k dispozici
+        <p className="account-demo-note">{t('account.demo_note')}</p>
+      ) : (
       <form className="account-form" onSubmit={changePassword}>
         <h3>{t('account.password_title')}</h3>
         <label>
@@ -143,8 +147,9 @@ const AccountSettings: React.FC = () => {
         </label>
         <button type="submit" className="btn btn-primary account-button" disabled={busy}>{t('account.change_password')}</button>
       </form>
+      )}
 
-      {account.role !== 'ROLE_ADMIN' && (
+      {account.role !== 'ROLE_ADMIN' && !account.demo && (
         <>
           <hr />
           <form className="account-form danger-zone" onSubmit={deleteAccount}>

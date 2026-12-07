@@ -191,6 +191,7 @@ Doplnit do tabulky v `navrh-systemu.md`. Řádek „Přátelé a profily“ nahr
 | Reakce | `GET /api/trips/{tripId}/reactions`, `PUT` / `DELETE /api/trips/{tripId}/like`, `POST /api/trips/{tripId}/comments`, `PUT` / `DELETE /api/trips/{tripId}/comments/{commentId}`, `PUT` / `DELETE /api/trips/{tripId}/comments/{commentId}/like`, `GET /api/trips/{tripId}/mention-candidates` |
 | Seznam přání | `GET /api/wishlist`, `PUT` / `DELETE /api/wishlist/{countryCode}` |
 | Upozornění | `GET /api/notifications`, `POST /api/notifications/seen` |
+| Veřejná ukázka | `POST /api/users/demo?language=cs` – přihlášení jako demo uživatel bez hesla, existuje jen s `DEMO_ENABLED=true` (jinak 404) |
 | Úspěchy | navíc `PUT` / `DELETE /api/achievements/{code}/share` |
 | Kvíz a výzvy | `POST /api/quiz/rounds`, `GET /api/quiz/rounds/{id}/flags/{index}`, `POST /api/quiz/rounds/{id}/answers`, `GET /api/quiz/stats`, `GET /api/challenges` |
 | Odměny | `GET /api/rewards`, `POST /api/rewards/checkin`, `POST /api/rewards/wheel/spin`, `POST /api/rewards/quests/{code}/claim`, `POST /api/rewards/quests/bonus/claim`, `POST /api/rewards/shop/{code}/buy` |
@@ -226,8 +227,9 @@ Hlavička `X-Time-Zone` (časové pásmo prohlížeče, např. `Europe/Prague`) 
 |---|---|---|
 | Jednotkové testy backendu | 62 | 87 (služby, úložiště, metadata, časové pásmo, migrace) + 1 test WebSocketu |
 | Modelové scénáře nad API | 8 | 26 (+ 1 test spuštění aplikace) |
-| Backend celkem | | 115 |
-| Jednotkové testy frontendu | 81 | 236 ve 43 souborech |
+| Test demo režimu (veřejná ukázka, vlastní databáze) | | 1 |
+| Backend celkem | | 116 |
+| Jednotkové testy frontendu | 81 | 240 ve 44 souborech |
 | UI scénáře (Playwright) | | 6 (`travel-log/e2e/scenarios.spec.ts`) |
 
 ### 5.2 Modelové scénáře MS-09 až MS-26

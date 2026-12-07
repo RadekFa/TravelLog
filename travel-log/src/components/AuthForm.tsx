@@ -5,12 +5,12 @@ import * as Yup from 'yup';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, AtSign, Check, Circle, CircleAlert, Eye, EyeOff, LoaderCircle, Lock, Mail,
+  ArrowLeft, ArrowRight, AtSign, Check, Circle, CircleAlert, Compass, Eye, EyeOff, LoaderCircle, Lock, Mail,
   Map as MapIcon, NotebookPen, TriangleAlert, Trophy, User, X, type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { API_URL } from '../config/api';
+import { API_URL, DEMO_ENABLED } from '../config/api';
 import { authApi } from '../services/authApi';
 import {
   PASSWORD_RULES, USERNAME_MAX, USERNAME_MIN, USERNAME_PATTERN, daysInMonth, isUsernameFormatValid,
@@ -381,6 +381,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ isLogin, toggleAuth }) => {
   const [step, setStep] = useState(1);
   const [formError, setFormError] = useState<string | null>(null);
   const [usernameCheck, setUsernameCheck] = useState<UsernameCheck | null>(null);
+  const [demoBusy, setDemoBusy] = useState(false);
   const [prevIsLogin, setPrevIsLogin] = useState(isLogin);
   // uživatelské jméno přepsané ručně se už podle celého jména nemění
   const usernameEditedRef = useRef(false);
@@ -419,6 +420,20 @@ const AuthForm: React.FC<AuthFormProps> = ({ isLogin, toggleAuth }) => {
       }
     }
     setFormError(t('auth.err_register_failed', { status }));
+  };
+
+  // veřejná ukázka: přihlášení jako demo uživatel bez hesla (na bezplatném hostingu se server může chvíli probouzet)
+  const tryDemo = async () => {
+    setFormError(null);
+    setDemoBusy(true);
+    try {
+      const data = await authApi.demoLogin(lang);
+      await login({ ...data, fullName: data.fullName ?? '' });
+      navigate('/map');
+    } catch {
+      setFormError(t('auth.demo_failed'));
+      setDemoBusy(false);
+    }
   };
 
   const handleSubmit = async (values: AuthValues, helpers: FormikHelpers<AuthValues>) => {
@@ -569,6 +584,17 @@ const AuthForm: React.FC<AuthFormProps> = ({ isLogin, toggleAuth }) => {
                     {isSubmitting && <LoaderCircle className="spin" size={18} aria-hidden />}
                     {isSubmitting ? t('auth.creating') : t('auth.create_account_btn')}
                   </button>
+                </div>
+              )}
+
+              {isLogin && DEMO_ENABLED && (
+                <div className="auth-demo">
+                  <span className="auth-demo-divider">{t('auth.demo_or')}</span>
+                  <button type="button" className="secondary-btn" onClick={() => void tryDemo()} disabled={demoBusy || isSubmitting}>
+                    {demoBusy ? <LoaderCircle className="spin" size={18} aria-hidden /> : <Compass size={18} aria-hidden />}
+                    {demoBusy ? t('auth.demo_loading') : t('auth.demo_try')}
+                  </button>
+                  <small>{t('auth.demo_hint')}</small>
                 </div>
               )}
 

@@ -4,6 +4,8 @@ import cz.upa.travellogbackend.dto.AccountDtos;
 import cz.upa.travellogbackend.model.User;
 import cz.upa.travellogbackend.repository.UserRepository;
 import cz.upa.travellogbackend.service.AccountService;
+import cz.upa.travellogbackend.service.DemoService;
+import org.springframework.beans.factory.ObjectProvider;
 import cz.upa.travellogbackend.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,6 +27,8 @@ class AccountServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private UserService userService;
     @Mock private PasswordEncoder passwordEncoder;
+    // demo režim je vypnutý (getIfAvailable vrací null)
+    @Mock private ObjectProvider<DemoService> demo;
     @InjectMocks private AccountService accountService;
 
     private User jana;

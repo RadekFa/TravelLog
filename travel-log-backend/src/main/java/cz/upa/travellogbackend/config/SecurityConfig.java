@@ -48,7 +48,7 @@ public class SecurityConfig {
 
                         // OPRAVA 2: Přidáno "/error" pro odmaskování chyb
                         // 1. Veřejné endpointy + Actuator Monitoring
-                        .requestMatchers("/api/users/login", "/api/users/register", "/api/users/username-available", "/error").permitAll()
+                        .requestMatchers("/api/users/login", "/api/users/register", "/api/users/username-available", "/api/users/demo", "/error").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/actuator/**").permitAll()
                         // soubory chrání podpis v odkazu (FileUrlSigner), ne JWT – obrázek token poslat neumí
