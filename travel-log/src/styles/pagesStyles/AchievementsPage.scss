@@ -4,5 +4,5 @@
   flex-direction: column;
   gap: 16px;
 
-  > * { margin-top: 0; margin-bottom: 0; }
+  > :not(.section-tabs) { margin-top: 0; margin-bottom: 0; }
 }

@@ -4,7 +4,8 @@
 .section-tabs {
   display: flex;
   width: fit-content;
-  margin: 0 0 14px;
+  // odstup od lišty s upozorněními nahoře, podobný jako u nadpisu stránek bez záložek
+  margin: 28px 0 14px;
 
   a { justify-content: center; text-decoration: none; }
 
@@ -14,6 +15,7 @@
   // na telefonu přes celou šířku; když se nevejdou, posouvají se do strany
   @media (max-width: 600px) {
     width: 100%;
+    margin-top: 14px;
     a { flex: 1 0 auto; padding-inline: 9px; font-size: 0.85rem; }
   }
 }
