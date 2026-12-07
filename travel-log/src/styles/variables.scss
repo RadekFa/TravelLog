@@ -148,6 +148,7 @@ $border-radius-pill: 999px;
 
 // -----------pohyb-----------
 $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+$pill-ease: cubic-bezier(0.34, 1.25, 0.5, 1); // přesun zvýraznění v navigaci s lehkým překmitem
 $ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
 // průhledné odstíny textu (color.scale s CSS proměnnými nefunguje)

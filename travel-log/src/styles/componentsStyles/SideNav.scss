@@ -62,11 +62,27 @@
   }
 
   .side-nav-links {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 2px;
 
     ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  }
+
+  // zvýraznění aktivní položky, polohu a rozměr nastavuje useSlidingPill
+  .side-nav-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    opacity: 0;
+    border-radius: 14px;
+    background: $color-accent-soft;
+    pointer-events: none;
+    transition: transform 0.42s $pill-ease, width 0.42s $pill-ease, height 0.42s $pill-ease, opacity 0.2s ease;
+
+    @media (prefers-reduced-motion: reduce) { transition: none; }
   }
 
   .side-nav-item {
@@ -86,14 +102,6 @@
     &:hover:not(.active) { color: $color-text-dark; background: $color-card-muted; }
     &:focus-visible { outline: 3px solid $color-accent-soft; outline-offset: 1px; }
     &.active { color: color-mix(in srgb, $color-accent-text 80%, $color-text-dark); }
-
-    .side-nav-pill {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      border-radius: inherit;
-      background: $color-accent-soft;
-    }
 
     .side-nav-icon, .side-nav-label { position: relative; z-index: 1; }
     .side-nav-icon { display: flex; flex-shrink: 0; }

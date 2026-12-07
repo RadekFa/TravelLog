@@ -19,7 +19,6 @@ import { formatDateRange } from "../utils/format";
 import { countryFlag } from "../utils/countryAssets";
 import { routeDistanceKm } from "../utils/geo";
 import { fromIsoDate, toIsoDate } from "../utils/date";
-import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import "../styles/pagesStyles/RouteEditorPage.scss";
 
 // stejné limity hlídá backend (RouteRequest)
@@ -174,7 +173,6 @@ const RouteEditorPage: React.FC = () => {
       result.newlyUnlocked.forEach((achievement) => showAchievement({
         code: achievement.code,
         title: t(`achievements.${achievement.code}.title`),
-        svgIcon: achievementIcons[achievement.code] ?? fallbackAchievementIcon,
       }));
     } catch (error) {
       console.error("Route completion failed:", error);

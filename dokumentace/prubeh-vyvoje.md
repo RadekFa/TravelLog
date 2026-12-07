@@ -38,7 +38,7 @@ Seřazeno podle priority. Hotové položky přesuň do deníku.
    - [x] Kvíz: server nesmí v datech otázky posílat správnou odpověď (dnes posílá ISO kód správného státu a vlajka se načítá z `/flags/{iso}.svg`).
    - [x] Denní a týdenní obnova (denní odměna, kolo štěstí, denní úkoly, výzvy) podle časového pásma uživatele, ne serveru.
 2. **Odložená část C kontroly aplikace** (jen vzhled): sjednotit modální okna, třídy tlačítek v administraci a u přátel, hlavičky profilů, duplicitní klíče překladů „no“.
-3. **Rychlost:** úvodní balík ~366 kB a administrace ~382 kB (gzip ~120 kB) – mapovou knihovnu načítat jen na stránkách s mapou.
+3. **Rychlost** (hotovo 7. 12. 2026, viz deník): hlavní stránka po přihlášení stahuje o čtvrtinu méně JS. Zbylé větší části jsou nutné: React a router (~240 kB), český překlad (~95 kB), mapa (~100 kB, jen na stránkách s mapou), administrace s grafy (~380 kB, jen pro administrátora). Další úspora by vyžadovala načítat i výchozí překlad za běhu – nevyplatí se.
 4. **Text práce a dokumentace** – až po uzavření funkcí, viz další sekce.
 5. **Zveřejnění do portfolia** (odloženo 4. 12. 2026): frontend na Vercel, backend v Dockeru na Render, MySQL na Aiven nebo TiDB Cloud (případně Oracle Cloud Always Free). Pozor: fotky leží na disku (`app.storage.root`) a na Render free se při novém nasazení ztratí. Chybí `Dockerfile`, `vercel.json` (přesměrování pro SPA), demo data pro veřejnou instanci a návod.
 
@@ -112,3 +112,11 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
 - Nová třída `storage/ImageMetadata`: po uložení každého obrázku (fotky cest, profilové fotky, obrázky ve zprávách) vystřihne bloky s metadaty – JPEG: EXIF, XMP, IPTC, komentáře a data za koncem obrázku (přidané náhledy, „pohyblivé fotky“); PNG: `eXIf`, `tEXt`, `zTXt`, `iTXt`, `tIME`; WebP: `EXIF`, `XMP ` a jejich příznaky ve `VP8X`. Barevný profil ICC zůstává.
 - Proč: prohlížeč metadata odstraňuje už teď (canvas), ale obrázek nahraný přímo přes API by je nesl dál. Teď je soukromí polohy ošetřené na serveru pro fotky i videa.
 - Ověřeno: `ImageMetadataTest` (skutečné JPEG/PNG z ImageIO s vloženou polohou) a na souborech z ffmpeg (běžný i progresivní JPEG, PNG, WebP ztrátový i bezeztrátový) – pixely beze změny, poloha v souboru nezůstala. Backend 114 testů.
+
+### 7. 12. 2026 – rychlost načítání
+- Měřeno na produkčním sestavení: kolik JS se stáhne pro hlavní stránku po přihlášení (vstupní balík + AppShell + MainPage se všemi statickými importy). Před: 680 kB (gzip 237 kB), po: 520 kB (gzip 185 kB).
+- Navigace (postranní panel i spodní menu) už nepoužívá framer-motion. Zvýraznění aktivní položky je jeden prvek posouvaný CSS přechodem, polohu měří hook `utils/useSlidingPill.ts` z odkazu s `aria-current="page"`. Knihovna animací (~116 kB) se teď načítá jen na úvodní stránce, v přihlašovacím formuláři a v „Kam příště?“. Respektuje omezení pohybu.
+- Ikony úspěchů (~21 kB) už nejsou v hlavním balíčku: oznámení o odemčení (`AchievementToastContext`) si ikonu načte samo při prvním zobrazení. Volající posílají jen `code` a `title` (ubylo 11 kopií stejného kódu).
+- Okno přidání cesty (s knihovnou oslav canvas-confetti) se na hlavní stránce načte až po otevření, stejně jako už bylo v AppShell.
+- Mapa, grafy administrace i formulář přihlášení už byly líně načítané dřív.
+- Ověřeno: všechny kontroly frontendu (229 testů) a v prohlížeči na 1366 i 390 px – zvýraznění po přechodech sedí přesně na aktivní položce, na stránce nastavení se skryje.

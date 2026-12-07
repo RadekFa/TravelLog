@@ -8,7 +8,6 @@ import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
 import { API_URL } from "../config/api";
 import type { TripPhoto } from "../context/TripContext";
-import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import { transportIcons } from "../data/transport";
 import { COMMENT_MAX_LENGTH, reactionsApi, type TripComment, type TripReactions } from "../services/reactionsApi";
 import type { ActivityAudience, CommentPreview, FeedItem, Person } from "../services/socialApi";
@@ -226,7 +225,6 @@ const FeedPost: React.FC<{ item: FeedItem; highlighted?: boolean; onBlocked?: (u
     result.newlyUnlocked.forEach((achievement) => showAchievement({
       code: achievement.code,
       title: t(`achievements.${achievement.code}.title`),
-      svgIcon: achievementIcons[achievement.code] ?? fallbackAchievementIcon,
     }));
   };
 

@@ -5,13 +5,18 @@ import '../styles/componentsStyles/AchievementToast.scss';
 interface Achievement {
   code: string;
   title: string;
-  svgIcon: string;
 }
 
 // zobrazený toast nese vlastní id, aby měl stabilní klíč i při opakovaném zobrazení stejného achievementu
 interface Toast extends Achievement {
   toastId: number;
+  svgIcon: string;
 }
+
+// ikony úspěchů (přes 20 kB) se stáhnou až s prvním oznámením, v hlavním balíčku by jen zdržovaly
+const loadIcon = (code: string) => import('../data/achievementIcons')
+  .then(({ achievementIcons, fallbackAchievementIcon }) => achievementIcons[code] ?? fallbackAchievementIcon)
+  .catch(() => '');
 
 interface AchievementToastContextType {
   showAchievement: (achievement: Achievement) => void;
@@ -25,13 +30,15 @@ export const AchievementToastProvider: React.FC<{ children: ReactNode }> = ({ ch
   const nextToastId = useRef(0);
 
   const showAchievement = useCallback((achievement: Achievement) => {
-    const toastId = nextToastId.current++;
-    setToasts((prev) => [...prev, { ...achievement, toastId }]);
+    void loadIcon(achievement.code).then((svgIcon) => {
+      const toastId = nextToastId.current++;
+      setToasts((prev) => [...prev, { ...achievement, svgIcon, toastId }]);
 
-    // Každý toast automaticky zmizí po 5 vteřinách (odebere první prvek fronty)
-    setTimeout(() => {
-      setToasts((prev) => prev.slice(1));
-    }, 5000);
+      // Každý toast automaticky zmizí po 5 vteřinách (odebere první prvek fronty)
+      setTimeout(() => {
+        setToasts((prev) => prev.slice(1));
+      }, 5000);
+    });
   }, []);
 
   const removeToast = (indexToRemove: number) => {
@@ -64,7 +71,7 @@ export const useAchievementToast = () => {
   return context;
 };
 
-const AchievementToast: React.FC<{ achievement: Achievement, onClose: () => void }> = ({ achievement, onClose }) => {
+const AchievementToast: React.FC<{ achievement: Toast, onClose: () => void }> = ({ achievement, onClose }) => {
   const { t } = useLanguage();
   return (
     <div className="achievement-toast" onClick={onClose}>

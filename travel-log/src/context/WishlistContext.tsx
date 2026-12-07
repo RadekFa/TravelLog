@@ -3,7 +3,6 @@ import { useAuth } from './AuthContext';
 import { useTrips, type UnlockedAchievement } from './TripContext';
 import { useAchievementToast } from './AchievementToastContext';
 import { useLanguage } from './LanguageContext';
-import { achievementIcons, fallbackAchievementIcon } from '../data/achievementIcons';
 import { wishlistApi, type WishlistItem } from '../services/wishlistApi';
 import { fulfilledOn } from '../utils/wishlist';
 
@@ -62,7 +61,6 @@ export const WishlistProvider: React.FC<{ children: ReactNode }> = ({ children }
     result.newlyUnlocked.forEach((achievement) => showAchievement({
       code: achievement.code,
       title: t(`achievements.${achievement.code}.title`),
-      svgIcon: achievementIcons[achievement.code] ?? fallbackAchievementIcon,
     }));
     return result.newlyUnlocked;
   }, [codes, token, showAchievement, t]);

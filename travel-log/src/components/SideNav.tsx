@@ -1,6 +1,5 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Plus, Settings } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -8,6 +7,7 @@ import { useSettings } from '../context/SettingsContext';
 import { API_URL } from '../config/api';
 import { initialsAvatar } from '../utils/avatar';
 import { matchesPath, useMessagesNavItem, useNavItems, type NavItem } from './navItems';
+import { useSlidingPill } from '../utils/useSlidingPill';
 import '../styles/componentsStyles/SideNav.scss';
 
 interface SideNavProps {
@@ -22,6 +22,8 @@ const SideNav: React.FC<SideNavProps> = ({ onAddTrip }) => {
   const { pathname } = useLocation();
   const navItems = useNavItems();
   const messagesItem = useMessagesNavItem();
+  const linksRef = useRef<HTMLElement>(null);
+  const pillRef = useSlidingPill(linksRef, pathname);
   // zprávy hned za komunitou
   const communityAt = navItems.findIndex((item) => item.to === '/friends');
   const items = [...navItems.slice(0, communityAt + 1), messagesItem, ...navItems.slice(communityAt + 1)];
@@ -40,8 +42,6 @@ const SideNav: React.FC<SideNavProps> = ({ onAddTrip }) => {
       <li key={item.to}>
         <Link to={item.to} className={`side-nav-item${active ? ' active' : ''}`}
                  aria-current={active ? 'page' : undefined} title={item.label}>
-          {active && <motion.span layoutId="side-nav-pill" className="side-nav-pill"
-                                  transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
           <span className="side-nav-icon">
             <Icon size={21} strokeWidth={active ? 2.4 : 2} />
             {item.badge !== undefined && item.badge > 0 && (
@@ -68,7 +68,8 @@ const SideNav: React.FC<SideNavProps> = ({ onAddTrip }) => {
         <span className="side-nav-label">{t('main_page.add_trip')}</span>
       </button>
 
-      <nav className="side-nav-links" aria-label={t('bottom_menu.label')}>
+      <nav className="side-nav-links" ref={linksRef} aria-label={t('bottom_menu.label')}>
+        <span className="side-nav-pill" ref={pillRef} aria-hidden="true" />
         <ul>{items.map(renderItem)}</ul>
       </nav>
 

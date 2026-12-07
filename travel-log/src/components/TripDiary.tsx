@@ -3,7 +3,6 @@ import { BookHeart, Building2, Check, MapPin, NotebookPen, Pencil, Plus, Sparkle
 import { useTrips, type EntryInput, type Trip, type TripEntry } from "../context/TripContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
-import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import { moodIcons } from "../data/moods";
 import { XP_RULES } from "../services/gamificationApi";
 import { celebrate } from "../utils/celebrations";
@@ -120,7 +119,6 @@ const TripDiary: React.FC<Props> = ({ trip, onOpenPhoto, readOnly = false }) => 
     unlocked.forEach((achievement) => showAchievement({
       code: achievement.code,
       title: t(`achievements.${achievement.code}.title`),
-      svgIcon: achievementIcons[achievement.code] ?? fallbackAchievementIcon,
     }));
   };
 

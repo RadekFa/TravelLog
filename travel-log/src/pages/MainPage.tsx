@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { lazy, Suspense, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { House, Plus, Plane } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
@@ -6,7 +6,6 @@ import SimpleWorldMap, { MapLegendChips } from '../components/SimpleWorldMap';
 import CountryPicker from '../components/CountryPicker';
 import MapLegend from '../components/MapLegend';
 import ProgressBar from '../components/ProgressBar';
-import AddTripModal from "../components/AddTripModal";
 import TripCard from '../components/TripCard';
 import TripCountdown from '../components/TripCountdown';
 import OnThisDay from '../components/OnThisDay';
@@ -24,6 +23,9 @@ import { tripDays } from '../utils/format';
 import { useCountries } from '../utils/useCountries';
 import { TOTAL_COUNTRIES } from '../services/countriesApi';
 import '../styles/pagesStyles/MainPage.scss';
+
+// okno přidání cesty (i s oslavou po uložení) se stáhne až při otevření
+const AddTripModal = lazy(() => import('../components/AddTripModal'));
 
 const RECENT_TRIPS = 10;
 
@@ -76,7 +78,11 @@ const MainPage: React.FC = () => {
                     }
                 />
 
-                {isModalOpen && <AddTripModal isOpen={isModalOpen} onClose={() => setModalOpen(false)} />}
+                {isModalOpen && (
+                    <Suspense fallback={null}>
+                        <AddTripModal isOpen onClose={() => setModalOpen(false)} />
+                    </Suspense>
+                )}
 
                 {isNewTraveller ? (
                     <HomeOnboarding name={firstName} hasHome={!!settings.homeCountry} onAddTrip={() => setModalOpen(true)}

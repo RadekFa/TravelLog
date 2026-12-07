@@ -6,7 +6,6 @@ import SectionTabs from "../components/SectionTabs";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
-import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import { playApi, type QuizAnswerResult, type QuizMode, type QuizStats } from "../services/playApi";
 import { pointsFor, QUESTIONS_PER_ROUND, SECONDS_PER_QUESTION, type QuizOption, type QuizQuestion } from "../utils/quiz";
 import { countryFlag } from "../utils/countryAssets";
@@ -73,7 +72,7 @@ const QuizPage: React.FC = () => {
     if (result.score === result.total) celebrate({ country: t('quiz.perfect_stamp'), label: t('quiz.title'), date: `${result.score}/${result.total}` });
     if (result.stats) setStats(result.stats);
     result.newlyUnlocked.forEach((a) => showAchievement({
-      code: a.code, title: t(`achievements.${a.code}.title`), svgIcon: achievementIcons[a.code] ?? fallbackAchievementIcon,
+      code: a.code, title: t(`achievements.${a.code}.title`),
     }));
   }, [t, showAchievement]);
 

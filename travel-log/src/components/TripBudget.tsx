@@ -5,7 +5,6 @@ import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
-import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import { EXPENSE_CATEGORIES, expenseIcons, type ExpenseCategory } from "../data/expenseCategories";
 import { baseTranslations } from "../data/translations";
 import { loadRates, convert, type Rates } from "../services/exchangeApi";
@@ -103,7 +102,6 @@ const TripBudget: React.FC<{ trip: Trip }> = ({ trip }) => {
       unlocked.forEach((achievement) => showAchievement({
         code: achievement.code,
         title: t(`achievements.${achievement.code}.title`),
-        svgIcon: achievementIcons[achievement.code] ?? fallbackAchievementIcon,
       }));
     } catch (err) {
       console.error("Expense save failed:", err);

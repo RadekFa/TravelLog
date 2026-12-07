@@ -4,7 +4,6 @@ import { Heart, MessageCircle, Send, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
-import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import { COMMENT_MAX_LENGTH, reactionsApi, type TripReactions as Reactions } from "../services/reactionsApi";
 import PersonAvatar from "./PersonAvatar";
 import CommentThread, { type ThreadComment } from "./CommentThread";
@@ -58,7 +57,6 @@ const TripReactions: React.FC<Props> = ({ tripId, variant = 'feed', initialLikes
       result.newlyUnlocked.forEach((achievement) => showAchievement({
         code: achievement.code,
         title: t(`achievements.${achievement.code}.title`),
-        svgIcon: achievementIcons[achievement.code] ?? fallbackAchievementIcon,
       }));
       return true;
     } catch {

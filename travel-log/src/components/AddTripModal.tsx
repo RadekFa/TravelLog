@@ -16,7 +16,6 @@ import { toIsoDate } from "../utils/date";
 import { todayIso } from "../utils/tripStatus";
 import { formatDateRange, tripDays } from "../utils/format";
 import { baseTranslations } from "../data/translations";
-import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 
 // stejný limit hlídá backend (VisitRequest.note)
 const NOTE_MAX_LENGTH = 5000;
@@ -144,7 +143,6 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId, initialCou
       unlocked.forEach((achievement) => showAchievement({
         code: achievement.code,
         title: t(`achievements.${achievement.code}.title`),
-        svgIcon: achievementIcons[achievement.code] ?? fallbackAchievementIcon,
       }));
       onClose();
     } catch (err) {

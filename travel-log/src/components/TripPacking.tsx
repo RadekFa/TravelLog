@@ -5,7 +5,6 @@ import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
-import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import { capitalLocations } from "../data/capitalLocations";
 import { PACKING_CATEGORIES, packingIcons, packingQuantity, seasonalWeather, suggestPacking, type PackingCategory, type PackingReason } from "../data/packingTemplates";
 import { fetchWeather } from "../services/weatherApi";
@@ -149,7 +148,6 @@ const TripPacking: React.FC<{ trip: Trip }> = ({ trip }) => {
     unlocked.forEach((achievement) => showAchievement({
       code: achievement.code,
       title: t(`achievements.${achievement.code}.title`),
-      svgIcon: achievementIcons[achievement.code] ?? fallbackAchievementIcon,
     }));
   });
 

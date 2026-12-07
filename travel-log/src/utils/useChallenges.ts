@@ -3,7 +3,6 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useAlertToast } from '../context/AlertToastContext';
 import { useAchievementToast } from '../context/AchievementToastContext';
-import { achievementIcons, fallbackAchievementIcon } from '../data/achievementIcons';
 import { playApi, type ChallengeOverview } from '../services/playApi';
 
 /*
@@ -26,7 +25,7 @@ export const useChallenges = (): ChallengeOverview | null => {
         setOverview(data);
         data.newlyCompleted.forEach((code) => showAlert(t('challenges.completed_toast', { name: t(`challenges.name_${code}`) }), 'success'));
         data.newlyUnlocked.forEach((a) => showAchievement({
-          code: a.code, title: t(`achievements.${a.code}.title`), svgIcon: achievementIcons[a.code] ?? fallbackAchievementIcon,
+          code: a.code, title: t(`achievements.${a.code}.title`),
         }));
       })
       .catch((err) => console.error('Challenges load failed:', err));
