@@ -1331,7 +1331,12 @@ const cs = {
     COMMENT_MENTION_hidden: "tě označil(a) v komentáři u cesty, kterou zatím nevidíš",
     FOLLOW_REQUEST: "žádá o sledování tvého účtu",
     NEW_FOLLOWER: "tě začal(a) sledovat",
-    FOLLOW_ACCEPTED: "schválil(a) tvou žádost o sledování"
+    FOLLOW_ACCEPTED: "schválil(a) tvou žádost o sledování",
+    filter_label: "Zobrazit upozornění",
+    filter_all: "Vše",
+    filter_people: "Lidé",
+    filter_reactions: "Reakce",
+    filter_empty: "V této kategorii zatím nic není."
   },
   my_activity: {
     title_EVERYONE: "Tvoji aktivitu vidí všichni cestovatelé",
@@ -1676,7 +1681,11 @@ const cs = {
     attached_photo_n: "Přiložená fotka {n}",
     remove_photo_n: "Odebrat fotku {n}",
     preparing: "Připravuji…",
-    open_album: "Zobrazit fotky ({count})"
+    open_album: "Zobrazit fotky ({count})",
+    search: "Hledat v konverzacích",
+    filter_unread: "Nepřečtené",
+    search_empty: "Nic nenalezeno.",
+    search_placeholder: "Hledat…"
   },
   sections: {
     countries: "Státy",
@@ -1697,6 +1706,22 @@ const cs = {
     challenges: "Výzvy týdne: splněno {done} z {total}",
     claimable: "Dnes máš co vyzvednout!",
     claimed: "Dnešní odměny vyzvednuté"
+  },
+  trip_filters: {
+    search: "Hledat stát, město nebo místo…",
+    year: "Rok",
+    all_years: "Rok",
+    continent: "Kontinent",
+    all_continents: "Kontinent",
+    sort: "Řazení",
+    sort_newest: "Nejnovější",
+    sort_oldest: "Nejstarší",
+    sort_longest: "Nejdelší",
+    sort_photos: "Nejvíc fotek",
+    shown: "{shown} z {total}",
+    empty_title: "Nic nenalezeno",
+    empty_text: "Žádná cesta neodpovídá hledání nebo filtrům.",
+    reset: "Zrušit filtry"
   },
   continents: {
     EU: "Evropa",

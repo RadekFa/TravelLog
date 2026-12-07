@@ -1,5 +1,6 @@
 import type { ChatMessage, Conversation } from '../services/messagesApi';
 import type { Person } from '../services/socialApi';
+import { matchesSearch } from './search';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 
@@ -85,3 +86,11 @@ export const lastSeenState = (messages: ChatMessage[], conversation: Conversatio
   const partner = conversation.members[0];
   return { messageId: last.id, seen: !!partner && (partner.lastReadId ?? 0) >= last.id };
 };
+
+// hledání v seznamu konverzací: název, jména a přezdívky účastníků a text poslední zprávy
+export const conversationMatches = (conversation: Conversation, query: string, t: Translate): boolean =>
+  matchesSearch(query, [
+    conversationTitle(conversation, t),
+    ...conversation.members.flatMap(({ person }) => [person.fullName, person.username]),
+    conversation.lastMessage?.body,
+  ]);

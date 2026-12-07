@@ -1,11 +1,12 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { MessageCirclePlus, MessagesSquare } from 'lucide-react';
+import { MessageCirclePlus, MessagesSquare, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useMessages } from '../context/MessagesContext';
 import { messagesApi, type Conversation } from '../services/messagesApi';
 import { useIsDesktop } from '../utils/useMediaQuery';
+import { conversationMatches } from '../utils/chat';
 import ConversationList from '../components/chat/ConversationList';
 import ChatThread from '../components/chat/ChatThread';
 import '../styles/pagesStyles/MessagesPage.scss';
@@ -31,6 +32,8 @@ const MessagesPage: React.FC = () => {
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<Tab>('inbox');
   const [newOpen, setNewOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const reloadTimer = useRef<number | undefined>(undefined);
 
   const load = useCallback(() => {
@@ -66,7 +69,12 @@ const MessagesPage: React.FC = () => {
 
   const inbox = conversations?.filter((c) => c.status === 'ACTIVE') ?? [];
   const requests = conversations?.filter((c) => c.status === 'REQUEST') ?? [];
-  const shown = tab === 'inbox' ? inbox : requests;
+  const unreadCount = inbox.filter((c) => c.unread > 0).length;
+  // hledání platí pro obě záložky, filtr nepřečtených jen pro Zprávy
+  const shown = (tab === 'inbox' ? inbox : requests)
+    .filter((c) => tab === 'requests' || !unreadOnly || c.unread > 0)
+    .filter((c) => conversationMatches(c, query, t));
+  const searching = query.trim() !== '' || (tab === 'inbox' && unreadOnly);
   const showList = isDesktop || activeId === null;
 
   return (
@@ -90,12 +98,26 @@ const MessagesPage: React.FC = () => {
                 </button>
               ))}
             </div>
+            <div className="messages-filters">
+              <label className="search-field">
+                <Search size={17} />
+                <input type="search" className="input" value={query} onChange={(e) => setQuery(e.target.value)}
+                       placeholder={t('messages.search_placeholder')} aria-label={t('messages.search')} />
+              </label>
+              {tab === 'inbox' && (
+                <button type="button" className={`chip messages-unread-filter${unreadOnly ? ' active' : ''}`}
+                        aria-pressed={unreadOnly} onClick={() => setUnreadOnly((on) => !on)}>
+                  {t('messages.filter_unread')}{unreadCount > 0 && <span className="tab-badge">{unreadCount}</span>}
+                </button>
+              )}
+            </div>
             <div className="messages-list-scroll">
               {failed ? <p className="chat-list-empty error">{t('messages.list_failed')}</p>
                 : conversations === null ? <p className="chat-list-empty">{t('social.loading')}</p>
                   : (
                     <ConversationList conversations={shown} activeId={activeId} meId={user?.id ?? 0}
-                                      emptyText={tab === 'inbox' ? t('messages.empty_inbox') : t('messages.empty_requests')} />
+                                      emptyText={searching ? t('messages.search_empty')
+                                        : tab === 'inbox' ? t('messages.empty_inbox') : t('messages.empty_requests')} />
                   )}
               {tab === 'requests' && requests.length > 0 && <p className="messages-requests-hint">{t('messages.requests_hint')}</p>}
             </div>

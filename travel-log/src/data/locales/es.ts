@@ -1331,7 +1331,12 @@ const es = {
     COMMENT_MENTION_hidden: "te mencionó en un comentario de un viaje que aún no puedes ver",
     FOLLOW_REQUEST: "quiere seguir tu cuenta",
     NEW_FOLLOWER: "empezó a seguirte",
-    FOLLOW_ACCEPTED: "aprobó tu solicitud de seguimiento"
+    FOLLOW_ACCEPTED: "aprobó tu solicitud de seguimiento",
+    filter_label: "Mostrar notificaciones",
+    filter_all: "Todo",
+    filter_people: "Personas",
+    filter_reactions: "Reacciones",
+    filter_empty: "Todavía no hay nada en esta categoría."
   },
   my_activity: {
     title_EVERYONE: "Tu actividad la ven todos los viajeros",
@@ -1676,7 +1681,11 @@ const es = {
     attached_photo_n: "Foto adjunta {n}",
     remove_photo_n: "Quitar foto {n}",
     preparing: "Preparando…",
-    open_album: "Ver fotos ({count})"
+    open_album: "Ver fotos ({count})",
+    search: "Buscar en conversaciones",
+    filter_unread: "No leídos",
+    search_empty: "No se encontró nada.",
+    search_placeholder: "Buscar…"
   },
   sections: {
     countries: "Países",
@@ -1697,6 +1706,22 @@ const es = {
     challenges: "Desafíos de la semana: {done} de {total} completados",
     claimable: "¡Hoy tienes recompensas por recoger!",
     claimed: "Recompensas de hoy recogidas"
+  },
+  trip_filters: {
+    search: "Buscar país, ciudad o lugar…",
+    year: "Año",
+    all_years: "Año",
+    continent: "Continente",
+    all_continents: "Continente",
+    sort: "Ordenar",
+    sort_newest: "Más recientes",
+    sort_oldest: "Más antiguos",
+    sort_longest: "Más largos",
+    sort_photos: "Más fotos",
+    shown: "{shown} de {total}",
+    empty_title: "No se encontró nada",
+    empty_text: "Ningún viaje coincide con la búsqueda o los filtros.",
+    reset: "Quitar filtros"
   },
   continents: {
     EU: "Europa",

@@ -232,3 +232,35 @@ describe("Stránka zpráv", () => {
     await act(async () => {});
   });
 });
+
+describe("Hledání v konverzacích", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  test("hledá podle jména i textu zprávy bez ohledu na diakritiku, filtr ukáže jen nepřečtené", async () => {
+    api.list.mockResolvedValue([
+      direct({ id: 5, lastMessage: message(1, 2, "Jedeme na Island?"), unread: 1 }),
+      direct({ id: 7, members: [{ person: { ...person(4, "elena8"), fullName: "Elena Růžičková" }, status: "ACTIVE", lastReadId: null }],
+        lastMessage: { ...message(3, 4, "Díky za fotky"), conversationId: 7 } }),
+    ]);
+    render(<LanguageProvider><MemoryRouter initialEntries={["/messages"]}>
+      <Routes><Route path="/messages" element={<MessagesPage />} /></Routes>
+    </MemoryRouter></LanguageProvider>);
+    await screen.findByRole("link", { name: /lucas/ });
+    const search = screen.getByRole("searchbox", { name: "Hledat v konverzacích" });
+
+    fireEvent.change(search, { target: { value: "ruzick" } });
+    expect(screen.getByRole("link", { name: /Elena/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /lucas/ })).not.toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: "island" } });
+    expect(screen.getByRole("link", { name: /lucas/ })).toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: "xyz" } });
+    expect(screen.getByText("Nic nenalezeno.")).toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: /Nepřečtené/ }));
+    expect(screen.getByRole("link", { name: /lucas/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Elena/ })).not.toBeInTheDocument();
+  });
+});

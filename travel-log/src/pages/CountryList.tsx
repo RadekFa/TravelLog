@@ -9,14 +9,13 @@ import { useLanguage } from "../context/LanguageContext";
 import { useTrips } from "../context/TripContext";
 import { useWishlist } from "../context/WishlistContext";
 import { startedTrips } from "../utils/tripStatus";
+import { normalizeSearch as normalize } from "../utils/search";
 import { API_URL } from '../config/api';
 import "../styles/pagesStyles/CountryList.scss";
 
 const CONTINENTS = ['EU', 'AS', 'AF', 'NA', 'SA', 'OC'];
 type VisitFilter = 'all' | 'visited' | 'unvisited' | 'wishlist';
 
-// vyhledávání bez ohledu na diakritiku a velikost písmen ("cesko" najde "Česko")
-const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const CountryList: React.FC = () => {
   const { t, plural } = useLanguage();

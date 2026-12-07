@@ -28,6 +28,14 @@ const ICONS: Record<NotificationType, LucideIcon> = {
   MODERATION_NOTE: ShieldAlert,
 };
 
+// filtr v panelu: lidé (sledování, spolucestující) a reakce na cesty a komentáře; moderace jen ve Vše
+type NotificationFilter = "all" | "people" | "reactions";
+const FILTER_TYPES: Record<Exclude<NotificationFilter, "all">, NotificationType[]> = {
+  people: ["FOLLOW_REQUEST", "NEW_FOLLOWER", "FOLLOW_ACCEPTED", "TRIP_COMPANION"],
+  reactions: ["TRIP_LIKE", "TRIP_COMMENT", "COMMENT_REPLY", "COMMENT_LIKE", "COMMENT_MENTION"],
+};
+const FILTERS: NotificationFilter[] = ["all", "people", "reactions"];
+
 // kam upozornění vede
 const targetOf = (n: AppNotification) =>
   n.type === "FOLLOW_REQUEST" ? "/friends?tab=people&list=requests"
@@ -71,6 +79,7 @@ const NotificationBell: React.FC = () => {
   const [unread, setUnread] = useState(0);
   const [items, setItems] = useState<AppNotification[] | null>(null);
   const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState<NotificationFilter>("all");
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -101,6 +110,7 @@ const NotificationBell: React.FC = () => {
       return;
     }
     setOpen(true);
+    setFilter("all");
     try {
       const data = await notificationsApi.get(token);
       setItems(data.items);
@@ -110,6 +120,8 @@ const NotificationBell: React.FC = () => {
       setItems((current) => current ?? []);
     }
   };
+
+  const shown = (items ?? []).filter((n) => filter === "all" || FILTER_TYPES[filter].includes(n.type));
 
   return (
     <>
@@ -121,14 +133,27 @@ const NotificationBell: React.FC = () => {
       </button>
       {open && createPortal(
         <div ref={panelRef} className="notif-panel" role="dialog" aria-label={t('notifications.title')}>
-          <header><h2>{t('notifications.title')}</h2></header>
+          <header>
+            <h2>{t('notifications.title')}</h2>
+            {items !== null && items.length > 0 && (
+              <div className="segmented notif-filters" role="group" aria-label={t('notifications.filter_label')}>
+                {FILTERS.map((name) => (
+                  <button key={name} type="button" className={filter === name ? "active" : ""} aria-pressed={filter === name}
+                          onClick={() => setFilter(name)}>
+                    {t(`notifications.filter_${name}`)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </header>
           {items === null ? (
             <p className="notif-empty">{t('social.loading')}</p>
           ) : items.length === 0 ? (
             <p className="notif-empty"><Bell size={22} aria-hidden /> {t('notifications.empty')}</p>
           ) : (
             <div className="notif-list">
-              {([["new", items.filter((n) => n.unread)], ["earlier", items.filter((n) => !n.unread)]] as const).map(([section, list]) =>
+              {shown.length === 0 && <p className="notif-empty">{t('notifications.filter_empty')}</p>}
+              {([["new", shown.filter((n) => n.unread)], ["earlier", shown.filter((n) => !n.unread)]] as const).map(([section, list]) =>
                 list.length > 0 && (
                   <section key={section}>
                     <h3>{t(`notifications.section_${section}`)}</h3>

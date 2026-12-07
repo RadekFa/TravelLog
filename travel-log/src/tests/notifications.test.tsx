@@ -65,4 +65,21 @@ describe("Upozornění (zvoneček)", () => {
     renderBell();
     expect(await screen.findByText("9+")).toBeInTheDocument();
   });
+
+  test("filtr Lidé a Reakce ukáže jen upozornění daného druhu", async () => {
+    api.get.mockResolvedValue(overview(0));
+    renderBell();
+    fireEvent.click(await screen.findByRole("button", { name: "Upozornění" }));
+    const panel = await screen.findByRole("dialog", { name: "Upozornění" });
+    expect(panel.querySelectorAll("li")).toHaveLength(3);
+
+    fireEvent.click(screen.getByRole("button", { name: "Lidé" }));
+    expect(screen.getByRole("button", { name: "Lidé" })).toHaveAttribute("aria-pressed", "true");
+    expect(panel).toHaveTextContent("ota žádá o sledování");
+    expect(panel.querySelectorAll("li")).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Reakce" }));
+    expect(panel.querySelectorAll("li")).toHaveLength(2);
+    expect(panel).not.toHaveTextContent("ota žádá o sledování");
+  });
 });

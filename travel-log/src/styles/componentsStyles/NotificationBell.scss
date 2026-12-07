@@ -127,10 +127,17 @@
   animation: confirm-in 0.18s $ease-out both;
 
   header {
-    padding: 14px 18px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px 10px 18px;
     border-bottom: 1px solid $color-separator;
     h2 { margin: 0; font-size: 1.05rem; font-weight: 800; }
   }
+
+  .notif-filters button { padding: 5px 11px; font-size: 0.8rem; }
 
   .notif-list { padding: 4px 6px 6px; overflow-y: auto; }
 
