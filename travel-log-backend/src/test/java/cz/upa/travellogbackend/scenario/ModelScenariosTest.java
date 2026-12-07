@@ -1204,7 +1204,7 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
-    @DisplayName("MS-04 Plánovaná trasa se po návratu převede na cesty, budoucí trasu dokončit nelze")
+    @DisplayName("MS-04 Plánovaná trasa se po návratu převede na cesty, budoucí trasa na naplánované cesty")
     void ms04_plannedRoute() {
         Traveler tom = register("tom");
         ApiClient.Response created = api.post("/api/routes", tom.token(), Map.of(

@@ -39,15 +39,15 @@ Seřazeno podle priority. Hotové položky přesuň do deníku.
    - [x] Denní a týdenní obnova (denní odměna, kolo štěstí, denní úkoly, výzvy) podle časového pásma uživatele, ne serveru.
 2. **Část C kontroly aplikace** (hotovo 7. 12. 2026, viz deník).
 3. **Rychlost** (hotovo 7. 12. 2026, viz deník): hlavní stránka po přihlášení stahuje o čtvrtinu méně JS. Zbylé větší části jsou nutné: React a router (~240 kB), český překlad (~95 kB), mapa (~100 kB, jen na stránkách s mapou), administrace s grafy (~380 kB, jen pro administrátora). Další úspora by vyžadovala načítat i výchozí překlad za běhu – nevyplatí se.
-4. **Text práce a dokumentace** – až po uzavření funkcí, viz další sekce.
+4. **Text práce a dokumentace** – podklady připravené (viz další sekce). Před psaním rozhodnout nesoulad v sekci 6 podkladů (nahlašování soukromých zpráv).
 5. **Zveřejnění do portfolia** (odloženo 4. 12. 2026): frontend na Vercel, backend v Dockeru na Render, MySQL na Aiven nebo TiDB Cloud (případně Oracle Cloud Always Free). Pozor: fotky leží na disku (`app.storage.root`) a na Render free se při novém nasazení ztratí. Chybí `Dockerfile`, `vercel.json` (přesměrování pro SPA), demo data pro veřejnou instanci a návod.
 
 ## Co musí pokrýt text práce a dokumentace
 
-Dokumentace (`dokumentace/*.md` a PDF) zaostává za kódem přibližně od 2. 12. 2026. Doplnit:
+Dokumentace (`dokumentace/*.md` a PDF) zaostává za kódem přibližně od 2. 12. 2026. **Hotové podklady ke všem bodům níže jsou v [podklady-k-dokumentaci.md](podklady-k-dokumentaci.md)** (ověřené proti kódu 7. 12. 2026). Doplnit:
 
 - **Migrace** V11–V35 (popis tabulek a důvodů; dřívější V1–V10 jsou popsané).
-- **Modelové scénáře** MS-09 až MS-25 (mimo jiné MS-20 Rok v cestování, MS-21 nahlášení, MS-22 spolucestující, MS-25 odpovědi, reakce a mazání zpráv).
+- **Modelové scénáře** MS-09 až MS-25 (MS-20 nahlášení, MS-21 spolucestující, MS-22 zmínky, MS-23 sledování, MS-24 a MS-25 zprávy) a opravy MS-03 až MS-06.
 - **Funkční požadavky** pro: sledování a soukromí, aktivitu a upozornění, odměny a míle, Rok v cestování, nahlášení a moderaci, tisk deníku, spolucestující, zprávy (včetně WebSocketu), nové rozložení a navigaci, filtrování a hledání.
 - **Návrh:** model sledování (follows), zprávy (konverzace, členství, žádosti, reakce), podepsané adresy souborů, ukládání souborů na disk, překlady ve frontendu (zásada „v DB jen nutná data“).
 - **Testování:** počty testů a co pokrývají, kontrola přístupnosti (axe) a snímky na 1366/390 px.
@@ -128,3 +128,8 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
 - Překlady: 28 kopií obecných textů (ano, ne, zrušit, smazat, uložit, zpět, zavřít, odebrat) v různých sekcích sloučeno do `common.*`. Slučovaly se jen klíče se stejným textem ve všech čtyřech jazycích (např. `detail_page.back` má ve španělštině „Volver“, ne „Atrás“, takže zůstal).
 - Drobnost: v moderaci se tečka mezi autorem a státem zalamovala na nový řádek.
 - Ověřeno: frontend 233 testů, kontrola, že všechny použité klíče překladů existují (1358), a snímky oken, profilů a administrace na 1366/768/390 px ve světlém i tmavém režimu.
+
+### 7. 12. 2026 – podklady k dokumentaci
+- Nový soubor [podklady-k-dokumentaci.md](podklady-k-dokumentaci.md): nové funkční požadavky FR-20 až FR-39 a úpravy FR-04, 08–14, 17, NFR-01, 04, 05; omezení systému; migrace V11–V35 (přehled, nové a změněné tabulky, rozhodnutí); nové endpointy a WebSocket; návrhová rozhodnutí; scénáře MS-09 až MS-25 a opravy MS-03 až MS-06; počty testů. Fakta ověřena proti kódu.
+- Zjištěno: velké shrnutí roku se sdílením bylo odebráno (V32), zůstala karta „Rok na cestách“ na profilu. Popis testu MS-04 tvrdil opak toho, co test ověřuje (opraveno).
+- Otevřené: nahlášení soukromých zpráv v aplikaci není, ačkoli to zásady zmiňovaly – rozhodnout (sekce 6 podkladů).
