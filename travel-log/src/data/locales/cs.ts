@@ -81,7 +81,8 @@ const cs = {
     trips_count_one: "{count} cesta",
     trips_count_few: "{count} cesty",
     trips_count_many: "{count} cesty",
-    trips_count_other: "{count} cest"
+    trips_count_other: "{count} cest",
+    avatar_upload_failed: "Profilovou fotku se nepodařilo nahrát. Zkus to prosím znovu."
   },
   progress_bar: {
     goal_title: "Cestovatelský cíl",
@@ -509,7 +510,8 @@ const cs = {
     videos_many: "{count} videa",
     videos_other: "{count} videí",
     video_alt: "Video z cesty",
-    video_too_large: "Video {name} je větší než {max} MB."
+    video_too_large: "Video {name} je větší než {max} MB.",
+    page_title: "Cesta"
   },
   social: {
     subtitle: "Sleduj cestovatele – veřejné účty hned, soukromé po schválení. Když se sledujete navzájem, jste přátelé.",
@@ -690,7 +692,8 @@ const cs = {
     trip_done: "Proběhlo",
     status_scheduled: "Naplánovaná",
     status_ongoing: "Právě probíhá",
-    converted_hint: "Změny trasy se do vytvořených cest nepropíší – termín nebo poznámky cesty uprav v jejím detailu."
+    converted_hint: "Změny trasy se do vytvořených cest nepropíší – termín nebo poznámky cesty uprav v jejím detailu.",
+    back_to_list: "Zpět na trasy"
   },
   account: {
     title: "Účet",
@@ -717,7 +720,11 @@ const cs = {
     delete_failed: "Účet se nepodařilo zrušit."
   },
   common: {
-    back: "Zpět"
+    back: "Zpět",
+    loading: "Načítám…",
+    load_failed: "Data se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.",
+    retry: "Zkusit znovu",
+    action_failed: "Akci se nepodařilo dokončit. Zkus to prosím znovu."
   },
   trip_card: {
     days_one: "{count} den",

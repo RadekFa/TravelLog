@@ -6,6 +6,8 @@ import { useLanguage } from "../context/LanguageContext";
 import { socialApi, type Person } from "../services/socialApi";
 import FriendActionButton from "./FriendActionButton";
 import PersonAvatar from "./PersonAvatar";
+import PageHeader from "./PageHeader";
+import { EmptyState, LoadingState } from "./StateMessage";
 import "../styles/componentsStyles/LockedTrip.scss";
 
 // cizí cesta, kterou přihlášený nesmí vidět (např. otevřená z označení v komentáři):
@@ -23,8 +25,15 @@ const LockedTrip: React.FC<{ tripId: number }> = ({ tripId }) => {
     return () => { ignore = true; };
   }, [token, tripId]);
 
-  if (owner === undefined) return <div className="trip-detail-status"><h2>{t("trip_detail.loading")}</h2></div>;
-  if (owner === null) return <div className="trip-detail-status"><h2>{t("trip_detail.not_found")}</h2></div>;
+  if (owner === undefined) return <div className="page"><LoadingState text={t("trip_detail.loading")} className="fullscreen" /></div>;
+  if (owner === null) {
+    return (
+      <div className="page">
+        <PageHeader title={t("trip_detail.page_title")} back fallback="/friends" />
+        <EmptyState icon={<Lock size={26} />} text={t("trip_detail.not_found")} />
+      </div>
+    );
+  }
 
   // už o sledování požádal(a): čeká se na schválení
   const following = owner.relation === "REQUESTED";

@@ -1,11 +1,5 @@
 @use '../variables.scss' as *;
 
-.trip-detail-status {
-  padding: 60px 20px;
-  text-align: center;
-  color: $color-text-secondary;
-}
-
 .trip-detail-page {
   min-height: 100vh;
   background: $color-background;

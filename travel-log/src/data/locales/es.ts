@@ -148,7 +148,8 @@ const es = {
     trips_count_one: "{count} viaje",
     trips_count_few: "{count} viajes",
     trips_count_many: "{count} viajes",
-    trips_count_other: "{count} viajes"
+    trips_count_other: "{count} viajes",
+    avatar_upload_failed: "No se pudo subir la foto de perfil. Inténtalo de nuevo."
   },
   user_stats: {
     countries_visited: "Países Visitados",
@@ -509,7 +510,8 @@ const es = {
     videos_many: "{count} vídeos",
     videos_other: "{count} vídeos",
     video_alt: "Vídeo del viaje",
-    video_too_large: "El vídeo {name} supera los {max} MB."
+    video_too_large: "El vídeo {name} supera los {max} MB.",
+    page_title: "Viaje"
   },
   social: {
     subtitle: "Sigue a viajeros: cuentas públicas al instante, privadas tras aprobación. Si os seguís mutuamente, sois amigos.",
@@ -690,7 +692,8 @@ const es = {
     trip_done: "Hecho",
     status_scheduled: "Planificada",
     status_ongoing: "En curso",
-    converted_hint: "Los cambios en la ruta no se copian a los viajes creados: edita las fechas o notas en la página del viaje."
+    converted_hint: "Los cambios en la ruta no se copian a los viajes creados: edita las fechas o notas en la página del viaje.",
+    back_to_list: "Volver a las rutas"
   },
   account: {
     title: "Cuenta",
@@ -717,7 +720,11 @@ const es = {
     delete_failed: "No se pudo eliminar la cuenta."
   },
   common: {
-    back: "Atrás"
+    back: "Atrás",
+    loading: "Cargando…",
+    load_failed: "No se pudieron cargar los datos. Revisa la conexión e inténtalo de nuevo.",
+    retry: "Reintentar",
+    action_failed: "No se pudo completar la acción. Inténtalo de nuevo."
   },
   trip_card: {
     days_one: "{count} día",

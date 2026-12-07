@@ -4,6 +4,7 @@ import { describe, test, expect, vi, beforeEach } from "vitest";
 import TripDetail from "../pages/TripDetail";
 import { LanguageProvider } from "../context/LanguageContext";
 import type { Trip } from "../context/TripContext";
+import { ApiError } from "../services/socialApi";
 
 const settingsMock = vi.hoisted(() => ({ language: 'cs' }));
 const tripsMock = vi.hoisted(() => ({
@@ -37,7 +38,9 @@ vi.mock('../context/FriendsContext', () => ({
 }));
 // cizí cesta (detail jen pro čtení) se načítá přes socialApi
 const socialMock = vi.hoisted(() => ({ trip: vi.fn(), tripOwner: vi.fn() }));
-vi.mock('../services/socialApi', () => ({ socialApi: socialMock }));
+vi.mock('../services/socialApi', async (importOriginal) => ({
+  ApiError: (await importOriginal<typeof import('../services/socialApi')>()).ApiError, socialApi: socialMock,
+}));
 vi.mock('../context/AlertToastContext', () => ({ useAlertToast: () => ({ showAlert: vi.fn() }) }));
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ token: 'token', user: { id: 31, role: 'ROLE_USER' } })
@@ -127,15 +130,29 @@ describe("Detail cesty", () => {
   });
 
   test("u neexistující nebo nepřístupné cesty zobrazí hlášku", async () => {
-    socialMock.trip.mockRejectedValue(new Error('HTTP 404'));
+    socialMock.trip.mockRejectedValue(new ApiError('HTTP 404', 404));
     socialMock.tripOwner.mockRejectedValue(new Error('HTTP 404'));
     renderAt('/trips/999');
     expect(await screen.findByText('Cesta nebyla nalezena')).toBeInTheDocument();
     expect(socialMock.trip).toHaveBeenCalledWith('token', 999);
   });
 
+  test("výpadek sítě neukáže zámek, ale chybu s možností zkusit to znovu", async () => {
+    socialMock.tripOwner.mockClear();
+    socialMock.trip.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    socialMock.trip.mockResolvedValueOnce({
+      owner: { id: 4, username: 'hans3', fullName: null, avatarUrl: null, relation: 'FRIEND' as const, followsMe: 'NONE' as const },
+      trip: trip({ id: 171 }),
+    });
+    renderAt('/trips/171');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Data se nepodařilo načíst');
+    expect(socialMock.tripOwner).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Zkusit znovu' }));
+    expect(await screen.findByRole('link', { name: /hans3/ })).toBeInTheDocument();
+  });
+
   test("cizí cestu, kterou nesmí vidět, ukáže zamčenou s výzvou ke sledování autora", async () => {
-    socialMock.trip.mockRejectedValue(new Error('HTTP 403'));
+    socialMock.trip.mockRejectedValue(new ApiError('HTTP 403', 403));
     socialMock.tripOwner.mockResolvedValue({ id: 4, username: 'ina', fullName: null, avatarUrl: null, relation: 'NONE', followsMe: 'NONE' as const });
     renderAt('/trips/170');
     expect(await screen.findByText('Tuhle cestu zatím nevidíš')).toBeInTheDocument();

@@ -14,6 +14,7 @@ import AdminActivityLog from '../components/AdminActivityLog';
 import AdminReports from '../components/AdminReports';
 import { reportsApi } from '../services/reportsApi';
 import { adminApi, type AdminOverview, type DailyActivity } from '../services/adminApi';
+import { ErrorState } from '../components/StateMessage';
 
 import '../styles/pagesStyles/AdminPage.scss';
 import '../styles/componentsStyles/AdminPanels.scss';
@@ -28,6 +29,9 @@ const AdminPage = () => {
     const [loginUser, setLoginUser] = useState<{ id: number; username: string } | null>(null);
     // počet nahlášeného obsahu čekajícího na vyřízení (odznak u záložky)
     const [openReports, setOpenReports] = useState(0);
+    // přehled se nenačetl – místo věčné kostry chyba s „Zkusit znovu“
+    const [overviewFailed, setOverviewFailed] = useState(false);
+    const [attempt, setAttempt] = useState(0);
     const { token } = useAuth();
     const { t } = useLanguage();
     // aktivní záložka je v URL, aby přežila obnovení stránky
@@ -39,15 +43,16 @@ const AdminPage = () => {
         if (!token || tab !== 'overview') return;
         let ignore = false; // výsledek starého požadavku se zahodí, pokud se mezitím změní token
 
-        adminApi.overview(token)
-            .then(data => { if (!ignore) setOverview(data); })
-            .catch(error => console.error("Error fetching admin overview:", error));
-        adminApi.activity(token, 30)
-            .then(data => { if (!ignore) setActivity(data); })
-            .catch(error => console.error("Error fetching admin activity:", error));
+        Promise.all([adminApi.overview(token), adminApi.activity(token, 30)])
+            .then(([data, days]) => {
+                if (ignore) return;
+                setOverview(data);
+                setActivity(days);
+            })
+            .catch(() => { if (!ignore) setOverviewFailed(true); });
 
         return () => { ignore = true; };
-    }, [token, tab]);
+    }, [token, tab, attempt]);
 
     useEffect(() => {
         if (!token) return;
@@ -85,7 +90,10 @@ const AdminPage = () => {
                 </nav>
 
                 <div className="admin-content fade-in-up" key={tab}>
-                    {tab === 'overview' && (
+                    {tab === 'overview' && overviewFailed && (
+                        <ErrorState onRetry={() => { setOverviewFailed(false); setAttempt((n) => n + 1); }} />
+                    )}
+                    {tab === 'overview' && !overviewFailed && (
                         <>
                             <AdminStats overview={overview} />
                             <div className="admin-overview-grid">

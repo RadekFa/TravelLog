@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { startedTrips } from "../utils/tripStatus";
+import { startedTrips, travelingSince } from "../utils/tripStatus";
+import { canGoBack } from "../utils/navigation";
+import { ErrorState, LoadingState } from "../components/StateMessage";
 import { Ban, CalendarDays, ChevronLeft, Lock, MessageCircle } from "lucide-react";
 import PersonAvatar from "../components/PersonAvatar";
 import FriendActionButton from "../components/FriendActionButton";
@@ -74,8 +76,25 @@ const UserProfilePage: React.FC = () => {
     return () => { ignore = true; };
   }, [token, id, reloadKey]);
 
-  if (failed) return <div className="user-profile-status"><h2>{t('profile_view.not_found')}</h2></div>;
-  if (!profile) return <div className="user-profile-status"><h2>{t('social.loading')}</h2></div>;
+  // při přímém otevření odkazu není kam se vracet – pak do Komunity
+  const goBack = () => (canGoBack() ? navigate(-1) : navigate('/friends'));
+
+  if (failed || !profile) {
+    return (
+      <div className="user-profile-page">
+        <div className="page">
+          <div className="page-header">
+            <div className="page-header-text">
+              <button type="button" className="page-back" onClick={goBack}><ChevronLeft size={18} /> {t('common.back')}</button>
+            </div>
+          </div>
+          {failed
+            ? <ErrorState text={t('profile_view.not_found')} onRetry={() => { setFailed(false); setReloadKey((key) => key + 1); }} />
+            : <LoadingState />}
+        </div>
+      </div>
+    );
+  }
 
   const person = profile.user;
   const updatePerson = (changed: Person) => {
@@ -107,12 +126,13 @@ const UserProfilePage: React.FC = () => {
   // statistiky profilu počítají jen cesty, které už začaly
   const countryCodes = new Set(startedTrips(trips).map((trip) => trip.country.isoCode));
   const continents = new Set(startedTrips(trips).map((trip) => trip.country.continent));
+  const since = travelingSince(profile.registrationYear, trips);
 
   return (
     <div className="user-profile-page">
       <div className="page">
       <header className="user-profile-header fade-in-up">
-        <button className="icon-btn icon-btn-glass user-profile-back" onClick={() => navigate(-1)} aria-label={t('profile_view.back')}>
+        <button className="icon-btn icon-btn-glass user-profile-back" onClick={goBack} aria-label={t('profile_view.back')}>
           <ChevronLeft size={22} />
         </button>
         <div className="user-profile-identity">
@@ -125,9 +145,7 @@ const UserProfilePage: React.FC = () => {
               <span aria-hidden> · </span>
               <strong>{profile.following}</strong> {plural('follows.following', profile.following)}
             </p>
-            {profile.registrationYear && (
-              <p className="user-profile-since">{t('profile_view.traveling_since', { year: profile.registrationYear })}</p>
-            )}
+            {since && <p className="user-profile-since">{t('profile_view.traveling_since', { year: since })}</p>}
           </div>
         </div>
         <div className="user-profile-actions">

@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { baseTranslations } from "../data/translations";
-import { ArrowDown, ArrowUp, CalendarClock, CheckCircle2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarClock, CheckCircle2, Route as RouteIcon, Trash2 } from "lucide-react";
 import PageHeader from "../components/PageHeader";
+import { EmptyState, LoadingState } from "../components/StateMessage";
 import ConfirmPopover from "../components/ConfirmPopover";
 import CountryPicker from "../components/CountryPicker";
 import DateRangeInput from "../components/DateRangeInput";
@@ -95,8 +96,16 @@ const RouteEditorPage: React.FC = () => {
     return () => { ignore = true; };
   }, [token, id, isNew, fill]);
 
-  if (notFound) return <div className="route-editor-status"><h2>{t('routes.not_found')}</h2></div>;
-  if (!loaded) return <div className="route-editor-status"><h2>{t('routes.loading')}</h2></div>;
+  if (notFound) {
+    return (
+      <div className="page">
+        <PageHeader title={t('routes.title')} back="/routes" />
+        <EmptyState icon={<RouteIcon size={26} />} text={t('routes.not_found')}
+                    action={<Link to="/routes" className="btn btn-secondary btn-sm">{t('routes.back_to_list')}</Link>} />
+      </div>
+    );
+  }
+  if (!loaded) return <div className="page"><LoadingState text={t('routes.loading')} className="fullscreen" /></div>;
 
   // každá úprava formuláře označí trasu jako neuloženou
   const edit = <T,>(setter: (value: T) => void) => (value: T) => { setter(value); setDirty(true); };

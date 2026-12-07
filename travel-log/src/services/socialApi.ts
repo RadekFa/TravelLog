@@ -101,6 +101,15 @@ export interface CommentPreview {
   replies?: number;   // počet odpovědí (v náhledu nejsou)
 }
 
+// chyba odpovědi serveru i se stavovým kódem (403/404 = nepřístupné, ostatní = porucha)
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
 const request = async <T>(token: string | null, path: string, init: RequestInit = {}): Promise<T> => {
   const response = await fetch(`${API_URL}/api/${path}`, {
     ...init,
@@ -114,7 +123,7 @@ const request = async <T>(token: string | null, path: string, init: RequestInit 
     } catch {
       // odpověď bez těla
     }
-    throw new Error(message);
+    throw new ApiError(message, response.status);
   }
   return response.status === 204 ? (undefined as T) : response.json();
 };

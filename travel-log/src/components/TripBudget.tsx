@@ -9,7 +9,7 @@ import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIc
 import { EXPENSE_CATEGORIES, expenseIcons, type ExpenseCategory } from "../data/expenseCategories";
 import { baseTranslations } from "../data/translations";
 import { loadRates, convert, type Rates } from "../services/exchangeApi";
-import { loadCountries } from "../services/countriesCache";
+import { loadCountries } from "../services/countriesApi";
 import { budgetState, formatMoney, summarize } from "../utils/budget";
 import { tripDays } from "../utils/format";
 import "../styles/componentsStyles/TripBudget.scss";

@@ -10,7 +10,7 @@ import { API_URL } from "../config/api";
 import "../styles/componentsStyles/AdminPanels.scss";
 
 // stránkovaný seznam s tlačítkem "Načíst další"
-const usePaged = <T,>(load: (page: number) => Promise<PageResponse<T>>) => {
+const usePaged = <T,>(load: (page: number) => Promise<PageResponse<T>>, onError: () => void) => {
   const [items, setItems] = useState<T[]>([]);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
@@ -24,7 +24,7 @@ const usePaged = <T,>(load: (page: number) => Promise<PageResponse<T>>) => {
         setItems((prev) => (page === 0 ? result.items : [...prev, ...result.items]));
         setTotalPages(result.totalPages);
       })
-      .catch((error) => console.error("Moderation load failed:", error))
+      .catch(() => { if (!ignore) onError(); })
       .finally(() => { if (!ignore) setLoading(false); });
     return () => { ignore = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -38,8 +38,9 @@ const AdminModeration: React.FC = () => {
   const { token } = useAuth();
   const { t, lang } = useLanguage();
   const { showAlert } = useAlertToast();
-  const photos = usePaged<ModerationPhoto>((page) => adminApi.photos(token, page));
-  const notes = usePaged<ModerationNote>((page) => adminApi.notes(token, page));
+  const loadFailed = () => showAlert(t('common.load_failed'), 'error');
+  const photos = usePaged<ModerationPhoto>((page) => adminApi.photos(token, page), loadFailed);
+  const notes = usePaged<ModerationNote>((page) => adminApi.notes(token, page), loadFailed);
 
   const formatDate = (date: string) => new Date(date).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" });
 

@@ -8,6 +8,7 @@ const apiMock = vi.hoisted(() => ({ actions: vi.fn() }));
 vi.mock('../services/adminApi', () => ({ adminApi: apiMock }));
 vi.mock('../context/SettingsContext', () => ({ useSettings: () => ({ settings: { language: 'cs' } }) }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ token: 'token' }) }));
+vi.mock('../context/AlertToastContext', () => ({ useAlertToast: () => ({ showAlert: vi.fn() }) }));
 
 describe("Záznam akcí administrátorů", () => {
   test("zobrazí akce s přeloženým názvem a čitelným cílem", async () => {

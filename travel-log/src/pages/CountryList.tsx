@@ -1,16 +1,17 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { Search } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import SectionTabs from "../components/SectionTabs";
-import ContinentRow, { type ExploreCountry } from "../components/ContinentRow";
+import ContinentRow from "../components/ContinentRow";
 import CountryCard from "../components/CountryCard";
-import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useTrips } from "../context/TripContext";
 import { useWishlist } from "../context/WishlistContext";
 import { startedTrips } from "../utils/tripStatus";
 import { normalizeSearch as normalize } from "../utils/search";
-import { API_URL } from '../config/api';
+import { useCountries } from '../utils/useCountries';
+import { TOTAL_COUNTRIES } from '../services/countriesApi';
+import { EmptyState, ErrorState } from '../components/StateMessage';
 import "../styles/pagesStyles/CountryList.scss";
 
 const CONTINENTS = ['EU', 'AS', 'AF', 'NA', 'SA', 'OC'];
@@ -19,26 +20,14 @@ type VisitFilter = 'all' | 'visited' | 'unvisited' | 'wishlist';
 
 const CountryList: React.FC = () => {
   const { t, plural } = useLanguage();
-  const { token } = useAuth();
   const { trips } = useTrips();
   const { codes: wishCodes } = useWishlist();
   const [searchTerm, setSearchTerm] = useState("");
   const [continent, setContinent] = useState<string>('all');
   const [visitFilter, setVisitFilter] = useState<VisitFilter>('all');
-  const [countries, setCountries] = useState<ExploreCountry[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!token) return;
-    fetch(`${API_URL}/api/countries`, { headers: { "Authorization": `Bearer ${token}` } })
-      .then((response) => {
-        if (!response.ok) throw new Error(t('explore_page.error_fetch'));
-        return response.json();
-      })
-      .then((data: ExploreCountry[]) => setCountries(data))
-      .catch((error) => console.error("Backend error:", error))
-      .finally(() => setLoading(false));
-  }, [token, t]);
+  const { countries: loaded, failed, retry } = useCountries();
+  const countries = useMemo(() => loaded ?? [], [loaded]);
+  const loading = loaded === null && !failed;
 
   const visitedCodes = useMemo(() => new Set(startedTrips(trips).map((trip) => trip.country.isoCode)), [trips]);
 
@@ -73,7 +62,7 @@ const CountryList: React.FC = () => {
       <div className="page">
         <SectionTabs section="explore" />
         <PageHeader
-          eyebrow={t('explore_page.visited_of', { visited: visitedCodes.size, total: countries.length || 196 })}
+          eyebrow={t('explore_page.visited_of', { visited: visitedCodes.size, total: countries.length || TOTAL_COUNTRIES })}
           title={t('explore_page.title')}
         />
 
@@ -108,7 +97,9 @@ const CountryList: React.FC = () => {
           </div>
         </div>
 
-        {loading ? (
+        {failed ? (
+          <ErrorState onRetry={retry} />
+        ) : loading ? (
           <div className="explore-skeleton">
             {Array.from({ length: 5 }, (_, i) => <div key={i} className="skeleton" />)}
           </div>
@@ -129,11 +120,7 @@ const CountryList: React.FC = () => {
             </div>
           </>
         ) : (
-          <div className="card empty-state">
-            <span className="empty-icon"><Search size={26} /></span>
-            <h3>{t('explore_page.empty_title')}</h3>
-            <p>{t('explore_page.empty_text')}</p>
-          </div>
+          <EmptyState icon={<Search size={26} />} title={t('explore_page.empty_title')} text={t('explore_page.empty_text')} />
         )}
       </div>
     </div>

@@ -81,7 +81,8 @@ const en = {
     trips_count_one: "{count} trip",
     trips_count_few: "{count} trips",
     trips_count_many: "{count} trips",
-    trips_count_other: "{count} trips"
+    trips_count_other: "{count} trips",
+    avatar_upload_failed: "Couldn't upload the profile photo. Please try again."
   },
   progress_bar: {
     goal_title: "Travel Goal",
@@ -509,7 +510,8 @@ const en = {
     videos_many: "{count} videos",
     videos_other: "{count} videos",
     video_alt: "Trip video",
-    video_too_large: "Video {name} is larger than {max} MB."
+    video_too_large: "Video {name} is larger than {max} MB.",
+    page_title: "Trip"
   },
   social: {
     subtitle: "Follow travellers – public accounts right away, private ones after approval. Following each other makes you friends.",
@@ -690,7 +692,8 @@ const en = {
     trip_done: "Done",
     status_scheduled: "Scheduled",
     status_ongoing: "Under way",
-    converted_hint: "Route changes are not copied to the created trips – edit a trip's dates or notes on its page."
+    converted_hint: "Route changes are not copied to the created trips – edit a trip's dates or notes on its page.",
+    back_to_list: "Back to routes"
   },
   account: {
     title: "Account",
@@ -717,7 +720,11 @@ const en = {
     delete_failed: "Account could not be deleted."
   },
   common: {
-    back: "Back"
+    back: "Back",
+    loading: "Loading…",
+    load_failed: "Couldn't load the data. Check your connection and try again.",
+    retry: "Try again",
+    action_failed: "Couldn't complete the action. Please try again."
   },
   trip_card: {
     days_one: "{count} day",

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { House, Plus, Plane } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
@@ -21,6 +21,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { coverPhoto } from "../utils/media";
 import { API_URL } from '../config/api';
 import { tripDays } from '../utils/format';
+import { useCountries } from '../utils/useCountries';
+import { TOTAL_COUNTRIES } from '../services/countriesApi';
 import '../styles/pagesStyles/MainPage.scss';
 
 const RECENT_TRIPS = 10;
@@ -30,24 +32,18 @@ const greetingKey = (hour: number) => hour < 12 ? 'main_page.greeting_morning' :
 
 const MainPage: React.FC = () => {
     const [isModalOpen, setModalOpen] = useState(false);
-    const [allCountries, setAllCountries] = useState<{ isoCode: string; continent: string }[]>([]);
+    // jen celkový počet států pro cíl a statistiky; bez číselníku stačí pevný počet
+    const { countries: allCountries } = useCountries();
     const { trips: allTrips } = useTrips();
     // statistiky a poslední cesty počítají jen cesty, které už začaly
     const trips = useMemo(() => startedTrips(allTrips), [allTrips]);
     const upcoming = useMemo(() => plannedTrips(allTrips), [allTrips]);
     const ongoing = trips.find((trip) => tripStatus(trip) === 'ongoing');
     const spotlight = ongoing ?? upcoming[0];
-    const { token, user } = useAuth();
+    const { user } = useAuth();
     const { settings, updateSettings } = useSettings();
     const { t } = useLanguage();
 
-    useEffect(() => {
-        if (!token) return;
-        fetch(`${API_URL}/api/countries`, { headers: { "Authorization": `Bearer ${token}` } })
-            .then(res => res.json())
-            .then(data => setAllCountries(data))
-            .catch(err => console.error(t('main_page.error_loading'), err));
-    }, [token, t]);
 
     const visitedCountries = trips.map(trip => trip.country);
     const visitedIsoCodes = new Set(visitedCountries.map(c => c.isoCode));
@@ -116,7 +112,7 @@ const MainPage: React.FC = () => {
                     <div className="home-side">
                         <MapLegend
                             visitedCount={uniqueVisitedCount}
-                            totalCount={allCountries.length > 0 ? allCountries.length : 195}
+                            totalCount={allCountries?.length || TOTAL_COUNTRIES}
                             continentCount={continentCount}
                             tripCount={trips.length}
                             daysTravelled={daysTravelled}

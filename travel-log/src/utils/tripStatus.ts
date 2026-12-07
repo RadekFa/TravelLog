@@ -15,6 +15,13 @@ export const tripStatus = (trip: Dated, today = todayIso()): TripStatus =>
 export const startedTrips = <T extends Dated>(trips: T[], today = todayIso()): T[] =>
   trips.filter((trip) => trip.arrivalDate <= today);
 
+// „Cestuje od“: rok první proběhlé cesty, nebo rok registrace, pokud je dřív (nebo cesty chybí)
+export const travelingSince = (registrationYear: number | null | undefined, trips: Dated[]): number | null => {
+  const years = startedTrips(trips).map((trip) => Number(trip.arrivalDate.slice(0, 4)));
+  if (registrationYear) years.push(registrationYear);
+  return years.length > 0 ? Math.min(...years) : null;
+};
+
 // naplánované cesty od nejbližší
 export const plannedTrips = <T extends Dated>(trips: T[], today = todayIso()): T[] =>
   trips.filter((trip) => trip.arrivalDate > today).sort((a, b) => a.arrivalDate.localeCompare(b.arrivalDate));

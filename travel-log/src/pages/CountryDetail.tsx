@@ -24,15 +24,9 @@ import { formatCompact } from "../utils/format";
 import { coverPhoto } from "../utils/media";
 import { canGoBack } from "../utils/navigation";
 import { API_URL } from '../config/api';
+import { loadCountries, loadCountry, type Country } from '../services/countriesApi';
 import "../styles/pagesStyles/CountryDetail.scss";
 
-interface Country {
-  isoCode: string;
-  continent: string;
-  population: number;
-  areaKm2: number;
-  currencyCode: string;
-}
 
 const NEARBY_COUNT = 12;
 
@@ -71,20 +65,12 @@ const CountryDetail = () => {
 
   useEffect(() => {
     if (!code) return;
-    const headers = { "Authorization": `Bearer ${token}` };
     let ignore = false;
-    Promise.all([
-      fetch(`${API_URL}/api/countries/${code}`, { headers }),
-      fetch(`${API_URL}/api/countries`, { headers }),
-    ])
-      .then(async ([detailRes, allRes]) => {
-        const result = detailRes.ok && allRes.ok
-          ? { code, country: await detailRes.json(), all: await allRes.json(), error: null }
-          : { code, country: null, all: [], error: t('detail_page.error_not_found') };
-        if (!ignore) setData(result);
+    Promise.all([loadCountry(token, code), loadCountries(token)])
+      .then(([country, all]) => {
+        if (!ignore) setData({ code, country, all, error: country ? null : t('detail_page.error_not_found') });
       })
-      .catch((err) => {
-        console.error("Fetch error:", err);
+      .catch(() => {
         if (!ignore) setData({ code, country: null, all: [], error: t('detail_page.error_connect') });
       });
     return () => { ignore = true; };

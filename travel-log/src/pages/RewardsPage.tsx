@@ -5,6 +5,7 @@ import {
   RotateCw, ShieldCheck, Smartphone, Sparkles, Target, type LucideIcon,
 } from "lucide-react";
 import PageHeader from "../components/PageHeader";
+import { ErrorState, LoadingState } from "../components/StateMessage";
 import SectionTabs from "../components/SectionTabs";
 import ConfirmPopover from "../components/ConfirmPopover";
 import LuckyWheel from "../components/LuckyWheel";
@@ -37,6 +38,7 @@ const RewardsPage: React.FC = () => {
   const [data, setData] = useState<RewardsOverview | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let ignore = false;
@@ -44,7 +46,7 @@ const RewardsPage: React.FC = () => {
       .then((result) => { if (!ignore) setData(result); })
       .catch(() => { if (!ignore) setFailed(true); });
     return () => { ignore = true; };
-  }, [token]);
+  }, [token, attempt]);
 
   // akce vrací nový stav stránky; štítek mílí v horní liště se obnoví
   const run = async (action: () => Promise<RewardsOverview>, success?: (result: RewardsOverview) => string) => {
@@ -61,8 +63,18 @@ const RewardsPage: React.FC = () => {
     }
   };
 
-  if (failed) return <div className="rewards-page"><div className="page"><SectionTabs section="game" /><p className="friends-empty error">{t("social.load_failed")}</p></div></div>;
-  if (!data) return <div className="rewards-page"><div className="page"><SectionTabs section="game" /><p className="friends-empty">{t("social.loading")}</p></div></div>;
+  // záložky a hlavička stojí i během načítání, aby po načtení obsah neposkočil
+  if (failed || !data) {
+    return (
+      <div className="rewards-page">
+        <div className="page rewards-layout">
+          <SectionTabs section="game" />
+          <PageHeader title={t("rewards.title")} subtitle={t("rewards.subtitle")} />
+          {failed ? <ErrorState onRetry={() => { setFailed(false); setAttempt((n) => n + 1); }} /> : <LoadingState />}
+        </div>
+      </div>
+    );
+  }
 
   const { checkin, wheel, quests, questBonus, shop, purchases } = data;
   const miles = (count: number) => plural("rewards.miles", count);

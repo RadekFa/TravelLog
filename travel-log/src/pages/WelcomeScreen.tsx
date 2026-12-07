@@ -14,6 +14,7 @@ import WeatherIcon from '../components/WeatherIcon';
 import { countryFlag } from '../utils/countryAssets';
 import { achievementIcons } from '../data/achievementIcons';
 import '../styles/pagesStyles/WelcomeScreen.scss';
+import { TOTAL_COUNTRIES } from '../services/countriesApi';
 
 // formulář se načte až při potřebě (Formik a Yup nejsou ve startovacím balíčku)
 const AuthForm = React.lazy(() => import('../components/AuthForm'));
@@ -129,7 +130,7 @@ const WelcomeScreen: React.FC = () => {
 
   // skutečná fakta o aplikaci místo vymyšlených recenzí
   const facts = [
-    { icon: Globe2, value: 196, key: 'countries' },
+    { icon: Globe2, value: TOTAL_COUNTRIES, key: 'countries' },
     { icon: Trophy, value: 54, key: 'achievements' },
     { icon: Languages, value: 4, key: 'languages' },
     { icon: ShieldCheck, value: 3, key: 'privacy' },

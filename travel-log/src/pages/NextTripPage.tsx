@@ -6,7 +6,6 @@ import { Compass, House, MapPin, Route as RouteIcon, RotateCcw, Users } from 'lu
 import PageHeader from '../components/PageHeader';
 import SectionTabs from '../components/SectionTabs';
 import DartIcon from '../components/DartIcon';
-import { useAuth } from '../context/AuthContext';
 import { useTrips } from '../context/TripContext';
 import { useSettings } from '../context/SettingsContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -18,15 +17,12 @@ import { countryCentroids } from '../data/countryCentroids';
 import { countryFlag, countryImage } from '../utils/countryAssets';
 import { distanceKm, zoomForArea } from '../utils/geo';
 import { formatCompact } from '../utils/format';
-import { API_URL } from '../config/api';
+import { useCountries } from '../utils/useCountries';
+import { ErrorState } from '../components/StateMessage';
+import type { Country as CountryData } from '../services/countriesApi';
 import '../styles/pagesStyles/NextTripPage.scss';
 
-interface Country {
-  isoCode: string;
-  continent: string;
-  population: number;
-  areaKm2: number;
-}
+type Country = Pick<CountryData, 'isoCode' | 'continent' | 'population' | 'areaKm2'>;
 
 type Phase = 'idle' | 'spinning' | 'flying' | 'landed';
 
@@ -115,13 +111,13 @@ const DartBoard: React.FC<{ target: Country | null; phase: Phase; reduceMotion: 
 
 // Kam příště? – hod šipkou do mapy náhodně vybere stát pro další cestu
 const NextTripPage: React.FC = () => {
-  const { token } = useAuth();
   const { trips } = useTrips();
   const { settings } = useSettings();
   const { t, lang } = useLanguage();
   const reduceMotion = useReducedMotion();
 
-  const [countries, setCountries] = useState<Country[]>([]);
+  const { countries: loaded, failed, retry } = useCountries();
+  const countries = loaded ?? [];
   const [continent, setContinent] = useState('all');
   const [onlyNew, setOnlyNew] = useState(true);
   const [onlyWishlist, setOnlyWishlist] = useState(false);
@@ -131,13 +127,6 @@ const NextTripPage: React.FC = () => {
   const [target, setTarget] = useState<Country | null>(null);
   const [history, setHistory] = useState<string[]>([]);
   const timers = useRef<number[]>([]);
-
-  useEffect(() => {
-    fetch(`${API_URL}/api/countries`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((response) => response.json())
-      .then(setCountries)
-      .catch((error) => console.error('Countries load failed:', error));
-  }, [token]);
 
   // při odchodu ze stránky se zastaví rozběhnuté časovače
   useEffect(() => () => timers.current.forEach((id) => clearTimeout(id)), []);
@@ -226,7 +215,8 @@ const NextTripPage: React.FC = () => {
           </label>
         </div>
 
-        <section className={`card next-trip-board phase-${phase}`}>
+        {failed && <ErrorState onRetry={retry} />}
+        {!failed && <section className={`card next-trip-board phase-${phase}`}>
           <ComposableMap viewBox="70 80 740 400" projectionConfig={{ scale: 160 }}>
             {/* státy ze seznamu přání jsou šrafované stejně jako na hlavní mapě */}
             <defs>
@@ -254,7 +244,7 @@ const NextTripPage: React.FC = () => {
               {pool.length === 0 && countries.length > 0 ? t('next_trip.empty_pool') : t('next_trip.pool', { count: pool.length })}
             </span>
           </div>
-        </section>
+        </section>}
 
         <AnimatePresence>
           {phase === 'landed' && target && (

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import '../styles/componentsStyles/MapLegend.scss';
 import { useLanguage } from '../context/LanguageContext';
+import { TOTAL_COUNTRIES } from '../services/countriesApi';
 
 interface MapLegendProps {
   visitedCount: number;
@@ -14,7 +15,7 @@ const RADIUS = 52;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 // hlavní karta statistik: podíl procestovaného světa a souhrnná čísla
-const MapLegend: React.FC<MapLegendProps> = ({ visitedCount, totalCount = 195, continentCount = 0, tripCount = 0, daysTravelled = 0 }) => {
+const MapLegend: React.FC<MapLegendProps> = ({ visitedCount, totalCount = TOTAL_COUNTRIES, continentCount = 0, tripCount = 0, daysTravelled = 0 }) => {
   const { t, lang } = useLanguage();
   const percentage = totalCount > 0 ? (visitedCount / totalCount) * 100 : 0;
   const [animatedOffset, setAnimatedOffset] = useState(CIRCUMFERENCE);

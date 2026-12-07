@@ -18,6 +18,7 @@ const wishMock = vi.hoisted(() => ({
 
 vi.mock('../context/WishlistContext', () => ({ useWishlist: () => wishMock }));
 vi.mock('../context/SettingsContext', () => ({ useSettings: () => ({ settings: { language: 'cs' } }) }));
+vi.mock('../context/AlertToastContext', () => ({ useAlertToast: () => ({ showAlert: vi.fn() }) }));
 
 const trip = (isoCode: string, arrivalDate: string) => ({ country: { isoCode, continent: 'AS' }, arrivalDate });
 

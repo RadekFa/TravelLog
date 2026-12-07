@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Heart } from "lucide-react";
 import { useWishlist } from "../context/WishlistContext";
 import { useLanguage } from "../context/LanguageContext";
+import { useAlertToast } from "../context/AlertToastContext";
 import "../styles/componentsStyles/Wishlist.scss";
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 const WishButton: React.FC<Props> = ({ isoCode, variant = 'soft', compact = false }) => {
   const { codes, toggle } = useWishlist();
   const { t } = useLanguage();
+  const { showAlert } = useAlertToast();
   const [busy, setBusy] = useState(false);
   const [burst, setBurst] = useState(0);
   const active = codes.has(isoCode);
@@ -30,8 +32,8 @@ const WishButton: React.FC<Props> = ({ isoCode, variant = 'soft', compact = fals
     try {
       await toggle(isoCode);
       if (!active) setBurst(Date.now());
-    } catch (err) {
-      console.error('Wishlist update failed:', err);
+    } catch {
+      showAlert(t('common.action_failed'), 'error');
     } finally {
       setBusy(false);
     }

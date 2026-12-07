@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
+import { useAlertToast } from "../context/AlertToastContext";
 import { adminApi, type AdminActionEntry } from "../services/adminApi";
 import "../styles/componentsStyles/AdminPanels.scss";
 
@@ -8,15 +9,16 @@ import "../styles/componentsStyles/AdminPanels.scss";
 const AdminActivityLog: React.FC = () => {
   const { token } = useAuth();
   const { t, lang } = useLanguage();
+  const { showAlert } = useAlertToast();
   const [actions, setActions] = useState<AdminActionEntry[] | null>(null);
 
   useEffect(() => {
     let ignore = false;
     adminApi.actions(token, 0)
       .then((result) => { if (!ignore) setActions(result.items); })
-      .catch((error) => console.error("Audit log load failed:", error));
+      .catch(() => { if (!ignore) showAlert(t('common.load_failed'), 'error'); });
     return () => { ignore = true; };
-  }, [token]);
+  }, [token, showAlert, t]);
 
   return (
     <div className="admin-panel">

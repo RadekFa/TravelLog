@@ -10,9 +10,9 @@ import { passportPages, passportStamps, type PassportStamp } from "../utils/pass
 import { downloadPassport } from "../utils/passportImage";
 import { fromIsoDate } from "../utils/date";
 import "../styles/pagesStyles/PassportPage.scss";
+import { TOTAL_COUNTRIES } from '../services/countriesApi';
 
 const PER_PAGE = 8;
-const TOTAL_COUNTRIES = 196;
 
 type Slot = { kind: 'stamp'; stamp: PassportStamp } | { kind: 'wish'; isoCode: string } | { kind: 'empty' };
 

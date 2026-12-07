@@ -48,7 +48,8 @@ const de = {
     trips_count_one: "{count} Reise",
     trips_count_few: "{count} Reisen",
     trips_count_many: "{count} Reisen",
-    trips_count_other: "{count} Reisen"
+    trips_count_other: "{count} Reisen",
+    avatar_upload_failed: "Das Profilfoto konnte nicht hochgeladen werden. Bitte versuche es erneut."
   },
   user_stats: {
     countries_visited: "Besuchte Länder",
@@ -509,7 +510,8 @@ const de = {
     videos_many: "{count} Videos",
     videos_other: "{count} Videos",
     video_alt: "Reisevideo",
-    video_too_large: "Das Video {name} ist größer als {max} MB."
+    video_too_large: "Das Video {name} ist größer als {max} MB.",
+    page_title: "Reise"
   },
   social: {
     subtitle: "Folge Reisenden – öffentlichen Konten sofort, privaten nach Bestätigung. Folgt ihr euch gegenseitig, seid ihr Freunde.",
@@ -690,7 +692,8 @@ const de = {
     trip_done: "Erledigt",
     status_scheduled: "Geplant",
     status_ongoing: "Läuft gerade",
-    converted_hint: "Änderungen der Route werden nicht in die erstellten Reisen übernommen – bearbeite Daten oder Notizen auf der Reiseseite."
+    converted_hint: "Änderungen der Route werden nicht in die erstellten Reisen übernommen – bearbeite Daten oder Notizen auf der Reiseseite.",
+    back_to_list: "Zurück zu den Routen"
   },
   account: {
     title: "Konto",
@@ -717,7 +720,11 @@ const de = {
     delete_failed: "Das Konto konnte nicht gelöscht werden."
   },
   common: {
-    back: "Zurück"
+    back: "Zurück",
+    loading: "Wird geladen…",
+    load_failed: "Die Daten konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut.",
+    retry: "Erneut versuchen",
+    action_failed: "Die Aktion konnte nicht abgeschlossen werden. Bitte versuche es erneut."
   },
   trip_card: {
     days_one: "{count} Tag",

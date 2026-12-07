@@ -33,9 +33,9 @@ const AdminUsers: React.FC<{ onShowLogins: (user: { id: number; username: string
         // další stránka se připojí za již načtené uživatele
         setData((current) => page > 0 && current ? { ...result, items: [...current.items, ...result.items] } : result);
       })
-      .catch((error) => console.error('Admin users load failed:', error));
+      .catch(() => { if (!ignore) showAlert(t('common.load_failed'), 'error'); });
     return () => { ignore = true; };
-  }, [token, debounced, status, page, reloadKey]);
+  }, [token, debounced, status, page, reloadKey, showAlert, t]);
 
   const reload = () => { setPage(0); setReloadKey((key) => key + 1); };
 

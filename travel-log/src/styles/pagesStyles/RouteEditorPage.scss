@@ -1,11 +1,5 @@
 @use '../variables.scss' as *;
 
-.route-editor-status {
-  padding: 60px 20px;
-  text-align: center;
-  color: $color-text-secondary;
-}
-
 .route-editor-page {
   min-height: 100vh;
   background: $color-background;

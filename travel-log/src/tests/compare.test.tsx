@@ -26,6 +26,7 @@ describe("Srovnání map – výpočet", () => {
 });
 
 vi.mock('../context/SettingsContext', () => ({ useSettings: () => ({ settings: { language: 'cs' } }) }));
+vi.mock('../context/AlertToastContext', () => ({ useAlertToast: () => ({ showAlert: vi.fn() }) }));
 vi.mock('../context/TripContext', () => ({
   useTrips: () => ({ trips: [
     { id: 1, country: { isoCode: 'it', continent: 'EU' }, arrivalDate: '2025-05-01', departureDate: '2025-05-05' },

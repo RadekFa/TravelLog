@@ -180,4 +180,6 @@
   }
 
   .friend-action-status:not(.friend) { color: rgba(255, 255, 255, 0.8); }
+  // „Přátelé“ ve světlé azurové – tmavě modrá na navy pozadí skoro nebyla vidět
+  .friend-action-status.friend { color: $azure-300; }
 }

@@ -6,6 +6,7 @@ import { useTrips } from "../context/TripContext";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import { categoryOf, gamificationApi, rarityOf, type Achievement, type AchievementCategory } from "../services/gamificationApi";
 import ShareAchievementDialog from "./ShareAchievementDialog";
+import { ErrorState, LoadingState } from "./StateMessage";
 import '../styles/componentsStyles/Achievements.scss';
 
 type Filter = 'all' | 'unlocked' | 'locked';
@@ -20,7 +21,10 @@ const byProgress = (a: Achievement, b: Achievement) => {
 };
 
 const Achievements = () => {
-  const [achievements, setAchievements] = useState<Achievement[]>([]);
+  // null = načítá se; failed = načtení selhalo
+  const [loaded, setAchievements] = useState<Achievement[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [filter, setFilter] = useState<Filter>('all');
   const [category, setCategory] = useState<AchievementCategory | 'all'>('all');
   const [isExpanded, setIsExpanded] = useState(false);
@@ -35,10 +39,11 @@ const Achievements = () => {
     let ignore = false;
     gamificationApi.achievements(token)
       .then((data) => { if (!ignore) setAchievements(data); })
-      .catch((err) => console.error("Error fetching achievements:", err));
+      .catch(() => { if (!ignore) setFailed(true); });
     return () => { ignore = true; };
-  }, [token, trips]);
+  }, [token, trips, attempt]);
 
+  const achievements = useMemo(() => loaded ?? [], [loaded]);
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
   const visible = useMemo(() => achievements
     .filter((a) => filter === 'all' || (filter === 'unlocked') === a.unlocked)
@@ -51,6 +56,17 @@ const Achievements = () => {
     { key: 'unlocked', label: t('achievements_ui.filter_unlocked') },
     { key: 'locked', label: t('achievements_ui.filter_locked') },
   ];
+
+  if (loaded === null) {
+    return (
+      <section className="achievements-section">
+        <div className="section-title"><h2>{t('profile.achievements')}</h2></div>
+        {failed
+          ? <ErrorState onRetry={() => { setFailed(false); setAttempt((n) => n + 1); }} />
+          : <LoadingState />}
+      </section>
+    );
+  }
 
   return (
     <section className="achievements-section">

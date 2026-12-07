@@ -4,6 +4,7 @@ import { CalendarClock, Camera, NotebookPen, Pencil, Plane, Search, SearchX, Tra
 import { formatDateRange, tripDays } from "../utils/format";
 import { useTrips, type Trip } from "../context/TripContext";
 import { useLanguage } from "../context/LanguageContext";
+import { useAlertToast } from "../context/AlertToastContext";
 import { transportIcons } from "../data/transport";
 import { diaryProgress } from "../utils/diary";
 import { countryFlag, countryImage } from "../utils/countryAssets";
@@ -25,6 +26,7 @@ const SORTS: TripSort[] = ['newest', 'oldest', 'longest', 'photos'];
 // s vlastní úvodní fotkou (jinak obrázkem státu), termínem, délkou, fotkami a deníkem
 const ProfileCountries = () => {
   const { trips, deleteTrip } = useTrips();
+  const { showAlert } = useAlertToast();
   const { t, lang, plural } = useLanguage();
   const [isExpanded, setIsExpanded] = useState(false);
   const [editingTripId, setEditingTripId] = useState<number | null>(null);
@@ -45,8 +47,8 @@ const ProfileCountries = () => {
   const handleDelete = async (id: number) => {
     try {
       await deleteTrip(id);
-    } catch (err) {
-      console.error("Failed to delete trip:", err);
+    } catch {
+      showAlert(t('common.action_failed'), 'error');
     }
   };
 

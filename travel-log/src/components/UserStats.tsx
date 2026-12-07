@@ -1,7 +1,7 @@
 import { CalendarHeart, Earth, Flag, Target } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTrips } from "../context/TripContext";
-import { startedTrips } from "../utils/tripStatus";
+import { startedTrips, travelingSince } from "../utils/tripStatus";
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from '../context/LanguageContext';
 import '../styles/componentsStyles/UserStats.scss';
@@ -22,7 +22,7 @@ const UserStats = () => {
     { key: 'countries', icon: Flag, tint: 'azure', value: visitedCount, label: t('user_stats.countries_visited') },
     { key: 'continents', icon: Earth, tint: 'soft', value: continentCount, label: t('user_stats.continents_visited') },
     { key: 'goal', icon: Target, tint: 'azure', value: `${goalPercentage}%`, label: t('user_stats.travel_goal') },
-    { key: 'since', icon: CalendarHeart, tint: 'ocean', value: user?.registrationYear || new Date().getFullYear(), label: t('user_stats.traveling_since') },
+    { key: 'since', icon: CalendarHeart, tint: 'ocean', value: travelingSince(user?.registrationYear, allTrips) ?? new Date().getFullYear(), label: t('user_stats.traveling_since') },
   ];
 
   return (

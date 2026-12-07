@@ -12,7 +12,9 @@ import TripPacking from "../components/TripPacking";
 import { daysBetween, todayIso, tripStatus } from "../utils/tripStatus";
 import { useTrips } from "../context/TripContext";
 import { useAuth } from "../context/AuthContext";
-import { socialApi, type TripView } from "../services/socialApi";
+import { ApiError, socialApi, type TripView } from "../services/socialApi";
+import PageHeader from "../components/PageHeader";
+import { ErrorState, LoadingState } from "../components/StateMessage";
 import PersonAvatar from "../components/PersonAvatar";
 import ReportDialog from "../components/ReportDialog";
 import LockedTrip from "../components/LockedTrip";
@@ -50,22 +52,36 @@ const TripDetail: React.FC = () => {
   const tripId = Number(id);
   const ownTrip = trips.find((tr) => tr.id === tripId);
   const isOwn = ownTrip !== undefined;
-  const [foreign, setForeign] = useState<{ id: number; view: TripView | null } | null>(null);
+  // failed = porucha (síť, server); nepřístupná cesta (403/404) má jen view = null
+  const [foreign, setForeign] = useState<{ id: number; view: TripView | null; failed?: boolean } | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (loading || isOwn) return;
     let ignore = false;
     socialApi.trip(token, tripId)
       .then((view) => { if (!ignore) setForeign({ id: tripId, view }); })
-      .catch(() => { if (!ignore) setForeign({ id: tripId, view: null }); });
+      .catch((err) => {
+        if (ignore) return;
+        const hidden = err instanceof ApiError && (err.status === 403 || err.status === 404);
+        setForeign({ id: tripId, view: null, failed: !hidden });
+      });
     return () => { ignore = true; };
-  }, [loading, isOwn, tripId, token]);
+  }, [loading, isOwn, tripId, token, attempt]);
 
   const foreignView = foreign?.id === tripId ? foreign.view : null;
   const trip = ownTrip ?? foreignView?.trip;
   const readOnly = !isOwn;
 
-  if (loading || (!isOwn && foreign?.id !== tripId)) return <div className="trip-detail-status"><h2>{t('trip_detail.loading')}</h2></div>;
+  if (loading || (!isOwn && foreign?.id !== tripId)) return <div className="page"><LoadingState text={t('trip_detail.loading')} className="fullscreen" /></div>;
+  if (!isOwn && foreign?.failed) {
+    return (
+      <div className="page">
+        <PageHeader title={t('trip_detail.page_title')} back fallback="/friends" />
+        <ErrorState onRetry={() => { setForeign(null); setAttempt((n) => n + 1); }} />
+      </div>
+    );
+  }
   // cizí cestu, kterou nesmí vidět, ukáže jako zamčenou s výzvou ke sledování autora
   if (!trip) return <LockedTrip tripId={tripId} />;
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Ban, CheckCircle2, KeyRound, Monitor, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useAlertToast } from '../context/AlertToastContext';
 import { adminApi, type LoginEntry, type LoginOutcome, type PageResponse } from '../services/adminApi';
 import { describeDevice } from '../utils/device';
 
@@ -22,6 +23,7 @@ interface Props {
 const AdminLogins: React.FC<Props> = ({ user, onClearUser }) => {
   const { token } = useAuth();
   const { t, lang } = useLanguage();
+  const { showAlert } = useAlertToast();
   const [failedOnly, setFailedOnly] = useState(false);
   const [page, setPage] = useState(0);
   const [data, setData] = useState<PageResponse<LoginEntry> | null>(null);
@@ -34,9 +36,9 @@ const AdminLogins: React.FC<Props> = ({ user, onClearUser }) => {
         if (ignore) return;
         setData((current) => page > 0 && current ? { ...result, items: [...current.items, ...result.items] } : result);
       })
-      .catch((error) => console.error('Login history load failed:', error));
+      .catch(() => { if (!ignore) showAlert(t('common.load_failed'), 'error'); });
     return () => { ignore = true; };
-  }, [token, page, userId, failedOnly]);
+  }, [token, page, userId, failedOnly, showAlert, t]);
 
   const formatTime = (value: string) =>
     new Date(value).toLocaleString(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });

@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAlertToast } from "../context/AlertToastContext";
 import { accountApi, ApiError, type Account } from "../services/adminApi";
+import { ErrorState } from "./StateMessage";
 import "../styles/componentsStyles/AccountSettings.scss";
 
 // stejné pravidlo jako na backendu (@StrongPassword) a při registraci
@@ -21,6 +22,8 @@ const AccountSettings: React.FC = () => {
   const [passwords, setPasswords] = useState({ current: "", next: "", confirm: "" });
   const [deletePassword, setDeletePassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let ignore = false;
@@ -30,10 +33,11 @@ const AccountSettings: React.FC = () => {
         setAccount(data);
         setProfile({ fullName: data.fullName ?? "", username: data.username, birthDate: data.birthDate ?? "" });
       })
-      .catch((error) => console.error("Account load failed:", error));
+      .catch(() => { if (!ignore) setFailed(true); });
     return () => { ignore = true; };
-  }, [token]);
+  }, [token, attempt]);
 
+  if (failed) return <ErrorState onRetry={() => { setFailed(false); setAttempt((n) => n + 1); }} />;
   if (!account) return null;
 
   const run = async (action: () => Promise<void>, failure: (error: unknown) => string) => {

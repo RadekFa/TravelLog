@@ -9,7 +9,7 @@ import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIc
 import { capitalLocations } from "../data/capitalLocations";
 import { PACKING_CATEGORIES, packingIcons, packingQuantity, seasonalWeather, suggestPacking, type PackingCategory, type PackingReason } from "../data/packingTemplates";
 import { fetchWeather } from "../services/weatherApi";
-import { loadCountries } from "../services/countriesCache";
+import { loadCountries } from "../services/countriesApi";
 import { celebrate } from "../utils/celebrations";
 import { tripDays } from "../utils/format";
 import { daysBetween, todayIso } from "../utils/tripStatus";

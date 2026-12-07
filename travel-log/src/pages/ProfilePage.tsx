@@ -4,6 +4,7 @@ import { Camera, Settings, Sparkles, BookUser } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext"; // Import lokalizace
+import { useAlertToast } from "../context/AlertToastContext";
 import UserStats from '../components/UserStats';
 import TaggedTrips from '../components/TaggedTrips';
 import OwnFollowCounts from '../components/OwnFollowCounts';
@@ -14,6 +15,7 @@ import YearInReview from '../components/YearInReview';
 import { useTrips } from "../context/TripContext";
 import { startedTrips } from "../utils/tripStatus";
 import { gamificationApi, type Level } from "../services/gamificationApi";
+import { useCountries } from "../utils/useCountries";
 import { API_URL } from "../config/api";
 import { initialsAvatar } from "../utils/avatar";
 import { cropTransform } from "../utils/image";
@@ -23,17 +25,11 @@ const ProfilePage = () => {
   const { user, token } = useAuth();
   const { settings, uploadProfilePicture, removeProfilePicture } = useSettings();
   const { t, lang } = useLanguage();
+  const { showAlert } = useAlertToast();
   const { trips } = useTrips();
   const [level, setLevel] = useState<Level | null>(null);
-  const [allCountries, setAllCountries] = useState<{ isoCode: string; continent: string }[]>([]);
-
-  useEffect(() => {
-    if (!token) return;
-    fetch(`${API_URL}/api/countries`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((res) => res.json())
-      .then(setAllCountries)
-      .catch((error) => console.error("Countries load failed:", error));
-  }, [token]);
+  // číselník států pro přehled kontinentů (bez něj se přehled jen neukáže)
+  const { countries: allCountries } = useCountries();
 
   // úroveň se přepočítá po každé změně cest (body za státy, cesty a úspěchy)
   useEffect(() => {
@@ -95,8 +91,8 @@ const ProfilePage = () => {
     setIsMenuOpen(false);
     try {
       await removeProfilePicture();
-    } catch (error) {
-      console.error("Failed to remove profile picture:", error);
+    } catch {
+      showAlert(t('common.action_failed'), 'error');
     }
   };
 
@@ -160,7 +156,7 @@ const ProfilePage = () => {
         // Export do komprimovaného formátu JPEG a nahrání na server
         canvas.toBlob((blob) => {
           if (!blob) return;
-          uploadProfilePicture(blob).catch((error) => console.error("Failed to upload profile picture:", error));
+          uploadProfilePicture(blob).catch(() => showAlert(t('profile.avatar_upload_failed'), 'error'));
         }, "image/jpeg", 0.85);
 
         setIsCropOpen(false);
@@ -226,7 +222,7 @@ const ProfilePage = () => {
         <YearInReview />
 
         <div className="section-title"><h2>{t('main_page.continents_title')}</h2></div>
-        <ContinentStats visitedCountries={startedTrips(trips).map((trip) => trip.country)} allCountries={allCountries} />
+        {allCountries && <ContinentStats visitedCountries={startedTrips(trips).map((trip) => trip.country)} allCountries={allCountries} />}
 
         <TravelCalendar />
 

@@ -10,6 +10,7 @@ import ScrollToTop from './components/ScrollToTop';
 import { AlertToastProvider } from './context/AlertToastContext';
 import { FriendsProvider } from './context/FriendsContext';
 import { WishlistProvider } from './context/WishlistContext';
+import { LoadingState } from './components/StateMessage';
 
 // kostra s navigací (a s ní knihovna animací) se stahuje až po přihlášení, ne s úvodní stránkou
 const AppShell = lazy(() => import('./components/AppShell'));
@@ -35,11 +36,8 @@ const WishlistPage = lazy(() => import('./pages/WishlistPage'));
 const AchievementsPage = lazy(() => import('./pages/AchievementsPage'));
 const MessagesPage = lazy(() => import('./pages/MessagesPage'));
 
-const PageLoader = () => (
-  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-    <div className="loader">Loading...</div>
-  </div>
-);
+// než se stáhne kód stránky (stránky se načítají až při prvním otevření)
+const PageLoader = () => <LoadingState className="fullscreen" />;
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode; adminOnly?: boolean }> = ({ children, adminOnly }) => {
   const { isAuthenticated, user } = useAuth();

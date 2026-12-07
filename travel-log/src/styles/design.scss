@@ -381,6 +381,41 @@
   p { margin: 0; max-width: 40ch; }
 }
 
+// prázdný stav uvnitř jiné karty nebo seznamu (bez vlastní karty)
+.empty-state.compact {
+  gap: 8px;
+  padding: 24px 12px;
+
+  .empty-icon { width: 48px; height: 48px; }
+  .empty-icon svg { width: 22px; height: 22px; }
+}
+
+// --- načítání a chyba ---------------------------------------------------------------
+.state-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px 20px;
+  color: $color-text-secondary;
+  font-size: 0.95rem;
+}
+
+.state-spinner {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid $color-accent-soft;
+  border-top-color: $color-accent-strong;
+  border-radius: 50%;
+  animation: state-spin 0.8s linear infinite;
+}
+
+@keyframes state-spin { to { transform: rotate(360deg); } }
+
+// načítání celé stránky (než se stáhne kód stránky nebo její data)
+.state-loading.fullscreen { min-height: 60vh; }
+
 // --- nenápadné načítání ---------------------------------------------------------
 .skeleton {
   border-radius: $border-radius;
