@@ -46,7 +46,7 @@ public class FileStorageService {
         ImageType type = detectImageType(file)
                 .orElseThrow(() -> new IllegalArgumentException("Unsupported image format"));
         try (InputStream in = file.getInputStream()) {
-            return store(in, type, file.getSize(), directory);
+            return store(in, type, directory);
         } catch (IOException e) {
             throw new UncheckedIOException("Could not store file", e);
         }
@@ -70,11 +70,13 @@ public class FileStorageService {
         String contentType = image.map(ImageType::getContentType).orElseGet(() -> video.get().getContentType());
         try (InputStream in = file.getInputStream()) {
             String path = write(in, extension, directory);
-            // poloha a další metadata se z videa odstraní hned po uložení (u fotek to dělá prohlížeč při zmenšení)
-            if (video.isPresent() && video.get() != VideoType.WEBM) {
+            // poloha a další metadata se odstraní hned po uložení (u fotek je odstraní už prohlížeč, tohle je pojistka)
+            if (image.isPresent()) {
+                ImageMetadata.strip(resolve(path), image.get());
+            } else if (video.get() != VideoType.WEBM) {
                 VideoMetadata.strip(resolve(path));
             }
-            return new StoredMedia(path, contentType, file.getSize(), video.isPresent());
+            return new StoredMedia(path, contentType, Files.size(resolve(path)), video.isPresent());
         } catch (IOException e) {
             throw new UncheckedIOException("Could not store file", e);
         }
@@ -85,14 +87,16 @@ public class FileStorageService {
         ImageType type = ImageType.detect(Arrays.copyOf(content, Math.min(content.length, 12)))
                 .orElseThrow(() -> new IllegalArgumentException("Unsupported image format"));
         try (InputStream in = new ByteArrayInputStream(content)) {
-            return store(in, type, content.length, directory);
+            return store(in, type, directory);
         } catch (IOException e) {
             throw new UncheckedIOException("Could not store file", e);
         }
     }
 
-    private StoredFile store(InputStream in, ImageType type, long size, String directory) throws IOException {
-        return new StoredFile(write(in, type.getExtension(), directory), type, size);
+    private StoredFile store(InputStream in, ImageType type, String directory) throws IOException {
+        String path = write(in, type.getExtension(), directory);
+        ImageMetadata.strip(resolve(path), type);
+        return new StoredFile(path, type, Files.size(resolve(path)));
     }
 
     private String write(InputStream in, String extension, String directory) throws IOException {

@@ -28,7 +28,7 @@ Bakalářská práce „Webová aplikace cestovatelský deník“. Jediný vývo
 # backend (port 8080; DB a tajemství přes proměnné prostředí, výchozí hodnoty v application.properties)
 cd travel-log-backend
 ./mvnw spring-boot:run
-./mvnw -o test                       # testy backendu (109 testů, včetně modelových scénářů MS-01 až MS-25)
+./mvnw -o test                       # testy backendu (114 testů, včetně modelových scénářů MS-01 až MS-25)
 ./mvnw -o -q -DskipTests package     # jar pro spuštění: java -jar target/travel-log-backend-0.0.1-SNAPSHOT.jar
 
 # frontend (port 5173)

@@ -12,7 +12,7 @@ Tento soubor slouží k tomu, aby šlo na práci kdykoli navázat: po pauze, na 
 
 ## Aktuální stav (7. 12. 2026)
 
-Funkčně je aplikace téměř hotová. Poslední práce: celková kontrola aplikace (chyby, vzhled, sjednocení) a odstranění tří známých omezení (poloha ve videích, kvíz, časové pásmo).
+Funkčně je aplikace téměř hotová. Poslední práce: celková kontrola aplikace (chyby, vzhled, sjednocení) a odstranění známých omezení (metadata fotek a videí, kvíz, časové pásmo).
 
 **Hotové moduly:**
 - Účty: registrace, přihlášení (JWT), nastavení (jazyk cs/en/es/de, tmavý režim, viditelnost profilu, publikum aktivity), změna hesla, zrušení účtu, blokování uživatelů, historie přihlášení.
@@ -25,7 +25,7 @@ Funkčně je aplikace téměř hotová. Poslední práce: celková kontrola apli
 - Administrace: přehled, uživatelé, log aktivit, přihlášení, fronta moderace nahlášeného obsahu.
 - Rozhraní: rozložení pro počítač (postranní panel) a telefon (plovoucí spodní menu, pět sekcí se záložkami), filtrování a hledání v cestách, konverzacích a upozorněních, jednotné stavy načítání, chyb a prázdných seznamů.
 
-**Testy:** backend 109 testů (služby + modelové scénáře MS-01 až MS-25 v `scenario/ModelScenariosTest.java`), frontend 229 testů (Vitest).
+**Testy:** backend 114 testů (služby + modelové scénáře MS-01 až MS-25 v `scenario/ModelScenariosTest.java`), frontend 229 testů (Vitest).
 
 **Poslední migrace:** `V35__message_replies_reactions.sql`.
 
@@ -60,7 +60,7 @@ Dokumentace (`dokumentace/*.md` a PDF) zaostává za kódem přibližně od 2. 1
 - Backend při sestavení bere vlajky z `../travel-log/public/flags` (pom.xml) – při nasazení v Dockeru musí být v kontextu sestavení celý repozitář, nejen složka backendu.
 - Časové pásmo posílá prohlížeč, takže si ho uživatel může změnit. Den tím posune nejvýš o jeden a odměny jsou vázané na datum, takže nic navíc nezíská. Ostatní „dnes“ (zda cesta už začala, úspěchy, žebříček) se dál počítá podle data serveru – rozdíl je nejvýš pár hodin kolem půlnoci.
 - Náčrt trasy v tisku deníku je schematický (bez mapových dlaždic).
-- Fotky se zbavují metadat v prohlížeči; obrázek nahraný přímo přes API (mimo aplikaci) by je ponechal.
+- Obrázek nahraný přímo přes API (mimo aplikaci) přijde o informaci o otočení z EXIF, takže se může zobrazit otočený. Aplikace fotky před nahráním otáčí sama, jí se to netýká. Fotky nahrané před 7. 12. 2026 server dodatečně neupravoval (z aplikace ale metadata neměly).
 
 ## Deník
 
@@ -107,3 +107,8 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
 - Proč takhle: dokud aplikace dostává kód otázky i kódy možností ze stejné tabulky, je odpověď jen porovnání kódů. Stačí, aby jedna strana přišla jako hotový text nebo obrázek.
 - Ověřeno: `QuizServiceTest` (otázka nikdy neobsahuje odpověď, vlajky bez názvu), upravený scénář MS-14 (správné odpovědi čte test z uloženého kola v DB) a živé kolo v prohlížeči (režim Mix i Vlajky, vlajky se načtou, vyhodnocení zvýrazní správnou možnost).
 - Testy: backend 109, frontend 229.
+
+### 7. 12. 2026 – metadata fotek i na serveru
+- Nová třída `storage/ImageMetadata`: po uložení každého obrázku (fotky cest, profilové fotky, obrázky ve zprávách) vystřihne bloky s metadaty – JPEG: EXIF, XMP, IPTC, komentáře a data za koncem obrázku (přidané náhledy, „pohyblivé fotky“); PNG: `eXIf`, `tEXt`, `zTXt`, `iTXt`, `tIME`; WebP: `EXIF`, `XMP ` a jejich příznaky ve `VP8X`. Barevný profil ICC zůstává.
+- Proč: prohlížeč metadata odstraňuje už teď (canvas), ale obrázek nahraný přímo přes API by je nesl dál. Teď je soukromí polohy ošetřené na serveru pro fotky i videa.
+- Ověřeno: `ImageMetadataTest` (skutečné JPEG/PNG z ImageIO s vloženou polohou) a na souborech z ffmpeg (běžný i progresivní JPEG, PNG, WebP ztrátový i bezeztrátový) – pixely beze změny, poloha v souboru nezůstala. Backend 114 testů.
