@@ -1,0 +1,54 @@
+@use '../variables.scss' as *;
+
+// připomínka hry na Domů: jeden řádek s ikonou, stavem výzev a odměn a šipkou
+.game-reminder {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 8px;
+  padding: 14px 16px;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  transition: transform 0.2s $ease-out, box-shadow 0.25s $ease-out;
+
+  &:hover { transform: translateY(-1px); box-shadow: $box-shadow-hover; }
+  &.claimable { box-shadow: $box-shadow, inset 0 0 0 2px color-mix(in srgb, #ffd166 55%, transparent); }
+}
+
+.game-reminder-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: radial-gradient(circle at 70% 20%, color-mix(in srgb, $azure-500 45%, $navy-700), $navy-800 75%);
+  color: #ffd166;
+
+  .claimable & svg { animation: game-reminder-wiggle 2.4s ease-in-out infinite; }
+}
+
+@keyframes game-reminder-wiggle {
+  0%, 70%, 100% { transform: rotate(0) scale(1); }
+  80% { transform: rotate(-14deg) scale(1.12); }
+  90% { transform: rotate(10deg) scale(1.06); }
+}
+
+.game-reminder-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+
+  strong { font-size: 1rem; color: $color-text-dark; }
+  span { font-size: 0.88rem; color: $color-text-secondary; }
+}
+
+.game-reminder-arrow { flex-shrink: 0; color: $color-text-secondary; }
+
+@media (prefers-reduced-motion: reduce) {
+  .game-reminder { transition: none; }
+  .claimable .game-reminder-icon svg { animation: none; }
+}

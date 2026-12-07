@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, ChevronLeft, Flag, Flame, Landmark, RotateCcw, Shuffle, Timer, Trophy, X } from "lucide-react";
+import { Check, Flag, Flame, Landmark, RotateCcw, Shuffle, Timer, Trophy, X } from "lucide-react";
 import PageHeader from "../components/PageHeader";
+import SectionTabs from "../components/SectionTabs";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAchievementToast } from "../context/AchievementToastContext";
@@ -143,8 +144,8 @@ const QuizPage: React.FC = () => {
   return (
     <div className="quiz-page">
       <div className="page">
-        <PageHeader title={t('quiz.title')} subtitle={t('quiz.subtitle')}
-                    actions={<Link to="/countries" className="btn btn-secondary"><ChevronLeft size={18} /> {t('bottom_menu.explore')}</Link>} />
+        <SectionTabs section="game" />
+        <PageHeader title={t('quiz.title')} subtitle={t('quiz.subtitle')} />
 
         {phase === 'start' && (
           <>

@@ -1,5 +1,5 @@
 import type React from 'react';
-import { BookUser, Compass, Earth, Gamepad2, Gift, MessageCircle, Route, ShieldCheck, UserRound, Users } from 'lucide-react';
+import { Compass, Earth, MessageCircle, ShieldCheck, Trophy, UserRound, Users } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFriends } from '../context/FriendsContext';
 import { useAuth } from '../context/AuthContext';
@@ -19,7 +19,34 @@ export interface NavItem {
 export const matchesPath = (pathname: string, prefixes: string[]) =>
   prefixes.some((prefix) => pathname === prefix || pathname.startsWith(prefix + '/'));
 
-// hlavní sekce aplikace – stejné pro spodní menu na telefonu i postranní panel na počítači
+// záložky uvnitř sekcí: adresa a klíč popisku (všechny záložky sekce svítí v hlavní navigaci jako jedna položka)
+export const SECTION_TABS = {
+  explore: [
+    { to: '/countries', label: 'sections.countries' },
+    { to: '/next', label: 'sections.next' },
+    { to: '/wishlist', label: 'sections.wishlist' },
+    { to: '/routes', label: 'sections.routes' },
+  ],
+  game: [
+    { to: '/passport', label: 'sections.passport' },
+    { to: '/achievements', label: 'sections.achievements' },
+    { to: '/rewards', label: 'sections.rewards' },
+    { to: '/quiz', label: 'sections.quiz' },
+  ],
+} as const;
+
+export type Section = keyof typeof SECTION_TABS;
+
+const sectionPaths = (section: Section) => SECTION_TABS[section].map((tab) => tab.to as string);
+
+/*
+hlavní sekce aplikace – stejné pro spodní menu na telefonu i postranní panel na počítači
+- Domů: moje mapa a cesty
+- Objevovat: státy, Kam příště, seznam přání a trasy (vše k plánování)
+- Komunita: aktivita přátel, lidé a žebříček
+- Hra: cestovní pas, úspěchy s výzvami, odměny a kvíz
+- Profil: já jako cestovatel (na telefonu se z něj otevírá i nastavení)
+*/
 export const useNavItems = (): NavItem[] => {
   const { t } = useLanguage();
   const { incomingRequests } = useFriends();
@@ -27,11 +54,11 @@ export const useNavItems = (): NavItem[] => {
 
   const items: NavItem[] = [
     { to: '/map', label: t('bottom_menu.home'), icon: Earth, matches: ['/map', '/trips'] },
-    { to: '/countries', label: t('bottom_menu.explore'), icon: Compass, matches: ['/countries', '/country', '/next', '/quiz'] },
-    { to: '/routes', label: t('bottom_menu.routes'), icon: Route, matches: ['/routes'] },
+    { to: '/countries', label: t('bottom_menu.explore'), icon: Compass, matches: [...sectionPaths('explore'), '/country'] },
     // odznak: žádosti o sledování čekající na mé schválení
-    { to: '/friends', label: t('bottom_menu.friends'), icon: Users, matches: ['/friends', '/users'], badge: incomingRequests },
-    { to: '/profile', label: t('bottom_menu.profile'), icon: UserRound, matches: ['/profile', '/settings', '/passport', '/rewards'] },
+    { to: '/friends', label: t('bottom_menu.community'), icon: Users, matches: ['/friends', '/users'], badge: incomingRequests },
+    { to: '/passport', label: t('bottom_menu.game'), icon: Trophy, matches: sectionPaths('game') },
+    { to: '/profile', label: t('bottom_menu.profile'), icon: UserRound, matches: ['/profile', '/settings'] },
   ];
   if (user?.role === 'ROLE_ADMIN') {
     items.push({ to: '/admin', label: t('bottom_menu.admin'), icon: ShieldCheck, matches: ['/admin'] });
@@ -48,14 +75,4 @@ export const useMessagesNavItem = (): NavItem => {
     to: '/messages', label: t('messages.title'), icon: MessageCircle, matches: ['/messages'],
     badge: count, badgeLabel: t('messages.badge', { count }),
   };
-};
-
-// stránky, které se na telefonu otevírají z profilu nebo objevování; na počítači je na ně místo přímo v panelu
-export const useSecondaryNavItems = (): NavItem[] => {
-  const { t } = useLanguage();
-  return [
-    { to: '/passport', label: t('passport.title'), icon: BookUser, matches: ['/passport'] },
-    { to: '/rewards', label: t('rewards.title'), icon: Gift, matches: ['/rewards'] },
-    { to: '/quiz', label: t('quiz.title'), icon: Gamepad2, matches: ['/quiz'] },
-  ];
 };

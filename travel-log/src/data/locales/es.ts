@@ -65,13 +65,12 @@ const es = {
     explore: "Explorar",
     settings: "Ajustes",
     profile: "Perfil",
-    friends: "Amigos",
     friends_badge: "Solicitudes de seguimiento: {count}",
-    routes: "Rutas",
     admin: "Admin",
     label: "Navegación principal",
     next: "¿A dónde ahora?",
-    more: "Más"
+    community: "Comunidad",
+    game: "Juego"
   },
   add_trip: {
     add_title: "Añadir nuevo viaje",
@@ -513,7 +512,6 @@ const es = {
     video_too_large: "El vídeo {name} supera los {max} MB."
   },
   social: {
-    title: "Amigos",
     subtitle: "Sigue a viajeros: cuentas públicas al instante, privadas tras aprobación. Si os seguís mutuamente, sois amigos.",
     tab_activity: "Actividad",
     tab_friends: "Amigos",
@@ -969,7 +967,8 @@ const es = {
     map_count_many: "{count} países en tu lista de deseos",
     map_count_other: "{count} países en tu lista de deseos",
     dream_come_true: "Sueño cumplido",
-    dream_stamp: "Sueño cumplido"
+    dream_stamp: "Sueño cumplido",
+    page_subtitle: "Los países que te llaman. Cada sueño cumplido te da XP."
   },
   planned: {
     unit_days: "días",
@@ -1081,7 +1080,6 @@ const es = {
   },
   passport: {
     title: "Pasaporte",
-    back: "Atrás",
     issued: "Expedido en {year}",
     stamps_of: "{count} sellos de {total} países",
     download: "Descargar como imagen",
@@ -1419,24 +1417,6 @@ const es = {
     copy: "Copiar código",
     copied: "Código copiado."
   },
-  rewards_card: {
-    title: "Recompensas de hoy",
-    text: "Cada día te esperan millas extra: recógelas.",
-    text_claimable: "¡Hoy tienes algo que recoger!",
-    all_done: "Hoy ya lo has recogido todo. ¡Hasta mañana!",
-    miles_short: "mi",
-    checkin_ready: "Te esperan {miles}",
-    checkin_done: "Recogido",
-    spins_one: "Queda {count} giro",
-    spins_other: "Quedan {count} giros",
-    wheel_done: "Próximo giro mañana",
-    quests_ready: "Cumplido: recoge",
-    quests_progress: "Recogido {done} de {total}",
-    cta: "Abrir recompensas",
-    cta_claim: "Recoger recompensas",
-    spins_few: "Quedan {count} giros",
-    spins_many: "Quedan {count} giros"
-  },
   report: {
     menu_TRIP: "Denunciar viaje",
     menu_COMMENT: "Denunciar comentario",
@@ -1697,6 +1677,26 @@ const es = {
     remove_photo_n: "Quitar foto {n}",
     preparing: "Preparando…",
     open_album: "Ver fotos ({count})"
+  },
+  sections: {
+    countries: "Países",
+    next: "Próximo destino",
+    wishlist: "Lista de deseos",
+    routes: "Rutas",
+    passport: "Pasaporte",
+    achievements: "Logros",
+    rewards: "Recompensas",
+    quiz: "Quiz"
+  },
+  achievements_page: {
+    title: "Logros y desafíos",
+    subtitle: "Completa los desafíos semanales y mensuales, gana puntos de experiencia y desbloquea logros."
+  },
+  game_reminder: {
+    title: "Desafíos y recompensas",
+    challenges: "Desafíos de la semana: {done} de {total} completados",
+    claimable: "¡Hoy tienes recompensas por recoger!",
+    claimed: "Recompensas de hoy recogidas"
   },
   continents: {
     EU: "Europa",

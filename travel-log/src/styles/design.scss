@@ -207,7 +207,8 @@
   overflow-x: auto;
   scrollbar-width: none;
 
-  button {
+  // přepínač (tlačítka) i záložky sekce (odkazy)
+  button, a {
     position: relative;
     display: inline-flex;
     align-items: center;

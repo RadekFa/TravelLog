@@ -69,24 +69,10 @@
   &::-webkit-scrollbar { display: none; }
 }
 
-// dnešní odměny a výzvy vedle sebe – doplněk pod hlavním obsahem
-.home-today {
-  display: grid;
-  grid-template-columns: minmax(300px, 1fr) minmax(0, 1.7fr);
-  gap: 20px;
-  align-items: stretch;
-  margin-bottom: 8px;
-
-  > .card { margin-bottom: 0; }
-  .rewards-tiles { grid-template-columns: minmax(0, 1fr); }
-  .rewards-card-cta { margin-top: auto; }
-}
-
 .home-grid { margin-bottom: 8px; }
 
 @media (max-width: 1000px) {
   .home-grid { grid-template-columns: 1fr; }
-  .home-today { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 600px) {

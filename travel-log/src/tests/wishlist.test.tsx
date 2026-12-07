@@ -5,6 +5,7 @@ import { LanguageProvider } from "../context/LanguageContext";
 import type { WishlistEntry } from "../context/WishlistContext";
 import { fulfilledOn, nextDreamMilestone } from "../utils/wishlist";
 import Wishlist from "../components/Wishlist";
+import WishlistPage from "../pages/WishlistPage";
 import WishButton from "../components/WishButton";
 
 const wishMock = vi.hoisted(() => ({
@@ -34,7 +35,8 @@ describe("Seznam přání – splnění snu", () => {
   });
 });
 
-const renderUi = (ui: React.ReactNode) => render(<LanguageProvider><MemoryRouter>{ui}</MemoryRouter></LanguageProvider>);
+const renderUi = (ui: React.ReactNode, path = '/') =>
+  render(<LanguageProvider><MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter></LanguageProvider>);
 
 describe("Seznam přání – zobrazení", () => {
   beforeEach(() => {
@@ -58,13 +60,16 @@ describe("Seznam přání – zobrazení", () => {
     ];
     wishMock.codes = new Set(['jp', 'pe']);
     wishMock.fulfilledCount = 1;
-    renderUi(<Wishlist />);
+    renderUi(<WishlistPage />, '/wishlist');
 
+    // stránka v sekci Objevovat: záložky sekce a počet splněných snů v hlavičce
+    expect(screen.getByRole('heading', { level: 1, name: 'Seznam přání' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Seznam přání' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByText('Splněno 1 z 2')).toBeInTheDocument();
     expect(screen.getByText('Japonsko')).toBeInTheDocument();
     expect(screen.getByText(/Ještě 4 splněné sny/)).toBeInTheDocument();
     // čekající sen je v seznamu před splněným
-    const names = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+    const names = screen.getAllByRole('link').map((link) => link.getAttribute('href')).filter((href) => href?.startsWith('/country/'));
     expect(names.indexOf('/country/pe')).toBeLessThan(names.indexOf('/country/jp'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Odebrat ze seznamu přání: Peru' }));

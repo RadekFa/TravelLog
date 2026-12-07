@@ -5,6 +5,7 @@ import {
   RotateCw, ShieldCheck, Smartphone, Sparkles, Target, type LucideIcon,
 } from "lucide-react";
 import PageHeader from "../components/PageHeader";
+import SectionTabs from "../components/SectionTabs";
 import ConfirmPopover from "../components/ConfirmPopover";
 import LuckyWheel from "../components/LuckyWheel";
 import { useAuth } from "../context/AuthContext";
@@ -60,8 +61,8 @@ const RewardsPage: React.FC = () => {
     }
   };
 
-  if (failed) return <div className="rewards-page"><div className="page"><p className="friends-empty error">{t("social.load_failed")}</p></div></div>;
-  if (!data) return <div className="rewards-page"><div className="page"><p className="friends-empty">{t("social.loading")}</p></div></div>;
+  if (failed) return <div className="rewards-page"><div className="page"><SectionTabs section="game" /><p className="friends-empty error">{t("social.load_failed")}</p></div></div>;
+  if (!data) return <div className="rewards-page"><div className="page"><SectionTabs section="game" /><p className="friends-empty">{t("social.loading")}</p></div></div>;
 
   const { checkin, wheel, quests, questBonus, shop, purchases } = data;
   const miles = (count: number) => plural("rewards.miles", count);
@@ -69,6 +70,7 @@ const RewardsPage: React.FC = () => {
   return (
     <div className="rewards-page">
       <div className="page rewards-layout">
+        <SectionTabs section="game" />
         <PageHeader title={t("rewards.title")} subtitle={t("rewards.subtitle")} />
 
         <section className="rewards-hero">

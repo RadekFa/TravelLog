@@ -98,13 +98,12 @@ const cs = {
     explore: "Objevovat",
     settings: "Nastavení",
     profile: "Profil",
-    friends: "Přátelé",
     friends_badge: "Žádosti o sledování: {count}",
-    routes: "Trasy",
     admin: "Admin",
     label: "Hlavní navigace",
     next: "Kam příště?",
-    more: "Další"
+    community: "Komunita",
+    game: "Hra"
   },
   add_trip: {
     add_title: "Přidat novou cestu",
@@ -513,7 +512,6 @@ const cs = {
     video_too_large: "Video {name} je větší než {max} MB."
   },
   social: {
-    title: "Přátelé",
     subtitle: "Sleduj cestovatele – veřejné účty hned, soukromé po schválení. Když se sledujete navzájem, jste přátelé.",
     tab_activity: "Aktivita",
     tab_friends: "Přátelé",
@@ -969,7 +967,8 @@ const cs = {
     map_count_many: "{count} státu na seznamu přání",
     map_count_other: "{count} států na seznamu přání",
     dream_come_true: "Splněný sen",
-    dream_stamp: "Splněný sen"
+    dream_stamp: "Splněný sen",
+    page_subtitle: "Státy, kam tě to táhne. Každý splněný sen ti přinese XP."
   },
   planned: {
     unit_days: "dní",
@@ -1081,7 +1080,6 @@ const cs = {
   },
   passport: {
     title: "Cestovní pas",
-    back: "Zpět",
     issued: "Vydáno {year}",
     stamps_of: "{count} razítek z {total} států",
     download: "Stáhnout jako obrázek",
@@ -1419,24 +1417,6 @@ const cs = {
     copy: "Zkopírovat kód",
     copied: "Kód je zkopírovaný."
   },
-  rewards_card: {
-    title: "Dnešní odměny",
-    text: "Každý den tu čekají míle navíc – vyzvedni si je.",
-    text_claimable: "Dnes máš co vyzvednout!",
-    all_done: "Pro dnešek máš vše vyzvednuto. Zítra zase!",
-    miles_short: "mil",
-    checkin_ready: "Čeká {miles}",
-    checkin_done: "Vyzvednuto",
-    spins_one: "Zbývá {count} točení",
-    spins_few: "Zbývají {count} točení",
-    spins_many: "Zbývá {count} točení",
-    spins_other: "Zbývá {count} točení",
-    wheel_done: "Další točení zítra",
-    quests_ready: "Splněno – vyzvedni",
-    quests_progress: "Vyzvednuto {done} z {total}",
-    cta: "Otevřít odměny",
-    cta_claim: "Vyzvednout odměny"
-  },
   report: {
     menu_TRIP: "Nahlásit cestu",
     menu_COMMENT: "Nahlásit komentář",
@@ -1697,6 +1677,26 @@ const cs = {
     remove_photo_n: "Odebrat fotku {n}",
     preparing: "Připravuji…",
     open_album: "Zobrazit fotky ({count})"
+  },
+  sections: {
+    countries: "Státy",
+    next: "Kam příště",
+    wishlist: "Seznam přání",
+    routes: "Trasy",
+    passport: "Pas",
+    achievements: "Úspěchy",
+    rewards: "Odměny",
+    quiz: "Kvíz"
+  },
+  achievements_page: {
+    title: "Úspěchy a výzvy",
+    subtitle: "Plň výzvy týdne a měsíce, sbírej body zkušeností a odemykej úspěchy."
+  },
+  game_reminder: {
+    title: "Výzvy a odměny",
+    challenges: "Výzvy týdne: splněno {done} z {total}",
+    claimable: "Dnes máš co vyzvednout!",
+    claimed: "Dnešní odměny vyzvednuté"
   },
   continents: {
     EU: "Evropa",

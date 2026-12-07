@@ -1,12 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { Camera, Check, Flag, Flame, Gamepad2, Heart, MessageCircle, NotebookPen, Plane, Sparkles, Target, Trophy, Wallet, type LucideIcon } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import { useAlertToast } from "../context/AlertToastContext";
-import { useAchievementToast } from "../context/AchievementToastContext";
-import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
-import { playApi, type ChallengeItem, type ChallengeOverview } from "../services/playApi";
+import type { ChallengeItem } from "../services/playApi";
+import { useChallenges } from "../utils/useChallenges";
 import { daysBetween, todayIso } from "../utils/tripStatus";
 import "../styles/componentsStyles/ChallengesCard.scss";
 
@@ -18,7 +15,7 @@ const CHALLENGE_UI: Record<string, { icon: LucideIcon; to: string }> = {
   add_photos: { icon: Camera, to: '/profile' },
   comment_friends: { icon: MessageCircle, to: '/friends' },
   like_trips: { icon: Heart, to: '/friends' },
-  dream_big: { icon: Sparkles, to: '/countries' },
+  dream_big: { icon: Sparkles, to: '/wishlist' },
   track_expenses: { icon: Wallet, to: '/profile' },
   record_trip: { icon: Plane, to: '/map' },
   new_country: { icon: Flag, to: '/next' },
@@ -48,28 +45,10 @@ const ChallengeRow: React.FC<{ item: ChallengeItem; index: number }> = ({ item, 
   );
 };
 
-// výzvy týdne a měsíce na hlavní stránce; nově splněné výzvy oznámí
+// výzvy týdne a měsíce (stránka Úspěchy); nově splněné výzvy oznámí
 const ChallengesCard: React.FC = () => {
-  const { token } = useAuth();
   const { t, plural } = useLanguage();
-  const { showAlert } = useAlertToast();
-  const { showAchievement } = useAchievementToast();
-  const [overview, setOverview] = useState<ChallengeOverview | null>(null);
-
-  useEffect(() => {
-    let ignore = false;
-    playApi.challenges(token)
-      .then((data) => {
-        if (ignore) return;
-        setOverview(data);
-        data.newlyCompleted.forEach((code) => showAlert(t('challenges.completed_toast', { name: t(`challenges.name_${code}`) }), 'success'));
-        data.newlyUnlocked.forEach((a) => showAchievement({
-          code: a.code, title: t(`achievements.${a.code}.title`), svgIcon: achievementIcons[a.code] ?? fallbackAchievementIcon,
-        }));
-      })
-      .catch((err) => console.error('Challenges load failed:', err));
-    return () => { ignore = true; };
-  }, [token, t, showAlert, showAchievement]);
+  const overview = useChallenges();
 
   if (!overview) return null;
   const today = todayIso();

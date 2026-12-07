@@ -69,13 +69,9 @@
   to { opacity: 0; transform: rotate(var(--angle)) translateY(-18px) scale(0.4); }
 }
 
-// --- seznam přání na profilu ---------------------------------------------------
+// --- seznam přání (Objevovat → Seznam přání) -----------------------------------
 .wishlist-section {
-  margin-top: 28px;
   text-align: left;
-
-  .section-title h2 { display: inline-flex; align-items: center; gap: 8px; }
-  .wishlist-title-icon { color: $color-accent-text; fill: currentColor; }
 }
 
 .wishlist-empty {

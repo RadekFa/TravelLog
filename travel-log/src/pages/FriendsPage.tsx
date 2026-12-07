@@ -396,7 +396,7 @@ const FriendsPage: React.FC = () => {
   return (
     <div className="friends-page">
       <div className={`page friends-layout${withAside ? " with-aside" : ""}`}>
-        <PageHeader title={t('social.title')} subtitle={t('social.subtitle')} />
+        <PageHeader title={t('bottom_menu.community')} subtitle={t('social.subtitle')} />
 
         <nav className="segmented friends-tabs" role="tablist">
           {TABS.map((name) => (

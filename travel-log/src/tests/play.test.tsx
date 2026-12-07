@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { LanguageProvider } from "../context/LanguageContext";
 import { pointsFor } from "../utils/quiz";
 import ChallengesCard from "../components/ChallengesCard";
+import GameReminder from "../components/GameReminder";
 import QuizPage from "../pages/QuizPage";
 
 // kolo, jak ho sestaví server
@@ -32,7 +33,9 @@ const apiMock = vi.hoisted(() => ({
   challenges: vi.fn(),
 }));
 const alertMock = vi.hoisted(() => ({ showAlert: vi.fn() }));
+const rewardsMock = vi.hoisted(() => ({ overview: vi.fn() }));
 vi.mock('../services/playApi', () => ({ playApi: apiMock }));
+vi.mock('../services/rewardsApi', () => ({ rewardsApi: rewardsMock, REWARDS_CHANGED: 'travellog:rewards-changed' }));
 vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ token: 'token' }) }));
 vi.mock('../context/SettingsContext', () => ({ useSettings: () => ({ settings: { language: 'cs' } }) }));
 vi.mock('../context/AlertToastContext', () => ({ useAlertToast: () => alertMock }));
@@ -96,5 +99,38 @@ describe("Výzvy – karta", () => {
     expect(screen.getByText('2/3')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Odehraj 3 kola kvízu/ })).toHaveAttribute('href', '/quiz');
     expect(alertMock.showAlert).toHaveBeenCalledWith('Výzva splněna: Kvízový týden (+50 XP)', 'success');
+  });
+});
+
+describe("Připomínka hry na Domů", () => {
+  const challenges = (done: number) => ({
+    weekly: [0, 1, 2].map((i) => ({ code: 'play_quiz', period: 'WEEK', target: 1, progress: i < done ? 1 : 0, completed: i < done, xp: 50 })),
+    monthly: [], weekEnds: '2099-01-04', monthEnds: '2099-01-31', streakWeeks: 0, completedTotal: done,
+    newlyCompleted: [], newlyUnlocked: [],
+  });
+  beforeEach(() => vi.clearAllMocks());
+
+  test("s odměnami k vyzvednutí je zvýrazněná a vede do Odměn", async () => {
+    apiMock.challenges.mockResolvedValue(challenges(1));
+    rewardsMock.overview.mockResolvedValue({ claimable: true });
+    renderUi(<GameReminder />);
+    const link = await screen.findByRole('link', { name: /Dnes máš co vyzvednout/ });
+    expect(link).toHaveAttribute('href', '/rewards');
+    expect(link).toHaveClass('claimable');
+    expect(link).toHaveTextContent('Výzvy týdne: splněno 1 z 3');
+  });
+
+  test("bez odměn vede k výzvám v Úspěších; bez dat se nezobrazí", async () => {
+    apiMock.challenges.mockResolvedValue(challenges(3));
+    rewardsMock.overview.mockResolvedValue({ claimable: false });
+    const { unmount } = renderUi(<GameReminder />);
+    expect(await screen.findByRole('link', { name: /Dnešní odměny vyzvednuté/ })).toHaveAttribute('href', '/achievements');
+    unmount();
+
+    apiMock.challenges.mockRejectedValue(new Error('HTTP 500'));
+    rewardsMock.overview.mockRejectedValue(new Error('HTTP 500'));
+    const { container } = renderUi(<GameReminder />);
+    await waitFor(() => expect(rewardsMock.overview).toHaveBeenCalledTimes(2));
+    expect(container.querySelector('.game-reminder')).toBeNull();
   });
 });

@@ -1,0 +1,8 @@
+// Hra → Úspěchy: karty pod sebou se stejnými mezerami
+.achievements-page .page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  > * { margin-top: 0; margin-bottom: 0; }
+}

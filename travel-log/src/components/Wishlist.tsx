@@ -10,7 +10,8 @@ import { XP_RULES } from "../services/gamificationApi";
 import DartIcon from "./DartIcon";
 import "../styles/componentsStyles/Wishlist.scss";
 
-// seznam přání na profilu: sny čekající na splnění a splněné sny s razítkem
+// seznam přání (stránka Objevovat → Seznam přání): sny čekající na splnění a splněné sny s razítkem
+// nadpis a počet splněných snů ukazuje hlavička stránky
 const Wishlist: React.FC = () => {
   const { items, fulfilledCount, toggle, loading } = useWishlist();
   const { t, plural, lang } = useLanguage();
@@ -23,10 +24,6 @@ const Wishlist: React.FC = () => {
 
   return (
     <section className="wishlist-section">
-      <div className="section-title">
-        <h2><Heart size={20} className="wishlist-title-icon" /> {t('wishlist.title')}</h2>
-        {items.length > 0 && <span className="chip chip-accent">{t('wishlist.fulfilled_of', { done: fulfilledCount, total: items.length })}</span>}
-      </div>
 
       {items.length === 0 ? (
         <div className="card wishlist-empty">

@@ -1,0 +1,19 @@
+@use '../variables.scss' as *;
+
+// záložky sekce nad obsahem stránky (Státy · Kam příště · …)
+.section-tabs {
+  display: flex;
+  width: fit-content;
+  margin: 0 0 14px;
+
+  a { justify-content: center; text-decoration: none; }
+
+  // hlavička stránky hned pod záložkami nepotřebuje velké horní odsazení
+  + .page-header { padding-top: 14px; }
+
+  // na telefonu přes celou šířku; když se nevejdou, posouvají se do strany
+  @media (max-width: 600px) {
+    width: 100%;
+    a { flex: 1 0 auto; padding-inline: 9px; font-size: 0.85rem; }
+  }
+}

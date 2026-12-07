@@ -98,13 +98,12 @@ const de = {
     explore: "Entdecken",
     settings: "Optionen",
     profile: "Profil",
-    friends: "Freunde",
     friends_badge: "Follow-Anfragen: {count}",
-    routes: "Routen",
     admin: "Admin",
     label: "Hauptnavigation",
     next: "Wohin als Nächstes?",
-    more: "Mehr"
+    community: "Community",
+    game: "Spiel"
   },
   add_trip: {
     add_title: "Neue Reise",
@@ -513,7 +512,6 @@ const de = {
     video_too_large: "Das Video {name} ist größer als {max} MB."
   },
   social: {
-    title: "Freunde",
     subtitle: "Folge Reisenden – öffentlichen Konten sofort, privaten nach Bestätigung. Folgt ihr euch gegenseitig, seid ihr Freunde.",
     tab_activity: "Aktivität",
     tab_friends: "Freunde",
@@ -969,7 +967,8 @@ const de = {
     map_count_many: "{count} Länder auf der Wunschliste",
     map_count_other: "{count} Länder auf der Wunschliste",
     dream_come_true: "Traum erfüllt",
-    dream_stamp: "Traum erfüllt"
+    dream_stamp: "Traum erfüllt",
+    page_subtitle: "Länder, die dich reizen. Jeder erfüllte Traum bringt dir XP."
   },
   planned: {
     unit_days: "Tage",
@@ -1081,7 +1080,6 @@ const de = {
   },
   passport: {
     title: "Reisepass",
-    back: "Zurück",
     issued: "Ausgestellt {year}",
     stamps_of: "{count} Stempel von {total} Ländern",
     download: "Als Bild herunterladen",
@@ -1419,24 +1417,6 @@ const de = {
     copy: "Code kopieren",
     copied: "Code kopiert."
   },
-  rewards_card: {
-    title: "Heutige Belohnungen",
-    text: "Jeden Tag warten Extrameilen auf dich – hol sie dir.",
-    text_claimable: "Heute gibt es etwas abzuholen!",
-    all_done: "Für heute hast du alles abgeholt. Bis morgen!",
-    miles_short: "Mi",
-    checkin_ready: "{miles} warten",
-    checkin_done: "Abgeholt",
-    spins_one: "Noch {count} Dreh",
-    spins_other: "Noch {count} Drehs",
-    wheel_done: "Nächster Dreh morgen",
-    quests_ready: "Erfüllt – abholen",
-    quests_progress: "{done} von {total} abgeholt",
-    cta: "Belohnungen öffnen",
-    cta_claim: "Belohnungen abholen",
-    spins_few: "Noch {count} Drehs",
-    spins_many: "Noch {count} Drehs"
-  },
   report: {
     menu_TRIP: "Reise melden",
     menu_COMMENT: "Kommentar melden",
@@ -1697,6 +1677,26 @@ const de = {
     remove_photo_n: "Foto {n} entfernen",
     preparing: "Wird vorbereitet…",
     open_album: "Fotos ansehen ({count})"
+  },
+  sections: {
+    countries: "Länder",
+    next: "Wohin als Nächstes",
+    wishlist: "Wunschliste",
+    routes: "Routen",
+    passport: "Pass",
+    achievements: "Erfolge",
+    rewards: "Belohnungen",
+    quiz: "Quiz"
+  },
+  achievements_page: {
+    title: "Erfolge & Challenges",
+    subtitle: "Schließe wöchentliche und monatliche Challenges ab, sammle Erfahrungspunkte und schalte Erfolge frei."
+  },
+  game_reminder: {
+    title: "Challenges & Belohnungen",
+    challenges: "Challenges der Woche: {done} von {total} erledigt",
+    claimable: "Heute gibt es Belohnungen abzuholen!",
+    claimed: "Heutige Belohnungen abgeholt"
   },
   continents: {
     EU: "Europa",

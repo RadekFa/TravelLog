@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarDays, Plus, Route as RouteIcon } from "lucide-react";
 import PageHeader from "../components/PageHeader";
+import SectionTabs from "../components/SectionTabs";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { routesApi, type PlannedRoute } from "../services/routesApi";
@@ -31,6 +32,7 @@ const RoutesPage: React.FC = () => {
   return (
     <div className="routes-page">
       <div className="page">
+      <SectionTabs section="explore" />
       <PageHeader
         title={t('routes.title')}
         subtitle={t('routes.subtitle')}

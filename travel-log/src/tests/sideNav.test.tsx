@@ -15,23 +15,31 @@ const renderAt = (path: string, onAddTrip = vi.fn()) =>
   render(<LanguageProvider><MemoryRouter initialEntries={[path]}><SideNav onAddTrip={onAddTrip} /></MemoryRouter></LanguageProvider>);
 
 const current = () => screen.getAllByRole("link").filter((link) => link.getAttribute("aria-current") === "page");
+// název položky bez čísla v odznaku
+const labelOf = (link: HTMLElement) => link.querySelector(".side-nav-label")?.textContent ?? link.textContent;
 
 describe("Postranní panel na počítači", () => {
-  test("zobrazí hlavní sekce, další stránky, odznak žádostí a vlastní účet", () => {
+  test("zobrazí pět sekcí se zprávami, odznak žádostí a vlastní účet", () => {
     renderAt("/map");
     const nav = screen.getByRole("navigation", { name: "Hlavní navigace" });
-    for (const name of ["Domů", "Objevovat", "Trasy", "Přátelé", "Profil", "Cestovní pas", "Odměny", "Zeměpisný kvíz"]) {
-      expect(within(nav).getByRole("link", { name: new RegExp(name) })).toBeInTheDocument();
-    }
+    expect(within(nav).getAllByRole("link").map(labelOf)).toEqual(
+      ["Domů", "Objevovat", "Komunita", "Zprávy", "Hra", "Profil"]);
     expect(within(nav).getByLabelText("Žádosti o sledování: 3")).toHaveTextContent("3");
     expect(within(nav).queryByRole("link", { name: /Admin/ })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Emma Johnson/ })).toHaveAttribute("href", "/profile");
     expect(current().map((link) => link.textContent)).toEqual(["Domů"]);
   });
 
-  test("na stránce z druhé skupiny svítí jen ona, ne obecnější sekce Profil", () => {
-    renderAt("/passport");
-    expect(current().map((link) => link.textContent)).toEqual(["Cestovní pas"]);
+  test("všechny záložky sekce svítí jako jedna položka", () => {
+    const cases: [string, string][] = [
+      ["/passport", "Hra"], ["/achievements", "Hra"], ["/quiz", "Hra"],
+      ["/wishlist", "Objevovat"], ["/routes/5", "Objevovat"], ["/country/fr", "Objevovat"], ["/users/4", "Komunita"],
+    ];
+    for (const [path, active] of cases) {
+      const { unmount } = renderAt(path);
+      expect(current().map(labelOf)).toEqual([active]);
+      unmount();
+    }
   });
 
   test("detail cesty patří pod Domů, nastavení nezvýrazní Profil", () => {

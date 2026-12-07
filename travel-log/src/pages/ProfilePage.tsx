@@ -5,15 +5,14 @@ import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext"; // Import lokalizace
 import UserStats from '../components/UserStats';
-import Achievements from '../components/Achievements';
 import TaggedTrips from '../components/TaggedTrips';
 import OwnFollowCounts from '../components/OwnFollowCounts';
-import Wishlist from "../components/Wishlist";
 import TravelCalendar from "../components/TravelCalendar";
 import ProfileCountries from '../components/ProfileCountries';
-import XpBreakdown from '../components/XpBreakdown';
+import ContinentStats from '../components/ContinentStats';
 import YearInReview from '../components/YearInReview';
 import { useTrips } from "../context/TripContext";
+import { startedTrips } from "../utils/tripStatus";
 import { gamificationApi, type Level } from "../services/gamificationApi";
 import { API_URL } from "../config/api";
 import { initialsAvatar } from "../utils/avatar";
@@ -26,6 +25,15 @@ const ProfilePage = () => {
   const { t, lang } = useLanguage();
   const { trips } = useTrips();
   const [level, setLevel] = useState<Level | null>(null);
+  const [allCountries, setAllCountries] = useState<{ isoCode: string; continent: string }[]>([]);
+
+  useEffect(() => {
+    if (!token) return;
+    fetch(`${API_URL}/api/countries`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => res.json())
+      .then(setAllCountries)
+      .catch((error) => console.error("Countries load failed:", error));
+  }, [token]);
 
   // úroveň se přepočítá po každé změně cest (body za státy, cesty a úspěchy)
   useEffect(() => {
@@ -215,17 +223,15 @@ const ProfilePage = () => {
 
         <UserStats />
 
-        <div className="profile-columns">
-          {level && <XpBreakdown level={level} />}
-          <YearInReview />
-        </div>
+        <YearInReview />
+
+        <div className="section-title"><h2>{t('main_page.continents_title')}</h2></div>
+        <ContinentStats visitedCountries={startedTrips(trips).map((trip) => trip.country)} allCountries={allCountries} />
 
         <TravelCalendar />
 
         <TaggedTrips />
 
-        <Wishlist />
-        <Achievements />
         <ProfileCountries />
       </div>
 

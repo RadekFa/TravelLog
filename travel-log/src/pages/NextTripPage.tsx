@@ -4,6 +4,7 @@ import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion } fr
 import { ComposableMap, Geographies, Geography, useMapContext } from 'react-simple-maps';
 import { Compass, House, MapPin, Route as RouteIcon, RotateCcw, Users } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
+import SectionTabs from '../components/SectionTabs';
 import DartIcon from '../components/DartIcon';
 import { useAuth } from '../context/AuthContext';
 import { useTrips } from '../context/TripContext';
@@ -196,6 +197,7 @@ const NextTripPage: React.FC = () => {
   return (
     <div className="next-trip-page">
       <div className="page">
+        <SectionTabs section="explore" />
         <PageHeader title={t('next_trip.title')} subtitle={t('next_trip.subtitle')} />
 
         <div className="next-trip-controls">

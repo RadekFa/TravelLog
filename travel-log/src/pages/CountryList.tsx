@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Link } from "react-router-dom";
-import DartIcon from "../components/DartIcon";
-import { Gamepad2, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import PageHeader from "../components/PageHeader";
+import SectionTabs from "../components/SectionTabs";
 import ContinentRow, { type ExploreCountry } from "../components/ContinentRow";
 import CountryCard from "../components/CountryCard";
 import { useAuth } from "../context/AuthContext";
@@ -73,19 +72,10 @@ const CountryList: React.FC = () => {
   return (
     <div className="country-list-page">
       <div className="page">
+        <SectionTabs section="explore" />
         <PageHeader
           eyebrow={t('explore_page.visited_of', { visited: visitedCodes.size, total: countries.length || 196 })}
           title={t('explore_page.title')}
-          actions={
-            <div className="explore-actions">
-              <Link to="/quiz" className="btn btn-secondary surprise-button" aria-label={t('quiz.title')}>
-                <Gamepad2 size={18} /> <span>{t('quiz.title')}</span>
-              </Link>
-              <Link to="/next" className="btn btn-secondary surprise-button" aria-label={t('bottom_menu.next')}>
-                <DartIcon size={18} /> <span>{t('bottom_menu.next')}</span>
-              </Link>
-            </div>
-          }
         />
 
         <div className="explore-controls">

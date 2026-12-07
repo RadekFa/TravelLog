@@ -98,13 +98,12 @@ const en = {
     explore: "Explore",
     settings: "Settings",
     profile: "Profile",
-    friends: "Friends",
     friends_badge: "Follow requests: {count}",
-    routes: "Routes",
     admin: "Admin",
     label: "Main navigation",
     next: "Where next?",
-    more: "More"
+    community: "Community",
+    game: "Game"
   },
   add_trip: {
     add_title: "Add New Trip",
@@ -513,7 +512,6 @@ const en = {
     video_too_large: "Video {name} is larger than {max} MB."
   },
   social: {
-    title: "Friends",
     subtitle: "Follow travellers – public accounts right away, private ones after approval. Following each other makes you friends.",
     tab_activity: "Activity",
     tab_friends: "Friends",
@@ -969,7 +967,8 @@ const en = {
     map_count_many: "{count} countries on your wishlist",
     map_count_other: "{count} countries on your wishlist",
     dream_come_true: "Dream come true",
-    dream_stamp: "Dream come true"
+    dream_stamp: "Dream come true",
+    page_subtitle: "Countries that call to you. Every dream that comes true earns you XP."
   },
   planned: {
     unit_days: "days",
@@ -1081,7 +1080,6 @@ const en = {
   },
   passport: {
     title: "Passport",
-    back: "Back",
     issued: "Issued {year}",
     stamps_of: "{count} stamps of {total} countries",
     download: "Download as image",
@@ -1419,24 +1417,6 @@ const en = {
     copy: "Copy code",
     copied: "Code copied."
   },
-  rewards_card: {
-    title: "Today's rewards",
-    text: "Extra miles are waiting every day – collect them.",
-    text_claimable: "You have something to collect today!",
-    all_done: "You've collected everything for today. See you tomorrow!",
-    miles_short: "mi",
-    checkin_ready: "{miles} waiting",
-    checkin_done: "Collected",
-    spins_one: "{count} spin left",
-    spins_other: "{count} spins left",
-    wheel_done: "Next spin tomorrow",
-    quests_ready: "Done – collect",
-    quests_progress: "Collected {done} of {total}",
-    cta: "Open rewards",
-    cta_claim: "Collect rewards",
-    spins_few: "{count} spins left",
-    spins_many: "{count} spins left"
-  },
   report: {
     menu_TRIP: "Report trip",
     menu_COMMENT: "Report comment",
@@ -1697,6 +1677,26 @@ const en = {
     remove_photo_n: "Remove photo {n}",
     preparing: "Preparing…",
     open_album: "View photos ({count})"
+  },
+  sections: {
+    countries: "Countries",
+    next: "Where next",
+    wishlist: "Wishlist",
+    routes: "Routes",
+    passport: "Passport",
+    achievements: "Achievements",
+    rewards: "Rewards",
+    quiz: "Quiz"
+  },
+  achievements_page: {
+    title: "Achievements & challenges",
+    subtitle: "Complete weekly and monthly challenges, earn experience points and unlock achievements."
+  },
+  game_reminder: {
+    title: "Challenges & rewards",
+    challenges: "Weekly challenges: {done} of {total} done",
+    claimable: "You have rewards to collect today!",
+    claimed: "Today's rewards collected"
   },
   continents: {
     EU: "Europe",

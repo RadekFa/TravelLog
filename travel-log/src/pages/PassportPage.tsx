@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ChevronLeft, Download, Earth, Heart } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Download, Earth, Heart } from "lucide-react";
+import SectionTabs from "../components/SectionTabs";
 import { useAuth } from "../context/AuthContext";
 import { useTrips } from "../context/TripContext";
 import { useWishlist } from "../context/WishlistContext";
@@ -17,7 +18,6 @@ type Slot = { kind: 'stamp'; stamp: PassportStamp } | { kind: 'wish'; isoCode: s
 
 // cestovní pas: titulní strana s majitelem a stránky s razítky navštívených států
 const PassportPage: React.FC = () => {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const { trips } = useTrips();
   const { items: wishItems } = useWishlist();
@@ -51,10 +51,8 @@ const PassportPage: React.FC = () => {
   return (
     <div className="passport-page">
       <div className="page">
+        <SectionTabs section="game" />
         <section className="passport-cover fade-in-up">
-          <button type="button" className="icon-btn icon-btn-glass passport-back" onClick={() => navigate(-1)} aria-label={t('passport.back')}>
-            <ChevronLeft size={22} />
-          </button>
           <div className="passport-emblem" aria-hidden="true"><Earth size={46} strokeWidth={1.5} /></div>
           <p className="passport-kicker">{t('passport.title')} · Travel Log</p>
           <h1>{owner}</h1>

@@ -5,14 +5,12 @@ import PageHeader from '../components/PageHeader';
 import SimpleWorldMap, { MapLegendChips } from '../components/SimpleWorldMap';
 import CountryPicker from '../components/CountryPicker';
 import MapLegend from '../components/MapLegend';
-import ContinentStats from '../components/ContinentStats';
 import ProgressBar from '../components/ProgressBar';
 import AddTripModal from "../components/AddTripModal";
 import TripCard from '../components/TripCard';
 import TripCountdown from '../components/TripCountdown';
 import OnThisDay from '../components/OnThisDay';
-import ChallengesCard from '../components/ChallengesCard';
-import RewardsCard from '../components/RewardsCard';
+import GameReminder from '../components/GameReminder';
 import HomeOnboarding from '../components/HomeOnboarding';
 import { plannedTrips, startedTrips, tripStatus } from '../utils/tripStatus';
 import { useTrips } from '../context/TripContext';
@@ -155,14 +153,7 @@ const MainPage: React.FC = () => {
                     </>
                 )}
 
-                <div className="home-today">
-                    <RewardsCard />
-                    <ChallengesCard />
-                </div>
-
-                <div className="section-title"><h2>{t('main_page.continents_title')}</h2></div>
-                <ContinentStats visitedCountries={visitedCountries} allCountries={allCountries} />
-
+                <GameReminder />
             </div>
 
         </div>

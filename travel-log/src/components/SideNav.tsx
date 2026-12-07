@@ -7,14 +7,14 @@ import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../context/SettingsContext';
 import { API_URL } from '../config/api';
 import { initialsAvatar } from '../utils/avatar';
-import { matchesPath, useMessagesNavItem, useNavItems, useSecondaryNavItems, type NavItem } from './navItems';
+import { matchesPath, useMessagesNavItem, useNavItems, type NavItem } from './navItems';
 import '../styles/componentsStyles/SideNav.scss';
 
 interface SideNavProps {
   onAddTrip: () => void;
 }
 
-// postranní panel na počítači: hlavní sekce, další stránky, rychlé přidání cesty a vlastní účet
+// postranní panel na počítači: hlavní sekce (stejné jako spodní menu na telefonu) se zprávami, rychlé přidání cesty a vlastní účet
 const SideNav: React.FC<SideNavProps> = ({ onAddTrip }) => {
   const { t } = useLanguage();
   const { user } = useAuth();
@@ -22,21 +22,19 @@ const SideNav: React.FC<SideNavProps> = ({ onAddTrip }) => {
   const { pathname } = useLocation();
   const navItems = useNavItems();
   const messagesItem = useMessagesNavItem();
-  // zprávy hned za přáteli
-  const friendsAt = navItems.findIndex((item) => item.to === '/friends');
-  const primary = [...navItems.slice(0, friendsAt + 1), messagesItem, ...navItems.slice(friendsAt + 1)];
-  const secondary = useSecondaryNavItems();
+  // zprávy hned za komunitou
+  const communityAt = navItems.findIndex((item) => item.to === '/friends');
+  const items = [...navItems.slice(0, communityAt + 1), messagesItem, ...navItems.slice(communityAt + 1)];
 
-  // stránka z druhé skupiny (pas, odměny…) nebo nastavení má přednost před obecnější hlavní sekcí
-  const ownActive = secondary.some((item) => matchesPath(pathname, item.matches)) || matchesPath(pathname, ['/settings']);
-  const isActive = (item: NavItem, isPrimary: boolean) =>
-    isPrimary ? !ownActive && matchesPath(pathname, item.matches) : matchesPath(pathname, item.matches);
+  // nastavení má v panelu vlastní tlačítko, Profil při něm nesvítí
+  const onSettings = matchesPath(pathname, ['/settings']);
+  const isActive = (item: NavItem) => !onSettings && matchesPath(pathname, item.matches);
 
   const name = user?.fullName || user?.username || t('profile.user_fallback');
   const avatar = settings.profilePictureUrl ? `${API_URL}${settings.profilePictureUrl}` : initialsAvatar(name);
 
-  const renderItem = (item: NavItem, isPrimary: boolean) => {
-    const active = isActive(item, isPrimary);
+  const renderItem = (item: NavItem) => {
+    const active = isActive(item);
     const Icon = item.icon;
     return (
       <li key={item.to}>
@@ -71,9 +69,7 @@ const SideNav: React.FC<SideNavProps> = ({ onAddTrip }) => {
       </button>
 
       <nav className="side-nav-links" aria-label={t('bottom_menu.label')}>
-        <ul>{primary.map((item) => renderItem(item, true))}</ul>
-        <p className="side-nav-heading">{t('bottom_menu.more')}</p>
-        <ul>{secondary.map((item) => renderItem(item, false))}</ul>
+        <ul>{items.map(renderItem)}</ul>
       </nav>
 
       <div className="side-nav-account">

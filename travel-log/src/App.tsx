@@ -31,6 +31,8 @@ const PassportPage = lazy(() => import('./pages/PassportPage'));
 const TripPrintPage = lazy(() => import('./pages/TripPrintPage'));
 const QuizPage = lazy(() => import('./pages/QuizPage'));
 const RewardsPage = lazy(() => import('./pages/RewardsPage'));
+const WishlistPage = lazy(() => import('./pages/WishlistPage'));
+const AchievementsPage = lazy(() => import('./pages/AchievementsPage'));
 const MessagesPage = lazy(() => import('./pages/MessagesPage'));
 
 const PageLoader = () => (
@@ -76,12 +78,14 @@ const AppContent: React.FC = () => {
           <Route path="/friends" element={<FriendsPage />} />
           <Route path="/users/:id" element={<UserProfilePage />} />
           <Route path="/next" element={<NextTripPage />} />
+          <Route path="/wishlist" element={<WishlistPage />} />
           <Route path="/routes" element={<RoutesPage />} />
           <Route path="/routes/new" element={<RouteEditorPage key="new" />} />
           <Route path="/routes/:id" element={<RouteEditorPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/quiz" element={<QuizPage />} />
+          <Route path="/achievements" element={<AchievementsPage />} />
           <Route path="/rewards" element={<RewardsPage />} />
           <Route path="/passport" element={<PassportPage />} />
           <Route path="/messages" element={<MessagesPage />} />

@@ -139,14 +139,6 @@
   .profile-xp-next { font-size: 0.8rem; opacity: 0.75; }
 }
 
-.profile-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 16px;
-  align-items: start;
-}
-
 // --- výběr a ořez profilové fotky ---------------------------------------------------
 .instagram-modal-overlay {
   position: fixed;
@@ -267,7 +259,6 @@
     grid-template-columns: auto 1fr;
     .profile-xp { grid-column: 1 / -1; }
   }
-  .profile-columns { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 560px) {
