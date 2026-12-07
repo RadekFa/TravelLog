@@ -456,7 +456,10 @@ const es = {
     action_UNBLOCK_USER: "Desbloqueo de usuario",
     records_count: "Registros: {count}",
     tab_reports: "Denunciados",
-    open_photo: "Abrir la foto de @{name} a tamaño completo"
+    open_photo: "Abrir la foto de @{name} a tamaño completo",
+    action_DELETE_COMMENT: "Comentario eliminado",
+    action_RESOLVE_REPORT: "Denuncia resuelta",
+    action_DELETE_MESSAGE: "Mensaje eliminado"
   },
   trip_detail: {
     loading: "Cargando viaje…",
@@ -1331,7 +1334,8 @@ const es = {
     filter_all: "Todo",
     filter_people: "Personas",
     filter_reactions: "Reacciones",
-    filter_empty: "Todavía no hay nada en esta categoría."
+    filter_empty: "Todavía no hay nada en esta categoría.",
+    MODERATION_MESSAGE: "eliminó tu mensaje tras una denuncia"
   },
   my_activity: {
     title_EVERYONE: "Tu actividad la ven todos los viajeros",
@@ -1438,7 +1442,10 @@ const es = {
     detail_placeholder: "¿Qué tiene de malo el contenido?",
     submit: "Denunciar",
     thanks: "¡Gracias! Un administrador revisará la denuncia.",
-    failed: "No se pudo enviar la denuncia, inténtalo de nuevo."
+    failed: "No se pudo enviar la denuncia, inténtalo de nuevo.",
+    menu_MESSAGE: "Denunciar mensaje",
+    title_MESSAGE: "Denunciar mensaje",
+    hint_MESSAGE: "El administrador solo verá este mensaje; el resto de la conversación sigue siendo privado."
   },
   admin_reports: {
     hint: "Contenido denunciado por los viajeros. Lo más denunciado arriba.",
@@ -1464,7 +1471,10 @@ const es = {
     resolution_REMOVED: "Eliminado",
     resolution_BLOCKED: "Autor bloqueado",
     empty: "Nada pendiente. La comunidad está tranquila.",
-    empty_resolved: "Aún no hay nada resuelto."
+    empty_resolved: "Aún no hay nada resuelto.",
+    type_MESSAGE: "Mensaje",
+    remove_MESSAGE: "Borrar mensaje",
+    message_private: "Mensaje privado: solo ves este, no el resto de la conversación."
   },
   trip_print: {
     open: "Imprimir / PDF",

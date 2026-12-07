@@ -1121,6 +1121,78 @@ class ModelScenariosTest extends ScenarioTestBase {
     }
 
     @Test
+    @DisplayName("MS-26 Nahlášení zprávy: účastník nahlásí cizí zprávu (i v žádosti o zprávu), administrátor vidí jen ji a zprávu odebere nebo zablokuje autora")
+    void ms26_messageReports() {
+        Traveler admin = registerAdmin("moderator");
+        Traveler ali = register("ali");
+        Traveler bea = register("bea");
+        Traveler cyril = register("cyril");
+        Traveler dana = register("dana");
+        befriend(ali, bea);
+        long conv = api.post("/api/conversations/direct/" + bea.id(), ali.token(), "{}").json().get("id").asLong();
+        String messages = "/api/conversations/" + conv + "/messages";
+        long hello = api.form(messages, ali.token(), Map.of("body", "Ahoj"), null, null, null).json().get("id").asLong();
+        long rude = api.formFiles(messages, ali.token(), Map.of("body", "Urážka"), "images",
+                List.of(Map.entry("urazka.jpg", JPEG))).json().get("id").asLong();
+
+        // nahlásit jde jen cizí zprávu z vlastní konverzace; opakované nahlášení se nezapočítá
+        Map<String, Object> report = Map.of("targetType", "MESSAGE", "targetId", rude, "reason", "OFFENSIVE", "detail", "Uráží mě");
+        assertEquals(204, api.post("/api/reports", bea.token(), report).status());
+        assertEquals(204, api.post("/api/reports", bea.token(), report).status());
+        assertEquals(400, api.post("/api/reports", ali.token(), Map.of("targetType", "MESSAGE", "targetId", rude, "reason", "SPAM")).status());
+        assertEquals(404, api.post("/api/reports", cyril.token(), Map.of("targetType", "MESSAGE", "targetId", rude, "reason", "SPAM")).status());
+
+        // nevyžádanou zprávu nahlásí i příjemce žádosti o zprávu, aniž by ji přijal
+        long request = api.post("/api/conversations/direct/" + bea.id(), dana.token(), "{}").json().get("id").asLong();
+        long spam = api.form("/api/conversations/" + request + "/messages", dana.token(), Map.of("body", "Levné letenky!"), null, null, null)
+                .json().get("id").asLong();
+        assertEquals(204, api.post("/api/reports", bea.token(), Map.of("targetType", "MESSAGE", "targetId", spam, "reason", "SPAM")).status());
+
+        // administrátor vidí jen nahlášenou zprávu (text a obrázek), bez cesty a bez zbytku konverzace
+        JsonNode open = api.get("/api/admin/reports", admin.token()).json();
+        assertEquals(2, open.size(), open.toString());
+        JsonNode item = reportedItem(open, "MESSAGE", rude);
+        assertEquals("Urážka", item.get("text").asString());
+        assertEquals(1, item.get("photos").size());
+        assertEquals(200, api.get(item.get("photos").get(0).get("url").asString(), null).status());
+        assertTrue(item.get("tripId").isNull());
+        assertEquals(ali.id(), item.get("owner").get("id").asLong());
+        assertEquals("Uráží mě", item.get("details").get(0).asString());
+        assertFalse(open.toString().contains("Ahoj"), open.toString());
+
+        // odebraná zpráva zmizí u obou účastníků, autor dostane upozornění bez obsahu; smazanou už nahlásit nejde
+        assertEquals(204, api.post("/api/admin/reports/MESSAGE/" + rude + "/resolve", admin.token(), Map.of("action", "REMOVE")).status());
+        JsonNode removed = null;
+        for (JsonNode m : api.get(messages, bea.token()).json().get("items")) {
+            if (m.get("id").asLong() == rude) removed = m;
+        }
+        assertNotNull(removed);
+        assertTrue(removed.get("deleted").asBoolean());
+        assertTrue(removed.get("body").isNull());
+        JsonNode moderation = null;
+        for (JsonNode n : api.get("/api/notifications", ali.token()).json().get("items")) {
+            if ("MODERATION_MESSAGE".equals(n.get("type").asString())) moderation = n;
+        }
+        assertNotNull(moderation);
+        assertTrue(moderation.get("actor").isNull());
+        assertTrue(moderation.get("tripId").isNull());
+        assertTrue(moderation.get("text").isNull());
+        assertEquals(400, api.post("/api/reports", bea.token(), Map.of("targetType", "MESSAGE", "targetId", rude, "reason", "SPAM")).status());
+        assertEquals(204, api.post("/api/reports", bea.token(), Map.of("targetType", "MESSAGE", "targetId", hello, "reason", "OTHER")).status());
+        assertEquals(204, api.post("/api/admin/reports/MESSAGE/" + hello + "/resolve", admin.token(), Map.of("action", "KEEP")).status());
+        assertEquals("Ahoj", api.get(messages, bea.token()).json().get("items").get(0).get("body").asString());
+
+        // autora nevyžádané zprávy moderátor zablokuje
+        assertEquals(204, api.post("/api/admin/reports/MESSAGE/" + spam + "/resolve", admin.token(), Map.of("action", "BLOCK_USER")).status());
+        assertNotEquals(200, login(dana.email(), PASSWORD).status());
+        assertEquals(0, api.get("/api/admin/reports", admin.token()).json().size());
+
+        JsonNode actions = api.get("/api/admin/actions?size=20", admin.token()).json().get("items");
+        assertTrue(containsCode(actions, "action", "DELETE_MESSAGE"));
+        assertFalse(actions.toString().contains("Urážka"), actions.toString());
+    }
+
+    @Test
     @DisplayName("MS-02 Úprava a smazání cesty přepočítá úspěchy a odmítne neplatná data")
     void ms02_editAndDeleteTrip() {
         Traveler petr = register("petr");

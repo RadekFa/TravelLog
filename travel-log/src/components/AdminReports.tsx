@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Ban, Check, ExternalLink, Flag, MessageSquare, Plane, Trash2 } from "lucide-react";
+import { Ban, Check, ExternalLink, Flag, Lock, Mail, MessageSquare, Plane, Trash2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAlertToast } from "../context/AlertToastContext";
@@ -22,7 +22,8 @@ const ReportCard: React.FC<{ item: ReportedItem; onResolve: (item: ReportedItem,
   const { showAlert } = useAlertToast();
   const [busy, setBusy] = useState(false);
   const comment = item.targetType === "COMMENT";
-  const Icon = comment ? MessageSquare : Plane;
+  const message = item.targetType === "MESSAGE";
+  const Icon = message ? Mail : comment ? MessageSquare : Plane;
 
   const resolve = async (action: ReportAction) => {
     setBusy(true);
@@ -47,7 +48,7 @@ const ReportCard: React.FC<{ item: ReportedItem; onResolve: (item: ReportedItem,
       <header className="report-card-head">
         <span className="report-type"><Icon size={14} aria-hidden /> {t(`admin_reports.type_${item.targetType}`)}</span>
         <span className="report-where">
-          <img src={countryFlag(item.countryCode)} alt="" /> {t(`countries.${item.countryCode}`)} ·{" "}
+          {item.countryCode && <><img src={countryFlag(item.countryCode)} alt="" /> {t(`countries.${item.countryCode}`)} ·{" "}</>}
           <Link to={`/users/${item.owner.id}`}>@{item.owner.username}</Link>
           {item.ownerBlocked && <em className="report-blocked">{t("admin_reports.owner_blocked")}</em>}
         </span>
@@ -63,7 +64,7 @@ const ReportCard: React.FC<{ item: ReportedItem; onResolve: (item: ReportedItem,
       <div className="report-content">
         {!item.exists ? <p className="report-missing">{t("admin_reports.missing")}</p>
           : item.text ? <blockquote>{item.text}</blockquote>
-          : <p className="report-missing">{t("admin_reports.no_note")}</p>}
+          : !message && <p className="report-missing">{t("admin_reports.no_note")}</p>}
         {item.photos.length > 0 && (
           <ul className="report-photos">
             {item.photos.map((photo) => (
@@ -71,7 +72,8 @@ const ReportCard: React.FC<{ item: ReportedItem; onResolve: (item: ReportedItem,
                 <a href={`${API_URL}${photo.url}`} target="_blank" rel="noreferrer" aria-label={t('admin.open_photo', { name: item.owner.username })}>
                   <MediaThumb photo={{ ...photo, caption: null, createdAt: "", entryId: null }} alt="" />
                 </a>
-                {!item.resolution && (
+                {/* obrázek zprávy se maže jen celou zprávou */}
+                {!item.resolution && !message && (
                   <ConfirmPopover
                     message={t("admin.delete_photo_confirm")} confirmLabel={t("common.yes")} cancelLabel={t("common.no")} align="start"
                     onConfirm={() => deletePhoto(photo.id)}
@@ -88,6 +90,8 @@ const ReportCard: React.FC<{ item: ReportedItem; onResolve: (item: ReportedItem,
         )}
       </div>
 
+      {message && <p className="report-private"><Lock size={13} aria-hidden /> {t("admin_reports.message_private")}</p>}
+
       {item.details.length > 0 && (
         <ul className="report-details">
           {item.details.map((detail, i) => <li key={i}>„{detail}“</li>)}
@@ -95,7 +99,9 @@ const ReportCard: React.FC<{ item: ReportedItem; onResolve: (item: ReportedItem,
       )}
 
       <footer className="report-card-actions">
-        <Link to={`/trips/${item.tripId}`} className="btn btn-outline btn-sm report-open-trip"><ExternalLink size={14} aria-hidden /> {t("admin_reports.open_trip")}</Link>
+        {item.tripId !== null && (
+          <Link to={`/trips/${item.tripId}`} className="btn btn-outline btn-sm report-open-trip"><ExternalLink size={14} aria-hidden /> {t("admin_reports.open_trip")}</Link>
+        )}
         {item.resolution ? (
           <span className={`report-resolution ${item.resolution.toLowerCase()}`}>
             {t(`admin_reports.resolution_${item.resolution}`)} · {item.resolvedBy ?? "—"} · {item.resolvedAt && timeAgo(item.resolvedAt, lang)}
@@ -105,7 +111,7 @@ const ReportCard: React.FC<{ item: ReportedItem; onResolve: (item: ReportedItem,
             <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => resolve("KEEP")}>
               <Check size={14} aria-hidden /> {t("admin_reports.keep")}
             </button>
-            {item.exists && (comment || item.text) && (
+            {item.exists && (comment || message || item.text) && (
               <button type="button" className="btn btn-danger btn-sm" disabled={busy} onClick={() => resolve("REMOVE")}>
                 <Trash2 size={14} aria-hidden /> {t(`admin_reports.remove_${item.targetType}`)}
               </button>

@@ -456,7 +456,10 @@ const de = {
     action_UNBLOCK_USER: "Nutzer entsperrt",
     records_count: "Einträge: {count}",
     tab_reports: "Gemeldet",
-    open_photo: "Foto von @{name} in voller Größe öffnen"
+    open_photo: "Foto von @{name} in voller Größe öffnen",
+    action_DELETE_COMMENT: "Kommentar gelöscht",
+    action_RESOLVE_REPORT: "Meldung bearbeitet",
+    action_DELETE_MESSAGE: "Nachricht gelöscht"
   },
   trip_detail: {
     loading: "Reise wird geladen…",
@@ -1331,7 +1334,8 @@ const de = {
     filter_all: "Alle",
     filter_people: "Personen",
     filter_reactions: "Reaktionen",
-    filter_empty: "In dieser Kategorie gibt es noch nichts."
+    filter_empty: "In dieser Kategorie gibt es noch nichts.",
+    MODERATION_MESSAGE: "hat nach einer Meldung deine Nachricht entfernt"
   },
   my_activity: {
     title_EVERYONE: "Alle Reisenden sehen deine Aktivität",
@@ -1438,7 +1442,10 @@ const de = {
     detail_placeholder: "Was genau ist an dem Inhalt falsch?",
     submit: "Melden",
     thanks: "Danke! Ein Administrator prüft die Meldung.",
-    failed: "Die Meldung konnte nicht gesendet werden, bitte versuche es erneut."
+    failed: "Die Meldung konnte nicht gesendet werden, bitte versuche es erneut.",
+    menu_MESSAGE: "Nachricht melden",
+    title_MESSAGE: "Nachricht melden",
+    hint_MESSAGE: "Der Administrator sieht nur diese Nachricht, der Rest der Unterhaltung bleibt privat."
   },
   admin_reports: {
     hint: "Von Reisenden gemeldete Inhalte. Die am häufigsten gemeldeten stehen oben.",
@@ -1464,7 +1471,10 @@ const de = {
     resolution_REMOVED: "Entfernt",
     resolution_BLOCKED: "Autor gesperrt",
     empty: "Nichts offen. Der Community geht es gut.",
-    empty_resolved: "Noch nichts erledigt."
+    empty_resolved: "Noch nichts erledigt.",
+    type_MESSAGE: "Nachricht",
+    remove_MESSAGE: "Nachricht löschen",
+    message_private: "Private Nachricht – du siehst nur diese, nicht den Rest der Unterhaltung."
   },
   trip_print: {
     open: "Drucken / PDF",

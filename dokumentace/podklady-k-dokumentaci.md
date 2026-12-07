@@ -1,6 +1,6 @@
 # Podklady k dokumentaci (stav 7. 12. 2026)
 
-Pracovní podklad pro doplnění textu práce. Pokrývá, co se v aplikaci změnilo od poslední verze dokumentace (cca 2. 12. 2026): funkční požadavky, datový model (migrace V11–V35), REST API, návrhová rozhodnutí a modelové scénáře MS-09 až MS-25. Fakta jsou ověřená proti kódu, tam kde ne, je uvedeno „(ověřit)“.
+Pracovní podklad pro doplnění textu práce. Pokrývá, co se v aplikaci změnilo od poslední verze dokumentace (cca 2. 12. 2026): funkční požadavky, datový model (migrace V11–V36), REST API, návrhová rozhodnutí a modelové scénáře MS-09 až MS-26. Fakta jsou ověřená proti kódu, tam kde ne, je uvedeno „(ověřit)“.
 
 Kam co patří:
 
@@ -32,9 +32,9 @@ Kam co patří:
 | FR-30 | Sdílení úspěchů | Získaný úspěch jde sdílet do Aktivity s nepovinným popiskem (max. 280 znaků). Popisek jde upravit a sdílení zrušit. Sdílet nejde úspěch, který uživatel nemá. Kdo příspěvek uvidí, určuje nastavení publika (FR-27). |
 | FR-31 | Odměny za míle | Míle jsou samostatná měna a body (XP) nemění. Denní odměna se vyzvedá jednou denně v sedmidenním cyklu 10–15–20–25–30–40–60 mil a vynechaný den sérii vynuluje. Kolo štěstí: jedno točení denně zdarma, výhra 0–100 mil, výsledek losuje server podle vah. 3 denní úkoly (z šesti, stejné pro všechny) po 20 mílích a bonus 30 mil za všechny tři. V obchodě jsou ukázkové kupony za 250–1 500 mil, platné 90 dní, a extra točení za 60 mil. Den se počítá podle časového pásma uživatele. |
 | FR-32 | Rok na cestách | Na profilu je souhrn vybraného roku: počet cest, nové státy (dříve nenavštívené) s vlajkami, dny na cestách a nejdelší cesta. Na výběr je nejvýš 6 posledních let. Výchozí je nejnovější rok, ve kterém nějaká cesta začala. Počítají se jen cesty, které už začaly. Souhrn se počítá ve frontendu, nic se neukládá. (Dřívější velké shrnutí roku ve stylu příběhu se sdílením do Aktivity bylo odebráno, viz migrace V27 a V32.) |
-| FR-33 | Nahlášení obsahu a moderace | Nahlásit jde cizí cestu (popisek a fotky) nebo komentář, a jen takový, který uživatel vidí. Důvody: spam, urážlivé, nevhodné, soukromí, jiné. Doplňující text má max. 500 znaků. Opakované nahlášení stejného obsahu stejným uživatelem se nezapočítá. Vyřízení probíhá ve frontě administrace (FR-17). Soukromé zprávy nahlásit nejde (viz 6. Nesoulady). |
+| FR-33 | Nahlášení obsahu a moderace | Nahlásit jde cizí cestu (popisek a fotky), komentář nebo soukromou zprávu, a jen takové, které uživatel vidí. Důvody: spam, urážlivé, nevhodné, soukromí, jiné. Doplňující text má max. 500 znaků. Opakované nahlášení stejného obsahu stejným uživatelem se nezapočítá. Zprávu nahlásí jen účastník konverzace, i příjemce nepřijaté žádosti o zprávu (typický spam); vlastní ani smazanou zprávu nahlásit nejde. Vyřízení probíhá ve frontě administrace (FR-17). |
 | FR-34 | Spolucestující | Autor označí u cesty nejvýš 10 přátel (vzájemné sledování), ne sebe ani zablokované účty. Označený dostane upozornění, cestu vidí na svém profilu (posledních 50) a může se z ní sám odebrat. Do jeho statistik ani úspěchů se cesta nepočítá. |
-| FR-35 | Soukromé zprávy | Přátelé si píšou rovnou, ostatním přijde žádost o zprávu. Příjemce ji přijme, nebo odmítne a konverzace pak zanikne. Kromě rozhovorů 1:1 jsou i skupiny: zakladatel a 2–20 přátel, název max. 60 znaků, přidat jde jen vlastní přátele, poslední odchozí skupinu zruší. Zpráva má max. 2 000 znaků a nejvýš 10 obrázků (JPEG/PNG/WebP, max. 10 MB). Jde sdílet cestu (náhled podle oprávnění příjemce). Odpověď cituje prvních 140 znaků. Na zprávu jde dát jednu ze 6 reakcí emoji (nová nahradí předchozí). Smazat jde vlastní zprávu, u všech pak zůstane „Zpráva byla smazána“. Dále: „píše…“, „Přečteno“, počet nepřečtených, koncepty v prohlížeči a starší zprávy po 40. Zprávy se doručují přes WebSocket (STOMP). Administrátor soukromé zprávy nečte. |
+| FR-35 | Soukromé zprávy | Přátelé si píšou rovnou, ostatním přijde žádost o zprávu. Příjemce ji přijme, nebo odmítne a konverzace pak zanikne. Kromě rozhovorů 1:1 jsou i skupiny: zakladatel a 2–20 přátel, název max. 60 znaků, přidat jde jen vlastní přátele, poslední odchozí skupinu zruší. Zpráva má max. 2 000 znaků a nejvýš 10 obrázků (JPEG/PNG/WebP, max. 10 MB). Jde sdílet cestu (náhled podle oprávnění příjemce). Odpověď cituje prvních 140 znaků. Na zprávu jde dát jednu ze 6 reakcí emoji (nová nahradí předchozí). Smazat jde vlastní zprávu, u všech pak zůstane „Zpráva byla smazána“. Dále: „píše…“, „Přečteno“, počet nepřečtených, koncepty v prohlížeči a starší zprávy po 40. Zprávy se doručují přes WebSocket (STOMP). Administrátor soukromé zprávy nečte; vidí jen zprávu, kterou mu účastník nahlásil (FR-33), bez zbytku konverzace. |
 | FR-36 | Tisk a PDF deníku | Deník jde vytisknout nebo uložit do PDF tiskem prohlížeče ve dvou rozvrženích. Jedna A4: titulní fotka, „palubní lístek“, náčrt trasy, nejvýš 10 dní se zkrácenými texty (150 znaků) a 4 polaroidy. Celý deník: všechny dny, u zápisku nejvýš 3 fotky, na konci koláž až 12 fotek. Fotky k tisku jde vybrat, videa se netisknou (uvede se jen jejich počet). Tisknout jde vlastní i cizí viditelnou cestu. |
 | FR-37 | Plánované cesty s odpočtem | Cesta s příjezdem v budoucnu je plánovaná. Vznikne zápisem cesty nebo převodem trasy. Na hlavní stránce a v detailu cesty běží odpočet dnů, hodin a minut do dne příjezdu (obnova každou minutu). Předpověď počasí se ukáže 7 dní před příjezdem. Balicí seznam a rozpočet jde vést předem. Do navštívených států, statistik, bodů, úspěchů, pasu a Roku na cestách se plánovaná cesta počítá až od příjezdu. |
 | FR-38 | Cestovní pas | Každý navštívený stát má jedno razítko s datem první návštěvy a počtem návštěv. Tvar, barva i natočení razítka se odvozují z ISO kódu, takže vypadá pokaždé stejně. Na stránce pasu je 8 razítek. Za razítky jsou „vybledlá“ místa pro státy ze seznamu přání. Pas jde stáhnout jako obrázek PNG. Počítají se jen cesty, které už začaly. |
@@ -52,7 +52,7 @@ Kam co patří:
 | FR-12 | Plánované trasy | Trasa přes více států má název (max. 100 znaků), nejvýš 30 zastávek v pořadí, termíny a poznámku (max. 5 000 znaků). Zobrazí se na mapě s odhadem vzdálenosti. Trasu jde jedním krokem převést na cesty, pokud mají všechny zastávky data. Budoucí zastávky se stanou plánovanými cestami s odpočtem (FR-37). Trasu vidí jen vlastník. |
 | FR-13 | Lokalizace, vzhled a rozložení | Čeština, angličtina, španělština a němčina a tmavý režim. Volba se ukládá k účtu, nepřihlášenému se jazyk zvolí podle prohlížeče. Na počítači (od 1 024 px) je postranní panel, do 1 279 px jen s ikonami. Na telefonu je plovoucí spodní menu s pěti sekcemi (Domů, Objevovat, Komunita, Hra, Profil; administrátor má navíc Admin) a záložky uvnitř sekcí. |
 | FR-14 | Administrace | Přehled provozu: uživatelé (noví a aktivní za 30 dní), cesty, fotky a úložiště, trasy (dokončené), sledování, zablokované účty, přihlášení a neúspěšná přihlášení za 7 dní. Dále graf aktivity (výchozí 30 dní, max. 90), 10 nejnavštěvovanějších států a odznak s počtem nahlášeného obsahu ve frontě. |
-| FR-17 | Moderace obsahu | Fronta nahlášeného obsahu je seskupená podle obsahu a seřazená podle počtu nahlášení. U každé položky jsou důvody, až 5 doplňujících textů a náhled až 6 fotek. Akce: ponechat, odebrat (komentář se smaže i s odpověďmi, u cesty se vymaže popisek) nebo zablokovat autora. Autor dostane upozornění bez jména administrátora. Zobrazí se posledních 50 vyřízených a každý zásah jde do záznamu akcí. Dál zůstává přehled nejnovějších fotek a poznámek s mazáním. |
+| FR-17 | Moderace obsahu | Fronta nahlášeného obsahu je seskupená podle obsahu a seřazená podle počtu nahlášení. U každé položky jsou důvody, až 5 doplňujících textů a náhled až 6 fotek. Akce: ponechat, odebrat (komentář se smaže i s odpověďmi, u cesty se vymaže popisek, zpráva zmizí všem účastníkům jako po smazání odesílatelem) nebo zablokovat autora. U zprávy je jen její text a obrázky, bez odkazu na cestu; obrázky jdou smazat jen s celou zprávou a do záznamu akcí jde jen autor, ne obsah. Autor dostane upozornění bez jména administrátora. Zobrazí se posledních 50 vyřízených a každý zásah jde do záznamu akcí. Dál zůstává přehled nejnovějších fotek a poznámek s mazáním. |
 | NFR-01 | Bezpečnost | Hesla se ukládají jako BCrypt hash, autorizace jde přes JWT token. Data vidí jen vlastník, ostatní podle soukromí a blokací. Administrace je jen pro roli `ROLE_ADMIN` a blokace platí okamžitě. Soubory (fotky, videa, obrázky ve zprávách) jdou přes podepsané adresy platné 60 minut (HMAC-SHA256). Server z obrázků i videí odstraní metadata s polohou. Proti path traversal je úložiště chráněné. WebSocket ověří JWT při spojení (CONNECT), odmítne zablokovaný účet a dovolí odebírat jen vlastní frontu `/user/queue/…`. Kvíz neposílá správnou odpověď. CORS je povolený jen pro adresy frontendu. |
 | NFR-04 | Přístupnost | (doplnit k současnému textu) Modální okna mají roli dialogu s nadpisem, fokus zůstává v okně a po zavření se vrací na tlačítko, které okno otevřelo. Escape zavře nejvyšší okno. Kontrola nástrojem axe na šířkách 1366 a 390 px ve světlém i tmavém režimu. |
 | NFR-05 | Výkon | Stránky a těžší části se načítají až při potřebě (lazy loading): mapa, grafy administrace, okno přidání cesty s oslavami, ikony úspěchů a knihovna animací jen na úvodní stránce. Hlavní stránka po přihlášení stahuje 520 kB JS (gzip 185 kB), dříve 680 kB. Obrázky jsou ve formátech AVIF/WebP. Souhrny pro žebříček a administraci počítá jeden agregační dotaz. Počasí se 15 minut drží v paměti, kurzy měn 6 h v prohlížeči. Aktivita se načítá po 20 příspěvcích, zprávy po 40. Chat jde přes WebSocket místo dotazování. |
@@ -79,12 +79,13 @@ Nové:
 10. Soubory leží na disku serveru (`app.storage.root`). Při nasazení je potřeba trvalé úložiště.
 11. WebSocket používá vestavěný broker v paměti (`enableSimpleBroker`), takže zprávy v reálném čase fungují jen s jednou instancí backendu. Upozornění a počty nepřečtených se obnovují dotazováním (60 s, resp. 30 s).
 12. Obchod s odměnami nabízí jen ukázkové kupony bez skutečných partnerů.
+13. Nahlášenou zprávu (stejně jako komentář) může autor smazat dřív, než ji administrátor vyřídí. Administrátor pak vidí „obsah už neexistuje“ a může autora jen zablokovat. Kopie obsahu se kvůli soukromí neukládá.
 
 ---
 
-## 2. Datový model (migrace V11–V35)
+## 2. Datový model (migrace V11–V36)
 
-Věta „Schéma vytváří migrace Flyway `V1`–`V10`“ v `navrh-systemu.md` změnit na `V1`–`V35`. Řádek `friendships` po V31 neplatí.
+Věta „Schéma vytváří migrace Flyway `V1`–`V10`“ v `navrh-systemu.md` změnit na `V1`–`V36`. Řádek `friendships` po V31 neplatí.
 
 ### 2.1 Přehled migrací
 
@@ -115,8 +116,9 @@ Věta „Schéma vytváří migrace Flyway `V1`–`V10`“ v `navrh-systemu.md` 
 | `V33__messages` | nové tabulky `conversations`, `conversation_members`, `messages` | soukromé zprávy 1 : 1 i skupinové, žádosti o zprávu, stav přečtení |
 | `V34__message_images` | nová tabulka `message_images` (s přesunem dat); `messages` − `image_path` | více obrázků v jedné zprávě (album) |
 | `V35__message_replies_reactions` | `messages` + `reply_to_id`, `deleted_at`; nová tabulka `message_reactions` | odpověď s citací, smazání vlastní zprávy, reakce |
+| `V36__message_reports` | `content_reports`: `trip_id` smí být prázdné, `CHECK` typu cíle + `MESSAGE` | nahlášení soukromé zprávy (zpráva nepatří k cestě) |
 
-### 2.2 Nové tabulky (stav po V35)
+### 2.2 Nové tabulky (stav po V36)
 
 | Tabulka | Obsah | Klíčové vazby a omezení |
 |---|---|---|
@@ -134,7 +136,7 @@ Věta „Schéma vytváří migrace Flyway `V1`–`V10`“ v `navrh-systemu.md` 
 | `comment_mentions` | označený uživatel v komentáři | unikátní dvojice komentář – uživatel; mazání kaskádou s komentářem |
 | `mile_transactions` | pohyb mílí: částka (kladná připsání, záporná útrata), důvod, odkaz (`ref`), okamžik | unikátní trojice uživatel – důvod – `ref` (tutéž odměnu nejde vyzvednout dvakrát); `CHECK` povolené důvody |
 | `reward_purchases` | kód odměny, cena, ukázkový kód kuponu a platnost, okamžik | N : 1 k `users`; `CHECK` cena > 0 |
-| `content_reports` | nahlašující, typ a ID cíle, cesta, autor obsahu, důvod, podrobnosti, okamžik a výsledek vyřízení, vyřizující | unikátní trojice nahlašující – typ – cíl; `CHECK` typ, důvod a výsledek; s cestou zaniknou i nahlášení; `resolved_by` `ON DELETE SET NULL` |
+| `content_reports` | nahlašující, typ (cesta, komentář, zpráva) a ID cíle, cesta (u zprávy prázdná), autor obsahu, důvod, podrobnosti, okamžik a výsledek vyřízení, vyřizující | unikátní trojice nahlašující – typ – cíl; `CHECK` typ, důvod a výsledek; s cestou zaniknou i nahlášení; `resolved_by` `ON DELETE SET NULL` |
 | `trip_companions` | označený spolucestující u cesty, okamžik | unikátní dvojice cesta – uživatel; mazání kaskádou |
 | `follows` | sledující, sledovaný, stav (schváleno / žádost), okamžik vytvoření a schválení | unikátní dvojice ve směru sledující → sledovaný; `CHECK` stav a nelze sledovat sám sebe; přátelství = vzájemné schválené sledování (neukládá se) |
 | `conversations` | typ (osobní / skupina), název skupiny, klíč osobní konverzace, zakladatel, okamžik poslední zprávy | unikátní `direct_key` („menší_id:větší_id“), mezi dvěma lidmi nejvýš jedna osobní konverzace; zakladatel `ON DELETE SET NULL` |
@@ -223,12 +225,12 @@ Hlavička `X-Time-Zone` (časové pásmo prohlížeče, např. `Europe/Prague`) 
 | Úroveň | Dříve | Nyní |
 |---|---|---|
 | Jednotkové testy backendu | 62 | 87 (služby, úložiště, metadata, časové pásmo, migrace) + 1 test WebSocketu |
-| Modelové scénáře nad API | 8 | 25 (+ 1 test spuštění aplikace) |
-| Backend celkem | | 114 |
-| Jednotkové testy frontendu | 81 | 233 ve 43 souborech |
+| Modelové scénáře nad API | 8 | 26 (+ 1 test spuštění aplikace) |
+| Backend celkem | | 115 |
+| Jednotkové testy frontendu | 81 | 236 ve 43 souborech |
 | UI scénáře (Playwright) | | 6 (`travel-log/e2e/scenarios.spec.ts`) |
 
-### 5.2 Modelové scénáře MS-09 až MS-25
+### 5.2 Modelové scénáře MS-09 až MS-26
 
 | ID | Scénář | Kroky a očekávaný výsledek | Požadavky |
 |---|---|---|---|
@@ -249,6 +251,7 @@ Hlavička `X-Time-Zone` (časové pásmo prohlížeče, např. `Europe/Prague`) 
 | MS-23 | Sledování jako na Instagramu | Soukromý účet (výchozí) s cestou do Chorvatska → sledování je žádost: žadatel profil ani cestu nevidí (403), počet sledujících je 0, sledovaná vidí žádost a 1 příchozí žádost a dostane upozornění → schválení: žadatel vidí profil i cestu (200), vztah „sleduji“, přáteli nejsou, cesta je v jeho Aktivitě → veřejný účet jde sledovat hned: vzájemné sledování = přátelé, upozornění na nového sledujícího, počty 1 sledující, 1 sledovaný, 1 přítel → přepnutí na veřejný účet schválí čekající žádost třetího uživatele → přestat sledovat: opačné sledování trvá, přáteli už nejsou, podruhé 404 → odebrání sledujícího: odebraný už nikoho nesleduje | FR-10, FR-11, FR-29 |
 | MS-24 | Soukromé zprávy | Konverzace přátel je hned aktivní a jde psát, druhá strana otevře tutéž, prázdná se v seznamu neukazuje → text (201, mezery se ořežou), album 2 obrázků s funkčními odkazy, sdílená cesta do Portugalska → 11 obrázků a prázdná zpráva 400 → příjemkyně má 3 nepřečtené zprávy od nejstarší → přečtení (204): 0 nepřečtených, odesílatel vidí, kam dočetla → nečlen konverzaci nečte ani nepíše (404) → zpráva od uživatelky, která není přítelkyně, je žádost; příjemce do ní neodpoví (403) → po přijetí odpověď projde (201) a žádost zmizí → odmítnutá žádost zmizí oběma (404) → skupina s nepřítelem se odmítne (400) → skupina dvou přátel, zpráva člena dorazí ostatním (1 nepřečtená), člen skupinu přejmenuje → člen odejde (204) a skupinu už nevidí (404) → po zablokování psát nejde (403), konverzace zůstane jen ke čtení (3 zprávy), novou nejde založit (403) | FR-35, FR-10, FR-28, NFR-01 |
 | MS-25 | Odpovědi, reakce a mazání zpráv | Odpověď s citací nese id, text a odesílatele citované zprávy → citovat zprávu z jiné konverzace nejde (404) → reakce ❤ a její změna na 🔥 (jedna reakce na člověka) → reakce druhého člena (2) → neznámá reakce 400, nečlen 404 → zrušení reakce (1) → cizí zprávu smazat nejde (403), vlastní zprávu s obrázkem ano (204) → zůstane zástupná zpráva bez textu a obrázků, citace v odpovědi je označena jako smazaná → na smazanou zprávu nejde odpovědět ani reagovat (400) → administrátor smaže účet odesílatele: zmizí jeho zprávy i reakce, ostatním zůstanou 2 zprávy a citace se jen odpojí | FR-35, FR-15, NFR-01 |
+| MS-26 | Nahlášení zprávy | Přátelé si píšou, jeden pošle text *Urážka* s obrázkem → příjemkyně ji nahlásí jako urážlivou s popisem (204), opakované nahlášení se nezapočítá (204) → vlastní zprávu nahlásit nejde (400), nečlen konverzace 404 → cizí uživatelka pošle nevyžádanou žádost o zprávu, příjemkyně ji nahlásí bez přijetí (204) → fronta: 2 položky, u zprávy text, obrázek s funkčním odkazem, bez cesty, autor a popis nahlášení; jiná zpráva konverzace ve frontě není → odebrání: zpráva je u obou smazaná, autor dostane upozornění bez jména, cesty i textu → smazanou zprávu nahlásit nejde (400) → nahlášení jiné zprávy a ponechání: zpráva zůstane → zablokování autorky žádosti: přihlášení nejde, fronta je prázdná → záznam akcí obsahuje smazání zprávy, ale ne její text | FR-33, FR-17, FR-35, FR-29, NFR-01 |
 
 Doplněk k MS-25 je test WebSocketu (`ChatWebSocketTest`): nová zpráva, přečtení a „píše…“ dorazí příjemci okamžitě; bez tokenu se klient nepřipojí. Souhrn roku na profilu testuje frontend (`yearInReview.test.tsx`).
 
@@ -267,4 +270,4 @@ MS-01, MS-02, MS-07 a MS-08 beze změny. Tyto řádky nahradit:
 
 ## 6. Nesoulady k rozhodnutí
 
-1. **Nahlašování soukromých zpráv.** V zásadách projektu stálo „administrátor nečte soukromé zprávy, jen nahlášené“, ale nahlásit zprávu v aplikaci nejde (`ContentReport` zná jen cestu a komentář). Buď funkci doplnit, nebo v textu práce uvést, že soukromé zprávy se nemoderují vůbec (a jako ochrana slouží blokování a žádosti o zprávu).
+1. ~~**Nahlašování soukromých zpráv.**~~ Vyřešeno 7. 12. 2026 doplněním funkce: účastník nahlásí cizí zprávu, administrátor vidí jen ji (FR-33, FR-17, FR-35, migrace V36, scénář MS-26). Žádný další nesoulad není otevřený.

@@ -5,10 +5,13 @@ import cz.upa.travellogbackend.dto.ReportDtos;
 import cz.upa.travellogbackend.exception.NotFoundException;
 import cz.upa.travellogbackend.model.AdminAction;
 import cz.upa.travellogbackend.model.ContentReport;
+import cz.upa.travellogbackend.model.Message;
 import cz.upa.travellogbackend.model.TripComment;
 import cz.upa.travellogbackend.model.User;
 import cz.upa.travellogbackend.model.UserVisitedCountry;
 import cz.upa.travellogbackend.repository.ContentReportRepository;
+import cz.upa.travellogbackend.repository.ConversationMemberRepository;
+import cz.upa.travellogbackend.repository.MessageRepository;
 import cz.upa.travellogbackend.repository.TripCommentRepository;
 import cz.upa.travellogbackend.repository.UserRepository;
 import cz.upa.travellogbackend.repository.UserVisitedCountryRepository;
@@ -22,9 +25,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /*
-nahlášení nevhodného obsahu (cesta – popisek a fotky, komentář) a jeho vyřízení administrátorem
+nahlášení nevhodného obsahu (cesta – popisek a fotky, komentář, soukromá zpráva) a jeho vyřízení administrátorem
 nahlásit jde jen cizí obsah, který uživatel vidí; každý stejný obsah jen jednou
-administrátor obsah ponechá, odebere (smaže komentář / popisek cesty) nebo zablokuje autora; vše jde do záznamu akcí
+zprávu nahlásí jen účastník konverzace (i příjemce žádosti o zprávu); administrátor uvidí jen ji, ne zbytek konverzace
+administrátor obsah ponechá, odebere (smaže komentář / popisek cesty / zprávu) nebo zablokuje autora; vše jde do záznamu akcí
 */
 @Service
 public class ReportService {
@@ -38,6 +42,9 @@ public class ReportService {
     private final UserRepository userRepository;
     private final UserVisitedCountryRepository visitRepository;
     private final TripCommentRepository commentRepository;
+    private final MessageRepository messageRepository;
+    private final ConversationMemberRepository memberRepository;
+    private final MessageService messageService;
     private final PeopleMapper people;
     private final AdminService adminService;
     private final AchievementService achievementService;
@@ -45,12 +52,16 @@ public class ReportService {
 
     public ReportService(ContentReportRepository reportRepository, UserRepository userRepository,
                          UserVisitedCountryRepository visitRepository, TripCommentRepository commentRepository,
+                         MessageRepository messageRepository, ConversationMemberRepository memberRepository, MessageService messageService,
                          PeopleMapper people, AdminService adminService, AchievementService achievementService,
                          FileUrlSigner signer) {
         this.reportRepository = reportRepository;
         this.userRepository = userRepository;
         this.visitRepository = visitRepository;
         this.commentRepository = commentRepository;
+        this.messageRepository = messageRepository;
+        this.memberRepository = memberRepository;
+        this.messageService = messageService;
         this.people = people;
         this.adminService = adminService;
         this.achievementService = achievementService;
@@ -67,7 +78,15 @@ public class ReportService {
         }
         UserVisitedCountry trip;
         User owner;
-        if (request.targetType() == ContentReport.TargetType.TRIP) {
+        if (request.targetType() == ContentReport.TargetType.MESSAGE) {
+            // cizí konverzace se tváří jako neexistující; smazaná zpráva už nemá obsah
+            Message message = messageRepository.findById(request.targetId())
+                    .filter(m -> memberRepository.findMembership(m.getConversation().getId(), me.getId()).isPresent())
+                    .orElseThrow(() -> new NotFoundException("Message not found"));
+            if (message.isDeleted()) throw new IllegalArgumentException("Message was deleted");
+            trip = null;
+            owner = message.getSender();
+        } else if (request.targetType() == ContentReport.TargetType.TRIP) {
             trip = visitRepository.findById(request.targetId()).orElseThrow(() -> new NotFoundException("Trip not found"));
             owner = trip.getUser();
         } else {
@@ -80,9 +99,11 @@ public class ReportService {
             throw new IllegalArgumentException("You cannot report your own content");
         }
         // nahlásit jde jen to, co uživatel vidí (cesta, u které komentář je, musí být pro něj viditelná)
-        User tripOwner = trip.getUser();
-        if (!tripOwner.getId().equals(me.getId()) && (tripOwner.isBlocked() || !people.canView(me, tripOwner))) {
-            throw new NotFoundException("Content not found");
+        if (trip != null) {
+            User tripOwner = trip.getUser();
+            if (!tripOwner.getId().equals(me.getId()) && (tripOwner.isBlocked() || !people.canView(me, tripOwner))) {
+                throw new NotFoundException("Content not found");
+            }
         }
         if (reportRepository.existsByReporterIdAndTargetTypeAndTargetId(me.getId(), request.targetType(), request.targetId())) {
             return;
@@ -130,13 +151,24 @@ public class ReportService {
         LocalDateTime now = LocalDateTime.now();
         open.forEach(r -> r.resolve(resolution, admin, now));
         adminService.audit(adminEmail, AdminAction.Type.RESOLVE_REPORT,
-                targetType == ContentReport.TargetType.TRIP ? AdminAction.TargetType.TRIP : AdminAction.TargetType.COMMENT,
+                switch (targetType) {
+                    case TRIP -> AdminAction.TargetType.TRIP;
+                    case COMMENT -> AdminAction.TargetType.COMMENT;
+                    case MESSAGE -> AdminAction.TargetType.MESSAGE;
+                },
                 targetId, owner.getUsername() + ": " + resolution + " (" + open.size() + "×)");
     }
 
-    // odebrání obsahu: komentář se smaže (i s odpověďmi), u cesty se smaže popisek (fotky moderátor maže jednotlivě)
+    // odebrání obsahu: komentář se smaže (i s odpověďmi), zpráva zmizí u všech účastníků,
+    // u cesty se smaže popisek (fotky moderátor maže jednotlivě)
     private void removeContent(String adminEmail, ContentReport report) {
-        if (report.getTargetType() == ContentReport.TargetType.COMMENT) {
+        if (report.getTargetType() == ContentReport.TargetType.MESSAGE) {
+            // do záznamu akcí jen autor, obsah soukromé zprávy ne
+            if (messageService.removeReported(report.getTargetId())) {
+                adminService.audit(adminEmail, AdminAction.Type.DELETE_MESSAGE, AdminAction.TargetType.MESSAGE, report.getTargetId(),
+                        report.getOwner().getUsername());
+            }
+        } else if (report.getTargetType() == ContentReport.TargetType.COMMENT) {
             TripComment comment = commentRepository.findById(report.getTargetId()).orElse(null);
             if (comment == null) return;
             User author = comment.getUser();
@@ -156,7 +188,14 @@ public class ReportService {
         boolean exists;
         String text;
         List<ReportDtos.Photo> photos = List.of();
-        if (first.getTargetType() == ContentReport.TargetType.COMMENT) {
+        if (first.getTargetType() == ContentReport.TargetType.MESSAGE) {
+            Optional<Message> message = messageRepository.findById(first.getTargetId()).filter(m -> !m.isDeleted());
+            exists = message.isPresent();
+            text = message.map(Message::getBody).orElse(null);
+            photos = message.map(m -> m.getImages().stream()
+                    .map(i -> new ReportDtos.Photo(i.getId(), signer.signedUrl(i.getImagePath()), false)).toList())
+                    .orElse(List.of());
+        } else if (first.getTargetType() == ContentReport.TargetType.COMMENT) {
             Optional<TripComment> comment = commentRepository.findById(first.getTargetId());
             exists = comment.isPresent();
             text = comment.map(TripComment::getText).orElse(null);
@@ -173,7 +212,8 @@ public class ReportService {
         LocalDateTime firstAt = reports.stream().map(ContentReport::getCreatedAt).min(Comparator.naturalOrder()).orElseThrow();
         LocalDateTime lastAt = reports.stream().map(ContentReport::getCreatedAt).max(Comparator.naturalOrder()).orElseThrow();
         User owner = first.getOwner();
-        return new ReportDtos.ReportedItem(first.getTargetType(), first.getTargetId(), trip.getId(), trip.getCountry().getIsoCode(),
+        return new ReportDtos.ReportedItem(first.getTargetType(), first.getTargetId(),
+                trip == null ? null : trip.getId(), trip == null ? null : trip.getCountry().getIsoCode(),
                 new AdminDtos.Owner(owner.getId(), owner.getUsername()), owner.isBlocked(),
                 !owner.isBlocked() && !"ROLE_ADMIN".equals(owner.getRole()), exists, text, photos,
                 reports.size(), reasons, details, firstAt, lastAt, first.getResolution(), first.getResolvedAt(),

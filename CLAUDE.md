@@ -28,7 +28,7 @@ Bakalářská práce „Webová aplikace cestovatelský deník“. Jediný vývo
 # backend (port 8080; DB a tajemství přes proměnné prostředí, výchozí hodnoty v application.properties)
 cd travel-log-backend
 ./mvnw spring-boot:run
-./mvnw -o test                       # testy backendu (114 testů, včetně modelových scénářů MS-01 až MS-25)
+./mvnw -o test                       # testy backendu (115 testů, včetně modelových scénářů MS-01 až MS-26)
 ./mvnw -o -q -DskipTests package     # jar pro spuštění: java -jar target/travel-log-backend-0.0.1-SNAPSHOT.jar
 
 # frontend (port 5173)
@@ -53,7 +53,7 @@ npx tsc -b && npx eslint src && npx vitest run && npm run build   # všechny kon
 - **Den podle uživatele:** odměny a výzvy počítají „dnes“ v časovém pásmu z hlavičky `X-Time-Zone` (`service/UserTime`, `utils/date.ts` → `timeZoneHeader`). Nové denní funkce dělej stejně.
 - **Překlady:** každý nový text do všech čtyř jazyků. Pomůcka: `node scripts/merge-locales.cjs <doplnky.cjs> src/data/locales` (ze složky `travel-log`), která vloží klíče a ověří, že všechny jazyky mají stejné klíče.
 - **Sledování jako Instagram** (tabulka `follows`, V31): řádek pro každý směr se stavem `APPROVED`/`REQUESTED`. Viditelnost profilu `PUBLIC` (sledování hned), `FOLLOWERS` (soukromý účet, sledování = žádost), `PRIVATE` (jen já). Přátelé = vzájemné schválené sledování (žebříček, spolucestující, zprávy). Obsah jen pro sledující nikdy neukazuj neschváleným, ani zmíněným (@jméno), kteří cestu vidět nesmí – ti dostanou upozornění bez textu a uvidí zamčenou cestu.
-- **Zprávy:** přátelé si píšou volně, ostatní posílají žádost o zprávu (příjemce ji přijme/odmítne). Blokovaní psát nemohou. 1:1 i skupiny, text, obrázky, sdílení cesty, odpovědi s citací, reakce, mazání. Doručování přes WebSocket. Administrátor soukromé zprávy nečte; nahlásit zprávu zatím nejde (otevřená otázka, viz `dokumentace/podklady-k-dokumentaci.md`, sekce 6).
+- **Zprávy:** přátelé si píšou volně, ostatní posílají žádost o zprávu (příjemce ji přijme/odmítne). Blokovaní psát nemohou. 1:1 i skupiny, text, obrázky, sdílení cesty, odpovědi s citací, reakce, mazání. Doručování přes WebSocket. Administrátor soukromé zprávy nečte. Účastník může cizí zprávu nahlásit (i v nepřijaté žádosti o zprávu) a administrátor pak vidí jen tuto zprávu, ne zbytek konverzace (V36, `ReportService`). Do záznamu akcí nejde obsah zprávy, jen autor.
 - **Rozložení:** na počítači postranní panel a širší obsah, na telefonu plovoucí spodní menu s pěti sekcemi (Domů, Objevovat, Komunita, Hra, Profil) a záložkami uvnitř sekcí.
 
 ## Konvence v kódu

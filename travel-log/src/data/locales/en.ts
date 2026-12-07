@@ -456,7 +456,10 @@ const en = {
     action_UNBLOCK_USER: "Unblocked user",
     records_count: "Records: {count}",
     tab_reports: "Reported",
-    open_photo: "Open @{name}’s photo in full size"
+    open_photo: "Open @{name}’s photo in full size",
+    action_DELETE_COMMENT: "Deleted comment",
+    action_RESOLVE_REPORT: "Resolved report",
+    action_DELETE_MESSAGE: "Deleted message"
   },
   trip_detail: {
     loading: "Loading trip…",
@@ -1331,7 +1334,8 @@ const en = {
     filter_all: "All",
     filter_people: "People",
     filter_reactions: "Reactions",
-    filter_empty: "Nothing in this category yet."
+    filter_empty: "Nothing in this category yet.",
+    MODERATION_MESSAGE: "removed your message after a report"
   },
   my_activity: {
     title_EVERYONE: "Every traveller sees your activity",
@@ -1438,7 +1442,10 @@ const en = {
     detail_placeholder: "What exactly is wrong with the content?",
     submit: "Report",
     thanks: "Thanks! An administrator will review the report.",
-    failed: "The report could not be sent, please try again."
+    failed: "The report could not be sent, please try again.",
+    menu_MESSAGE: "Report message",
+    title_MESSAGE: "Report message",
+    hint_MESSAGE: "The administrator will only see this message; the rest of the conversation stays private."
   },
   admin_reports: {
     hint: "Content reported by travellers. The most reported is on top.",
@@ -1464,7 +1471,10 @@ const en = {
     resolution_REMOVED: "Removed",
     resolution_BLOCKED: "Author blocked",
     empty: "Nothing waiting. The community is doing fine.",
-    empty_resolved: "Nothing resolved yet."
+    empty_resolved: "Nothing resolved yet.",
+    type_MESSAGE: "Message",
+    remove_MESSAGE: "Delete message",
+    message_private: "Private message – you only see this one, not the rest of the conversation."
   },
   trip_print: {
     open: "Print / PDF",

@@ -236,10 +236,10 @@
     font-size: 0.75rem;
     font-weight: 700;
 
-    &.delete_user, &.delete_photo, &.block_user { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error-text; }
+    &.delete_user, &.delete_photo, &.delete_comment, &.delete_message, &.block_user { background: color-mix(in srgb, $color-error 14%, transparent); color: $color-error-text; }
     &.change_role { background: $color-accent-soft; color: $color-accent-text; }
     &.unblock_user { background: $color-accent-soft; color: $color-accent-text; }
-    &.clear_note { background: $color-card-muted; color: $color-text-secondary; }
+    &.clear_note, &.resolve_report { background: $color-card-muted; color: $color-text-secondary; }
   }
 }
 
@@ -383,6 +383,16 @@
   color: #ffffff;
   cursor: pointer;
   &:hover { background: $color-error; }
+}
+
+// u zprávy: administrátor vidí jen ji, ne zbytek konverzace
+.report-private {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: $color-text-secondary;
+  font-size: 0.8rem;
 }
 
 .report-details {

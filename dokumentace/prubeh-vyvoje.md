@@ -19,15 +19,15 @@ Funkčně je aplikace téměř hotová. Poslední práce: celková kontrola apli
 - Státy: katalog 196 států, detail státu s počasím, mapa světa s navštívenými státy, „Kam příště?“, seznam přání se splněnými sny.
 - Cesty (jedna cesta = jeden stát): poznámka, fotky a videa (podepsané adresy souborů), deník po dnech s náladou a místy na mapě, rozpočet s převodem měn, balicí seznam, spolucestující (označení přátel), tisk a PDF deníku, plánované cesty s odpočtem.
 - Trasy: plánování trasy přes více států, propojení s plánovanými cestami.
-- Komunita: sledování jako Instagram (veřejný/soukromý účet, žádosti), přátelé = vzájemné sledování, aktivita (přátelé / vše), moje aktivita, reakce, komentáře s odpověďmi, lajky a @zmínkami, upozornění (zvoneček), nahlášení obsahu.
-- Zprávy: konverzace 1:1 a skupiny, žádosti o zprávu, obrázky, sdílení cesty, odpověď s citací, reakce emoji, mazání, nepřečtené, koncepty, WebSocket.
+- Komunita: sledování jako Instagram (veřejný/soukromý účet, žádosti), přátelé = vzájemné sledování, aktivita (přátelé / vše), moje aktivita, reakce, komentáře s odpověďmi, lajky a @zmínkami, upozornění (zvoneček), nahlášení obsahu (cesty, komentáře i soukromé zprávy).
+- Zprávy: konverzace 1:1 a skupiny, žádosti o zprávu, obrázky, sdílení cesty, odpověď s citací, reakce emoji, mazání, nahlášení cizí zprávy, nepřečtené, koncepty, WebSocket.
 - Hra: úrovně a XP, úspěchy (se sdílením do aktivity), žebříček přátel, cestovní pas s razítky, zeměpisný kvíz, týdenní a měsíční výzvy, odměny za míle (denní odměna, kolo štěstí, denní úkoly, obchod), Rok v cestování.
 - Administrace: přehled, uživatelé, log aktivit, přihlášení, fronta moderace nahlášeného obsahu.
 - Rozhraní: rozložení pro počítač (postranní panel) a telefon (plovoucí spodní menu, pět sekcí se záložkami), filtrování a hledání v cestách, konverzacích a upozorněních, jednotné stavy načítání, chyb a prázdných seznamů.
 
-**Testy:** backend 114 testů (služby + modelové scénáře MS-01 až MS-25 v `scenario/ModelScenariosTest.java`), frontend 233 testů (Vitest).
+**Testy:** backend 115 testů (služby + modelové scénáře MS-01 až MS-26 v `scenario/ModelScenariosTest.java`), frontend 236 testů (Vitest).
 
-**Poslední migrace:** `V35__message_replies_reactions.sql`.
+**Poslední migrace:** `V36__message_reports.sql`.
 
 ## Další kroky
 
@@ -39,15 +39,15 @@ Seřazeno podle priority. Hotové položky přesuň do deníku.
    - [x] Denní a týdenní obnova (denní odměna, kolo štěstí, denní úkoly, výzvy) podle časového pásma uživatele, ne serveru.
 2. **Část C kontroly aplikace** (hotovo 7. 12. 2026, viz deník).
 3. **Rychlost** (hotovo 7. 12. 2026, viz deník): hlavní stránka po přihlášení stahuje o čtvrtinu méně JS. Zbylé větší části jsou nutné: React a router (~240 kB), český překlad (~95 kB), mapa (~100 kB, jen na stránkách s mapou), administrace s grafy (~380 kB, jen pro administrátora). Další úspora by vyžadovala načítat i výchozí překlad za běhu – nevyplatí se.
-4. **Text práce a dokumentace** – podklady připravené (viz další sekce). Před psaním rozhodnout nesoulad v sekci 6 podkladů (nahlašování soukromých zpráv).
+4. **Text práce a dokumentace** – podklady připravené (viz další sekce). Nesoulad v sekci 6 podkladů (nahlašování soukromých zpráv) je vyřešený doplněním funkce.
 5. **Zveřejnění do portfolia** (odloženo 4. 12. 2026): frontend na Vercel, backend v Dockeru na Render, MySQL na Aiven nebo TiDB Cloud (případně Oracle Cloud Always Free). Pozor: fotky leží na disku (`app.storage.root`) a na Render free se při novém nasazení ztratí. Chybí `Dockerfile`, `vercel.json` (přesměrování pro SPA), demo data pro veřejnou instanci a návod.
 
 ## Co musí pokrýt text práce a dokumentace
 
 Dokumentace (`dokumentace/*.md` a PDF) zaostává za kódem přibližně od 2. 12. 2026. **Hotové podklady ke všem bodům níže jsou v [podklady-k-dokumentaci.md](podklady-k-dokumentaci.md)** (ověřené proti kódu 7. 12. 2026). Doplnit:
 
-- **Migrace** V11–V35 (popis tabulek a důvodů; dřívější V1–V10 jsou popsané).
-- **Modelové scénáře** MS-09 až MS-25 (MS-20 nahlášení, MS-21 spolucestující, MS-22 zmínky, MS-23 sledování, MS-24 a MS-25 zprávy) a opravy MS-03 až MS-06.
+- **Migrace** V11–V36 (popis tabulek a důvodů; dřívější V1–V10 jsou popsané).
+- **Modelové scénáře** MS-09 až MS-26 (MS-20 nahlášení, MS-21 spolucestující, MS-22 zmínky, MS-23 sledování, MS-24 a MS-25 zprávy, MS-26 nahlášení zprávy) a opravy MS-03 až MS-06.
 - **Funkční požadavky** pro: sledování a soukromí, aktivitu a upozornění, odměny a míle, Rok v cestování, nahlášení a moderaci, tisk deníku, spolucestující, zprávy (včetně WebSocketu), nové rozložení a navigaci, filtrování a hledání.
 - **Návrh:** model sledování (follows), zprávy (konverzace, členství, žádosti, reakce), podepsané adresy souborů, ukládání souborů na disk, překlady ve frontendu (zásada „v DB jen nutná data“).
 - **Testování:** počty testů a co pokrývají, kontrola přístupnosti (axe) a snímky na 1366/390 px.
@@ -55,6 +55,7 @@ Dokumentace (`dokumentace/*.md` a PDF) zaostává za kódem přibližně od 2. 1
 
 ## Známá omezení
 
+- Nahlášenou zprávu nebo komentář může autor smazat dřív, než je administrátor vyřídí – ten pak vidí „obsah už neexistuje“ a může autora jen zablokovat. Kopie obsahu se kvůli soukromí neukládá.
 - WebM videa se neupravují (z prohlížeče ani z telefonů polohu běžně nenesou). Videa nahraná před 7. 12. 2026 zůstala beze změny.
 - Kvíz: vlajku ze serveru lze porovnat bajt po bajtu se soubory vlajek aplikace a odpovědi u hlavních měst lze dohledat v překladech – to už ale odpovídá vyhledání odpovědi jinde (znalost, ne únik dat).
 - Backend při sestavení bere vlajky z `../travel-log/public/flags` (pom.xml) – při nasazení v Dockeru musí být v kontextu sestavení celý repozitář, nejen složka backendu.
@@ -133,3 +134,10 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
 - Nový soubor [podklady-k-dokumentaci.md](podklady-k-dokumentaci.md): nové funkční požadavky FR-20 až FR-39 a úpravy FR-04, 08–14, 17, NFR-01, 04, 05; omezení systému; migrace V11–V35 (přehled, nové a změněné tabulky, rozhodnutí); nové endpointy a WebSocket; návrhová rozhodnutí; scénáře MS-09 až MS-25 a opravy MS-03 až MS-06; počty testů. Fakta ověřena proti kódu.
 - Zjištěno: velké shrnutí roku se sdílením bylo odebráno (V32), zůstala karta „Rok na cestách“ na profilu. Popis testu MS-04 tvrdil opak toho, co test ověřuje (opraveno).
 - Otevřené: nahlášení soukromých zpráv v aplikaci není, ačkoli to zásady zmiňovaly – rozhodnout (sekce 6 podkladů).
+
+### 7. 12. 2026 – nahlášení soukromých zpráv
+- Účastník konverzace může cizí zprávu nahlásit tlačítkem s vlajkou u zprávy (vedle reakce a odpovědi; na telefonu po klepnutí na zprávu). Nahlásit jde i zprávu v nepřijaté žádosti o zprávu – nevyžádané zprávy od cizích jsou nejčastější spam. Vlastní ani smazanou zprávu nahlásit nejde, nečlen konverzace dostane 404.
+- Administrátor ve frontě nahlášeného obsahu vidí jen nahlášenou zprávu (text a obrázky) s poznámkou, že zbytek konverzace je soukromý. Odebrání zprávu smaže u všech účastníků stejně jako smazání odesílatelem (přes WebSocket), autor dostane upozornění „Moderátor po nahlášení odstranil tvou zprávu“ (bez jména, cesty i textu, vede na Zprávy). Do záznamu akcí jde jen autor, ne text zprávy.
+- Migrace V36: `content_reports.trip_id` smí být prázdné (zpráva nepatří k cestě) a `CHECK` typu cíle zná `MESSAGE`. Nová akce `DELETE_MESSAGE` v záznamu akcí a typ upozornění `MODERATION_MESSAGE`.
+- Při tom doplněny chybějící překlady názvů akcí „Smazání komentáře“ a „Vyřízení nahlášení“ v záznamu akcí (zobrazoval se klíč).
+- Ověřeno: nový scénář MS-26, backend 115 testů, frontend 236 testů (dialog, fronta, upozornění, tlačítko v chatu i v žádosti o zprávu), v prohlížeči na 1366 i 390 px ve světlém i tmavém režimu (nahlášení přes UI, karta ve frontě, vyřízení).

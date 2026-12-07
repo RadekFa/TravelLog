@@ -1,7 +1,7 @@
 // Nahlášení nevhodného obsahu a fronta nahlášeného obsahu pro administrátora.
 import { API_URL } from '../config/api';
 
-export type ReportTargetType = 'TRIP' | 'COMMENT';
+export type ReportTargetType = 'TRIP' | 'COMMENT' | 'MESSAGE';
 export const REPORT_REASONS = ['SPAM', 'OFFENSIVE', 'INAPPROPRIATE', 'PRIVACY', 'OTHER'] as const;
 export type ReportReason = typeof REPORT_REASONS[number];
 export type ReportAction = 'KEEP' | 'REMOVE' | 'BLOCK_USER';
@@ -11,8 +11,9 @@ export const REPORT_DETAIL_MAX = 500;
 export interface ReportedItem {
   targetType: ReportTargetType;
   targetId: number;
-  tripId: number;
-  countryCode: string;
+  // u soukromé zprávy cesta chybí
+  tripId: number | null;
+  countryCode: string | null;
   owner: { id: number; username: string };
   ownerBlocked: boolean;
   // autora jde zablokovat (není administrátor ani už zablokovaný)

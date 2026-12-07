@@ -9,6 +9,7 @@ import cz.upa.travellogbackend.model.FollowStatus;
 import cz.upa.travellogbackend.model.TripComment;
 import cz.upa.travellogbackend.model.TripLike;
 import cz.upa.travellogbackend.model.User;
+import cz.upa.travellogbackend.model.UserVisitedCountry;
 import cz.upa.travellogbackend.model.ContentReport;
 import cz.upa.travellogbackend.repository.CommentLikeRepository;
 import cz.upa.travellogbackend.repository.ContentReportRepository;
@@ -140,9 +141,14 @@ public class NotificationService {
         Set<String> moderated = new java.util.HashSet<>();
         for (ContentReport report : reportRepository.findRemovedOf(me.getId(), page)) {
             if (!moderated.add(report.getTargetType() + "-" + report.getTargetId())) continue;
-            events.add(new Event(report.getTargetType() == ContentReport.TargetType.COMMENT
-                    ? NotificationDto.Type.MODERATION_COMMENT : NotificationDto.Type.MODERATION_NOTE,
-                    null, report.getResolvedAt(), report.getTrip().getId(), report.getTrip().getCountry().getIsoCode(), null, null));
+            UserVisitedCountry trip = report.getTrip();
+            NotificationDto.Type type = switch (report.getTargetType()) {
+                case COMMENT -> NotificationDto.Type.MODERATION_COMMENT;
+                case TRIP -> NotificationDto.Type.MODERATION_NOTE;
+                case MESSAGE -> NotificationDto.Type.MODERATION_MESSAGE;
+            };
+            events.add(new Event(type, null, report.getResolvedAt(), trip == null ? null : trip.getId(),
+                    trip == null ? null : trip.getCountry().getIsoCode(), null, null));
         }
 
         List<Event> visible = events.stream()

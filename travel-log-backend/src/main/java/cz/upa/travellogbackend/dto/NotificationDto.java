@@ -29,7 +29,8 @@ public record NotificationDto(
         FOLLOW_ACCEPTED,  // moje žádost o sledování byla schválena
         TRIP_COMPANION,   // přítel mě označil jako spolucestujícího na své cestě
         MODERATION_COMMENT, // moderátor po nahlášení smazal můj komentář (actor je null)
-        MODERATION_NOTE     // moderátor po nahlášení smazal popisek mé cesty (actor je null)
+        MODERATION_NOTE,    // moderátor po nahlášení smazal popisek mé cesty (actor je null)
+        MODERATION_MESSAGE  // moderátor po nahlášení smazal mou zprávu (actor, cesta i text jsou null)
     }
 
     // seznam upozornění a počet nepřečtených

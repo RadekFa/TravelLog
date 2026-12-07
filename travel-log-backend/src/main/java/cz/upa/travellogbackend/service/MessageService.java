@@ -25,7 +25,7 @@ soukromé zprávy: osobní konverzace a skupiny přátel
 - přátelé (vzájemné sledování) si píšou rovnou, ostatním přijde žádost o zprávu, kterou přijmou nebo odmítnou
 - mezi zablokovanými psát nejde (konverzace zůstane jen ke čtení)
 - skupinu zakládá a rozšiřuje člen o své přátele
-- zprávy čte jen účastník konverzace (administrátor ne – soukromé zprávy nemoderuje)
+- zprávy čte jen účastník konverzace; administrátor uvidí jen zprávu, kterou účastník nahlásil (ReportService)
 */
 @Service
 public class MessageService {
@@ -280,6 +280,17 @@ public class MessageService {
         message.delete().forEach(storage::deleteAfterCommit);
         notifyUpdated(message);
         logger.info("User {} deleted message {}", me.getId(), messageId);
+    }
+
+    // odebrání nahlášené zprávy administrátorem: zmizí u všech stejně jako při smazání odesílatelem; vrací, jestli ještě existovala
+    @Transactional
+    public boolean removeReported(Long messageId) {
+        Message message = messageRepository.findById(messageId).orElse(null);
+        if (message == null || message.isDeleted()) return false;
+        message.delete().forEach(storage::deleteAfterCommit);
+        notifyUpdated(message);
+        logger.info("Moderator removed reported message {}", messageId);
+        return true;
     }
 
     // dočetl(a) jsem konverzaci po zadanou zprávu – ostatní uvidí „Přečteno“

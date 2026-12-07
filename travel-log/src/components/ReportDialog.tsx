@@ -14,7 +14,8 @@ interface Props {
   onClose: () => void;
 }
 
-// nahlášení cesty nebo komentáře: důvod a nepovinný popis; obsah prověří administrátor
+// nahlášení cesty, komentáře nebo soukromé zprávy: důvod a nepovinný popis; obsah prověří administrátor
+// (u zprávy uvidí jen ji, ne zbytek konverzace)
 const ReportDialog: React.FC<Props> = ({ targetType, targetId, onClose }) => {
   const { token } = useAuth();
   const { t } = useLanguage();
@@ -44,7 +45,7 @@ const ReportDialog: React.FC<Props> = ({ targetType, targetId, onClose }) => {
       <button type="button" className="dialog-close" onClick={onClose} aria-label={t("common.close")}><X size={18} /></button>
       <span className="report-dialog-icon"><Flag size={26} aria-hidden /></span>
       <h2 id="report-dialog-title">{t(`report.title_${targetType}`)}</h2>
-      <p className="dialog-hint">{t("report.hint")}</p>
+      <p className="dialog-hint">{t(targetType === "MESSAGE" ? "report.hint_MESSAGE" : "report.hint")}</p>
       <fieldset className="report-reasons">
         <legend>{t("report.reason")}</legend>
         {REPORT_REASONS.map((code) => (

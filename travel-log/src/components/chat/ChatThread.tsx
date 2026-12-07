@@ -23,6 +23,7 @@ import ChatMessageItem from './ChatMessageItem';
 
 const PhotoLightbox = lazy(() => import('../PhotoLightbox'));
 const GroupSettingsDialog = lazy(() => import('./GroupSettingsDialog'));
+const ReportDialog = lazy(() => import('../ReportDialog'));
 
 const MAX_LENGTH = 2000;
 // nejvýš tolik obrázků v jedné zprávě (stejně jako na serveru)
@@ -54,7 +55,7 @@ const sameRun = (a: ChatMessage | undefined, b: ChatMessage | undefined) =>
 /*
 otevřená konverzace: zprávy po dnech, dočítání starších, „píše…“, „přečteno“, žádost o zprávu
 a pole pro psaní s přílohou (fotka nebo vlastní cesta)
-- odpověď s citací, reakce emoji a smazání vlastní zprávy (viz ChatMessageItem)
+- odpověď s citací, reakce emoji, smazání vlastní a nahlášení cizí zprávy (viz ChatMessageItem)
 - oddělovač „Nové zprávy“ před první nepřečtenou a tlačítko dolů s počtem zpráv, které mezitím přišly
 - rozepsaný text zůstává uložený pro každou konverzaci zvlášť
 */
@@ -79,6 +80,7 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
   const [highlightId, setHighlightId] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<ChatMessage | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [reporting, setReporting] = useState<ChatMessage | null>(null);
   // první nepřečtená zpráva při otevření konverzace (oddělovač „Nové zprávy“)
   const [unreadFrom, setUnreadFrom] = useState<number | null>(null);
   const [atBottom, setAtBottom] = useState(true);
@@ -587,7 +589,7 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
                                      first={!sameRun(group.items[i - 1], message)} last={!sameRun(message, group.items[i + 1])}
                                      status={seen?.messageId === message.id ? (seen.seen ? t('messages.seen') : t('messages.sent')) : null}
                                      canInteract={canWrite} selected={selectedId === message.id} highlighted={highlightId === message.id}
-                                     onSelect={setSelectedId} onReply={startReply} onReact={react} onDelete={setConfirmDelete}
+                                     onSelect={setSelectedId} onReply={startReply} onReact={react} onDelete={setConfirmDelete} onReport={setReporting}
                                      onOpenImages={(m) => setLightbox({ messageId: m.id, index: 0 })}
                                      onQuoteClick={showQuoted} onMediaLoad={onMediaLoad} />
                   </React.Fragment>
@@ -714,6 +716,11 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
             </button>
           </div>
         </ChatDialog>
+      )}
+      {reporting && (
+        <Suspense fallback={null}>
+          <ReportDialog targetType="MESSAGE" targetId={reporting.id} onClose={() => setReporting(null)} />
+        </Suspense>
       )}
       {settingsOpen && isGroup && (
         <Suspense fallback={null}>

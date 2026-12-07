@@ -120,6 +120,19 @@ describe("Nahlášení obsahu – administrace", () => {
     expect(await screen.findByText(/Ponecháno · moderator/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Ponechat/ })).toBeNull();
   });
+  test("nahlášená zpráva: jen její obsah s poznámkou o soukromí, bez odkazu na cestu a mazání jednotlivých fotek", async () => {
+    reports.list.mockResolvedValue([item({ targetType: "MESSAGE", targetId: 44, tripId: null, countryCode: null, text: "Urážka",
+      reasons: { OFFENSIVE: 1 }, reports: 1, details: [], photos: [{ id: 9, url: "/api/files/messages/5/a.jpg", video: false }] })]);
+    reports.resolve.mockResolvedValue(undefined);
+    ui(<AdminReports />);
+    expect(await screen.findByText("Urážka")).toBeInTheDocument();
+    expect(screen.getByText("Zpráva")).toBeInTheDocument();
+    expect(screen.getByText(/Soukromá zpráva – vidíš jen ji/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Otevřít cestu/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Smazat fotku" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Smazat zprávu/ }));
+    await waitFor(() => expect(reports.resolve).toHaveBeenCalledWith("token", "MESSAGE", 44, "REMOVE"));
+  });
 });
 
 describe("Upozornění od moderátora", () => {
@@ -133,5 +146,17 @@ describe("Upozornění od moderátora", () => {
     const panel = await screen.findByRole("dialog", { name: "Upozornění" });
     expect(panel).toHaveTextContent("Moderátor po nahlášení odstranil tvůj komentář u cesty Řecko");
     expect(panel.querySelector("a")).toHaveAttribute("href", "/trips/7");
+  });
+
+  test("odebraná zpráva: upozornění bez obsahu vede na zprávy", async () => {
+    notifications.get.mockResolvedValue({ unread: 1, items: [
+      { type: "MODERATION_MESSAGE", actor: null, date: "2026-12-02T09:00:00", tripId: null, countryCode: null, text: null, unread: true },
+    ] });
+    notifications.markSeen.mockResolvedValue(undefined);
+    ui(<NotificationBell />);
+    fireEvent.click(await screen.findByRole("button", { name: "Upozornění, nepřečtená: 1" }));
+    const panel = await screen.findByRole("dialog", { name: "Upozornění" });
+    expect(panel).toHaveTextContent("Moderátor po nahlášení odstranil tvou zprávu");
+    expect(panel.querySelector("a")).toHaveAttribute("href", "/messages");
   });
 });

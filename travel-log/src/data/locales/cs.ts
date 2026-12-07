@@ -456,7 +456,10 @@ const cs = {
     action_UNBLOCK_USER: "Odblokování uživatele",
     records_count: "Záznamů: {count}",
     tab_reports: "Nahlášené",
-    open_photo: "Otevřít fotku uživatele @{name} v plné velikosti"
+    open_photo: "Otevřít fotku uživatele @{name} v plné velikosti",
+    action_DELETE_COMMENT: "Smazání komentáře",
+    action_RESOLVE_REPORT: "Vyřízení nahlášení",
+    action_DELETE_MESSAGE: "Smazání zprávy"
   },
   trip_detail: {
     loading: "Načítám cestu…",
@@ -1331,7 +1334,8 @@ const cs = {
     filter_all: "Vše",
     filter_people: "Lidé",
     filter_reactions: "Reakce",
-    filter_empty: "V této kategorii zatím nic není."
+    filter_empty: "V této kategorii zatím nic není.",
+    MODERATION_MESSAGE: "po nahlášení odstranil tvou zprávu"
   },
   my_activity: {
     title_EVERYONE: "Tvoji aktivitu vidí všichni cestovatelé",
@@ -1438,7 +1442,10 @@ const cs = {
     detail_placeholder: "Co přesně je na obsahu špatně?",
     submit: "Nahlásit",
     thanks: "Díky! Nahlášení prověří administrátor.",
-    failed: "Nahlášení se nepodařilo odeslat, zkus to prosím znovu."
+    failed: "Nahlášení se nepodařilo odeslat, zkus to prosím znovu.",
+    menu_MESSAGE: "Nahlásit zprávu",
+    title_MESSAGE: "Nahlásit zprávu",
+    hint_MESSAGE: "Administrátor uvidí jen tuto zprávu, zbytek konverzace zůstane soukromý."
   },
   admin_reports: {
     hint: "Obsah, který cestovatelé nahlásili. Nejvíc nahlášený je nahoře.",
@@ -1464,7 +1471,10 @@ const cs = {
     resolution_REMOVED: "Odstraněno",
     resolution_BLOCKED: "Autor zablokován",
     empty: "Nic nečeká na vyřízení. Komunita je v pohodě.",
-    empty_resolved: "Zatím nic vyřízeného."
+    empty_resolved: "Zatím nic vyřízeného.",
+    type_MESSAGE: "Zpráva",
+    remove_MESSAGE: "Smazat zprávu",
+    message_private: "Soukromá zpráva – vidíš jen ji, ne zbytek konverzace."
   },
   trip_print: {
     open: "Tisk / PDF",

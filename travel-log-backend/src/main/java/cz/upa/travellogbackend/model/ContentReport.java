@@ -5,13 +5,14 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 /*
-nahlášení nevhodného obsahu: kdo, co (cesta nebo komentář), proč a jak ho administrátor vyřídil
+nahlášení nevhodného obsahu: kdo, co (cesta, komentář nebo soukromá zpráva), proč a jak ho administrátor vyřídil
+trip je cesta, ke které obsah patří (u zprávy prázdná)
 */
 @Entity
 @Table(name = "content_reports")
 public class ContentReport {
 
-    public enum TargetType { TRIP, COMMENT }
+    public enum TargetType { TRIP, COMMENT, MESSAGE }
 
     public enum Reason { SPAM, OFFENSIVE, INAPPROPRIATE, PRIVACY, OTHER }
 
@@ -33,7 +34,7 @@ public class ContentReport {
     @Column(name = "target_id", nullable = false)
     private Long targetId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "trip_id")
     private UserVisitedCountry trip;
 

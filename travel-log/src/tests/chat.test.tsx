@@ -19,6 +19,8 @@ const socket = vi.hoisted(() => ({
   sendTyping: vi.fn(),
 }));
 vi.mock("../services/messagesApi", () => ({ messagesApi: api }));
+const reports = vi.hoisted(() => ({ report: vi.fn() }));
+vi.mock("../services/reportsApi", async (original) => ({ ...(await original<typeof import("../services/reportsApi")>()), reportsApi: reports }));
 vi.mock("../context/MessagesContext", () => ({
   useMessages: () => ({
     unread: { messages: 0, requests: 1 }, connected: true, sendTyping: socket.sendTyping, refreshUnread: () => {},
@@ -224,6 +226,31 @@ describe("Otevřená konverzace", () => {
     expect(await screen.findByText("Zpráva byla smazána")).toBeInTheDocument();
     expect(screen.queryByText("Překlep")).not.toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  test("cizí zprávu jde nahlásit (i v nepřijaté žádosti o zprávu), vlastní ne", async () => {
+    api.get.mockResolvedValue(direct());
+    api.messages.mockResolvedValue({ items: [message(1, 2, "Urážka"), message(2, 1, "Moje")], hasMore: false });
+    reports.report.mockResolvedValue(undefined);
+    const first = renderThread();
+    await screen.findByText("Moje");
+    const flags = screen.getAllByRole("button", { name: "Nahlásit zprávu" });
+    expect(flags).toHaveLength(1);
+    fireEvent.click(flags[0]);
+    const dialog = await screen.findByRole("dialog", { name: "Nahlásit zprávu" });
+    expect(dialog).toHaveTextContent("Administrátor uvidí jen tuto zprávu");
+    fireEvent.click(within(dialog).getByRole("radio", { name: /Urážlivé nebo nenávistné/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: /^Nahlásit$/ }));
+    await waitFor(() => expect(reports.report).toHaveBeenCalledWith("t", "MESSAGE", 1, "OFFENSIVE", ""));
+    first.unmount();
+
+    // žádost o zprávu: odpovědět ani reagovat nejde, nahlásit ano
+    api.get.mockResolvedValue(direct({ status: "REQUEST", canSend: false }));
+    api.messages.mockResolvedValue({ items: [message(3, 2, "Levné letenky!")], hasMore: false });
+    renderThread();
+    await screen.findByText("Levné letenky!");
+    expect(screen.getByRole("button", { name: "Nahlásit zprávu" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Odpovědět" })).not.toBeInTheDocument();
   });
 
   test("oddělovač „Nové zprávy“ stojí před první nepřečtenou zprávou", async () => {

@@ -1,6 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Images, Reply, SmilePlus, Trash2 } from 'lucide-react';
+import { Flag, Images, Reply, SmilePlus, Trash2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { API_URL } from '../../config/api';
 import type { ChatMessage } from '../../services/messagesApi';
@@ -29,6 +29,7 @@ interface Props {
   onReply: (message: ChatMessage) => void;
   onReact: (message: ChatMessage, code: string | null) => void;
   onDelete: (message: ChatMessage) => void;
+  onReport: (message: ChatMessage) => void;
   onOpenImages: (message: ChatMessage) => void;
   onQuoteClick: (messageId: number) => void;
   onMediaLoad: () => void;
@@ -58,13 +59,13 @@ const TripAttachment: React.FC<{ message: ChatMessage }> = ({ message }) => {
 
 /*
 jedna zpráva konverzace: citace, album, sdílená cesta, text, reakce a akce
-- akce (reagovat, odpovědět, smazat) se ukážou při najetí myší nebo zaměření klávesnicí;
+- akce (reagovat, odpovědět, smazat vlastní, nahlásit cizí) se ukážou při najetí myší nebo zaměření klávesnicí;
   na dotykovém displeji po klepnutí na zprávu
 - smazaná zpráva zůstane jako zástupná bublina bez obsahu a bez akcí
 */
 const ChatMessageItem: React.FC<Props> = ({
   message, meId, people, isGroup, first, last, status, canInteract, selected, highlighted,
-  onSelect, onReply, onReact, onDelete, onOpenImages, onQuoteClick, onMediaLoad,
+  onSelect, onReply, onReact, onDelete, onReport, onOpenImages, onQuoteClick, onMediaLoad,
 }) => {
   const { t, lang } = useLanguage();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -79,7 +80,8 @@ const ChatMessageItem: React.FC<Props> = ({
   const count = message.imageUrls.length;
   const reactions = groupReactions(message.reactions, meId);
   const current = myReaction(message, meId);
-  const hasActions = !message.deleted && (canInteract || mine);
+  // cizí zprávu jde nahlásit vždy (i nepřijatou žádost o zprávu), proto mají akce všechny nesmazané zprávy
+  const hasActions = !message.deleted;
 
   const react = (code: ReactionCode) => {
     setPickerOpen(false);
@@ -177,6 +179,12 @@ const ChatMessageItem: React.FC<Props> = ({
             <button type="button" className="chat-action danger" onClick={() => { onSelect(null); onDelete(message); }}
                     aria-label={t('common.delete')} title={t('common.delete')}>
               <Trash2 size={16} />
+            </button>
+          )}
+          {!mine && (
+            <button type="button" className="chat-action danger" onClick={() => { onSelect(null); onReport(message); }}
+                    aria-label={t('report.menu_MESSAGE')} title={t('report.menu_MESSAGE')}>
+              <Flag size={15} />
             </button>
           )}
           {pickerOpen && (
