@@ -198,13 +198,13 @@ const NewChatDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             {selected.size < 2 ? t('messages.group_min') : plural('messages.group_selected', selected.size)}
           </p>
           <FriendChecklist friends={friends} selected={selected} onToggle={toggle} limitReached={selected.size >= MAX_GROUP_MEMBERS} />
-          <div className="share-dialog-actions">
+          <div className="dialog-actions">
             <button type="button" className="btn btn-ghost" onClick={onClose}>{t('messages.cancel')}</button>
             <button type="submit" className="btn btn-primary" disabled={!canCreate}>{t('messages.create_group')}</button>
           </div>
         </form>
       )}
-      {error && <p className="share-dialog-error" role="alert">{error}</p>}
+      {error && <p className="dialog-error" role="alert">{error}</p>}
     </ChatDialog>
   );
 };

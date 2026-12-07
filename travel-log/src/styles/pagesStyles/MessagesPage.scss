@@ -1002,16 +1002,8 @@
 }
 
 // --- dialogy (nová konverzace, nastavení skupiny) ----------------------------------------------
-// dvojitá třída: obecný styl dialogu (Achievements.scss) se může načíst až po této stránce
-.share-dialog.chat-dialog {
-  align-items: stretch;
-  width: min(460px, 100%);
-  max-height: min(680px, calc(100dvh - 32px));
-  text-align: left;
-
-  h2 { margin: 0 32px 4px 0; font-size: 1.2rem; }
-  .share-dialog-actions { margin-top: 8px; }
-}
+// rámeček a obecný vzhled dialogu jsou v Modal.scss (třídy dialog, dialog-form)
+.dialog.chat-dialog { max-height: min(680px, calc(100dvh - 32px)); }
 
 .chat-confirm p { margin: 0; color: $color-text-secondary; line-height: 1.45; }
 

@@ -19,6 +19,7 @@ import { useCountries } from "../utils/useCountries";
 import { API_URL } from "../config/api";
 import { initialsAvatar } from "../utils/avatar";
 import { cropTransform } from "../utils/image";
+import Modal from "../components/Modal";
 import "../styles/pagesStyles/ProfilePage.scss";
 
 const ProfilePage = () => {
@@ -168,6 +169,12 @@ const ProfilePage = () => {
     };
   };
 
+  // zavření ořezu bez uložení (tlačítko Zpět i Escape)
+  const cancelCrop = () => {
+    setIsCropOpen(false);
+    setSelectedImage(null);
+  };
+
   const xpInLevel = level ? level.xp - level.levelStartXp : 0;
   const xpForLevel = level ? level.nextLevelXp - level.levelStartXp : 1;
 
@@ -237,91 +244,87 @@ const ProfilePage = () => {
 
       {/* MODÁLNÍ MENU: Volby obrázku */}
       {isMenuOpen && (
-        <div className="instagram-modal-overlay" onClick={() => setIsMenuOpen(false)}>
-          <div className="instagram-menu-content" onClick={(e) => e.stopPropagation()}>
-            {confirmRemove ? (
-              // odebrání fotky se potvrzuje přímo v nabídce (vrátit ji jde jen novým nahráním)
-              <>
-                <div className="menu-header">
-                  <h3>{t('profile.remove_current')}</h3>
-                  <p>{t('profile.remove_confirm')}</p>
-                </div>
-                <button className="menu-action red" onClick={handleRemovePhoto} autoFocus>{t('common.remove')}</button>
-                <button className="menu-action cancel" onClick={() => setConfirmRemove(false)}>{t('profile.cancel')}</button>
-              </>
-            ) : (
-              <>
-                <div className="menu-header">
-                  <h3>{t('profile.change_title')}</h3>
-                </div>
-                <button className="menu-action blue" onClick={triggerFileInput}>{t('profile.upload_new')}</button>
+        <Modal onClose={() => setIsMenuOpen(false)} labelledBy="avatar-menu-title" className="dialog avatar-menu">
+          {confirmRemove ? (
+            // odebrání fotky se potvrzuje přímo v nabídce (vrátit ji jde jen novým nahráním)
+            <>
+              <div className="menu-header">
+                <h2 id="avatar-menu-title">{t('profile.remove_current')}</h2>
+                <p>{t('profile.remove_confirm')}</p>
+              </div>
+              <button className="menu-action red" onClick={handleRemovePhoto} autoFocus>{t('common.remove')}</button>
+              <button className="menu-action cancel" onClick={() => setConfirmRemove(false)}>{t('profile.cancel')}</button>
+            </>
+          ) : (
+            <>
+              <div className="menu-header">
+                <h2 id="avatar-menu-title">{t('profile.change_title')}</h2>
+              </div>
+              <button className="menu-action blue" onClick={triggerFileInput}>{t('profile.upload_new')}</button>
 
-                {settings.profilePictureUrl && (
-                  <button className="menu-action red" onClick={() => setConfirmRemove(true)}>{t('profile.remove_current')}</button>
-                )}
+              {settings.profilePictureUrl && (
+                <button className="menu-action red" onClick={() => setConfirmRemove(true)}>{t('profile.remove_current')}</button>
+              )}
 
-                <button className="menu-action cancel" onClick={() => setIsMenuOpen(false)}>{t('profile.cancel')}</button>
-              </>
-            )}
-          </div>
-        </div>
+              <button className="menu-action cancel" onClick={() => setIsMenuOpen(false)}>{t('profile.cancel')}</button>
+            </>
+          )}
+        </Modal>
       )}
 
       {/* MODÁLNÍ EDITOR: Posun a Měřítko (Pan & Zoom) */}
       {isCropOpen && (
-        <div className="instagram-modal-overlay">
-          <div className="instagram-crop-content">
-            <h3>{t('profile.edit_title')}</h3>
+        <Modal onClose={cancelCrop} labelledBy="avatar-crop-title" className="dialog avatar-crop" closeOnBackdrop={false}>
+          <h2 id="avatar-crop-title">{t('profile.edit_title')}</h2>
 
-            {/* Interaktivní zóna pro posouvání obrázku */}
-            <div
-              className="crop-preview-container"
-              onMouseDown={(e) => handleStartDrag(e.clientX, e.clientY)}
-              onMouseMove={(e) => handleMoveDrag(e.clientX, e.clientY)}
-              onMouseUp={handleStopDrag}
-              onMouseLeave={handleStopDrag}
-              onTouchStart={(e) => handleStartDrag(e.touches[0].clientX, e.touches[0].clientY)}
-              onTouchMove={(e) => handleMoveDrag(e.touches[0].clientX, e.touches[0].clientY)}
-              onTouchEnd={handleStopDrag}
-            >
-              <div className="circular-mask">
-                {selectedImage && (
-                  <img
-                    src={selectedImage}
-                    alt={t('profile.editor_alt')}
-                    style={{
-                      transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
-                      cursor: isDragging ? 'grabbing' : 'grab'
-                    }}
-                    className="image-to-crop"
-                    draggable={false} // Vypnutí nativního HTML5 drag-and-dropu obrázků
-                  />
-                )}
-              </div>
-            </div>
-
-            {/* Slider pro změnu přiblížení */}
-            <div className="zoom-slider-wrapper">
-              <ZoomOut size={18} aria-hidden />
-              <input
-                type="range"
-                min="1"
-                max="3"
-                step="0.01"
-                value={zoom}
-                onChange={(e) => setZoom(parseFloat(e.target.value))}
-                className="zoom-slider"
-                aria-label={t('profile.zoom_label')}
-              />
-              <ZoomIn size={20} aria-hidden />
-            </div>
-
-            <div className="modal-actions">
-              <button type="button" className="btn btn-secondary" onClick={() => { setIsCropOpen(false); setSelectedImage(null); }}>{t('profile.back')}</button>
-              <button type="button" className="btn btn-primary" onClick={handleSaveCroppedPhoto}>{t('profile.save')}</button>
+          {/* Interaktivní zóna pro posouvání obrázku */}
+          <div
+            className="crop-preview-container"
+            onMouseDown={(e) => handleStartDrag(e.clientX, e.clientY)}
+            onMouseMove={(e) => handleMoveDrag(e.clientX, e.clientY)}
+            onMouseUp={handleStopDrag}
+            onMouseLeave={handleStopDrag}
+            onTouchStart={(e) => handleStartDrag(e.touches[0].clientX, e.touches[0].clientY)}
+            onTouchMove={(e) => handleMoveDrag(e.touches[0].clientX, e.touches[0].clientY)}
+            onTouchEnd={handleStopDrag}
+          >
+            <div className="circular-mask">
+              {selectedImage && (
+                <img
+                  src={selectedImage}
+                  alt={t('profile.editor_alt')}
+                  style={{
+                    transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
+                    cursor: isDragging ? 'grabbing' : 'grab'
+                  }}
+                  className="image-to-crop"
+                  draggable={false} // Vypnutí nativního HTML5 drag-and-dropu obrázků
+                />
+              )}
             </div>
           </div>
-        </div>
+
+          {/* Slider pro změnu přiblížení */}
+          <div className="zoom-slider-wrapper">
+            <ZoomOut size={18} aria-hidden />
+            <input
+              type="range"
+              min="1"
+              max="3"
+              step="0.01"
+              value={zoom}
+              onChange={(e) => setZoom(parseFloat(e.target.value))}
+              className="zoom-slider"
+              aria-label={t('profile.zoom_label')}
+            />
+            <ZoomIn size={20} aria-hidden />
+          </div>
+
+          <div className="dialog-actions">
+            <button type="button" className="btn btn-secondary" onClick={cancelCrop}>{t('profile.back')}</button>
+            <button type="button" className="btn btn-primary" onClick={handleSaveCroppedPhoto}>{t('profile.save')}</button>
+          </div>
+        </Modal>
       )}
     </div>
   );

@@ -100,7 +100,7 @@ const GroupSettingsDialog: React.FC<Props> = ({ conversation, onClose, onUpdated
           <>
             <FriendChecklist friends={friends?.filter((f) => !memberIds.has(f.id)) ?? null} selected={selected}
                              onToggle={toggle} limitReached={selected.size >= free} />
-            <div className="share-dialog-actions">
+            <div className="dialog-actions">
               <button type="button" className="btn btn-ghost" onClick={() => { setAdding(false); setSelected(new Set()); }}>
                 {t('messages.cancel')}
               </button>
@@ -140,13 +140,13 @@ const GroupSettingsDialog: React.FC<Props> = ({ conversation, onClose, onUpdated
         )}
       </section>
 
-      {error && <p className="share-dialog-error" role="alert">{error}</p>}
+      {error && <p className="dialog-error" role="alert">{error}</p>}
 
-      <div className="share-dialog-actions">
+      <div className="dialog-actions">
         <ConfirmPopover message={t('messages.leave_confirm')} confirmLabel={t('messages.leave')} cancelLabel={t('social.no')}
                         align="start" onConfirm={leave}
                         renderTrigger={(toggleConfirm, open) => (
-                          <button type="button" className="btn btn-danger share-dialog-unshare" onClick={toggleConfirm}
+                          <button type="button" className="btn btn-danger dialog-secondary" onClick={toggleConfirm}
                                   aria-expanded={open} disabled={busy}>
                             <LogOut size={16} aria-hidden /> {t('messages.leave')}
                           </button>

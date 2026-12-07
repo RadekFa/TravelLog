@@ -1,7 +1,7 @@
 @use '../variables.scss' as *;
 
 // dialog nahlášení obsahu (sdílí rámeček s dialogem sdílení úspěchu)
-.report-dialog { max-height: calc(100dvh - 32px); overflow-y: auto; text-align: center; }
+.report-dialog { text-align: center; }
 
 .report-dialog-icon {
   display: grid;

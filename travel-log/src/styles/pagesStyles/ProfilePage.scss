@@ -140,36 +140,18 @@
 }
 
 // --- výběr a ořez profilové fotky ---------------------------------------------------
-.instagram-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(2, 14, 23, 0.5);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: overlay-in 0.2s ease both;
-}
-
-.instagram-menu-content,
-.instagram-crop-content {
+// rámeček okna je společný (Modal.scss, třída dialog)
+.dialog.avatar-menu {
+  align-items: stretch;
+  gap: 0;
   width: min(380px, 100%);
+  padding: 0;
   overflow: hidden;
-  border-radius: $border-radius-xl;
-  background: $color-background-elevated;
-  color: $color-text-dark;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
-  animation: sheet-in 0.35s $ease-out both;
-}
 
-.instagram-menu-content {
   .menu-header {
     padding: 22px 20px 14px;
     text-align: center;
-    h3 { margin: 0; font-size: 1.1rem; }
+    h2 { margin: 0; font-size: 1.1rem; }
     p { margin: 8px 0 0; font-size: 0.9rem; color: $color-text-secondary; }
   }
 
@@ -191,14 +173,12 @@
   }
 }
 
-.instagram-crop-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.dialog.avatar-crop {
+  width: min(380px, 100%);
   gap: 18px;
   padding: 24px;
 
-  h3 { margin: 0; font-size: 1.15rem; }
+  h2 { font-size: 1.15rem; }
 
   .crop-preview-container {
     display: grid;
@@ -236,13 +216,7 @@
 
   .zoom-slider { flex: 1; accent-color: $color-accent-strong; }
 
-  .modal-actions {
-    display: flex;
-    gap: 10px;
-    width: 100%;
-
-    .btn { flex: 1; }
-  }
+  .dialog-actions .btn { flex: 1; }
 }
 
 @media (max-width: 900px) {

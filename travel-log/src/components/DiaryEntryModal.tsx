@@ -8,6 +8,7 @@ import { tripDayList } from "../utils/diary";
 import { fromIsoDate } from "../utils/date";
 import MediaThumb from "./MediaThumb";
 import "../styles/componentsStyles/AddTripModal.scss";
+import Modal from "./Modal";
 import "../styles/componentsStyles/TripDiary.scss";
 
 // stejné limity hlídá backend (EntryRequest)
@@ -58,12 +59,6 @@ const DiaryEntryModal: React.FC<Props> = ({ trip, entry, initialDate, onClose, o
     return () => { clearTimeout(timer); controller.abort(); };
   }, [place, showSuggestions, trip.country.isoCode, lang]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   const pickPlace = (suggestion: PlaceSuggestion) => {
     setPlace(suggestion.name);
     setCoords({ lat: suggestion.latitude, lon: suggestion.longitude });
@@ -104,112 +99,110 @@ const DiaryEntryModal: React.FC<Props> = ({ trip, entry, initialDate, onClose, o
   };
 
   return (
-    <div className="sheet-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="sheet diary-sheet" role="dialog" aria-modal="true" aria-labelledby="diary-entry-title">
-        <header className="sheet-header">
-          <h2 id="diary-entry-title">{entry ? t('trip_diary.edit_title') : t('trip_diary.new_title')}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('add_trip.cancel')}><X size={20} /></button>
-        </header>
+    <Modal onClose={onClose} labelledBy="diary-entry-title" className="sheet diary-sheet" sheet>
+      <header className="sheet-header">
+        <h2 id="diary-entry-title">{entry ? t('trip_diary.edit_title') : t('trip_diary.new_title')}</h2>
+        <button type="button" className="icon-btn" onClick={onClose} aria-label={t('add_trip.cancel')}><X size={20} /></button>
+      </header>
 
-        <div className="sheet-body">
-          <section className="sheet-section">
-            <h3><label htmlFor="diary-day">{t('trip_diary.day_label')}</label></h3>
-            <select id="diary-day" className="input" value={entryDate} onChange={(e) => setEntryDate(e.target.value)}>
-              {days.map((day, index) => <option key={day} value={day}>{dayLabel(day, index)}</option>)}
-            </select>
-          </section>
+      <div className="sheet-body">
+        <section className="sheet-section">
+          <h3><label htmlFor="diary-day">{t('trip_diary.day_label')}</label></h3>
+          <select id="diary-day" className="input" value={entryDate} onChange={(e) => setEntryDate(e.target.value)}>
+            {days.map((day, index) => <option key={day} value={day}>{dayLabel(day, index)}</option>)}
+          </select>
+        </section>
 
-          <section className="sheet-section">
-            <h3>{t('trip_diary.mood_label')}</h3>
-            <div className="mood-options" role="radiogroup" aria-label={t('trip_diary.mood_label')}>
-              {MOODS.map((code) => {
-                const Icon = moodIcons[code];
-                const selected = mood === code;
+        <section className="sheet-section">
+          <h3>{t('trip_diary.mood_label')}</h3>
+          <div className="mood-options" role="radiogroup" aria-label={t('trip_diary.mood_label')}>
+            {MOODS.map((code) => {
+              const Icon = moodIcons[code];
+              const selected = mood === code;
+              return (
+                <button key={code} type="button" role="radio" aria-checked={selected}
+                        className={`choice-tile mood-${code.toLowerCase()}${selected ? ' selected' : ''}`}
+                        onClick={() => setMood(selected ? null : code)}>
+                  <span className="choice-icon"><Icon size={24} /></span>
+                  <span>{t(`moods.${code}`)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="sheet-section">
+          <h3><label htmlFor="diary-place">{t('trip_diary.place_label')}</label></h3>
+          <div className="place-search">
+            <label className="search-field">
+              <MapPin size={18} />
+              <input id="diary-place" className="input" value={place} maxLength={PLACE_MAX_LENGTH} autoComplete="off"
+                     placeholder={t('trip_diary.place_placeholder', { country: t(`countries.${trip.country.isoCode}`) })}
+                     onChange={(e) => { setPlace(e.target.value); setCoords(null); setShowSuggestions(true); }}
+                     onFocus={() => setShowSuggestions(true)}
+                     onBlur={() => setTimeout(() => setShowSuggestions(false), 150)} />
+              {searching && <LoaderCircle size={16} className="place-spinner" />}
+              {!searching && coords && <Check size={16} className="place-located" aria-label={t('trip_diary.place_located')} />}
+            </label>
+            {showSuggestions && place.trim().length >= 2 && suggestions.length > 0 && (
+              <ul className="place-suggestions" role="listbox">
+                {suggestions.map((s) => (
+                  <li key={s.id} role="option" aria-selected={false}>
+                    <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pickPlace(s)}>
+                      <MapPin size={16} />
+                      <span><strong>{s.name}</strong>{s.region && <small>{s.region}</small>}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <p className="sheet-hint">{coords ? t('trip_diary.place_on_map') : t('trip_diary.place_hint')}</p>
+        </section>
+
+        <section className="sheet-section">
+          <h3><label htmlFor="diary-title">{t('trip_diary.text_label')}</label></h3>
+          <input id="diary-title" className="input diary-title-input" value={title} maxLength={TITLE_MAX_LENGTH}
+                 placeholder={t('trip_diary.title_placeholder')} onChange={(e) => setTitle(e.target.value)} />
+          <textarea ref={textRef} className="input trip-note-input" value={text} rows={6} maxLength={TEXT_MAX_LENGTH}
+                    aria-label={t('trip_diary.text_label')} placeholder={t('trip_diary.text_placeholder')}
+                    onChange={(e) => setText(e.target.value)} />
+          <span className="trip-note-counter">{text.length} / {TEXT_MAX_LENGTH}</span>
+        </section>
+
+        <section className="sheet-section">
+          <h3>{t('trip_diary.photos_label')}</h3>
+          {trip.photos.length > 0 ? (
+            <div className="diary-photo-picker">
+              {trip.photos.map((photo) => {
+                const selected = photoIds.includes(photo.id);
+                const elsewhere = !selected && photo.entryId != null && photo.entryId !== entry?.id;
                 return (
-                  <button key={code} type="button" role="radio" aria-checked={selected}
-                          className={`choice-tile mood-${code.toLowerCase()}${selected ? ' selected' : ''}`}
-                          onClick={() => setMood(selected ? null : code)}>
-                    <span className="choice-icon"><Icon size={24} /></span>
-                    <span>{t(`moods.${code}`)}</span>
+                  <button key={photo.id} type="button" className={`diary-photo-option${selected ? ' selected' : ''}`}
+                          aria-pressed={selected} onClick={() => togglePhoto(photo.id)}
+                          title={elsewhere ? t('trip_diary.photo_elsewhere') : undefined}>
+                    <MediaThumb photo={photo} alt={photo.caption || t('trip_detail.photo_alt')} />
+                    {selected && <span className="diary-photo-check"><Check size={14} strokeWidth={3} /></span>}
+                    {elsewhere && <span className="diary-photo-elsewhere" />}
                   </button>
                 );
               })}
             </div>
-          </section>
+          ) : (
+            <p className="sheet-hint">{t('trip_diary.no_trip_photos')}</p>
+          )}
+        </section>
 
-          <section className="sheet-section">
-            <h3><label htmlFor="diary-place">{t('trip_diary.place_label')}</label></h3>
-            <div className="place-search">
-              <label className="search-field">
-                <MapPin size={18} />
-                <input id="diary-place" className="input" value={place} maxLength={PLACE_MAX_LENGTH} autoComplete="off"
-                       placeholder={t('trip_diary.place_placeholder', { country: t(`countries.${trip.country.isoCode}`) })}
-                       onChange={(e) => { setPlace(e.target.value); setCoords(null); setShowSuggestions(true); }}
-                       onFocus={() => setShowSuggestions(true)}
-                       onBlur={() => setTimeout(() => setShowSuggestions(false), 150)} />
-                {searching && <LoaderCircle size={16} className="place-spinner" />}
-                {!searching && coords && <Check size={16} className="place-located" aria-label={t('trip_diary.place_located')} />}
-              </label>
-              {showSuggestions && place.trim().length >= 2 && suggestions.length > 0 && (
-                <ul className="place-suggestions" role="listbox">
-                  {suggestions.map((s) => (
-                    <li key={s.id} role="option" aria-selected={false}>
-                      <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pickPlace(s)}>
-                        <MapPin size={16} />
-                        <span><strong>{s.name}</strong>{s.region && <small>{s.region}</small>}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            <p className="sheet-hint">{coords ? t('trip_diary.place_on_map') : t('trip_diary.place_hint')}</p>
-          </section>
-
-          <section className="sheet-section">
-            <h3><label htmlFor="diary-title">{t('trip_diary.text_label')}</label></h3>
-            <input id="diary-title" className="input diary-title-input" value={title} maxLength={TITLE_MAX_LENGTH}
-                   placeholder={t('trip_diary.title_placeholder')} onChange={(e) => setTitle(e.target.value)} />
-            <textarea ref={textRef} className="input trip-note-input" value={text} rows={6} maxLength={TEXT_MAX_LENGTH}
-                      aria-label={t('trip_diary.text_label')} placeholder={t('trip_diary.text_placeholder')}
-                      onChange={(e) => setText(e.target.value)} />
-            <span className="trip-note-counter">{text.length} / {TEXT_MAX_LENGTH}</span>
-          </section>
-
-          <section className="sheet-section">
-            <h3>{t('trip_diary.photos_label')}</h3>
-            {trip.photos.length > 0 ? (
-              <div className="diary-photo-picker">
-                {trip.photos.map((photo) => {
-                  const selected = photoIds.includes(photo.id);
-                  const elsewhere = !selected && photo.entryId != null && photo.entryId !== entry?.id;
-                  return (
-                    <button key={photo.id} type="button" className={`diary-photo-option${selected ? ' selected' : ''}`}
-                            aria-pressed={selected} onClick={() => togglePhoto(photo.id)}
-                            title={elsewhere ? t('trip_diary.photo_elsewhere') : undefined}>
-                      <MediaThumb photo={photo} alt={photo.caption || t('trip_detail.photo_alt')} />
-                      {selected && <span className="diary-photo-check"><Check size={14} strokeWidth={3} /></span>}
-                      {elsewhere && <span className="diary-photo-elsewhere" />}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="sheet-hint">{t('trip_diary.no_trip_photos')}</p>
-            )}
-          </section>
-
-          {error && <p className="error-message" role="alert">{error}</p>}
-        </div>
-
-        <footer className="sheet-footer">
-          <button onClick={onClose} className="btn btn-ghost" type="button">{t('add_trip.cancel')}</button>
-          <button className="btn btn-primary btn-lg" onClick={handleSave} disabled={!isValid || saving} type="button">
-            {entry ? t('trip_diary.save') : t('trip_diary.add')}
-          </button>
-        </footer>
+        {error && <p className="error-message" role="alert">{error}</p>}
       </div>
-    </div>
+
+      <footer className="sheet-footer">
+        <button onClick={onClose} className="btn btn-ghost" type="button">{t('add_trip.cancel')}</button>
+        <button className="btn btn-primary btn-lg" onClick={handleSave} disabled={!isValid || saving} type="button">
+          {entry ? t('trip_diary.save') : t('trip_diary.add')}
+        </button>
+      </footer>
+    </Modal>
   );
 };
 

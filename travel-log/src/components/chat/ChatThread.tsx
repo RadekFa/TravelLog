@@ -705,7 +705,7 @@ const ChatThread: React.FC<Props> = ({ conversationId, onBack, onRemoved }) => {
       {confirmDelete && (
         <ChatDialog title={t('messages.delete_title')} onClose={() => { if (!deleting) setConfirmDelete(null); }} className="chat-confirm">
           <p>{t('messages.delete_text')}</p>
-          <div className="share-dialog-actions">
+          <div className="dialog-actions">
             <button type="button" className="btn btn-ghost" onClick={() => setConfirmDelete(null)} disabled={deleting}>
               {t('messages.cancel')}
             </button>

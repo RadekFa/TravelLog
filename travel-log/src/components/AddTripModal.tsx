@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Check, ImagePlus, Play, Search, X } from "lucide-react";
 import "../styles/componentsStyles/AddTripModal.scss";
+import Modal from "./Modal";
 import { useTrips, TRANSPORT_MODES, type TransportMode } from "../context/TripContext";
 import { useAlertToast } from "../context/AlertToastContext";
 import { transportIcons } from "../data/transport";
@@ -85,19 +86,6 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId, initialCou
   const query = normalize(searchText.trim());
   const matches = countries.filter((c) => query === "" || normalize(c.name).includes(query));
 
-  // zavření klávesou Escape a zákaz posouvání stránky pod panelem
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    document.addEventListener("keydown", onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
-    };
-  }, [isOpen, onClose]);
-
   const isValid = countryCode !== null && range.start !== null && range.end !== null && range.start <= range.end;
 
   const handleSave = async () => {
@@ -161,127 +149,125 @@ const AddTripModal: React.FC<Props> = ({ isOpen, onClose, editTripId, initialCou
     : range.start ? t('add_trip.pick_end') : t('add_trip.pick_start');
 
   return (
-    <div className="sheet-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="add-trip-title">
-        {countryCode && (
-          <div className="sheet-hero">
-            <picture>
-              <source srcSet={countryImage(countryCode, 'avif')} type="image/avif" />
-              <img src={countryImage(countryCode, 'webp')} alt="" />
-            </picture>
-            <div className="sheet-hero-content">
-              <img className="sheet-hero-flag" src={countryFlag(countryCode)} alt="" />
-              <div>
-                <strong>{t(`countries.${countryCode}`)}</strong>
-                <span>{t(`capitals.${countryCode}`)}</span>
-              </div>
-              {!editTripId && (
-                <button type="button" className="btn btn-sm sheet-change" onClick={() => { setCountryCode(null); setTimeout(() => searchRef.current?.focus(), 0); }}>
-                  {t('add_trip.change_country')}
-                </button>
-              )}
+    <Modal onClose={onClose} labelledBy="add-trip-title" className="sheet" sheet>
+      {countryCode && (
+        <div className="sheet-hero">
+          <picture>
+            <source srcSet={countryImage(countryCode, 'avif')} type="image/avif" />
+            <img src={countryImage(countryCode, 'webp')} alt="" />
+          </picture>
+          <div className="sheet-hero-content">
+            <img className="sheet-hero-flag" src={countryFlag(countryCode)} alt="" />
+            <div>
+              <strong>{t(`countries.${countryCode}`)}</strong>
+              <span>{t(`capitals.${countryCode}`)}</span>
             </div>
+            {!editTripId && (
+              <button type="button" className="btn btn-sm sheet-change" onClick={() => { setCountryCode(null); setTimeout(() => searchRef.current?.focus(), 0); }}>
+                {t('add_trip.change_country')}
+              </button>
+            )}
           </div>
+        </div>
+      )}
+
+      <header className="sheet-header">
+        <h2 id="add-trip-title">{editTripId ? t('add_trip.edit_title') : t('add_trip.add_title')}</h2>
+        <button type="button" className="icon-btn" onClick={onClose} aria-label={t('add_trip.cancel')}><X size={20} /></button>
+      </header>
+
+      <div className="sheet-body">
+        {!countryCode && (
+          <section className="sheet-section">
+            <h3><span className="step">1</span>{t('add_trip.country_label')}</h3>
+            <label className="search-field">
+              <Search size={18} />
+              <input ref={searchRef} type="search" className="input" placeholder={t('add_trip.placeholder')} value={searchText}
+                     onChange={(e) => setSearchText(e.target.value)} aria-label={t('add_trip.country_label')} autoFocus />
+            </label>
+            <ul className="country-options" role="listbox" aria-label={t('add_trip.country_label')}>
+              {matches.map((c) => (
+                <li key={c.code} role="option" aria-selected={false}>
+                  <button type="button" onClick={() => { setCountryCode(c.code); setSearchText(""); setError(""); }}>
+                    <img src={countryFlag(c.code)} alt="" />
+                    <span>{c.name}</span>
+                    {visitedCodes.has(c.code) && <Check size={16} className="option-visited" aria-label={t('explore_page.visited')} />}
+                  </button>
+                </li>
+              ))}
+              {matches.length === 0 && <li className="no-options">{t('explore_page.empty_title')}</li>}
+            </ul>
+          </section>
         )}
 
-        <header className="sheet-header">
-          <h2 id="add-trip-title">{editTripId ? t('add_trip.edit_title') : t('add_trip.add_title')}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label={t('add_trip.cancel')}><X size={20} /></button>
-        </header>
+        <section className="sheet-section">
+          <h3><span className="step">{countryCode ? 1 : 2}</span>{t('add_trip.range_label')}</h3>
+          <p className={`range-summary${range.start && range.end ? ' complete' : ''}`}>{rangeSummary}</p>
+          <div className="sheet-calendar">
+            <RangeCalendar value={range} onChange={setRange} months={2} />
+          </div>
+        </section>
 
-        <div className="sheet-body">
-          {!countryCode && (
-            <section className="sheet-section">
-              <h3><span className="step">1</span>{t('add_trip.country_label')}</h3>
-              <label className="search-field">
-                <Search size={18} />
-                <input ref={searchRef} type="search" className="input" placeholder={t('add_trip.placeholder')} value={searchText}
-                       onChange={(e) => setSearchText(e.target.value)} aria-label={t('add_trip.country_label')} autoFocus />
+        <section className="sheet-section">
+          <h3><span className="step">{countryCode ? 2 : 3}</span>{t('add_trip.transport_label')}</h3>
+          <div className="transport-options" role="radiogroup" aria-label={t('add_trip.transport_label')}>
+            {TRANSPORT_MODES.map((mode) => {
+              const Icon = transportIcons[mode];
+              const selected = transportMode === mode;
+              return (
+                <button key={mode} type="button" role="radio" aria-checked={selected}
+                        className={`choice-tile${selected ? ' selected' : ''}`}
+                        onClick={() => setTransportMode(selected ? null : mode)}>
+                  <span className="choice-icon"><Icon size={24} /></span>
+                  <span>{t(`transport.${mode}`)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="sheet-section">
+          <h3><span className="step">{countryCode ? 3 : 4}</span>{t('add_trip.photos_label')}</h3>
+          <div className="sheet-photos">
+            {photos.map((photo, index) => (
+              <div key={photo.preview} className="sheet-photo">
+                {isVideoFile(photo.file)
+                  ? <><video className="media-video" src={`${photo.preview}#t=0.1`} preload="metadata" muted playsInline /><span className="media-play" aria-hidden><Play size={12} fill="currentColor" /></span></>
+                  : <img src={photo.preview} alt="" />}
+                <button type="button" onClick={() => removePhoto(index)} aria-label={t('add_trip.remove_photo')}>
+                  <X size={14} />
+                </button>
+              </div>
+            ))}
+            {existingPhotos + photos.length < MAX_PHOTOS_PER_TRIP && (
+              <label className="sheet-photo-add">
+                <ImagePlus size={24} />
+                <span>{t('add_trip.add_photos')}</span>
+                <input ref={photoInputRef} type="file" accept={MEDIA_ACCEPT} multiple
+                       onChange={(e) => addPhotos(e.target.files)} />
               </label>
-              <ul className="country-options" role="listbox" aria-label={t('add_trip.country_label')}>
-                {matches.map((c) => (
-                  <li key={c.code} role="option" aria-selected={false}>
-                    <button type="button" onClick={() => { setCountryCode(c.code); setSearchText(""); setError(""); }}>
-                      <img src={countryFlag(c.code)} alt="" />
-                      <span>{c.name}</span>
-                      {visitedCodes.has(c.code) && <Check size={16} className="option-visited" aria-label={t('explore_page.visited')} />}
-                    </button>
-                  </li>
-                ))}
-                {matches.length === 0 && <li className="no-options">{t('explore_page.empty_title')}</li>}
-              </ul>
-            </section>
-          )}
+            )}
+          </div>
+          {existingPhotos > 0 && <p className="sheet-hint">{t('add_trip.existing_photos', { count: existingPhotos })}</p>}
+        </section>
 
-          <section className="sheet-section">
-            <h3><span className="step">{countryCode ? 1 : 2}</span>{t('add_trip.range_label')}</h3>
-            <p className={`range-summary${range.start && range.end ? ' complete' : ''}`}>{rangeSummary}</p>
-            <div className="sheet-calendar">
-              <RangeCalendar value={range} onChange={setRange} months={2} />
-            </div>
-          </section>
+        <section className="sheet-section">
+          <h3><span className="step">{countryCode ? 4 : 5}</span><label htmlFor="trip-note">{t('add_trip.note_label')}</label></h3>
+          <textarea id="trip-note" className="input trip-note-input" value={note} onChange={(e) => setNote(e.target.value)}
+                    placeholder={t('add_trip.note_placeholder')} maxLength={NOTE_MAX_LENGTH} rows={4} />
+          <span className="trip-note-counter">{note.length} / {NOTE_MAX_LENGTH}</span>
+        </section>
 
-          <section className="sheet-section">
-            <h3><span className="step">{countryCode ? 2 : 3}</span>{t('add_trip.transport_label')}</h3>
-            <div className="transport-options" role="radiogroup" aria-label={t('add_trip.transport_label')}>
-              {TRANSPORT_MODES.map((mode) => {
-                const Icon = transportIcons[mode];
-                const selected = transportMode === mode;
-                return (
-                  <button key={mode} type="button" role="radio" aria-checked={selected}
-                          className={`choice-tile${selected ? ' selected' : ''}`}
-                          onClick={() => setTransportMode(selected ? null : mode)}>
-                    <span className="choice-icon"><Icon size={24} /></span>
-                    <span>{t(`transport.${mode}`)}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="sheet-section">
-            <h3><span className="step">{countryCode ? 3 : 4}</span>{t('add_trip.photos_label')}</h3>
-            <div className="sheet-photos">
-              {photos.map((photo, index) => (
-                <div key={photo.preview} className="sheet-photo">
-                  {isVideoFile(photo.file)
-                    ? <><video className="media-video" src={`${photo.preview}#t=0.1`} preload="metadata" muted playsInline /><span className="media-play" aria-hidden><Play size={12} fill="currentColor" /></span></>
-                    : <img src={photo.preview} alt="" />}
-                  <button type="button" onClick={() => removePhoto(index)} aria-label={t('add_trip.remove_photo')}>
-                    <X size={14} />
-                  </button>
-                </div>
-              ))}
-              {existingPhotos + photos.length < MAX_PHOTOS_PER_TRIP && (
-                <label className="sheet-photo-add">
-                  <ImagePlus size={24} />
-                  <span>{t('add_trip.add_photos')}</span>
-                  <input ref={photoInputRef} type="file" accept={MEDIA_ACCEPT} multiple
-                         onChange={(e) => addPhotos(e.target.files)} />
-                </label>
-              )}
-            </div>
-            {existingPhotos > 0 && <p className="sheet-hint">{t('add_trip.existing_photos', { count: existingPhotos })}</p>}
-          </section>
-
-          <section className="sheet-section">
-            <h3><span className="step">{countryCode ? 4 : 5}</span><label htmlFor="trip-note">{t('add_trip.note_label')}</label></h3>
-            <textarea id="trip-note" className="input trip-note-input" value={note} onChange={(e) => setNote(e.target.value)}
-                      placeholder={t('add_trip.note_placeholder')} maxLength={NOTE_MAX_LENGTH} rows={4} />
-            <span className="trip-note-counter">{note.length} / {NOTE_MAX_LENGTH}</span>
-          </section>
-
-          {error && <p className="error-message" role="alert">{error}</p>}
-        </div>
-
-        <footer className="sheet-footer">
-          <button onClick={onClose} className="btn btn-ghost" type="button">{t('add_trip.cancel')}</button>
-          <button className="btn btn-primary btn-lg" onClick={handleSave} disabled={!isValid || saving} type="button">
-            {editTripId ? t('add_trip.save_btn') : t('add_trip.add_btn')}
-          </button>
-        </footer>
+        {error && <p className="error-message" role="alert">{error}</p>}
       </div>
-    </div>
+
+      <footer className="sheet-footer">
+        <button onClick={onClose} className="btn btn-ghost" type="button">{t('add_trip.cancel')}</button>
+        <button className="btn btn-primary btn-lg" onClick={handleSave} disabled={!isValid || saving} type="button">
+          {editTripId ? t('add_trip.save_btn') : t('add_trip.add_btn')}
+        </button>
+      </footer>
+    </Modal>
   );
 };
 

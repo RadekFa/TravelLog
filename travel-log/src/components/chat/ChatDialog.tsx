@@ -1,8 +1,7 @@
-import React, { useEffect, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useId, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import '../../styles/componentsStyles/Achievements.scss';
+import Modal from '../Modal';
 
 interface Props {
   title: string;
@@ -11,25 +10,17 @@ interface Props {
   className?: string;
 }
 
-// společný rámeček dialogů chatu (nová konverzace, nastavení skupiny); zavírá se Escapem nebo klikem vedle
+// společný rámeček dialogů chatu (nová konverzace, nastavení skupiny, potvrzení smazání)
 const ChatDialog: React.FC<Props> = ({ title, onClose, children, className }) => {
   const { t } = useLanguage();
+  const titleId = useId();
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  return createPortal(
-    <div className="share-dialog-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={`share-dialog chat-dialog ${className ?? ''}`} role="dialog" aria-modal="true" aria-labelledby="chat-dialog-title">
-        <button type="button" className="share-dialog-close" onClick={onClose} aria-label={t('trip_detail.close')}><X size={18} /></button>
-        <h2 id="chat-dialog-title">{title}</h2>
-        {children}
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Modal onClose={onClose} labelledBy={titleId} className={`dialog dialog-form chat-dialog ${className ?? ''}`}>
+      <button type="button" className="dialog-close" onClick={onClose} aria-label={t('trip_detail.close')}><X size={18} /></button>
+      <h2 id={titleId}>{title}</h2>
+      {children}
+    </Modal>
   );
 };
 
