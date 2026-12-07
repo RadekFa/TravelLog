@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Crown, Trophy } from 'lucide-react';
+import { Crown, Trophy, Users } from 'lucide-react';
 import PersonAvatar from './PersonAvatar';
+import { EmptyState, ErrorState, LoadingState } from './StateMessage';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { gamificationApi, type LeaderboardEntry } from '../services/gamificationApi';
@@ -25,8 +26,8 @@ const Leaderboard: React.FC = () => {
     return () => { ignore = true; };
   }, [token]);
 
-  if (failed) return <p className="friends-empty error">{t('social.load_failed')}</p>;
-  if (!entries) return <p className="friends-empty">{t('social.loading')}</p>;
+  if (failed) return <ErrorState text={t('social.load_failed')} />;
+  if (!entries) return <LoadingState text={t('social.loading')} />;
 
   const podium = entries.slice(0, 3);
   // pořadí na stupních vítězů: 2. – 1. – 3.
@@ -73,7 +74,7 @@ const Leaderboard: React.FC = () => {
         ))}
       </ol>
 
-      {entries.length === 1 && <p className="friends-empty">{t('gamification.leaderboard_empty')}</p>}
+      {entries.length === 1 && <EmptyState compact icon={<Users size={22} />} text={t('gamification.leaderboard_empty')} />}
     </div>
   );
 };

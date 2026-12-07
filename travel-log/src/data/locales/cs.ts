@@ -82,7 +82,9 @@ const cs = {
     trips_count_few: "{count} cesty",
     trips_count_many: "{count} cesty",
     trips_count_other: "{count} cest",
-    avatar_upload_failed: "Profilovou fotku se nepodařilo nahrát. Zkus to prosím znovu."
+    avatar_upload_failed: "Profilovou fotku se nepodařilo nahrát. Zkus to prosím znovu.",
+    remove_confirm: "Odebrat profilovou fotku? Místo ní se ukážou tvoje iniciály.",
+    zoom_label: "Přiblížení fotky"
   },
   progress_bar: {
     goal_title: "Cestovatelský cíl",
@@ -136,7 +138,7 @@ const cs = {
   explore_page: {
     title: "Objevuj svět",
     search_placeholder: "Hledat stát nebo hlavní město…",
-    loading: "Načítám země z databáze...",
+    loading: "Načítám země z databáze…",
     error_fetch: "Chyba při načítání dat",
     visited: "Navštíveno",
     visited_of: "{visited} z {total} navštíveno",
@@ -158,7 +160,7 @@ const cs = {
     filter_wishlist: "Seznam přání ({count})"
   },
   detail_page: {
-    loading: "Načítám detail...",
+    loading: "Načítám detail…",
     error_auth: "Uživatel není přihlášen",
     error_connect: "Nepodařilo se připojit k serveru",
     error_not_found: "Země nebyla nalezena",
@@ -210,7 +212,7 @@ const cs = {
     step2_desc: "Na interaktivní mapě si zaznač každou zemi, kterou jsi navštívil(a).",
     step3_title: "Sleduj, jak rosteš",
     step3_desc: "Sleduj, jakou část světa už máš za sebou, a odemykej nové cestovatelské milníky.",
-    preview_alt: "Ukázka aplikace TravelLog",
+    preview_alt: "Ukázka aplikace Travel Log",
     features_title: "Svět je tvoje plátno",
     features_subtitle: "Nástroje, které ti pomůžou sledovat, zobrazit a oslavit tvoje cesty po světě.",
     feature1_title: "Interaktivní mapa",
@@ -219,13 +221,13 @@ const cs = {
     feature2_desc: "Získej okamžitý přehled o svém cestování. Podívej se, kolik procent každého kontinentu už máš za sebou.",
     feature3_title: "Cestovatelský deník",
     feature3_desc: "Měj seznam všech navštívených zemí s daty a poznámkami. Tvůj osobní atlas vzpomínek.",
-    loading_form: "Načítám formulář...",
+    loading_form: "Načítám formulář…",
     stat1_desc: "Spokojených cestovatelů",
     stat2_value: "10 let",
     stat2_desc: "Zkušeností v cestovním ruchu",
     stat3_desc: "Pokrytých destinací",
     footer_tagline: "Tvůj parťák pro mapování světa a uchování cestovatelských vzpomínek.",
-    copyright: "© 2026 TravelLog · Bakalářská práce",
+    copyright: "© 2026 Travel Log · Bakalářská práce",
     log_in: "Přihlásit se",
     cta_start: "Začít zdarma",
     hero_badge: "Tvůj cestovatelský deník",
@@ -270,7 +272,7 @@ const cs = {
     footer_link_features: "Funkce",
     footer_link_how: "Jak to funguje",
     footer_about: "O projektu",
-    footer_about_text: "TravelLog vznikl jako bakalářská práce – webová aplikace cestovatelský deník.",
+    footer_about_text: "Travel Log vznikl jako bakalářská práce – webová aplikace cestovatelský deník.",
     footer_sources: "Hranice států: Natural Earth · Počasí: Open-Meteo",
     bento_passport_title: "Cestovní pas",
     bento_passport_desc: "Za každou navštívenou zemi razítko v pasu. Hotový pas si stáhneš jako obrázek."
@@ -285,13 +287,13 @@ const cs = {
     email: "E-mailová adresa",
     password: "Heslo",
     confirm_password: "Potvrzení hesla",
-    logging_in: "Přihlašuji...",
+    logging_in: "Přihlašuji…",
     continue: "Pokračovat",
     full_name: "Celé jméno",
     username: "Uživatelské jméno",
     birth_date: "Datum narození",
     back: "Zpět",
-    creating: "Vytvářím...",
+    creating: "Vytvářím…",
     create_account_btn: "Vytvořit účet",
     no_account: "Nemáš účet?",
     have_account: "Už máš účet?",
@@ -346,9 +348,9 @@ const cs = {
     title: "Administrace",
     subtitle: "Správa systému a přehled uživatelů",
     logout: "Odhlásit se",
-    loading: "Načítám administraci...",
+    loading: "Načítám administraci…",
     all_users: "Všichni uživatelé",
-    search_placeholder: "Hledat uživatele...",
+    search_placeholder: "Hledat uživatele…",
     col_user: "Uživatel",
     col_joined: "Registrace",
     col_countries: "Země",
@@ -529,7 +531,7 @@ const cs = {
     yes: "Ano",
     no: "Ne",
     view_profile: "Zobrazit profil",
-    no_friends: "Zatím nemáš přátele – přátelé jste, když se sledujete navzájem. Cestovatele najdeš v záložce Najít cestovatele.",
+    no_friends: "Zatím nemáš přátele – přátelé jste, když se sledujete navzájem. Cestovatele najdeš přes hledání nahoře.",
     no_activity: "Sleduj cestovatele a uvidíš tu jejich nové cesty a získané úspěchy.",
     incoming_title: "Žádají o sledování tvého účtu",
     outgoing_title: "Tvoje žádosti čekají na schválení",
@@ -724,7 +726,10 @@ const cs = {
     loading: "Načítám…",
     load_failed: "Data se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.",
     retry: "Zkusit znovu",
-    action_failed: "Akci se nepodařilo dokončit. Zkus to prosím znovu."
+    action_failed: "Akci se nepodařilo dokončit. Zkus to prosím znovu.",
+    cancel: "Zrušit",
+    delete: "Smazat",
+    remove: "Odebrat"
   },
   trip_card: {
     days_one: "{count} den",
@@ -1083,7 +1088,8 @@ const cs = {
     category_FOOD: "Jídlo",
     category_ACTIVITIES: "Zážitky",
     category_SHOPPING: "Nákupy",
-    category_OTHER: "Ostatní"
+    category_OTHER: "Ostatní",
+    delete_confirm: "Smazat tento výdaj?"
   },
   passport: {
     title: "Cestovní pas",
@@ -1491,7 +1497,7 @@ const cs = {
     gallery: "Vzpomínky",
     day: "Den {day}",
     no_entries: "K téhle cestě zatím nejsou žádné zápisky – v deníku je jen přehled a fotky.",
-    footer: "TravelLog · vytištěno {date}",
+    footer: "Travel Log · vytištěno {date}",
     days_one: "den",
     days_few: "dny",
     days_many: "dne",
@@ -1553,7 +1559,8 @@ const cs = {
     and: "a",
     tagged_title: "Cesty s přáteli",
     tagged_text: "Cesty, na kterých tě přátelé označili jako spolucestujícího.",
-    with_owner: "cesta @{name}"
+    with_owner: "cesta @{name}",
+    leave_confirm: "Odebrat tě z této cesty? Z tvého profilu zmizí a znovu tě může označit jen autor cesty."
   },
   mentions: {
     label: "Koho označit",

@@ -17,6 +17,13 @@
   > div { flex: 1; min-width: 0; }
   h2 { margin: 0; font-size: 1.15rem; }
   p { margin: 2px 0 0; font-size: 0.88rem; color: $color-text-secondary; }
+
+  // na telefonu tlačítko pod textem (vedle něj zbyl na text jen úzký sloupec)
+  @media (max-width: 600px) {
+    flex-wrap: wrap;
+    > div { flex-basis: calc(100% - 54px); }
+    > .btn, > .confirm-anchor { margin-left: 54px; }
+  }
 }
 
 .trip-companions-icon {

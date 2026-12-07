@@ -1,7 +1,8 @@
 @use '../variables.scss' as *;
 
 .rewards-page { min-height: 100vh; background: $color-background; text-align: left; }
-.rewards-layout { max-width: 1000px; }
+// záložky Hry musí stát na stejném místě jako na ostatních záložkách – užší je jen obsah
+.rewards-layout > :not(.section-tabs) { max-width: 1000px; }
 
 // stav mílí a série
 .rewards-hero {
@@ -314,7 +315,7 @@
 }
 
 @media (max-width: 820px) {
-  .rewards-columns { grid-template-columns: 1fr; }
+  .rewards-columns { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 560px) {

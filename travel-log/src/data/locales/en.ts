@@ -82,7 +82,9 @@ const en = {
     trips_count_few: "{count} trips",
     trips_count_many: "{count} trips",
     trips_count_other: "{count} trips",
-    avatar_upload_failed: "Couldn't upload the profile photo. Please try again."
+    avatar_upload_failed: "Couldn't upload the profile photo. Please try again.",
+    remove_confirm: "Remove your profile photo? Your initials will be shown instead.",
+    zoom_label: "Photo zoom"
   },
   progress_bar: {
     goal_title: "Travel Goal",
@@ -136,7 +138,7 @@ const en = {
   explore_page: {
     title: "Explore the world",
     search_placeholder: "Search a country or capital…",
-    loading: "Loading countries from database...",
+    loading: "Loading countries from database…",
     error_fetch: "Error loading data",
     visited: "Visited",
     visited_of: "{visited} of {total} visited",
@@ -158,7 +160,7 @@ const en = {
     filter_wishlist: "Wishlist ({count})"
   },
   detail_page: {
-    loading: "Loading detail...",
+    loading: "Loading detail…",
     error_auth: "User not authenticated",
     error_connect: "Failed to connect to server",
     error_not_found: "Country not found",
@@ -210,7 +212,7 @@ const en = {
     step2_desc: "Use our interactive map to pin every country you've visited across the globe.",
     step3_title: "Watch it Grow",
     step3_desc: "Track your global coverage and unlock new travel milestones as you go.",
-    preview_alt: "TravelLog app preview",
+    preview_alt: "Travel Log app preview",
     features_title: "The world is your canvas",
     features_subtitle: "Powerful tools designed to help you track, visualize, and celebrate your global footprints.",
     feature1_title: "Interactive Map",
@@ -219,13 +221,13 @@ const en = {
     feature2_desc: "Get instant insights into your travel habits. See what percentage of each continent you've conquered.",
     feature3_title: "Travel Log",
     feature3_desc: "Keep a list of all visited countries with dates and notes. Your personal atlas of memories.",
-    loading_form: "Loading form...",
+    loading_form: "Loading form…",
     stat1_desc: "Happy & Satisfied Travelers",
     stat2_value: "10 yrs",
     stat2_desc: "Travel Industry Experience",
     stat3_desc: "Destinations Covered",
     footer_tagline: "Your ultimate companion for mapping the world and keeping travel memories alive.",
-    copyright: "© 2026 TravelLog · Bachelor thesis",
+    copyright: "© 2026 Travel Log · Bachelor thesis",
     log_in: "Log in",
     cta_start: "Get started free",
     hero_badge: "Your travel journal",
@@ -256,7 +258,7 @@ const en = {
     bento_quiz_title: "Geography quiz",
     bento_quiz_desc: "Do you know flags and capitals? Ten timed questions.",
     facts_title: "Your world, your rules",
-    facts_subtitle: "What you get in TravelLog right after signing up.",
+    facts_subtitle: "What you get in Travel Log right after signing up.",
     fact_countries_title: "countries",
     fact_countries_desc: "With flag, capital, currency, language and current weather.",
     fact_achievements_title: "achievements",
@@ -270,7 +272,7 @@ const en = {
     footer_link_features: "Features",
     footer_link_how: "How it works",
     footer_about: "About",
-    footer_about_text: "TravelLog was created as a bachelor thesis – a travel journal web application.",
+    footer_about_text: "Travel Log was created as a bachelor thesis – a travel journal web application.",
     footer_sources: "Country borders: Natural Earth · Weather: Open-Meteo",
     bento_passport_title: "Travel passport",
     bento_passport_desc: "A passport stamp for every country you visit. Download the finished passport as an image."
@@ -285,13 +287,13 @@ const en = {
     email: "Email Address",
     password: "Password",
     confirm_password: "Confirm Password",
-    logging_in: "Logging in...",
+    logging_in: "Logging in…",
     continue: "Continue",
     full_name: "Full Name",
     username: "Username",
     birth_date: "Date of Birth",
     back: "Back",
-    creating: "Creating...",
+    creating: "Creating…",
     create_account_btn: "Create Account",
     no_account: "Don't have an account?",
     have_account: "Already have an account?",
@@ -346,9 +348,9 @@ const en = {
     title: "Administration",
     subtitle: "System management and user overview",
     logout: "Logout",
-    loading: "Loading administration...",
+    loading: "Loading administration…",
     all_users: "All Users",
-    search_placeholder: "Search users...",
+    search_placeholder: "Search users…",
     col_user: "User",
     col_joined: "Joined",
     col_countries: "Countries",
@@ -529,7 +531,7 @@ const en = {
     yes: "Yes",
     no: "No",
     view_profile: "View profile",
-    no_friends: "No friends yet – you are friends when you follow each other. Find travellers in the Find travellers tab.",
+    no_friends: "No friends yet – you are friends when you follow each other. Find travellers using the search above.",
     no_activity: "Follow travellers to see their new trips and achievements here.",
     incoming_title: "Want to follow you",
     outgoing_title: "Your requests awaiting approval",
@@ -724,7 +726,10 @@ const en = {
     loading: "Loading…",
     load_failed: "Couldn't load the data. Check your connection and try again.",
     retry: "Try again",
-    action_failed: "Couldn't complete the action. Please try again."
+    action_failed: "Couldn't complete the action. Please try again.",
+    cancel: "Cancel",
+    delete: "Delete",
+    remove: "Remove"
   },
   trip_card: {
     days_one: "{count} day",
@@ -1083,7 +1088,8 @@ const en = {
     category_FOOD: "Food",
     category_ACTIVITIES: "Activities",
     category_SHOPPING: "Shopping",
-    category_OTHER: "Other"
+    category_OTHER: "Other",
+    delete_confirm: "Delete this expense?"
   },
   passport: {
     title: "Passport",
@@ -1491,7 +1497,7 @@ const en = {
     gallery: "Memories",
     day: "Day {day}",
     no_entries: "This trip has no diary entries yet – the diary shows just the overview and photos.",
-    footer: "TravelLog · printed {date}",
+    footer: "Travel Log · printed {date}",
     days_one: "day",
     days_few: "days",
     days_many: "days",
@@ -1553,7 +1559,8 @@ const en = {
     and: "and",
     tagged_title: "Trips with friends",
     tagged_text: "Trips where friends tagged you as a travel companion.",
-    with_owner: "@{name}'s trip"
+    with_owner: "@{name}'s trip",
+    leave_confirm: "Remove yourself from this trip? It will disappear from your profile and only the trip's author can tag you again."
   },
   mentions: {
     label: "Who to mention",

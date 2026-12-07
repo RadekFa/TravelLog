@@ -19,7 +19,8 @@
 
 .page-header {
   display: flex;
-  align-items: flex-end;
+  // tlačítko vpravo stojí uprostřed bloku nadpisu (s popiskem i bez něj)
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 36px 0 22px;
@@ -390,6 +391,15 @@
   .empty-icon svg { width: 22px; height: 22px; }
 }
 
+// krátká nápověda uvnitř karty, jejíž nadpis už říká, co v ní chybí (poznámka, fotky, výdaje…)
+.empty-hint {
+  margin: 0;
+  font-size: 0.92rem;
+  color: $color-text-secondary;
+
+  &.with-icon { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+}
+
 // --- načítání a chyba ---------------------------------------------------------------
 .state-loading {
   display: flex;
@@ -456,7 +466,8 @@
 
 @media (max-width: 600px) {
   .page { padding-left: 16px; padding-right: 16px; }
-  .page-header { padding-top: 24px; flex-wrap: wrap; }
+  // na telefonu zůstane tlačítko vpravo nahoře u nadpisu, text se zalomí vedle něj
+  .page-header { padding-top: 24px; align-items: flex-start; }
 }
 
 // --- rozvržení na počítači: postranní panel místo spodního menu ---------------------------------
@@ -639,14 +650,7 @@
   text-decoration: none;
 }
 
-.blocked-empty {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 8px 0;
-  font-size: 0.9rem;
-  color: $color-text-secondary;
-}
+
 
 // --- nabídka „⋯“ (příspěvek, komentář) -----------------------------------------
 .action-menu-trigger {

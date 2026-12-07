@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Camera, Settings, Sparkles, BookUser } from "lucide-react";
+import { Camera, Settings, Sparkles, BookUser, ZoomIn, ZoomOut } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useSettings } from "../context/SettingsContext";
 import { useLanguage } from "../context/LanguageContext"; // Import lokalizace
@@ -42,6 +42,7 @@ const ProfilePage = () => {
 
   // Stavy pro ovládání modálních oken a souborů
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [isCropOpen, setIsCropOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
@@ -61,6 +62,7 @@ const ProfilePage = () => {
   const avatarUrl = settings.profilePictureUrl ? `${API_URL}${settings.profilePictureUrl}` : initialsAvatar(safeNameForAvatar);
 
   const handleAvatarClick = () => {
+    setConfirmRemove(false);
     setIsMenuOpen(true);
   };
 
@@ -89,6 +91,7 @@ const ProfilePage = () => {
   // Odstranění fotky (Návrat k výchozímu stavu generovanému z iniciálů)
   const handleRemovePhoto = async () => {
     setIsMenuOpen(false);
+    setConfirmRemove(false);
     try {
       await removeProfilePicture();
     } catch {
@@ -236,16 +239,30 @@ const ProfilePage = () => {
       {isMenuOpen && (
         <div className="instagram-modal-overlay" onClick={() => setIsMenuOpen(false)}>
           <div className="instagram-menu-content" onClick={(e) => e.stopPropagation()}>
-            <div className="menu-header">
-              <h3>{t('profile.change_title')}</h3>
-            </div>
-            <button className="menu-action blue" onClick={triggerFileInput}>{t('profile.upload_new')}</button>
+            {confirmRemove ? (
+              // odebrání fotky se potvrzuje přímo v nabídce (vrátit ji jde jen novým nahráním)
+              <>
+                <div className="menu-header">
+                  <h3>{t('profile.remove_current')}</h3>
+                  <p>{t('profile.remove_confirm')}</p>
+                </div>
+                <button className="menu-action red" onClick={handleRemovePhoto} autoFocus>{t('common.remove')}</button>
+                <button className="menu-action cancel" onClick={() => setConfirmRemove(false)}>{t('profile.cancel')}</button>
+              </>
+            ) : (
+              <>
+                <div className="menu-header">
+                  <h3>{t('profile.change_title')}</h3>
+                </div>
+                <button className="menu-action blue" onClick={triggerFileInput}>{t('profile.upload_new')}</button>
 
-            {settings.profilePictureUrl && (
-              <button className="menu-action red" onClick={handleRemovePhoto}>{t('profile.remove_current')}</button>
+                {settings.profilePictureUrl && (
+                  <button className="menu-action red" onClick={() => setConfirmRemove(true)}>{t('profile.remove_current')}</button>
+                )}
+
+                <button className="menu-action cancel" onClick={() => setIsMenuOpen(false)}>{t('profile.cancel')}</button>
+              </>
             )}
-
-            <button className="menu-action cancel" onClick={() => setIsMenuOpen(false)}>{t('profile.cancel')}</button>
           </div>
         </div>
       )}
@@ -285,7 +302,7 @@ const ProfilePage = () => {
 
             {/* Slider pro změnu přiblížení */}
             <div className="zoom-slider-wrapper">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <ZoomOut size={18} aria-hidden />
               <input
                 type="range"
                 min="1"
@@ -294,13 +311,14 @@ const ProfilePage = () => {
                 value={zoom}
                 onChange={(e) => setZoom(parseFloat(e.target.value))}
                 className="zoom-slider"
+                aria-label={t('profile.zoom_label')}
               />
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+              <ZoomIn size={20} aria-hidden />
             </div>
 
             <div className="modal-actions">
-              <button className="btn-secondary" onClick={() => { setIsCropOpen(false); setSelectedImage(null); }}>{t('profile.back')}</button>
-              <button className="btn-primary" onClick={handleSaveCroppedPhoto}>{t('profile.save')}</button>
+              <button type="button" className="btn btn-secondary" onClick={() => { setIsCropOpen(false); setSelectedImage(null); }}>{t('profile.back')}</button>
+              <button type="button" className="btn btn-primary" onClick={handleSaveCroppedPhoto}>{t('profile.save')}</button>
             </div>
           </div>
         </div>

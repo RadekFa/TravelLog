@@ -10,6 +10,7 @@ import TripCompanions from "../components/TripCompanions";
 import TripBudget from "../components/TripBudget";
 import TripPacking from "../components/TripPacking";
 import { daysBetween, todayIso, tripStatus } from "../utils/tripStatus";
+import { formatDateRange, tripDays } from "../utils/format";
 import { useTrips } from "../context/TripContext";
 import { useAuth } from "../context/AuthContext";
 import { ApiError, socialApi, type TripView } from "../services/socialApi";
@@ -31,7 +32,6 @@ import "../styles/pagesStyles/TripDetail.scss";
 
 // stejný limit hlídá backend (app.storage.max-photos-per-trip)
 const MAX_PHOTOS_PER_TRIP = 30;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const TripDetail: React.FC = () => {
   const { id } = useParams();
@@ -86,11 +86,9 @@ const TripDetail: React.FC = () => {
   if (!trip) return <LockedTrip tripId={tripId} />;
 
   const countryName = t(`countries.${trip.country.isoCode}`);
-  const formatDate = (date: string) =>
-    new Date(date).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
-  // délka cesty včetně dne příjezdu i odjezdu
   const TransportIcon = trip.transportMode ? transportIcons[trip.transportMode] : null;
-  const days = Math.round((new Date(trip.departureDate).getTime() - new Date(trip.arrivalDate).getTime()) / DAY_MS) + 1;
+  // délka cesty včetně dne příjezdu i odjezdu
+  const days = tripDays(trip.arrivalDate, trip.departureDate);
   const diary = diaryProgress(trip);
   const cover = coverPhoto(trip.photos);
   const media = countMedia(trip.photos);
@@ -196,7 +194,7 @@ const TripDetail: React.FC = () => {
             <h1>{countryName}</h1>
             <p className="trip-dates">
               <CalendarDays size={16} />
-              {formatDate(trip.arrivalDate)} – {formatDate(trip.departureDate)}
+              {formatDateRange(trip.arrivalDate, trip.departureDate, lang, 'long')}
             </p>
             <div className="trip-badges">
               <span className="chip chip-glass">{plural('trip_detail.days', days)}</span>
@@ -238,7 +236,7 @@ const TripDetail: React.FC = () => {
           <h2>{t('trip_detail.note_title')}</h2>
           {trip.note
             ? <p className="trip-note-text">{trip.note}</p>
-            : <p className="trip-empty">{t('trip_detail.no_note')}</p>}
+            : <p className="empty-hint">{t('trip_detail.no_note')}</p>}
         </section>
 
         <section className="card trip-section trip-photos">
@@ -278,7 +276,7 @@ const TripDetail: React.FC = () => {
               ))}
             </div>
           ) : (
-            <p className="trip-empty">{t('trip_detail.no_photos')}</p>
+            <p className="empty-hint">{t('trip_detail.no_photos')}</p>
           )}
         </section>
       </main>

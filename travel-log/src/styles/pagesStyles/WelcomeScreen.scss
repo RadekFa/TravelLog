@@ -520,7 +520,7 @@
 // --- přizpůsobení menším displejům --------------------------------------------------------------
 @media (max-width: 980px) {
   .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .how-content-wrapper { grid-template-columns: 1fr; }
+  .how-content-wrapper { grid-template-columns: minmax(0, 1fr); }
   .facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-floaters .floater-country { left: 4%; top: 16%; }
   .hero-floaters .floater-level { right: 4%; top: auto; bottom: 22%; }
@@ -533,11 +533,11 @@
   }
   .hero-floaters { display: none; }
   .welcome-map-section { padding: 50px 14px 24px; }
-  .welcome-counters { grid-template-columns: 1fr; }
-  .bento-grid { grid-template-columns: 1fr; }
+  .welcome-counters { grid-template-columns: minmax(0, 1fr); }
+  .bento-grid { grid-template-columns: minmax(0, 1fr); }
   .bento-card.wide { grid-column: auto; }
   .bento-card { min-height: 0; }
-  .facts-grid { grid-template-columns: 1fr; }
+  .facts-grid { grid-template-columns: minmax(0, 1fr); }
   .welcome-section, .auth-section { padding-top: 80px; }
-  .welcome-footer .footer-container { grid-template-columns: 1fr; gap: 28px; }
+  .welcome-footer .footer-container { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 }

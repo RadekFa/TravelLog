@@ -5,7 +5,8 @@
   background: $color-background;
 }
 
-.settings-layout { max-width: 760px; }
+// stránka začíná na stejném místě jako ostatní, formulář má čitelnou šířku
+.settings-layout > * { max-width: 760px; }
 
 // skupina nastavení ve stylu iOS: malý nadpis nad kartou
 .settings-group {

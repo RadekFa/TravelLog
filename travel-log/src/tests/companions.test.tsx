@@ -51,6 +51,9 @@ describe("Spolucestující", () => {
     companions.leave.mockResolvedValue(undefined);
     const { unmount } = ui(<TripCompanions trip={trip({ companions: [{ id: 2, username: "max" }, { id: 3, username: "ivo" }] })} readOnly />);
     fireEvent.click(screen.getByRole("button", { name: /Odebrat mě z cesty/ }));
+    // odebrání se nejdřív potvrzuje v bublině
+    expect(companions.leave).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Odebrat" }));
     await waitFor(() => expect(companions.leave).toHaveBeenCalledWith("token", 7));
     expect(screen.queryByRole("link", { name: /@max/ })).toBeNull();
     expect(screen.getByRole("link", { name: /@ivo/ })).toBeInTheDocument();

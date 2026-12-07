@@ -96,7 +96,7 @@
 }
 
 @media (max-width: 640px) {
-  .on-this-day { grid-template-columns: 1fr; }
+  .on-this-day { grid-template-columns: minmax(0, 1fr); }
   .on-this-day-photo { min-height: 170px; }
 }
 

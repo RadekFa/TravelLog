@@ -3,11 +3,13 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CalendarDays, Plus, Route as RouteIcon } from "lucide-react";
 import PageHeader from "../components/PageHeader";
 import SectionTabs from "../components/SectionTabs";
+import { EmptyState, ErrorState, LoadingState } from "../components/StateMessage";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { routesApi, type PlannedRoute } from "../services/routesApi";
 import { countryFlag, countryImage } from "../utils/countryAssets";
 import { routeDistanceKm } from "../utils/geo";
+import { formatDateRange } from "../utils/format";
 import { daysBetween, plannedTrips, routeStatus, todayIso } from "../utils/tripStatus";
 import "../styles/pagesStyles/RoutesPage.scss";
 
@@ -17,6 +19,7 @@ const RoutesPage: React.FC = () => {
   const { t, plural, lang } = useLanguage();
   const [routes, setRoutes] = useState<PlannedRoute[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let ignore = false;
@@ -24,10 +27,10 @@ const RoutesPage: React.FC = () => {
       .then((data) => { if (!ignore) setRoutes(data); })
       .catch(() => { if (!ignore) setFailed(true); });
     return () => { ignore = true; };
-  }, [token]);
+  }, [token, attempt]);
 
-  const formatDate = (date: string) =>
-    new Date(date).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" });
+  const retry = () => { setFailed(false); setAttempt((n) => n + 1); };
+
 
   return (
     <div className="routes-page">
@@ -45,15 +48,12 @@ const RoutesPage: React.FC = () => {
 
       <main className="routes-content">
         {failed ? (
-          <p className="routes-empty error">{t('routes.load_failed')}</p>
+          <ErrorState text={t('routes.load_failed')} onRetry={retry} />
         ) : routes === null ? (
-          <p className="routes-empty">{t('routes.loading')}</p>
+          <LoadingState text={t('routes.loading')} />
         ) : routes.length === 0 ? (
-          <div className="card empty-state">
-            <span className="empty-icon"><RouteIcon size={28} /></span>
-            <p>{t('routes.empty')}</p>
-            <Link to="/routes/new" className="btn btn-primary"><Plus size={18} /> {t('routes.new_route')}</Link>
-          </div>
+          <EmptyState icon={<RouteIcon size={28} />} text={t('routes.empty')}
+                      action={<Link to="/routes/new" className="btn btn-primary"><Plus size={18} /> {t('routes.new_route')}</Link>} />
         ) : (
           <ul className="routes-list">
             {routes.map((route) => {
@@ -90,7 +90,7 @@ const RoutesPage: React.FC = () => {
                     <div className="route-card-meta">
                       <span><CalendarDays size={14} />
                         {route.plannedStart && route.plannedEnd
-                          ? `${formatDate(route.plannedStart)} – ${formatDate(route.plannedEnd)}`
+                          ? formatDateRange(route.plannedStart, route.plannedEnd, lang)
                           : t('routes.no_dates')}
                       </span>
                       <span>{plural('routes.stops', codes.length)}</span>

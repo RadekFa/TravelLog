@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Globe, Search, Users } from "lucide-react";
+import { Globe, Inbox, Newspaper, Search, SearchX, Send, UserRound, Users } from "lucide-react";
+import { EmptyState, ErrorState, LoadingState } from "../components/StateMessage";
 import PageHeader from "../components/PageHeader";
 import Leaderboard from "../components/Leaderboard";
 import PersonAvatar from "../components/PersonAvatar";
@@ -61,8 +62,8 @@ const PersonRow: React.FC<{ person: Person; onChange: (p: Person) => void; allow
 
 const StatusMessage: React.FC<{ state: Load<unknown> }> = ({ state }) => {
   const { t } = useLanguage();
-  if (state.status === "loading") return <p className="friends-empty">{t('social.loading')}</p>;
-  if (state.status === "error") return <p className="friends-empty error">{t('social.load_failed')}</p>;
+  if (state.status === "loading") return <LoadingState text={t('social.loading')} />;
+  if (state.status === "error") return <ErrorState text={t('social.load_failed')} />;
   return null;
 };
 
@@ -230,7 +231,7 @@ const MyActivityTab: React.FC = () => {
         <Link to="/settings" className="btn btn-sm btn-ghost">{t('my_activity.change')}</Link>
       </section>
       {posts.length === 0 ? (
-        <p className="friends-empty">{t('my_activity.empty')}</p>
+        <EmptyState compact icon={<Newspaper size={22} />} text={t('my_activity.empty')} />
       ) : (
         <div className="feed-posts">
           {posts.map((post) => post.kind === "trip"
@@ -249,7 +250,7 @@ const FriendsTab: React.FC = () => {
   const [friends, setFriends] = useLoad<Person[]>(() => socialApi.friends(token), [token]);
 
   if (friends.status !== "ready") return <StatusMessage state={friends} />;
-  if (friends.data.length === 0) return <p className="friends-empty">{t('social.no_friends')}</p>;
+  if (friends.data.length === 0) return <EmptyState compact icon={<Users size={22} />} text={t('social.no_friends')} />;
 
   // odebraný přítel ze seznamu zmizí
   const update = (changed: Person) =>
@@ -282,12 +283,12 @@ const RequestsTab: React.FC = () => {
     <>
       <h2 className="friends-section-title first">{t('social.incoming_title')}</h2>
       {requests.data.incoming.length === 0
-        ? <p className="friends-empty">{t('social.no_incoming')}</p>
+        ? <EmptyState compact icon={<Inbox size={22} />} text={t('social.no_incoming')} />
         : <ul className="person-list">{requests.data.incoming.map((r) => <PersonRow key={r.user.id} person={r.user} onChange={update} />)}</ul>}
 
       <h2 className="friends-section-title">{t('social.outgoing_title')}</h2>
       {requests.data.outgoing.length === 0
-        ? <p className="friends-empty">{t('social.no_outgoing')}</p>
+        ? <EmptyState compact icon={<Send size={22} />} text={t('social.no_outgoing')} />
         : <ul className="person-list">{requests.data.outgoing.map((r) => <PersonRow key={r.user.id} person={r.user} onChange={update} />)}</ul>}
     </>
   );
@@ -300,7 +301,7 @@ const FollowList: React.FC<{ kind: "followers" | "following" }> = ({ kind }) => 
   const [people, setPeople] = useLoad<Person[]>(() => socialApi[kind](token), [token, kind]);
 
   if (people.status !== "ready") return <StatusMessage state={people} />;
-  if (people.data.length === 0) return <p className="friends-empty">{t(kind === "followers" ? 'social.no_followers' : 'social.no_following')}</p>;
+  if (people.data.length === 0) return <EmptyState compact icon={<UserRound size={22} />} text={t(kind === "followers" ? 'social.no_followers' : 'social.no_following')} />;
 
   const update = (changed: Person) =>
     setPeople({ status: "ready", data: people.data.map((p) => (p.id === changed.id ? changed : p)) });
@@ -355,7 +356,7 @@ const PeopleTab: React.FC<{ list: PeopleList; onList: (list: PeopleList) => void
       </label>
       {debounced.length >= 2 ? (
         results.status !== "ready" ? <StatusMessage state={results} />
-          : results.data.length === 0 ? <p className="friends-empty">{t('social.no_results')}</p>
+          : results.data.length === 0 ? <EmptyState compact icon={<SearchX size={22} />} text={t('social.no_results')} />
           : <ul className="person-list">{results.data.map((p) => <PersonRow key={p.id} person={p} onChange={update} />)}</ul>
       ) : (
         <>

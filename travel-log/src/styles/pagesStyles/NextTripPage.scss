@@ -130,6 +130,6 @@
 }
 
 @media (max-width: 760px) {
-  .next-trip-result { grid-template-columns: 1fr; }
+  .next-trip-result { grid-template-columns: minmax(0, 1fr); }
   .next-trip-action { bottom: 10px; }
 }

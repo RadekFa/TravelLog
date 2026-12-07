@@ -224,7 +224,8 @@
 }
 
 @media (max-width: 900px) {
-  .detail-columns { grid-template-columns: 1fr; }
+  // minmax(0, …): široké posuvné řady (návštěvy, sousedé) nesmí sloupec roztáhnout přes okraj obrazovky
+  .detail-columns { grid-template-columns: minmax(0, 1fr); }
   .detail-side { position: static; }
 }
 

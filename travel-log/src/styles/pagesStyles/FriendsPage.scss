@@ -5,10 +5,11 @@
   background: $color-background;
 }
 
-.friends-layout { max-width: 860px; }
+.friends-layout > * { max-width: 860px; }
 
 // na počítači: proud příspěvků a vedle něj přehled (FeedAside)
-.friends-layout.with-aside { max-width: 1020px; }
+// stránka má stejnou šířku a levý okraj jako ostatní, užší je jen obsah (čitelná šířka proudu)
+.friends-layout.with-aside > * { max-width: 1020px; }
 
 .friends-split {
   display: grid;
@@ -39,13 +40,6 @@
   text-align: left;
 
   h2, h3 { font-size: 1rem; margin: 18px 0 10px; }
-}
-
-.friends-empty {
-  padding: 30px 10px;
-  text-align: center;
-  color: $color-text-secondary;
-  &.error { color: $color-error-text; }
 }
 
 // konec proudu: dočítání starších příspěvků

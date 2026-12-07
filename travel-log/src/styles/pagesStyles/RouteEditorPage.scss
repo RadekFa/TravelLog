@@ -182,7 +182,7 @@
 
 @media (max-width: 900px) {
   .route-editor-page {
-    .route-editor-layout { grid-template-columns: 1fr; }
+    .route-editor-layout { grid-template-columns: minmax(0, 1fr); }
     .route-editor-side { position: static; }
   }
 }

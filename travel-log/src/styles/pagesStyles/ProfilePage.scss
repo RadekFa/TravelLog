@@ -170,6 +170,7 @@
     padding: 22px 20px 14px;
     text-align: center;
     h3 { margin: 0; font-size: 1.1rem; }
+    p { margin: 8px 0 0; font-size: 0.9rem; color: $color-text-secondary; }
   }
 
   .menu-action {
@@ -240,17 +241,7 @@
     gap: 10px;
     width: 100%;
 
-    button {
-      flex: 1;
-      min-height: 46px;
-      border: none;
-      border-radius: $border-radius-pill;
-      font: 600 0.95rem $font-family-primary;
-      cursor: pointer;
-
-      &.btn-secondary { background: $color-card-muted; color: $color-text-dark; }
-      &.btn-primary { background: $color-accent-strong; color: $color-navy; }
-    }
+    .btn { flex: 1; }
   }
 }
 
@@ -263,7 +254,7 @@
 
 @media (max-width: 560px) {
   .profile-hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     text-align: center;
     padding: 64px 18px 24px;

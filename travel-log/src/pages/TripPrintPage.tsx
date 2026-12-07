@@ -286,7 +286,7 @@ const OnePageJournal: React.FC<JournalProps> = ({ trip, author, home, photos, co
               {strip.map((photo, i) => <Polaroid key={photo.id} src={photoSrc(photo)} caption={photo.caption} index={i + 1} />)}
             </div>
           )}
-          <footer className="journal-footer hand">TravelLog</footer>
+          <footer className="journal-footer hand">Travel Log</footer>
         </div>
       </main>
     </div>

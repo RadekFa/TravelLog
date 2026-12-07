@@ -41,7 +41,7 @@ const BlockedUsers: React.FC = () => {
       <h2 className="settings-group-title">{t('blocking.title')}</h2>
       <div className="card blocked-users">
         {people === null ? null : people.length === 0 ? (
-          <p className="blocked-empty"><Ban size={16} aria-hidden /> {t('blocking.empty')}</p>
+          <p className="empty-hint with-icon"><Ban size={16} aria-hidden /> {t('blocking.empty')}</p>
         ) : (
           <ul>
             {people.map((person) => (

@@ -72,7 +72,7 @@
 .home-grid { margin-bottom: 8px; }
 
 @media (max-width: 1000px) {
-  .home-grid { grid-template-columns: 1fr; }
+  .home-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 600px) {

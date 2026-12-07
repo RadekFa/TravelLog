@@ -8,6 +8,7 @@ import type { Trip, TripCompanion } from "../context/TripContext";
 import { companionsApi, MAX_COMPANIONS } from "../services/companionsApi";
 import { socialApi, type Person } from "../services/socialApi";
 import PersonAvatar from "./PersonAvatar";
+import ConfirmPopover from "./ConfirmPopover";
 import "../styles/componentsStyles/TripCompanions.scss";
 
 // spolucestující jako osoba pro avatar (bez fotky – tu ukazuje až jeho profil podle soukromí)
@@ -131,9 +132,15 @@ const TripCompanions: React.FC<{ trip: Trip; readOnly: boolean; onChanged?: () =
           </button>
         )}
         {readOnly && tagged && (
-          <button type="button" className="btn btn-ghost btn-sm" onClick={leave}>
-            <LogOut size={16} aria-hidden /> {t("companions.leave")}
-          </button>
+          <ConfirmPopover
+            message={t("companions.leave_confirm")} confirmLabel={t("common.remove")} cancelLabel={t("common.cancel")}
+            align="end" onConfirm={leave}
+            renderTrigger={(toggle, open) => (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={toggle} aria-expanded={open}>
+                <LogOut size={16} aria-hidden /> {t("companions.leave")}
+              </button>
+            )}
+          />
         )}
       </header>
       {editing ? (

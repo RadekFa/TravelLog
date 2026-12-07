@@ -49,7 +49,9 @@ const de = {
     trips_count_few: "{count} Reisen",
     trips_count_many: "{count} Reisen",
     trips_count_other: "{count} Reisen",
-    avatar_upload_failed: "Das Profilfoto konnte nicht hochgeladen werden. Bitte versuche es erneut."
+    avatar_upload_failed: "Das Profilfoto konnte nicht hochgeladen werden. Bitte versuche es erneut.",
+    remove_confirm: "Profilfoto entfernen? Stattdessen werden deine Initialen angezeigt.",
+    zoom_label: "Foto-Zoom"
   },
   user_stats: {
     countries_visited: "Besuchte Länder",
@@ -136,7 +138,7 @@ const de = {
   explore_page: {
     title: "Entdecke die Welt",
     search_placeholder: "Land oder Hauptstadt suchen…",
-    loading: "Länder werden aus der Datenbank geladen...",
+    loading: "Länder werden aus der Datenbank geladen…",
     error_fetch: "Fehler beim Laden der Daten",
     visited: "Besucht",
     visited_of: "{visited} von {total} besucht",
@@ -158,7 +160,7 @@ const de = {
     filter_wishlist: "Wunschliste ({count})"
   },
   detail_page: {
-    loading: "Details werden geladen...",
+    loading: "Details werden geladen…",
     error_auth: "Benutzer nicht authentifiziert",
     error_connect: "Verbindung zum Server fehlgeschlagen",
     error_not_found: "Land nicht gefunden",
@@ -210,7 +212,7 @@ const de = {
     step2_desc: "Markiere auf unserer interaktiven Karte jedes Land, das du besucht hast.",
     step3_title: "Sieh es wachsen",
     step3_desc: "Verfolge, wie viel der Welt du schon gesehen hast, und schalte neue Reise-Meilensteine frei.",
-    preview_alt: "Vorschau der TravelLog-App",
+    preview_alt: "Vorschau der Travel-Log-App",
     features_title: "Die Welt ist deine Leinwand",
     features_subtitle: "Werkzeuge, mit denen du deine Spuren auf der Welt verfolgen, darstellen und feiern kannst.",
     feature1_title: "Interaktive Karte",
@@ -219,13 +221,13 @@ const de = {
     feature2_desc: "Erhalte sofort Einblicke in deine Reisegewohnheiten. Sieh, wie viel Prozent jedes Kontinents du schon erobert hast.",
     feature3_title: "Reisetagebuch",
     feature3_desc: "Führe eine Liste aller besuchten Länder mit Daten und Notizen. Dein persönlicher Atlas der Erinnerungen.",
-    loading_form: "Formular wird geladen...",
+    loading_form: "Formular wird geladen…",
     stat1_desc: "Glückliche und zufriedene Reisende",
     stat2_value: "10 Jahre",
     stat2_desc: "Erfahrung in der Reisebranche",
     stat3_desc: "Abgedeckte Reiseziele",
     footer_tagline: "Dein Begleiter, um die Welt zu kartieren und Reiseerinnerungen lebendig zu halten.",
-    copyright: "© 2026 TravelLog · Bachelorarbeit",
+    copyright: "© 2026 Travel Log · Bachelorarbeit",
     log_in: "Anmelden",
     cta_start: "Kostenlos starten",
     hero_badge: "Dein Reisetagebuch",
@@ -256,7 +258,7 @@ const de = {
     bento_quiz_title: "Geografie-Quiz",
     bento_quiz_desc: "Kennst du Flaggen und Hauptstädte? Zehn Fragen auf Zeit.",
     facts_title: "Deine Welt, deine Regeln",
-    facts_subtitle: "Was dich in TravelLog direkt nach der Registrierung erwartet.",
+    facts_subtitle: "Was dich in Travel Log direkt nach der Registrierung erwartet.",
     fact_countries_title: "Länder",
     fact_countries_desc: "Mit Flagge, Hauptstadt, Währung, Sprache und aktuellem Wetter.",
     fact_achievements_title: "Erfolge",
@@ -270,7 +272,7 @@ const de = {
     footer_link_features: "Funktionen",
     footer_link_how: "So funktioniert es",
     footer_about: "Über das Projekt",
-    footer_about_text: "TravelLog entstand als Bachelorarbeit – eine Web-App als Reisetagebuch.",
+    footer_about_text: "Travel Log entstand als Bachelorarbeit – eine Web-App als Reisetagebuch.",
     footer_sources: "Ländergrenzen: Natural Earth · Wetter: Open-Meteo",
     bento_passport_title: "Reisepass",
     bento_passport_desc: "Ein Stempel im Pass für jedes besuchte Land. Den fertigen Pass lädst du als Bild herunter."
@@ -285,13 +287,13 @@ const de = {
     email: "E-Mail-Adresse",
     password: "Passwort",
     confirm_password: "Passwort bestätigen",
-    logging_in: "Anmeldung läuft...",
+    logging_in: "Anmeldung läuft…",
     continue: "Weiter",
     full_name: "Vollständiger Name",
     username: "Benutzername",
     birth_date: "Geburtsdatum",
     back: "Zurück",
-    creating: "Wird erstellt...",
+    creating: "Wird erstellt…",
     create_account_btn: "Konto erstellen",
     no_account: "Noch kein Konto?",
     have_account: "Schon ein Konto?",
@@ -346,9 +348,9 @@ const de = {
     title: "Verwaltung",
     subtitle: "Systemverwaltung und Benutzerübersicht",
     logout: "Abmelden",
-    loading: "Verwaltung wird geladen...",
+    loading: "Verwaltung wird geladen…",
     all_users: "Alle Benutzer",
-    search_placeholder: "Benutzer suchen...",
+    search_placeholder: "Benutzer suchen…",
     col_user: "Benutzer",
     col_joined: "Registriert",
     col_countries: "Länder",
@@ -529,7 +531,7 @@ const de = {
     yes: "Ja",
     no: "Nein",
     view_profile: "Profil ansehen",
-    no_friends: "Noch keine Freunde – Freunde seid ihr, wenn ihr euch gegenseitig folgt. Reisende findest du unter Reisende finden.",
+    no_friends: "Noch keine Freunde – Freunde seid ihr, wenn ihr euch gegenseitig folgt. Reisende findest du über die Suche oben.",
     no_activity: "Folge Reisenden und sieh hier ihre neuen Reisen und Erfolge.",
     incoming_title: "Möchten dir folgen",
     outgoing_title: "Deine offenen Anfragen",
@@ -724,7 +726,10 @@ const de = {
     loading: "Wird geladen…",
     load_failed: "Die Daten konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut.",
     retry: "Erneut versuchen",
-    action_failed: "Die Aktion konnte nicht abgeschlossen werden. Bitte versuche es erneut."
+    action_failed: "Die Aktion konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+    cancel: "Abbrechen",
+    delete: "Löschen",
+    remove: "Entfernen"
   },
   trip_card: {
     days_one: "{count} Tag",
@@ -1083,7 +1088,8 @@ const de = {
     category_FOOD: "Essen",
     category_ACTIVITIES: "Erlebnisse",
     category_SHOPPING: "Einkäufe",
-    category_OTHER: "Sonstiges"
+    category_OTHER: "Sonstiges",
+    delete_confirm: "Diese Ausgabe löschen?"
   },
   passport: {
     title: "Reisepass",
@@ -1491,7 +1497,7 @@ const de = {
     gallery: "Erinnerungen",
     day: "Tag {day}",
     no_entries: "Zu dieser Reise gibt es noch keine Einträge – das Tagebuch zeigt nur Übersicht und Fotos.",
-    footer: "TravelLog · gedruckt am {date}",
+    footer: "Travel Log · gedruckt am {date}",
     days_one: "Tag",
     days_few: "Tage",
     days_many: "Tage",
@@ -1553,7 +1559,8 @@ const de = {
     and: "und",
     tagged_title: "Reisen mit Freunden",
     tagged_text: "Reisen, bei denen dich Freunde als Begleitung markiert haben.",
-    with_owner: "Reise von @{name}"
+    with_owner: "Reise von @{name}",
+    leave_confirm: "Dich von dieser Reise entfernen? Sie verschwindet aus deinem Profil und nur der Autor der Reise kann dich erneut markieren."
   },
   mentions: {
     label: "Wen erwähnen",

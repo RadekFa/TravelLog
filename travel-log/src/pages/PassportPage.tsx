@@ -1,7 +1,8 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Download, Earth, Heart } from "lucide-react";
+import { Download, Earth, Heart, Stamp } from "lucide-react";
 import SectionTabs from "../components/SectionTabs";
+import { EmptyState } from "../components/StateMessage";
 import { useAuth } from "../context/AuthContext";
 import { useTrips } from "../context/TripContext";
 import { useWishlist } from "../context/WishlistContext";
@@ -67,7 +68,7 @@ const PassportPage: React.FC = () => {
           </button>
         </section>
 
-        {stamps.length === 0 && <p className="passport-empty">{t('passport.empty')}</p>}
+        {stamps.length === 0 && <EmptyState icon={<Stamp size={28} />} text={t('passport.empty')} className="passport-empty" />}
 
         <div className="passport-pages">
           {pages.map((page, pageIndex) => (

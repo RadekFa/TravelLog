@@ -1,8 +1,2 @@
-// Hra → Úspěchy: karty pod sebou se stejnými mezerami
-.achievements-page .page {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-
-  > :not(.section-tabs) { margin-top: 0; margin-bottom: 0; }
-}
+// Hra → Úspěchy: karty pod sebou se stejnými mezerami (záložky a hlavička mají odstupy jako jinde)
+.achievements-page .page > :not(.section-tabs):not(.page-header) { margin-top: 0; margin-bottom: 16px; }

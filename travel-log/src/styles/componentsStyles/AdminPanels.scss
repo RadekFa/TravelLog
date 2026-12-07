@@ -262,7 +262,7 @@
 }
 
 @media (max-width: 1024px) {
-  .admin-overview-grid { grid-template-columns: 1fr; }
+  .admin-overview-grid { grid-template-columns: minmax(0, 1fr); }
   .admin-user-row {
     grid-template-columns: 44px minmax(0, 1fr) auto;
     .admin-user-stats, .admin-user-dates { display: none; }

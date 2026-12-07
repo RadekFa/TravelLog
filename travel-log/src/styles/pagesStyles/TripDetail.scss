@@ -11,6 +11,8 @@
   position: relative;
   height: clamp(320px, 48vh, 440px);
   margin-top: 20px;
+  // stejná mezera jako mezi kartami pod ním
+  margin-bottom: 18px;
   overflow: hidden;
   border-radius: $border-radius-xl;
   background: $color-navy;
@@ -102,7 +104,6 @@
 .trip-section h2 { margin: 0 0 12px; font-size: 1.15rem; }
 
 .trip-note-text { margin: 0; line-height: 1.6; white-space: pre-line; }
-.trip-empty { margin: 0; color: $color-text-secondary; }
 
 .trip-photos-header {
   display: flex;
@@ -174,7 +175,7 @@
 }
 
 @media (max-width: 860px) {
-  .trip-detail-layout { grid-template-columns: 1fr; }
+  .trip-detail-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 600px) {

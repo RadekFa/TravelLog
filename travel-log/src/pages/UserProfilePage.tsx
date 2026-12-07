@@ -17,6 +17,7 @@ import type { Trip } from "../context/TripContext";
 import { socialApi, type Person, type Profile } from "../services/socialApi";
 import { messagesApi } from "../services/messagesApi";
 import { countryFlag } from "../utils/countryAssets";
+import { formatDateRange } from "../utils/format";
 import { achievementIcons, fallbackAchievementIcon } from "../data/achievementIcons";
 import MediaThumb from "../components/MediaThumb";
 import "../styles/pagesStyles/UserProfilePage.scss";
@@ -27,7 +28,6 @@ const VISIBLE_THUMBNAILS = 5;
 // karta cesty jiného cestovatele (jen pro čtení)
 const TripCard: React.FC<{ trip: Trip; onOpenPhoto: (index: number) => void }> = ({ trip, onOpenPhoto }) => {
   const { t, lang } = useLanguage();
-  const format = (date: string) => new Date(date).toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric" });
   const hidden = trip.photos.length - VISIBLE_THUMBNAILS;
 
   return (
@@ -36,7 +36,7 @@ const TripCard: React.FC<{ trip: Trip; onOpenPhoto: (index: number) => void }> =
         <img className="trip-card-flag" src={countryFlag(trip.country.isoCode)} alt="" />
         <div>
           <h3>{t(`countries.${trip.country.isoCode}`)}</h3>
-          <span className="trip-card-dates"><CalendarDays size={14} /> {format(trip.arrivalDate)} – {format(trip.departureDate)}</span>
+          <span className="trip-card-dates"><CalendarDays size={14} /> {formatDateRange(trip.arrivalDate, trip.departureDate, lang)}</span>
         </div>
       </div>
       {trip.note && <p className="trip-card-note">{trip.note}</p>}
@@ -219,7 +219,7 @@ const UserProfilePage: React.FC = () => {
                   ))}
                 </ul>
               ) : (
-                <p className="user-profile-empty">{t('profile_view.no_achievements')}</p>
+                <p className="empty-hint">{t('profile_view.no_achievements')}</p>
               )}
             </section>
 
@@ -232,7 +232,7 @@ const UserProfilePage: React.FC = () => {
                   ))}
                 </ul>
               ) : (
-                <p className="user-profile-empty">{t('profile_view.no_trips')}</p>
+                <p className="empty-hint">{t('profile_view.no_trips')}</p>
               )}
             </section>
           </>

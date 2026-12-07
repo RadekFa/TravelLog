@@ -13,11 +13,12 @@ export const formatBytes = (bytes: number, lang: string): string => {
 };
 
 // rozsah dat cesty podle jazyka, např. "3.–9. 5. 2025" nebo "May 3 – 9, 2025"
-export const formatDateRange = (from: string, to: string, lang: string): string => {
+// month 'long' vypíše měsíc slovem celý (hlavička detailu cesty)
+export const formatDateRange = (from: string, to: string, lang: string, month: 'short' | 'long' = 'short'): string => {
   const start = new Date(from);
   const end = new Date(to);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return '';
-  const format = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric' });
+  const format = new Intl.DateTimeFormat(lang, { day: 'numeric', month, year: 'numeric' });
   return start.getTime() === end.getTime() ? format.format(start) : format.formatRange(start, end);
 };
 

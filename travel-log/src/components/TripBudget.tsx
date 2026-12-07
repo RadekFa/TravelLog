@@ -12,6 +12,7 @@ import { loadRates, convert, type Rates } from "../services/exchangeApi";
 import { loadCountries } from "../services/countriesApi";
 import { budgetState, formatMoney, summarize } from "../utils/budget";
 import { tripDays } from "../utils/format";
+import ConfirmPopover from "./ConfirmPopover";
 import "../styles/componentsStyles/TripBudget.scss";
 
 const CURRENCIES = Object.keys(baseTranslations.currencies).sort();
@@ -247,14 +248,20 @@ const TripBudget: React.FC<{ trip: Trip }> = ({ trip }) => {
                   <strong>{money(expense.amount, expense.currency)}</strong>
                   {converted !== null && <small>≈ {money(converted)}</small>}
                 </span>
-                <button type="button" className="budget-expense-delete" onClick={() => deleteExpense(trip.id, expense.id)}
-                        aria-label={t('budget.delete_expense')}><X size={14} /></button>
+                <ConfirmPopover
+                  message={t('budget.delete_confirm')} confirmLabel={t('common.delete')} cancelLabel={t('common.cancel')}
+                  align="end" onConfirm={() => deleteExpense(trip.id, expense.id)}
+                  renderTrigger={(toggle, open) => (
+                    <button type="button" className="budget-expense-delete" onClick={toggle} aria-expanded={open}
+                            aria-label={t('budget.delete_expense')}><X size={14} /></button>
+                  )}
+                />
               </li>
             );
           })}
         </ul>
       ) : (
-        <p className="budget-empty">{t('budget.empty')}</p>
+        <p className="empty-hint budget-empty">{t('budget.empty')}</p>
       )}
       {expenses.length > 0 && <p className="budget-count">{plural('budget.expenses_count', expenses.length)}</p>}
     </section>
