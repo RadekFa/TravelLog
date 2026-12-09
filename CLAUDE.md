@@ -35,6 +35,7 @@ cd travel-log-backend
 cd travel-log
 npm run dev
 npx tsc -b && npx eslint src && npx vitest run && npm run build   # všechny kontroly před commitem
+E2E_BASE_URL=http://localhost:5174 E2E_API_URL=http://localhost:8081 npx playwright test   # 6 UI scénářů proti běžícímu zkušebnímu prostředí (v PowerShellu přes $env:)
 ```
 
 - **Nepoužívej `./mvnw clean`, když je otevřený VS Code.** Rozbije stav rozšíření Java (sdílí `target/`). Pokud clean nutně potřebuješ, hned potom spusť `./mvnw -o test`.

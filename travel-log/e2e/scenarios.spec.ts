@@ -65,7 +65,7 @@ test('UI-02 Detail státu s údaji, počasím, mapou a přidáním cesty', async
   await expect(page.locator('.weather-temperature')).toHaveText('21°');
   await expect(page.locator('.weather-condition')).toHaveText('Jasno');
   await expect(page.locator('.weather-day')).toHaveCount(7);
-  await expect(page.locator('.country-location-map svg')).toBeVisible();
+  await expect(page.locator('.country-location-map svg.rsm-svg')).toBeVisible();
   await expect(page.locator('.nearby-row .country-card').first()).toBeVisible();
 
   // formulář otevřený z detailu má stát už vybraný
@@ -129,7 +129,9 @@ test('UI-05 Mobilní zobrazení: plovoucí lišta a žádné vodorovné posouvá
 test('UI-06 Kam příště?: hod šipkou vybere stát a z výsledku jde naplánovat trasa', async ({ page, request }) => {
   const traveler = await registerViaApi(request, 'sip');
   await loginViaUi(page, traveler);
-  await page.getByRole('link', { name: 'Kam příště?' }).first().click();
+  // Kam příště je záložka sekce Objevovat
+  await page.getByRole('link', { name: 'Objevovat' }).first().click();
+  await page.locator('.section-tabs').getByRole('link', { name: 'Kam příště' }).click();
   await expect(page).toHaveURL(/\/next$/);
 
   await page.getByRole('tab', { name: 'Evropa' }).click();

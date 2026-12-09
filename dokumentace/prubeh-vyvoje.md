@@ -10,9 +10,9 @@ Tento soubor slouží k tomu, aby šlo na práci kdykoli navázat: po pauze, na 
 4. Ověř, že vše prochází: `./mvnw -o test` (bez `-o`, pokud chybí závislosti v lokálním Maven repozitáři) a `npx tsc -b && npx eslint src && npx vitest run`.
 5. Pokud je po delší pauze potřeba aktualizovat závislosti, dělej to odděleně od nové práce a po každém kroku spusť kontroly.
 
-## Aktuální stav (7. 12. 2026)
+## Aktuální stav (9. 12. 2026)
 
-Funkčně je aplikace téměř hotová. Poslední práce: celková kontrola aplikace (chyby, vzhled, sjednocení) a odstranění známých omezení (metadata fotek a videí, kvíz, časové pásmo).
+Funkčně je aplikace hotová a prošla závěrečnou kontrolou (9. 12. 2026, viz deník). Zbývá text práce a dokumentace, případně nasazení ukázky.
 
 **Hotové moduly:**
 - Účty: registrace, přihlášení (JWT), nastavení (jazyk cs/en/es/de, tmavý režim, viditelnost profilu, publikum aktivity), změna hesla, zrušení účtu, blokování uživatelů, historie přihlášení.
@@ -25,7 +25,7 @@ Funkčně je aplikace téměř hotová. Poslední práce: celková kontrola apli
 - Administrace: přehled, uživatelé, log aktivit, přihlášení, fronta moderace nahlášeného obsahu.
 - Rozhraní: rozložení pro počítač (postranní panel) a telefon (plovoucí spodní menu, pět sekcí se záložkami), filtrování a hledání v cestách, konverzacích a upozorněních, jednotné stavy načítání, chyb a prázdných seznamů.
 
-**Testy:** backend 116 testů (služby + modelové scénáře MS-01 až MS-26 v `scenario/ModelScenariosTest.java` + demo režim v `scenario/DemoModeTest.java`), frontend 240 testů (Vitest).
+**Testy:** backend 116 testů (služby + modelové scénáře MS-01 až MS-26 v `scenario/ModelScenariosTest.java` + demo režim v `scenario/DemoModeTest.java`), frontend 240 testů (Vitest), 6 UI scénářů v prohlížeči (Playwright, `e2e/scenarios.spec.ts`).
 
 **Poslední migrace:** `V36__message_reports.sql`.
 
@@ -39,8 +39,9 @@ Seřazeno podle priority. Hotové položky přesuň do deníku.
    - [x] Denní a týdenní obnova (denní odměna, kolo štěstí, denní úkoly, výzvy) podle časového pásma uživatele, ne serveru.
 2. **Část C kontroly aplikace** (hotovo 7. 12. 2026, viz deník).
 3. **Rychlost** (hotovo 7. 12. 2026, viz deník): hlavní stránka po přihlášení stahuje o čtvrtinu méně JS. Zbylé větší části jsou nutné: React a router (~240 kB), český překlad (~95 kB), mapa (~100 kB, jen na stránkách s mapou), administrace s grafy (~380 kB, jen pro administrátora). Další úspora by vyžadovala načítat i výchozí překlad za běhu – nevyplatí se.
-4. **Text práce a dokumentace** – podklady připravené (viz další sekce). Nesoulad v sekci 6 podkladů (nahlašování soukromých zpráv) je vyřešený doplněním funkce.
-5. **Zveřejnění do portfolia** – připraveno 7. 12. 2026, ale zatím se **nenasazuje** (uživatel to zatím nechce veřejně). Hotové: `Dockerfile`, `vercel.json`, demo režim s tlačítkem „Vyzkoušet demo“ a noční obnovou, první správce z proměnných a návod [nasazeni.md](nasazeni.md) (Vercel + Render + Aiven). Až se bude nasazovat: založit účty, projít návod. Otevřené: na Render free se nahrané fotky při uspání ztratí – případně doplnit úložiště S3 (Cloudflare R2, Backblaze B2) nebo zvolit server s trvalým diskem.
+4. **Závěrečná kontrola** (hotovo 9. 12. 2026, viz deník).
+5. **Text práce a dokumentace** – podklady připravené (viz další sekce). Nesoulad v sekci 6 podkladů (nahlašování soukromých zpráv) je vyřešený doplněním funkce.
+6. **Zveřejnění do portfolia** – připraveno 7. 12. 2026, ale zatím se **nenasazuje** (uživatel to zatím nechce veřejně). Hotové: `Dockerfile`, `vercel.json`, demo režim s tlačítkem „Vyzkoušet demo“ a noční obnovou, první správce z proměnných a návod [nasazeni.md](nasazeni.md) (Vercel + Render + Aiven). Až se bude nasazovat: založit účty, projít návod. Otevřené: na Render free se nahrané fotky při uspání ztratí – případně doplnit úložiště S3 (Cloudflare R2, Backblaze B2) nebo zvolit server s trvalým diskem.
 
 ## Co musí pokrýt text práce a dokumentace
 
@@ -151,3 +152,10 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
 - Konfigurace: port z `PORT`, v produkci logy jen na standardní výstup a menší počet spojení do DB (`DB_POOL_SIZE`). Frontend: `vercel.json` (přesměrování na `index.html`), `.env.example`, `.env` se ignoruje.
 - Návod [nasazeni.md](nasazeni.md): Vercel + Render + Aiven, proměnné prostředí, postup a omezení bezplatného provozu (uspání, mazání disku na Renderu, jedna instance kvůli WebSocketu).
 - Ověřeno: `DemoModeTest` (vlastní databáze `travel_log_demo_test`), obraz sestavený v Dockeru a spuštěný s limitem 512 MB (zabírá ~380 MB, start ~15–20 s) proti čisté databázi: 36 migrací, ukázková data, správce z proměnných. Tlačítko demo prokliknuté na 1366 i 390 px (mapa, komunita, nastavení s vysvětlením, čeština zůstane). Backend 116 testů, frontend 240.
+
+### 9. 12. 2026 – závěrečná kontrola
+- UI scénáře (Playwright): UI-02 a UI-06 padaly na zastaralých selektorech – mapa státu má od přestavby tlačítka přiblížení (vlastní ikony SVG) a „Kam příště“ je záložka sekce Objevovat, ne položka hlavního menu. Testy upravené, aplikace byla v pořádku. Všech 6 scénářů prochází (počítač i telefon).
+- Přístupnost (axe, WCAG 2.1 A/AA): 0 porušení na 18 obrazovkách (15 hlavních stránek uživatele, úvodní stránka, administrace) na 1366 i 390 px a ve světlém i tmavém režimu.
+- Snímky 12 hlavních obrazovek na 1366 a 390 px ve světlém i tmavém režimu: bez vodorovného přetečení a bez chyb v konzoli.
+- Závislosti frontendu: `npm audit` hlásil 8 zranitelností (react-router, lodash, d3-color, source-map-js…), opraveno `npm audit fix` v rámci kompatibilních verzí (react-router 7.18.7, Vite 7.3.8), nyní 0. Novější Vite blokuje import souborů mimo projekt, proto `vite.config.ts` povoluje jedinou složku `travel-log-backend/src/main/resources/quiz` (test shody hlavních měst kvízu).
+- Ověřeno: frontend 240 testů, `tsc`, ESLint (včetně `e2e/`), sestavení, 6 UI scénářů; backend beze změny (116 testů z posledního kroku).
