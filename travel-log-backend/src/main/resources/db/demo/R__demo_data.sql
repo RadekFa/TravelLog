@@ -28,9 +28,7 @@ INSERT IGNORE INTO users (id, email, password, full_name, username, birth_date, 
   (26, 'clara25@travel.com', '$2a$10$X598l7Y4B2wP6X0M6X3OeeYgK2A5Y8m9x1W2z3o4v5b6n7m8q9w0e', 'Clara Oswald', 'clara25', '1996-04-04', 'ROLE_USER', '2025-01-01 12:00:00'),
   (29, 'bruce28@travel.com', '$2a$10$X598l7Y4B2wP6X0M6X3OeeYgK2A5Y8m9x1W2z3o4v5b6n7m8q9w0e', 'Bruce Wayne', 'bruce28', '1980-02-19', 'ROLE_USER', '2026-01-01 12:00:00'),
   (30, 'clark29@travel.com', '$2a$10$X598l7Y4B2wP6X0M6X3OeeYgK2A5Y8m9x1W2z3o4v5b6n7m8q9w0e', 'Clark Kent', 'clark29', '1982-06-10', 'ROLE_USER', '2026-01-01 12:00:00'),
-  (31, 'test@test.com', '$2a$10$Nc6x.e18u4rUr1ikQrKTnuw3PKinAcAO5qEyjFf36Cd6EvOjX1aaG', 'Test Test', 'test_test', '2012-01-01', 'ROLE_USER', '2026-01-01 12:00:00'),
-  (32, 'admin@admin.com', '$2a$10$ZM4ges/LxkJ82PHVk3zbsuDrr4Gi5IVpJL59B7xIp5Fqe7.Z/Jaeq', 'Admin Admin', 'admin', '2006-01-01', 'ROLE_ADMIN', '2026-01-01 12:00:00'),
-  (39, 'example@exaple.cz', '$2a$10$3mdYyAc60HpvMtZk93i.jee7/7hC06cSoUepA1YQx8nletPFF3Yt.', 'Example example', 'example', '2002-01-01', 'ROLE_USER', '2026-01-01 12:00:00');
+  (32, 'admin@admin.com', '$2a$10$ZM4ges/LxkJ82PHVk3zbsuDrr4Gi5IVpJL59B7xIp5Fqe7.Z/Jaeq', 'Admin Admin', 'admin', '2006-01-01', 'ROLE_ADMIN', '2026-01-01 12:00:00');
 
 -- profilové fotky jsou od migrace V5 soubory v úložišti, demo uživatelé je nemají
 INSERT IGNORE INTO user_settings (user_id, notifications_enabled, dark_mode_enabled, travel_goal, language) VALUES
@@ -58,9 +56,7 @@ INSERT IGNORE INTO user_settings (user_id, notifications_enabled, dark_mode_enab
   (26, true, true, 20, 'en'),
   (29, true, true, 20, 'en'),
   (30, true, true, 20, 'en'),
-  (31, false, false, 44, 'en'),
-  (32, true, false, 20, 'en'),
-  (39, true, false, 20, 'en');
+  (32, true, false, 20, 'en');
 
 INSERT IGNORE INTO user_visited_countries (id, user_id, country_code, arrival_date, departure_date, created_at) VALUES
   (3, 3, 'al', '2019-05-01', '2019-05-10', '2019-05-10 20:00:00'),
@@ -152,30 +148,15 @@ INSERT IGNORE INTO user_visited_countries (id, user_id, country_code, arrival_da
   (111, 19, 'fr', '2026-03-22', '2026-03-29', '2026-03-29 20:00:00'),
   (112, 26, 'dk', '2026-04-05', '2026-04-12', '2026-04-12 20:00:00'),
   (114, 29, 'al', '2026-05-10', '2026-05-17', '2026-05-17 20:00:00'),
-  (115, 30, 'hr', '2026-05-15', '2026-05-22', '2026-05-22 20:00:00'),
-  (121, 31, 'de', '2026-05-04', '2026-05-07', '2026-05-07 20:00:00'),
-  (123, 31, 'ca', '2026-02-09', '2026-02-12', '2026-02-12 20:00:00'),
-  (132, 31, 'au', '2026-05-18', '2026-05-19', '2026-05-19 20:00:00'),
-  (136, 31, 'us', '2026-05-11', '2026-05-15', '2026-05-15 20:00:00'),
-  (150, 31, 'ls', '2026-05-28', '2026-05-30', '2026-05-30 20:00:00');
+  (115, 30, 'hr', '2026-05-15', '2026-05-22', '2026-05-22 20:00:00');
 
--- Sociální modul (modelové scénáře pro účet test_test, id 31).
+-- Sociální modul: sledování mezi demo účty.
 -- Soukromí demo účtů se nastavuje příkazem UPDATE, takže se obnoví při každé změně tohoto souboru.
 UPDATE user_settings SET profile_visibility = 'PUBLIC' WHERE user_id IN (4, 9, 10, 14);
 UPDATE user_settings SET profile_visibility = 'PRIVATE' WHERE user_id IN (5, 12);
 
--- sledování (přátelé = vzájemné sledování): test_test se sleduje s emma2 (soukromý účet), hans3 (veřejný) a yuki4 (jen já);
--- carlos5 a pierre6 žádají o sledování test_test, test_test žádá ahmed7
+-- sledování (přátelé = vzájemné sledování): emma2 se sleduje s hans3 a elena8, hans3 se sleduje se sven9; fabio10 žádá o sledování emma2
 INSERT IGNORE INTO follows (follower_id, followed_id, status, created_at, approved_at) VALUES
-  (31, 3, 'APPROVED', '2025-03-01 10:00:00', '2025-03-01 18:00:00'),
-  (3, 31, 'APPROVED', '2025-03-01 10:00:00', '2025-03-01 18:00:00'),
-  (4, 31, 'APPROVED', '2025-04-12 09:00:00', '2025-04-12 21:00:00'),
-  (31, 4, 'APPROVED', '2025-04-12 09:00:00', '2025-04-12 21:00:00'),
-  (31, 5, 'APPROVED', '2025-05-20 14:00:00', '2025-05-21 08:00:00'),
-  (5, 31, 'APPROVED', '2025-05-20 14:00:00', '2025-05-21 08:00:00'),
-  (6, 31, 'REQUESTED', '2026-11-20 16:30:00', NULL),
-  (7, 31, 'REQUESTED', '2026-11-25 11:15:00', NULL),
-  (31, 8, 'REQUESTED', '2026-11-22 19:45:00', NULL),
   (3, 4, 'APPROVED', '2024-08-01 12:00:00', '2024-08-02 12:00:00'),
   (4, 3, 'APPROVED', '2024-08-01 12:00:00', '2024-08-02 12:00:00'),
   (3, 9, 'APPROVED', '2024-09-10 12:00:00', '2024-09-10 15:00:00'),
@@ -203,41 +184,3 @@ WHERE a.requirement_value <= CASE a.type
          JOIN countries c ON c.iso_code = v.country_code
          WHERE v.user_id = u.id)
 END;
-
--- Plánované trasy účtu test_test (vysoká id, aby se nestřetla s trasami vytvořenými v aplikaci).
--- Skandinávie už proběhla a lze ji dokončit (převést na cesty); Balkán je v budoucnu; Japonsko a Korea nemá data.
-INSERT IGNORE INTO planned_routes (id, user_id, name, planned_start, planned_end, note, created_at) VALUES
-  (9001, 31, 'Balkán 2027', '2027-07-01', '2027-07-20', 'Pobřeží Jadranu a hory Černé Hory.', '2026-11-01 18:00:00'),
-  (9002, 31, 'Japonsko a Korea', NULL, NULL, NULL, '2026-11-10 20:30:00'),
-  (9003, 31, 'Skandinávie 2026', '2026-08-01', '2026-08-12', NULL, '2026-06-15 09:00:00');
-
-INSERT IGNORE INTO route_stops (id, route_id, position, country_code, arrival_date, departure_date) VALUES
-  (9001, 9001, 0, 'hr', '2027-07-01', '2027-07-06'),
-  (9002, 9001, 1, 'ba', '2027-07-06', '2027-07-09'),
-  (9003, 9001, 2, 'me', '2027-07-09', '2027-07-14'),
-  (9004, 9001, 3, 'al', '2027-07-14', '2027-07-20'),
-  (9005, 9002, 0, 'jp', NULL, NULL),
-  (9006, 9002, 1, 'kr', NULL, NULL),
-  (9007, 9003, 0, 'no', '2026-08-01', '2026-08-05'),
-  (9008, 9003, 1, 'se', '2026-08-05', '2026-08-09'),
-  (9009, 9003, 2, 'fi', '2026-08-09', '2026-08-12');
-
--- Ukázkový deník účtu test_test: Německo je popsané den po dni, v USA jeden den chybí.
--- INSERT IGNORE přeskočí zápisky, pokud uživatel cestu mezitím smazal.
-INSERT IGNORE INTO trip_entries (id, visit_id, entry_date, title, text, mood, place_name, latitude, longitude, created_at) VALUES
-  (9001, 121, '2026-05-04', 'Příjezd do Berlína', 'Braniborská brána večer, procházka podél Sprévy a první currywurst.', 'AMAZING', 'Berlín', 52.524370, 13.410530, '2026-05-04 22:00:00'),
-  (9002, 121, '2026-05-05', 'Zámky v Postupimi', 'Sanssouci a zahrady – celý den pěšky, nohy bolí, ale stálo to za to.', 'TIRED', 'Postupim', 52.398860, 13.065660, '2026-05-05 21:30:00'),
-  (9003, 121, '2026-05-06', 'Florencie na Labi', 'Frauenkirche, Zwinger a večerní výhled z terasy Brühl.', 'HAPPY', 'Drážďany', 51.050890, 13.737890, '2026-05-06 22:15:00'),
-  (9004, 121, '2026-05-07', 'Lipsko a cesta domů', 'Káva na Marktu, Bachův kostel sv. Tomáše a vlak zpátky.', 'NEUTRAL', 'Lipsko', 51.339620, 12.371290, '2026-05-07 20:00:00'),
-  (9005, 136, '2026-05-11', 'New York!', 'Times Square v noci je přesně tak přeplněný, jak se říká.', 'AMAZING', 'New York', 40.714270, -74.005970, '2026-05-11 23:30:00'),
-  (9006, 136, '2026-05-12', NULL, 'Central Park na kole a večer muzikál na Broadwayi.', 'HAPPY', 'New York', 40.714270, -74.005970, '2026-05-12 23:00:00'),
-  (9007, 136, '2026-05-13', 'Výlet do Bostonu', 'Freedom Trail a humří rolka v přístavu.', 'HAPPY', 'Boston', 42.358430, -71.059770, '2026-05-13 22:00:00'),
-  (9008, 136, '2026-05-15', 'Poslední den', 'Brooklynský most za východu slunce, pak hurá na letiště.', 'TIRED', 'New York', 40.714270, -74.005970, '2026-05-15 12:00:00');
-
--- Ukázkový seznam přání účtu test_test: USA byly na seznamu před cestou v květnu 2026 (splněný sen).
-INSERT IGNORE INTO wishlist_items (id, user_id, country_code, created_at) VALUES
-  (9001, 31, 'us', '2026-01-15 20:00:00'),
-  (9002, 31, 'jp', '2026-02-02 21:10:00'),
-  (9003, 31, 'is', '2026-03-08 19:30:00'),
-  (9004, 31, 'pe', '2026-06-20 18:45:00'),
-  (9005, 31, 'nz', '2026-09-01 22:00:00');
