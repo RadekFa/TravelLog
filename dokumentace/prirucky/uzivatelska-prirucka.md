@@ -115,6 +115,10 @@ Na telefonu vypadá detail cesty takto:
 
 ![Seznam států](snimky/u13-staty.jpg)
 
+Na telefonu jsou záložky sekce nahoře a seznam států se posouvá do strany:
+
+![Objevovat na telefonu](snimky/m03-objevovat.jpg)
+
 **Detail státu.** Velká fotka s vlajkou, tlačítka *Chci navštívit* (přidá stát na seznam přání) a *Přidat cestu*. Pod ní najdeš údaje v kostce (obyvatelé, rozloha, hustota, hlavní město, jazyk, měna, místní čas s rozdílem vůči tobě, kontinent), aktuální počasí v hlavním městě s předpovědí na 24 hodin a 7 dní, mapu polohy, tvoje návštěvy a nejbližší státy.
 
 ![Detail státu](snimky/u14-detail-statu.jpg)
@@ -165,6 +169,8 @@ V sekci **Zprávy** jsou tvoje konverzace a záložka **Žádosti**. Přátelům
 
 ![Zprávy](snimky/u23-zpravy.jpg)
 
+![Konverzace na telefonu](snimky/m04-zpravy.jpg)
+
 ## 9. Hra: pas, úspěchy, odměny a kvíz
 
 **Cestovní pas.** Každý navštívený stát má razítko s datem první návštěvy a počtem návštěv, státy ze seznamu přání mají vybledlé místo. Pas jde stáhnout jako obrázek.
@@ -190,6 +196,8 @@ V sekci **Zprávy** jsou tvoje konverzace a záložka **Žádosti**. Přátelům
 **Profil** ukazuje tvoji úroveň a body, počty sledujících, statistiky (státy, kontinenty, cíl, rok první cesty), souhrn **Rok na cestách** (cesty, nové státy, dny na cestách a nejdelší cesta ve vybraném roce), kontinenty a úspěchy. Kliknutím na svou fotku ji změníš (s ořezem), ikonou ozubeného kola otevřeš nastavení. Na profilu je i seznam všech tvých cest s hledáním a filtry.
 
 ![Profil](snimky/u29-profil.jpg)
+
+![Profil na telefonu v tmavém režimu](snimky/m05-profil.jpg)
 
 **Nastavení:**
 
