@@ -205,3 +205,9 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
 ### 9. 12. 2026 – návrh systému v PDF
 - Nový soubor `dokumentace/NavrhSystemu.pdf` (15 stran) z `navrh-systemu.md`, stejným skriptem a vzhledem jako příručky: titulek, úvod, obsah s kapitolami i podkapitolami a čísly stran, zápatí s číslem strany. Dlouhé tabulky (datový model, migrace, API) se dělí mezi stránky po řádcích, identifikátory se zalamují jen za `_` a `/`.
 - Původní `Travel Log - SDD.pdf` zůstává beze změny – návrh systému je jeho aktualizace a odkazuje na něj.
+
+### 9. 12. 2026 – SRS v PDF a nový produktový list
+- Uživatel poslal zadání loňského ročníkového projektu; bakalářka bude mít nejspíš podobné povinné součásti: SRS, SDD, zdrojové kódy na GitHubu, uživatelská a administrátorská příručka, produktový list A4 a prezentace.
+- `dokumentace/SpecifikacePozadavku.pdf` (8 stran) ze `specifikace-pozadavku.md` stejným skriptem jako návrh systému a příručky. ID požadavků (FR-07…) se v tabulce nezalamují.
+- `dokumentace/ProduktovyList.pdf`: nový produktový list na jednu stranu A4 ve stylu původního `productSheet.png` (tmavá hlavička, Problém / Řešení, klíčové funkce, cílová skupina, technologie, zápatí s kontakty). Navíc náhled aplikace na počítači a telefonu (snímky z příruček), pruh s čísly (196 států, 54 úspěchů, 4 jazyky, 2 režimy, bez placených API) a funkce, které v původním listu chyběly (deník, plánování, komunita, zprávy, hra, soukromí). Kontakty zůstávají ukázkové jako v původním listu. Původní `productSheet.png` beze změny.
+- Zdroj produktového listu (HTML) a skript jsou v pracovní složce Clauda (`product-sheet.html`, `product-sheet.cjs`).
