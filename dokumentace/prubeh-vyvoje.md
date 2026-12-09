@@ -40,7 +40,7 @@ Seřazeno podle priority. Hotové položky přesuň do deníku.
 2. **Část C kontroly aplikace** (hotovo 7. 12. 2026, viz deník).
 3. **Rychlost** (hotovo 7. 12. 2026, viz deník): hlavní stránka po přihlášení stahuje o čtvrtinu méně JS. Zbylé větší části jsou nutné: React a router (~240 kB), český překlad (~95 kB), mapa (~100 kB, jen na stránkách s mapou), administrace s grafy (~380 kB, jen pro administrátora). Další úspora by vyžadovala načítat i výchozí překlad za běhu – nevyplatí se.
 4. **Závěrečná kontrola** (hotovo 9. 12. 2026, viz deník).
-5. **Text práce a dokumentace** – návrhy zapracované 9. 12. 2026 do `specifikace-pozadavku.md`, `testovani.md` a `zhodnoceni-a-dalsi-rozvoj.md` (čekají na kontrolu uživatelem, necommitováno). Zbývá `navrh-systemu.md` (datový model, API a návrhová rozhodnutí z podkladů, sekce 2–4), PDF dokumenty a text práce. Nesoulad v sekci 6 podkladů (nahlašování soukromých zpráv) je vyřešený doplněním funkce.
+5. **Text práce a dokumentace** – návrhy zapracované 9. 12. 2026 do `specifikace-pozadavku.md`, `testovani.md` a `zhodnoceni-a-dalsi-rozvoj.md` (uživatel je schválil). Zbývá `navrh-systemu.md` (datový model, API a návrhová rozhodnutí z podkladů, sekce 2–4), PDF dokumenty a text práce. Nesoulad v sekci 6 podkladů (nahlašování soukromých zpráv) je vyřešený doplněním funkce.
 6. **Zveřejnění do portfolia** – připraveno 7. 12. 2026, ale zatím se **nenasazuje** (uživatel to zatím nechce veřejně). Hotové: `Dockerfile`, `vercel.json`, demo režim s tlačítkem „Vyzkoušet demo“ a noční obnovou, první správce z proměnných a návod [nasazeni.md](nasazeni.md) (Vercel + Render + Aiven). Až se bude nasazovat: založit účty, projít návod. Otevřené: na Render free se nahrané fotky při uspání ztratí – případně doplnit úložiště S3 (Cloudflare R2, Backblaze B2) nebo zvolit server s trvalým diskem.
 
 ## Co musí pokrýt text práce a dokumentace
@@ -161,7 +161,7 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
 - Ověřeno: frontend 240 testů, `tsc`, ESLint (včetně `e2e/`), sestavení, 6 UI scénářů; backend beze změny (116 testů z posledního kroku).
 
 ### 9. 12. 2026 – návrhy do dokumentace
-- Z [podklady-k-dokumentaci.md](podklady-k-dokumentaci.md) zapracováno do tří dokumentů (jako návrh k přečtení, necommitováno):
+- Z [podklady-k-dokumentaci.md](podklady-k-dokumentaci.md) zapracováno do tří dokumentů (po kontrole uživatelem zacommitováno):
   - `specifikace-pozadavku.md`: FR-20 až FR-39, upravené FR-04, 08–14, 17 a 19, NFR-01 až 07, aktéři a 12 omezení systému.
   - `testovani.md`: strategie s počty (116 backend, 240 frontend, 6 UI, axe), scénáře MS-01 až MS-26, UI-01 až UI-06 podle současné navigace, výsledky z 9. 12. 2026, nové nálezy (kvíz, stavy načítání, mřížka na telefonu, modální okna, překlady, `npm audit`) a omezení testování.
   - `zhodnoceni-a-dalsi-rozvoj.md`: splnění zadání s odkazy na nové požadavky (33 tabulek, 54 úspěchů), aktualizované silné a slabé stránky a další rozvoj (hotové body jako stránkování aktivity, upozornění, komentáře a výzvy vyřazeny).
