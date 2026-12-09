@@ -189,3 +189,10 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
   - seznam přání: 6 států, Řecko a Dánsko přidané před cestou = splněné sny.
 - Úspěchy za deník a seznam přání se dopočítají při zobrazení úspěchů (seed sám vkládá jen úspěchy za státy).
 - Ověřeno: backend 116 testů; demo instance nad čistou databází – trasy se zastávkami, splněné sny, počty zápisků a nové úspěchy (`day_by_day`, `dream_come_true`, `dreamer`, `city_hopper`…) odpovídají.
+
+### 9. 12. 2026 – návrh systému podle podkladů
+- `navrh-systemu.md` doplněn ze sekcí 2–4 [podklady-k-dokumentaci.md](podklady-k-dokumentaci.md) a po kontrole uživatelem zacommitován:
+  - architektura s WebSocketem, externími službami (Open-Meteo, ExchangeRate-API), úložištěm videí a obrázků ve zprávách a demo režimem; nová rozhodnutí o návrhu (upozornění, sledování, den podle uživatele, kvíz),
+  - datový model `V1`–`V36` (33 tabulek ve skupinách), přehled migrací V11–V36, odstraněné tabulky a rozhodnutí v datovém modelu,
+  - REST API se všemi novými moduly, zabezpečení (blokování, metadata, podepsané odkazy 60 min, WebSocket, nahlášené zprávy), nová kapitola Zprávy.
+- Podle kódu opraveno i to, co podklady nepokrývaly: 54 úspěchů a 24 typů vyhodnocení, vzorec bodů s deníkem, sny a výzvami, výzvy a míle, chybová barva `#c2292e`, rozložení (postranní panel / spodní menu). Verze Javy zůstává 17 (`pom.xml`, `Dockerfile`).
