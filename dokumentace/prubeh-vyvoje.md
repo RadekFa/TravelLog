@@ -196,3 +196,8 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
   - datový model `V1`–`V36` (33 tabulek ve skupinách), přehled migrací V11–V36, odstraněné tabulky a rozhodnutí v datovém modelu,
   - REST API se všemi novými moduly, zabezpečení (blokování, metadata, podepsané odkazy 60 min, WebSocket, nahlášené zprávy), nová kapitola Zprávy.
 - Podle kódu opraveno i to, co podklady nepokrývaly: 54 úspěchů a 24 typů vyhodnocení, vzorec bodů s deníkem, sny a výzvami, výzvy a míle, chybová barva `#c2292e`, rozložení (postranní panel / spodní menu). Verze Javy zůstává 17 (`pom.xml`, `Dockerfile`).
+
+### 9. 12. 2026 – upozornění VS Code u kopírování vlajek
+- VS Code (integrace Mavenu m2e) hlásil u `pom.xml` „Access … travel-log/public/flags directory outside of project base directory“. Maven v terminálu nic nehlásil.
+- Kopírování vlajek pro kvíz přesunuto z `<resources>` do samostatného kroku `maven-resources-plugin` (`copy-resources`, id `quiz-flags`) označeného `<?m2e ignore?>`. Maven v terminálu, testy i Docker ho provedou vždy, VS Code ho při průběžném sestavení přeskočí. Při spuštění backendu přímo z VS Code po úplném vyčištění `target/` by vlajky kvízu chyběly, dokud neproběhne `./mvnw` (běžné spuštění přes `./mvnw spring-boot:run` nebo jar to nemá).
+- Ověřeno: 255 vlajek v `target/classes/quiz-flags` i v jaru, backend 116 testů, panel Problémy prázdný.

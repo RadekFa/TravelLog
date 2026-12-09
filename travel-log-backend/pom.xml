@@ -102,16 +102,36 @@
             <resource>
                 <directory>src/main/resources</directory>
             </resource>
-            <!-- vlajky pro kvíz: server je vydává bez prozrazující adresy (jediný zdroj zůstává ve frontendu) -->
-            <resource>
-                <directory>../travel-log/public/flags</directory>
-                <targetPath>quiz-flags</targetPath>
-                <includes>
-                    <include>*.svg</include>
-                </includes>
-            </resource>
         </resources>
         <plugins>
+            <!-- vlajky pro kvíz: server je vydává bez prozrazující adresy (jediný zdroj zůstává ve frontendu).
+                 Samostatný krok, aby ho integrace Mavenu ve VS Code (m2e) mohla přeskočit – jinak hlásí
+                 přístup mimo složku projektu. Maven v terminálu, testy i Docker ho provedou vždy. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <?m2e ignore?>
+                        <id>quiz-flags</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}/quiz-flags</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/../travel-log/public/flags</directory>
+                                    <includes>
+                                        <include>*.svg</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
