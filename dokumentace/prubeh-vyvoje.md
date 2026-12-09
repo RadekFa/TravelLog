@@ -181,3 +181,11 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
 - `UzivatelskaPrirucka.pdf` (32 stran) a `AdministratorskaPrirucka.pdf` (9 stran) nahrazeny novým zněním z `prirucky/*.md` se snímky obrazovky. Původní PDF k první verzi aplikace zůstávají v historii gitu.
 - Vzhled navazuje na původní PDF: titulek „TRAVEL LOG“ a název příručky, úvod, obsah s čísly stran, číslované kapitoly velkými písmeny, A4, zápatí s názvem a číslem strany. Snímky s popiskem se nedělí mezi stránky.
 - Převod: markdown → HTML (`marked`) → PDF tiskem v Edge (Playwright), čísla stran do obsahu se dohledají v druhém průchodu přes `pdftotext`. Skript `guide-pdf.cjs` je v pracovní složce Clauda, po úpravě markdownu jde PDF vytvořit znovu.
+
+### 9. 12. 2026 – demo účet Emma: deník, trasy a seznam přání
+- `db/demo/R__demo_data.sql` doplněn o obsah demo účtu `emma2` (id od 9101, aby se nestřetla se zbytky starých testovacích dat ve vývojových databázích):
+  - deník: Řecko 2024 popsané den po dni (8 zápisků, splňuje úspěch za kompletní deník), Dánsko 2025 jen 4 z 8 dní; celkem 9 různých měst na mapě deníku,
+  - trasy: Skandinávie 2027 (stejná jako na snímku v příručce), Pobaltí vlakem (budoucí), Jižní Amerika (bez dat) a Alpy v létě 2026 (proběhlá, nedokončená – lze vyzkoušet převod trasy na cesty),
+  - seznam přání: 6 států, Řecko a Dánsko přidané před cestou = splněné sny.
+- Úspěchy za deník a seznam přání se dopočítají při zobrazení úspěchů (seed sám vkládá jen úspěchy za státy).
+- Ověřeno: backend 116 testů; demo instance nad čistou databází – trasy se zastávkami, splněné sny, počty zápisků a nové úspěchy (`day_by_day`, `dream_come_true`, `dreamer`, `city_hopper`…) odpovídají.

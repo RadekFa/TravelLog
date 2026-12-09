@@ -165,6 +165,53 @@ INSERT IGNORE INTO follows (follower_id, followed_id, status, created_at, approv
   (10, 4, 'APPROVED', '2025-01-05 12:00:00', '2025-01-06 12:00:00'),
   (11, 3, 'REQUESTED', '2026-10-01 12:00:00', NULL);
 
+-- Plánované trasy demo účtu emma2 (id od 9101, aby se nestřetla s trasami vytvořenými v aplikaci).
+-- Skandinávie a Pobaltí jsou v budoucnu, Jižní Amerika nemá data, Alpy už proběhly a lze je dokončit (převést na cesty).
+INSERT IGNORE INTO planned_routes (id, user_id, name, planned_start, planned_end, note, created_at) VALUES
+  (9101, 3, 'Skandinávie 2027', '2027-08-02', '2027-08-16', 'Vlakem z Kodaně do Stockholmu, pak trajektem a autem po fjordech.', '2026-10-12 20:15:00'),
+  (9102, 3, 'Pobaltí vlakem', '2027-05-14', '2027-05-23', 'Vilnius, Riga a Tallinn, na závěr možná trajekt do Helsinek.', '2026-11-03 19:40:00'),
+  (9103, 3, 'Jednou: Jižní Amerika', NULL, NULL, 'Machu Picchu, solná pláň Uyuni a poušť Atacama.', '2025-11-20 21:05:00'),
+  (9104, 3, 'Alpy v létě 2026', '2026-08-03', '2026-08-12', NULL, '2026-05-02 18:30:00');
+
+INSERT IGNORE INTO route_stops (id, route_id, position, country_code, arrival_date, departure_date) VALUES
+  (9101, 9101, 0, 'dk', '2027-08-02', '2027-08-05'),
+  (9102, 9101, 1, 'se', '2027-08-05', '2027-08-09'),
+  (9103, 9101, 2, 'no', '2027-08-09', '2027-08-16'),
+  (9104, 9102, 0, 'lt', '2027-05-14', '2027-05-17'),
+  (9105, 9102, 1, 'lv', '2027-05-17', '2027-05-20'),
+  (9106, 9102, 2, 'ee', '2027-05-20', '2027-05-23'),
+  (9107, 9103, 0, 'pe', NULL, NULL),
+  (9108, 9103, 1, 'bo', NULL, NULL),
+  (9109, 9103, 2, 'cl', NULL, NULL),
+  (9110, 9104, 0, 'at', '2026-08-03', '2026-08-07'),
+  (9111, 9104, 1, 'li', '2026-08-07', '2026-08-08'),
+  (9112, 9104, 2, 'ch', '2026-08-08', '2026-08-12');
+
+-- Deník demo účtu emma2: Řecko 2024 (cesta 56) je popsané den po dni, v Dánsku 2025 (cesta 93) jsou jen čtyři dny.
+-- INSERT IGNORE přeskočí zápisky, pokud uživatel cestu mezitím smazal.
+INSERT IGNORE INTO trip_entries (id, visit_id, entry_date, title, text, mood, place_name, latitude, longitude, created_at) VALUES
+  (9101, 56, '2024-02-20', 'Přílet do Athén', 'Ubytování v Place a večer výhled na osvětlenou Akropoli z pahorku Areopagu.', 'HAPPY', 'Athény', 37.983810, 23.727539, '2024-02-20 22:30:00'),
+  (9102, 56, '2024-02-21', 'Akropole', 'Ráno hned při otevření, skoro bez lidí. Odpoledne Muzeum Akropole se skleněnou podlahou.', 'AMAZING', 'Athény', 37.983810, 23.727539, '2024-02-21 21:45:00'),
+  (9103, 56, '2024-02-22', 'Věštírna v Delfách', 'Autobusem do hor. Apollónův chrám nad údolím plným oliv, v muzeu bronzový vozataj.', 'HAPPY', 'Delfy', 38.482500, 22.501000, '2024-02-22 21:10:00'),
+  (9104, 56, '2024-02-23', 'Nafplio', 'Přes 900 schodů na pevnost Palamidi a večer procházka po nábřeží.', 'HAPPY', 'Nafplio', 37.567300, 22.801500, '2024-02-23 22:00:00'),
+  (9105, 56, '2024-02-24', 'Mykény a Epidauros', 'Lví brána a pak divadlo v Epidauru – šeptání z jeviště je slyšet až nahoře.', 'TIRED', 'Mykény', 37.730800, 22.756100, '2024-02-24 22:20:00'),
+  (9106, 56, '2024-02-25', 'Ostrov Hydra', 'Trajektem na ostrov bez aut, jen oslíci a kočky. Nejhezčí den celé cesty.', 'AMAZING', 'Hydra', 37.349700, 23.464400, '2024-02-25 23:00:00'),
+  (9107, 56, '2024-02-26', NULL, 'Celý den pršelo, tak jsme zůstali v Národním archeologickém muzeu.', 'NEUTRAL', 'Athény', 37.983810, 23.727539, '2024-02-26 20:30:00'),
+  (9108, 56, '2024-02-27', 'Lykabettos a odlet', 'Východ slunce z Lykabettu, poslední frappé a metrem na letiště.', 'TIRED', 'Athény', 37.983810, 23.727539, '2024-02-27 13:00:00'),
+  (9109, 93, '2025-10-02', 'Kodaň', 'Barevné domky v Nyhavnu a večeře v hale Reffen.', 'HAPPY', 'Kodaň', 55.676100, 12.568300, '2025-10-02 22:10:00'),
+  (9110, 93, '2025-10-04', 'Vikingské lodě', 'Muzeum v Roskilde, kde jsme si vyzkoušeli veslovat na replice lodi.', 'AMAZING', 'Roskilde', 55.641900, 12.080300, '2025-10-04 21:30:00'),
+  (9111, 93, '2025-10-06', 'Duhová vyhlídka', 'Galerie ARoS v Aarhusu a procházka barevným kruhem na střeše.', 'HAPPY', 'Aarhus', 56.156700, 10.210800, '2025-10-06 22:00:00'),
+  (9112, 93, '2025-10-08', 'Kde se potkávají moře', 'Na mysu Grenen v Skagenu stojíš jednou nohou v Severním moři a druhou v Baltu. Ledová voda a vítr.', 'TIRED', 'Skagen', 57.720900, 10.583900, '2025-10-08 21:00:00');
+
+-- Seznam přání demo účtu emma2: Řecko a Dánsko byly na seznamu před cestou (splněné sny), zbytek čeká.
+INSERT IGNORE INTO wishlist_items (id, user_id, country_code, created_at) VALUES
+  (9101, 3, 'gr', '2023-09-10 20:00:00'),
+  (9102, 3, 'nz', '2024-06-12 21:15:00'),
+  (9103, 3, 'pe', '2025-01-20 19:30:00'),
+  (9104, 3, 'dk', '2025-05-01 18:45:00'),
+  (9105, 3, 'ca', '2025-11-03 20:20:00'),
+  (9106, 3, 'is', '2026-02-14 22:00:00');
+
 -- Achievementy, na které mají demo uživatelé podle svých cest nárok.
 -- datum získání = večer posledního dne poslední cesty uživatele (realistické pořadí v aktivitě přátel)
 INSERT IGNORE INTO user_achievements (user_id, achievement_code, earned_at)
