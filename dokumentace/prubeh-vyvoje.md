@@ -176,3 +176,8 @@ Postranní panel na počítači, aktivita s pravým sloupcem, backend soukromýc
 - Z `db/demo/R__demo_data.sql` odstraněny účty „Test Test“ (id 31) a „Example“ (id 39) i vše, co jim patřilo: nastavení, 5 cest, sledování, 3 trasy, 8 zápisků deníku a seznam přání. Emma (demo účet) má dál přátele hans3 a elena8 a žádost od fabio10.
 - Seed je opakovatelná migrace s `INSERT IGNORE`: na nových databázích a ve veřejné ukázce účty nevzniknou, ve stávajících vývojových databázích (`travel_log_db`, `travel_log_feed_check`) zůstanou – Flyway seed po změně jen znovu spustí, nic nemaže.
 - Ověřeno: backend 116 testů (včetně `DemoModeTest`, který seed nahrává).
+
+### 9. 12. 2026 – příručky v PDF
+- `UzivatelskaPrirucka.pdf` (32 stran) a `AdministratorskaPrirucka.pdf` (9 stran) nahrazeny novým zněním z `prirucky/*.md` se snímky obrazovky. Původní PDF k první verzi aplikace zůstávají v historii gitu.
+- Vzhled navazuje na původní PDF: titulek „TRAVEL LOG“ a název příručky, úvod, obsah s čísly stran, číslované kapitoly velkými písmeny, A4, zápatí s názvem a číslem strany. Snímky s popiskem se nedělí mezi stránky.
+- Převod: markdown → HTML (`marked`) → PDF tiskem v Edge (Playwright), čísla stran do obsahu se dohledají v druhém průchodu přes `pdftotext`. Skript `guide-pdf.cjs` je v pracovní složce Clauda, po úpravě markdownu jde PDF vytvořit znovu.
